@@ -178,8 +178,22 @@ struct Target {
     loader_version: Option<String>,
 }
 
-#[tokio::main]
-async fn main() -> Result<()> {
+/// Windows gives the main thread a 1 MB stack, too little for an install in a debug build, so
+/// everything runs on a thread with the 8 MB macOS and Linux give theirs.
+fn main() -> Result<()> {
+    let run = std::thread::Builder::new()
+        .stack_size(8 * 1024 * 1024)
+        .spawn(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()?
+                .block_on(run())
+        })?;
+    run.join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+async fn run() -> Result<()> {
     let cli = Cli::parse();
     // Reads only what's built in: no data folder, no network.
     if let Cmd::Downloads(a) = &cli.cmd {
