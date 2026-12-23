@@ -39,7 +39,7 @@ cp="$(pick org.ow2.asm/asm 'asm-9.*.jar'):$(pick org.ow2.asm/asm-tree 'asm-tree-
 # The game versions this node's jar runs on, and that jar remapped to intermediary names.
 range=$(sed -n 's/^mod\.mc_dep=//p' "$modern/versions/$node/gradle.properties")
 [ -n "$range" ] || range=$v
-remapped=$(ls "$modern/versions/$node/build/libs"/swoop-modern-*.jar 2>/dev/null | grep -v -e '-sources' -e '-dev' | head -1 || true)
+remapped=$(find "$modern/versions/$node/build/libs" -maxdepth 1 -name 'swoop-modern-*.jar' ! -name '*-sources*' ! -name '*-dev*' 2>/dev/null | sort | head -1 || true)
 "${JAVA:-java}" -cp "$cp" "$root/scripts/MixinCheck.java" \
 	"$modern/versions/$node/build/classes/java/main" "$jar" "$modern/versions/$node/build/resources/main" \
 	--game "$v" --range "$range" --remapped "${remapped:-none}" \

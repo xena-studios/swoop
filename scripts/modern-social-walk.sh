@@ -65,4 +65,4 @@ echo "stub: hello=$(grep -c '"type": "hello"' "$stublog" || true) server-joins=$
 	"invites=$(grep -c '<- .*"type": "invite"' "$stublog" || true) lookups=$(grep -c '^.* lookup ' "$stublog" || true)" \
 	"textures=$(grep -c ' texture ' "$stublog" || true)"
 grep -a -h 'SWOOP-SOCIAL' "$out"/*.log 2>/dev/null | sed 's/.*SWOOP-SOCIAL /  /' || true
-ls "$out" | grep png | tr '\n' ' '; echo
+find "$out" -maxdepth 1 -name '*png*' -exec basename {} \; | sort | tr '\n' ' '; echo
