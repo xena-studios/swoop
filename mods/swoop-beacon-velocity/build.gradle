@@ -1,0 +1,35 @@
+plugins {
+	id "java"
+}
+
+// Swoop Beacon for Velocity proxies (MPL-2.0). On a network the proxy answers status pings and
+// sees players first, so the beacon runs here: it adds the `swoop` field to the proxy's
+// status response and sends each Swoop player the Server API policy for the backend
+// server they're on. beacon-core is bundled into the jar.
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon-velocity"
+}
+
+repositories {
+	mavenCentral()
+	maven { name = "PaperMC"; url = "https://repo.papermc.io/repository/maven-public/" }
+}
+
+dependencies {
+	implementation project(":beacon-core")
+	compileOnly "com.velocitypowered:velocity-api:3.4.0"
+	annotationProcessor "com.velocitypowered:velocity-api:3.4.0"
+	// Netty is provided by Velocity at runtime.
+	compileOnly "io.netty:netty-all:4.1.115.Final"
+}
+
+tasks.withType(JavaCompile).configureEach {
+	// Velocity 3.x runs on Java 17+.
+	options.release = 17
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

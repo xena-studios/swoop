@@ -1,0 +1,66 @@
+---
+title: FAQ
+description: Common questions about Swoop.
+---
+
+## Is Swoop free?
+
+Yes, and open source. The launcher, the in-game mod and the server plugin are developed in the open on [GitHub](https://github.com/xena-studios/swoop).
+
+## Is it out yet?
+
+No. Swoop 0.1 is being finished. Everything in these docs works in development builds unless a page says otherwise, and you can [build it from source](/docs/getting-started/#build-from-source).
+
+## Will I get banned for using it?
+
+Swoop has no cheats. It adds performance improvements, HUD overlays and visual and quality-of-life tweaks. Servers can turn individual Swoop modules off with [Swoop Beacon](/docs/beacon/), and Swoop also follows the Lunar and Badlion server plugins many servers already run. Every server sets its own rules, though, so check a server's rules on allowed clients and mods.
+
+## Is Swoop an official Minecraft product?
+
+No. Swoop is made by Xena Studios, the team behind [Raptr](https://raptr.dev). It isn't an official Minecraft product, and it isn't affiliated with Mojang, Microsoft or any other client.
+
+## Do I need to buy Minecraft?
+
+Yes. You sign in with the Microsoft account that owns Minecraft: Java Edition. Microsoft sign-in is waiting on Mojang's approval for Swoop's app; until then, development builds play offline only.
+
+## Which versions does it support?
+
+The launcher plays every version of Minecraft, from Classic to the newest, with Fabric, Legacy Fabric, Quilt, Forge or NeoForge wherever they run. Swoop's own mods run on most versions from 1.7.10 to 26.4: Swoop Core on 1.7.10, and the full in-game client (HUD, menus, profiles) from 1.8. See [supported versions](/docs/supported-versions/) for what's been tested.
+
+## Does it run on Apple Silicon?
+
+Yes, natively, without Rosetta. The narrator (text-to-speech) is unavailable on 1.12.2 and older on Apple Silicon.
+
+## Does it run on Windows and Linux?
+
+It's built for both. Linux has had a first test run (headless, in Docker); Windows hasn't been run yet. Both are tested before 0.1 ships.
+
+## Can I use my own mods and modpacks?
+
+Yes. Add mods, resource packs and shaders from Modrinth in **Discover**, drop files onto the window, install modpacks from Modrinth, FTB, ATLauncher or Technic (CurseForge too, through Swoop's server once its CurseForge access is live, or now with your own CurseForge key in **Settings**), or [import](/docs/import/) from Prism, MultiMC, CurseForge, ATLauncher or the official launcher. See [instances and modpacks](/docs/instances/).
+
+## Can I use Swoop with Sodium, Fabulously Optimized or OptiFine?
+
+Sodium and its family are part of the Swoop modpack on modern versions, and Swoop runs alongside Fabulously Optimized. On Forge 1.8.9, Swoop's performance modules step aside when OptiFine is installed.
+
+## What's the difference between an instance and a profile?
+
+An [instance](/docs/instances/) is a whole Minecraft setup: version, loader, mods and worlds. A [profile](/docs/profiles/) is a saved set of Swoop's in-game settings, such as your HUD layout, shared by all your instances and switched per server.
+
+## Where does Swoop keep my files?
+
+In one folder:
+
+- **macOS:** `~/Library/Application Support/Swoop`
+- **Windows:** `%APPDATA%\Swoop`
+- **Linux:** `~/.local/share/Swoop`
+
+Each instance's worlds, mods and settings are under `instances/<name>`. You can move the whole folder to another drive in **Settings → Advanced**.
+
+## Does Swoop collect data about me?
+
+No. There's no telemetry. See the [privacy policy](/legal/privacy/) for every service the app connects to.
+
+## Something isn't working
+
+See [troubleshooting](/docs/troubleshooting/).

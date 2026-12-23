@@ -1,0 +1,15 @@
+---
+// The Swoop mark (assets/brand/swoop/swoop.svg): a bird in the shape of an S,
+// in currentColor, inlined so it takes the text colour. Decorative; the link around it names it.
+import svg from "../assets/brand/swoop.svg?raw";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const html = svg
+  .replace(/<title>[^<]*<\/title>/, "")
+  .replace("<svg ", `<svg class="${className ?? ""}" aria-hidden="true" focusable="false" `);
+---
+
+<Fragment set:html={html} />

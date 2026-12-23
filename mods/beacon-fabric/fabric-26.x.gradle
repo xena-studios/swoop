@@ -1,0 +1,42 @@
+// Shared by the Fabric beacons for earlier 26.x releases (fabric-26.3, fabric-26.2, fabric-26.1.2):
+// the fabric-26.4 sources built against another Minecraft and Fabric API. Each project sets
+// ext.mc, ext.fabricApi and ext.mcDep (fabric.mod.json's "minecraft") before applying this.
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon-fabric-${project.ext.mc}"
+}
+
+sourceSets.main {
+	java.srcDirs = [rootProject.file("fabric-26.4/src/main/java")]
+	resources.srcDirs = [rootProject.file("fabric-26.4/src/main/resources")]
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.ext.mc}"
+	implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.ext.fabricApi}"
+	implementation project(":beacon-core")
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+}
+
+processResources {
+	inputs.property "version", project.version
+	inputs.property "minecraft", project.ext.mcDep
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version, "minecraft": inputs.properties.minecraft
+	}
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

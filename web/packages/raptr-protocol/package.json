@@ -1,0 +1,30 @@
+{
+  "name": "@raptr/protocol",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Raptr's control protocol for TypeScript, vendored from Raptr (see VENDORED.md).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tauri": "./src/tauri.ts",
+    "./fake": "./src/fake/index.ts",
+    "./link": "./src/link/index.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  },
+  "peerDependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/api": {
+      "optional": true
+    }
+  }
+}

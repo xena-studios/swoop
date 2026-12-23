@@ -1,0 +1,57 @@
+---
+// A pack of Swoop Coins: the stack, how many Coins (and the bonus), the price, and a Buy
+// button that's off until the store opens (`reason` is the id of the line that says why).
+import { type CoinPack, coins, packIcon, price } from "../../data/store";
+
+interface Props {
+  pack: CoinPack;
+  reason: string;
+}
+const { pack, reason } = Astro.props;
+---
+
+<li class="st-pack card">
+  <div class="st-stage st-pack-stage">
+    <img src={packIcon(pack)} alt="" width="32" height="32" loading="lazy" />
+  </div>
+  <div class="st-pack-body">
+    <p class="st-pack-coins">{coins(pack.coins)} <span class="soft">Coins</span></p>
+    <p class="st-pack-bonus">
+      {pack.bonus ? <span class="chip">+{coins(pack.bonus)} bonus</span> : <span class="text-text-muted">No bonus</span>}
+    </p>
+    <button type="button" class="btn btn-primary mt-4 w-full" disabled aria-describedby={reason}>
+      Buy for {price(pack.priceUsd)}
+    </button>
+  </div>
+</li>
+
+<style>
+  .st-pack {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+  }
+  .st-pack-stage {
+    aspect-ratio: 16 / 10;
+    border-radius: calc(var(--radius-card) - 0.5rem);
+  }
+  .st-pack-stage > img {
+    width: auto;
+    height: 78%;
+  }
+  .st-pack-body {
+    padding: 1rem 0.75rem 0.75rem;
+  }
+  .st-pack-coins {
+    font-family: var(--swoop-font-display);
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .st-pack-bonus {
+    margin-top: 0.5rem;
+    min-height: 1.5rem;
+    font-size: 0.875rem;
+  }
+</style>

@@ -1,0 +1,47 @@
+plugins {
+	id "java"
+}
+
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon"
+}
+
+repositories {
+	mavenCentral()
+	maven { name = "Spigot"; url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/" }
+}
+
+dependencies {
+	// Shared with the proxy and Fabric beacons; bundled into this jar (see `jar` below).
+	implementation project(":beacon-core")
+	// Built against the oldest supported API (1.8.8); runs on every newer Spigot/Paper.
+	// Only the Bukkit API itself is needed, not its transitive dependencies.
+	compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT") { transitive = false }
+	// Netty is provided by the server. 4.0.x is what 1.8.8 ships; the API we use is unchanged in 4.1/4.2.
+	compileOnly "io.netty:netty-all:4.0.23.Final"
+
+	testImplementation "io.netty:netty-all:4.0.23.Final"
+	// Test-only: check the beacon's messages against the client's decoder. Never shipped in the jar.
+	testImplementation project(":swoop-common")
+	testImplementation "com.google.code.gson:gson:${rootProject.gson_version}"
+	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("plugin.yml") {
+		expand "version": inputs.properties.version
+	}
+}
+
+test {
+	useJUnitPlatform()
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

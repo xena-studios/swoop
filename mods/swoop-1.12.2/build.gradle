@@ -1,0 +1,22 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+}
+
+// Swoop Core + Swoop for Legacy Fabric 1.12.2: mods/swoop-1.8.9/src
+// rendered for 1.12.2, with this folder's src/ laid over it. See
+// mods/swoop-1.8.9/legacy-versions.gradle and docs/legacy-versions.md.
+// Left out on 1.12.2: the hook into 1.8's achievement popup.
+ext.swoopExclude = [
+	"com/swoopclient/mc/serverapi/mixin/AchievementNotificationAccessor.java",
+]
+apply from: "../swoop-1.8.9/legacy-versions.gradle"
+apply from: "../swoop-1.8.9/mod.gradle"
+
+// Forge build of the same sources (Swoop Core + Swoop); see
+// swoop-1.8.9/forge.gradle.
+// 1.9+ draws the crosshair in vanilla's method, which Forge calls, so the 1.8.9 crosshair hook
+// on Forge's own method (and its accessor) isn't needed.
+ext.swoopForgeExclude = ["com/swoopclient/mc/forge/mixin/InGameHudAccessor.java"]
+ext.swoopForgeFeatures = "HUD, menus, PvP and visual tweaks, waypoints, Better F3"
+apply from: "../swoop-1.8.9/forge.gradle"

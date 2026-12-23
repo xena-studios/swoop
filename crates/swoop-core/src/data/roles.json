@@ -1,0 +1,953 @@
+{
+  "$comment": "What each well-known mod does, which mods do the same job on other loaders, and the per-version performance sets. One source for three things: 'Copy setup to another version' (carryover.rs), 'Add performance mods' for Custom profiles (essentials.rs), and the Swoop modpack definition per version (docs/profiles.md: each profile's `pack` block, read by the pack generator). Every project is checked against Modrinth at install time (only builds for the exact version and loader are used), and roles-verified.json records the last live check (scripts/verify-roles.py). Bump `revision` when profiles change: Swoop pack updates and 'Update performance mods' follow it.",
+  "schema": 1,
+  "revision": 9,
+  "projects": {
+    "sodium": {
+      "id": "AANobbMI",
+      "title": "Sodium",
+      "role": "renderer"
+    },
+    "embeddium": {
+      "id": "sk9rgfiA",
+      "title": "Embeddium",
+      "role": "renderer"
+    },
+    "rubidium": {
+      "id": "4ZqxOvjD",
+      "title": "Rubidium",
+      "role": "renderer"
+    },
+    "nothirium": {
+      "id": "IhV0znaZ",
+      "title": "Nothirium",
+      "role": "renderer"
+    },
+    "lithium": {
+      "id": "gvQqBUqZ",
+      "title": "Lithium",
+      "role": "logic"
+    },
+    "canary": {
+      "id": "qa2H4BS9",
+      "title": "Canary",
+      "role": "logic"
+    },
+    "radium": {
+      "id": "2gvRmQXx",
+      "title": "Radium",
+      "role": "logic"
+    },
+    "ferrite-core": {
+      "id": "uXXizFIs",
+      "title": "FerriteCore",
+      "role": "memory"
+    },
+    "modernfix": {
+      "id": "nmDcB62a",
+      "title": "ModernFix",
+      "role": "startup"
+    },
+    "lazydfu": {
+      "id": "hvFnDODi",
+      "title": "LazyDFU",
+      "role": "startup"
+    },
+    "vintagefix": {
+      "id": "e6vNsbAm",
+      "title": "VintageFix",
+      "role": "startup"
+    },
+    "foamfix": {
+      "id": "jupr7Bf5",
+      "title": "FoamFix",
+      "role": "memory"
+    },
+    "entityculling": {
+      "id": "NNAgCjsB",
+      "title": "Entity Culling",
+      "role": "culling"
+    },
+    "moreculling": {
+      "id": "51shyZVL",
+      "title": "More Culling",
+      "role": "block-culling"
+    },
+    "immediatelyfast": {
+      "id": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "role": "immediate-rendering"
+    },
+    "dynamic-fps": {
+      "id": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "role": "background-fps"
+    },
+    "zoomify": {
+      "id": "w7ThoJFB",
+      "title": "Zoomify",
+      "role": "zoom"
+    },
+    "ok-zoomer": {
+      "id": "aXf2OSFU",
+      "title": "Ok Zoomer",
+      "role": "zoom"
+    },
+    "logical-zoom": {
+      "id": "8bOImuGU",
+      "title": "Logical Zoom",
+      "role": "zoom"
+    },
+    "iris": {
+      "id": "YL57xq9U",
+      "title": "Iris Shaders",
+      "role": "shaders"
+    },
+    "oculus": {
+      "id": "GchcoXML",
+      "title": "Oculus",
+      "role": "shaders"
+    },
+    "lambdynamiclights": {
+      "id": "yBW8D80W",
+      "title": "LambDynamicLights",
+      "role": "dynamic-lights"
+    },
+    "continuity": {
+      "id": "1IjD5062",
+      "title": "Continuity",
+      "role": "connected-textures"
+    },
+    "modmenu": {
+      "id": "mOgUt4GM",
+      "title": "Mod Menu",
+      "role": "mod-list"
+    },
+    "sodium-extra": {
+      "id": "PtjYWJkn",
+      "title": "Sodium Extra",
+      "role": "renderer-options"
+    },
+    "reeses-sodium-options": {
+      "id": "Bh37bMuy",
+      "title": "Reese's Sodium Options",
+      "role": "renderer-options-screen"
+    },
+    "phosphor-legacy": {
+      "id": "fLCmgUPa",
+      "title": "Phosphor (Legacy Fabric)",
+      "role": "lighting"
+    },
+    "angelica": {
+      "id": "XN5jnYB4",
+      "title": "Angelica",
+      "role": "renderer"
+    },
+    "archaicfix": {
+      "id": "xTJanN3v",
+      "title": "ArchaicFix",
+      "role": "startup"
+    },
+    "slipstream": {
+      "id": "XDGYMuZ6",
+      "title": "Slipstream",
+      "role": "mac-frames",
+      "mac_only": true
+    }
+  },
+  "roles": {
+    "renderer": {
+      "title": "Rendering",
+      "candidates": [
+        "sodium",
+        "embeddium",
+        "rubidium",
+        "nothirium",
+        "angelica"
+      ],
+      "swoop_builtin": [
+        "1.7.10",
+        "1.8",
+        "1.8.1",
+        "1.8.2",
+        "1.8.3",
+        "1.8.4",
+        "1.8.5",
+        "1.8.6",
+        "1.8.7",
+        "1.8.8",
+        "1.8.9",
+        "1.9.4",
+        "1.10.2",
+        "1.11.2",
+        "1.12.2"
+      ]
+    },
+    "logic": {
+      "title": "Game logic",
+      "candidates": [
+        "lithium",
+        "canary",
+        "radium"
+      ]
+    },
+    "memory": {
+      "title": "Memory",
+      "candidates": [
+        "ferrite-core",
+        "foamfix"
+      ],
+      "swoop_builtin": [
+        "1.7.10",
+        "1.8",
+        "1.8.1",
+        "1.8.2",
+        "1.8.3",
+        "1.8.4",
+        "1.8.5",
+        "1.8.6",
+        "1.8.7",
+        "1.8.8",
+        "1.8.9",
+        "1.9.4",
+        "1.10.2",
+        "1.11.2",
+        "1.12.2"
+      ]
+    },
+    "startup": {
+      "title": "Startup and memory fixes",
+      "candidates": [
+        "modernfix",
+        "vintagefix",
+        "lazydfu",
+        "archaicfix"
+      ]
+    },
+    "culling": {
+      "title": "Entity culling",
+      "candidates": [
+        "entityculling"
+      ],
+      "swoop_builtin": [
+        "1.7.10",
+        "1.8",
+        "1.8.1",
+        "1.8.2",
+        "1.8.3",
+        "1.8.4",
+        "1.8.5",
+        "1.8.6",
+        "1.8.7",
+        "1.8.8",
+        "1.8.9",
+        "1.9.4",
+        "1.10.2",
+        "1.11.2",
+        "1.12.2"
+      ]
+    },
+    "block-culling": {
+      "title": "Block culling",
+      "candidates": [
+        "moreculling"
+      ]
+    },
+    "immediate-rendering": {
+      "title": "HUD and text rendering",
+      "candidates": [
+        "immediatelyfast"
+      ]
+    },
+    "background-fps": {
+      "title": "Lower FPS in the background",
+      "candidates": [
+        "dynamic-fps"
+      ]
+    },
+    "zoom": {
+      "title": "Zoom",
+      "candidates": [
+        "zoomify",
+        "ok-zoomer",
+        "logical-zoom"
+      ],
+      "swoop_builtin": [
+        "1.8",
+        "1.8.1",
+        "1.8.2",
+        "1.8.3",
+        "1.8.4",
+        "1.8.5",
+        "1.8.6",
+        "1.8.7",
+        "1.8.8",
+        "1.8.9",
+        "1.9.4",
+        "1.10.2",
+        "1.11.2",
+        "1.12.2"
+      ]
+    },
+    "shaders": {
+      "title": "Shaders",
+      "candidates": [
+        "iris",
+        "oculus"
+      ]
+    },
+    "dynamic-lights": {
+      "title": "Dynamic lights",
+      "candidates": [
+        "lambdynamiclights"
+      ]
+    },
+    "connected-textures": {
+      "title": "Connected textures",
+      "candidates": [
+        "continuity"
+      ]
+    },
+    "mod-list": {
+      "title": "Mod list",
+      "candidates": [
+        "modmenu"
+      ],
+      "builtin_loaders": [
+        "forge",
+        "neoforge"
+      ]
+    },
+    "renderer-options": {
+      "title": "More video settings",
+      "candidates": [
+        "sodium-extra"
+      ]
+    },
+    "renderer-options-screen": {
+      "title": "Video settings screen",
+      "candidates": [
+        "reeses-sodium-options"
+      ]
+    },
+    "lighting": {
+      "title": "Lighting engine",
+      "candidates": [
+        "phosphor-legacy"
+      ]
+    },
+    "mac-frames": {
+      "title": "Smoother frames on Macs",
+      "candidates": [
+        "slipstream"
+      ]
+    }
+  },
+  "conflicts": [
+    [
+      "sodium",
+      "embeddium"
+    ],
+    [
+      "sodium",
+      "rubidium"
+    ],
+    [
+      "embeddium",
+      "rubidium"
+    ],
+    [
+      "iris",
+      "oculus"
+    ],
+    [
+      "vintagefix",
+      "foamfix"
+    ]
+  ],
+  "optifine_blocks": [
+    "renderer",
+    "shaders"
+  ],
+  "essentials": {
+    "profiles": [
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.8",
+        "max": "1.8.9",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.8.9.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.12.2",
+        "max": "1.12.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer. The pack adds Phosphor for faster lighting.",
+        "projects": [
+          "phosphor-legacy"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.12.2.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.9.4",
+        "max": "1.9.4",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.9.4.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.10.2",
+        "max": "1.10.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.9.4.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.11.2",
+        "max": "1.11.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.12.2.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.7.10",
+        "max": "1.7.10",
+        "builtin": "Built into Swoop on this version: entity culling, less garbage and the region terrain renderer. No Legacy Fabric performance mod for 1.7.10 is on Modrinth.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.7.10.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "min": "1.13.2",
+        "max": "1.13.2",
+        "builtin": "Swoop's performance modules are written for 1.8.x, so they're off on this version. The 1.13.2 performance mods (OptiFine through Legacy OptiFabric, Tritium) made no measurable difference in Swoop's test, so the pack adds none.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "legacy-fabric"
+        ],
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": false,
+          "swoop_core": false,
+          "resource_pack": null,
+          "artifact": "prism-zip",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Swoop and Swoop Core aren't built for this Legacy Fabric version (docs/legacy-versions.md)."
+        }
+      },
+      {
+        "loaders": [
+          "fabric",
+          "quilt"
+        ],
+        "min": "1.14",
+        "max": "1.15.2",
+        "builtin": "Built into Swoop on this version: entity culling and lighter chunk bookkeeping. Sodium and the rest of the 1.16+ set have no builds for 1.14 and 1.15.",
+        "projects": [
+          "lazydfu",
+          "dynamic-fps"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Sodium, Lithium and the rest of the 1.16+ set have no builds for 1.14 and 1.15."
+        }
+      },
+      {
+        "loaders": [
+          "fabric",
+          "quilt"
+        ],
+        "min": "1.16",
+        "projects": [
+          "sodium",
+          "lithium",
+          "ferrite-core",
+          "immediatelyfast",
+          "entityculling",
+          "modernfix",
+          "moreculling",
+          "dynamic-fps",
+          "slipstream"
+        ],
+        "shaders": [
+          "sodium",
+          "iris"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "neoforge"
+        ],
+        "max": "1.20.6",
+        "projects": [
+          "embeddium",
+          "ferrite-core",
+          "modernfix",
+          "entityculling",
+          "immediatelyfast"
+        ],
+        "shaders": [
+          "embeddium",
+          "oculus"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Sodium's NeoForge builds start at 1.21; Embeddium has them from 1.20.1. Oculus only on 1.20.1."
+        }
+      },
+      {
+        "loaders": [
+          "neoforge"
+        ],
+        "projects": [
+          "sodium",
+          "lithium",
+          "ferrite-core",
+          "immediatelyfast",
+          "entityculling",
+          "modernfix",
+          "slipstream"
+        ],
+        "shaders": [
+          "sodium",
+          "iris"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.14.2",
+        "max": "1.15.2",
+        "builtin": "Built into Swoop on this version: entity culling and lighter chunk bookkeeping. Rubidium and the other Forge performance mods start at 1.16.5.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.17",
+        "max": "1.17.1",
+        "builtin": "Built into Swoop on this version: entity culling and lighter chunk handling. No Embeddium or Rubidium build exists for Forge 1.17.1, and Entity Culling's build measured no gain here (docs/perf.md).",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Swoop's culling beat Entity Culling 1.5.0 on Forge 1.17.1, so the pack leaves Entity Culling out."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.20.3",
+        "max": "1.21.10",
+        "builtin": "Built into Swoop on this version: entity culling. It matches Entity Culling's frame time with less CPU, so the pack leaves Entity Culling out; if you add Entity Culling yourself, Swoop's stands aside.",
+        "projects": [
+          "immediatelyfast"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Swoop's culling and Entity Culling land on the same client-thread time here; Entity Culling's thread costs up to 47 % more process CPU (docs/perf.md), so Swoop's does the job. ImmediatelyFast batches immediate-mode drawing, a different job, and has Forge builds up to 1.21.4."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.21.11",
+        "builtin": "Built into Swoop on this version: entity culling. Entity Culling and the other performance mods have no Forge build from 1.21.11.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.19",
+        "max": "1.19.1",
+        "projects": [
+          "rubidium",
+          "ferrite-core",
+          "entityculling"
+        ],
+        "shaders": [
+          "rubidium",
+          "oculus"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Embeddium skips this version; Rubidium, which it grew from, has a build. ImmediatelyFast's 1.19.2 file is listed for 1.19.1 too but needs Forge 43 (1.19.2)."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.19.3",
+        "max": "1.19.4",
+        "projects": [
+          "rubidium",
+          "ferrite-core",
+          "modernfix",
+          "entityculling",
+          "immediatelyfast"
+        ],
+        "shaders": [
+          "rubidium",
+          "oculus"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Embeddium skips this version; Rubidium, which it grew from, has a build."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.16.5",
+        "max": "1.20.2",
+        "projects": [
+          "embeddium",
+          "ferrite-core",
+          "modernfix",
+          "entityculling",
+          "immediatelyfast",
+          "slipstream"
+        ],
+        "shaders": [
+          "embeddium",
+          "oculus"
+        ],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-modern.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {},
+            "files": {
+              "config/modernfix-mixins.properties": "mixin.feature.warn_missing_perf_mods=false\n"
+            }
+          },
+          "$note": "Embeddium has builds for 1.16.5, 1.18.2, 1.19.2, 1.20.1 and 1.20.2. On 1.16.5 and 1.18.2 ModernFix stops at a warning screen on every start because LazyDFU is missing, which has no Forge build on Modrinth; the file turns that warning off."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.8",
+        "max": "1.8.9",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer. With OptiFine installed they stand aside.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.8.9.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.12",
+        "max": "1.12.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer. The pack adds VintageFix for faster loading. Next to Celeritas, Nothirium or OptiFine they stand aside.",
+        "projects": [
+          "vintagefix"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.12.2.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.11",
+        "max": "1.11.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer. With OptiFine installed they stand aside.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.12.2.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.9.4",
+        "max": "1.10.2",
+        "builtin": "Built into Swoop on this version: entity culling, chunk and memory fixes, and the terrain renderer. With OptiFine installed they stand aside.",
+        "projects": [],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.9.4.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          }
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "min": "1.7.10",
+        "max": "1.7.10",
+        "builtin": "Swoop's own performance modules are left out here: Angelica and ArchaicFix, made for 1.7.10 Forge, do the same work and more (docs/perf.md). Angelica pulls in GTNHLib and UniMixins.",
+        "projects": [
+          "angelica",
+          "archaicfix"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": true,
+          "swoop_core": true,
+          "resource_pack": "Swoop-1.7.10.zip",
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "No Slipstream: its 1.7.10 build only runs on Java 17 or newer, and Forge 1.7.10 runs on Java 8."
+        }
+      },
+      {
+        "loaders": [
+          "forge"
+        ],
+        "max": "1.12.2",
+        "projects": [
+          "vintagefix",
+          "foamfix",
+          "entityculling"
+        ],
+        "shaders": [],
+        "pack": {
+          "swoop_mod": false,
+          "swoop_core": false,
+          "resource_pack": null,
+          "artifact": "mrpack",
+          "defaults": {
+            "options": {},
+            "swoop": {}
+          },
+          "$note": "Swoop and Swoop Core aren't built for Forge."
+        }
+      }
+    ],
+    "$extras": "Measured extras: filled only with proven wins from the benchmark work. Empty on purpose.",
+    "extras": [],
+    "$profiles": "Per loader and version range. `projects` is the performance set ('Add performance mods' and the Swoop pack); `shaders` is added when the player wants shaders; `pack` is what else the Swoop modpack for that version contains."
+  }
+}

@@ -1,0 +1,166 @@
+---
+// One news post: its picture full width behind the title (the card's title morphs into it),
+// then the article beside a sidebar with the date, the sections (when there are some, the one
+// you're reading is marked), a copy-link button and more posts as picture cards.
+import { render } from "astro:content";
+import Arrow from "../../components/Arrow.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import Base from "../../layouts/Base.astro";
+import { getNews, type NewsPost, newsCover, newsDate, tagLabel } from "../../data/news";
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props {
+  post: NewsPost;
+  posts: NewsPost[];
+}
+
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const more = posts.filter((p) => p.id !== post.id).slice(0, 3);
+const kicker = post.data.tags.map((t) => tagLabel[t] ?? t).join(" · ") || "News";
+---
+
+<Base title={post.data.title} description={post.data.summary} hero="dark">
+  <PageBanner image={newsCover(post)} kicker={kicker} title={post.data.title} vt={`news-${post.id}`}>
+    <p class="text-sm text-text-muted">
+      <time datetime={post.data.date.toISOString()}>{newsDate(post.data.date)}</time> · The Swoop team
+    </p>
+  </PageBanner>
+
+  <div class="wrap grid gap-10 pt-10 pb-20 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <article>
+      <a href="/news/" class="link-quiet news-back"><Arrow class="rotate-180" /> All news</a>
+      <p class="lede mt-6 text-text">{post.data.summary}</p>
+      <div class="prose mt-8" data-article>
+        <Content />
+      </div>
+      {
+        post.data.link && (
+          <a href={post.data.link} class="btn btn-primary mt-10">
+            Read more <Arrow />
+          </a>
+        )
+      }
+    </article>
+
+    <aside class="side" aria-label="About this post">
+      <div class="card p-5">
+        <p class="kicker">Posted</p>
+        <p class="mt-1 font-bold"><time datetime={post.data.date.toISOString()}>{newsDate(post.data.date)}</time></p>
+        {
+          post.data.tags.length > 0 && (
+            <p class="mt-3 flex flex-wrap gap-2">
+              {post.data.tags.map((t) => (
+                <span class="rounded-md bg-sunken px-2.5 py-1 font-pixel text-[0.75rem] text-text-muted">{tagLabel[t] ?? t}</span>
+              ))}
+            </p>
+          )
+        }
+        <button type="button" class="btn btn-sm mt-5 w-full" data-copy-link>Copy link</button>
+      </div>
+
+      {
+        sections.length > 1 && (
+          <nav class="card mt-5 p-5" aria-label="On this page">
+            <p class="kicker">On this page</p>
+            <ul class="mt-3 grid gap-1" data-toc>
+              {sections.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} class="toc-link" data-slug={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      {
+        more.length > 0 && (
+          <section class="mt-8" aria-labelledby="more-news">
+            <h2 id="more-news" class="kicker">More news</h2>
+            <ul class="mt-3 grid gap-4">
+              {more.map((p) => (
+                <li>
+                  <NewsCard post={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </aside>
+  </div>
+</Base>
+
+<style>
+  @media (min-width: 64rem) {
+    .side {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+  .toc-link {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--swoop-text-muted);
+    text-decoration: none;
+    transition:
+      background-color 160ms var(--ease-out-quint),
+      color 160ms var(--ease-out-quint);
+  }
+  .toc-link[aria-current="true"] {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toc-link:not([aria-current="true"]):hover {
+      background: var(--swoop-muted);
+      color: var(--swoop-text);
+    }
+  }
+  [data-article] :global(h2) {
+    scroll-margin-top: 6rem;
+  }
+</style>
+
+<script>
+  // Copy link: the button says so for two seconds.
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy-link]");
+  copy?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href.split("#")[0]);
+      copy.textContent = "Link copied";
+    } catch {
+      copy.textContent = "Couldn't copy";
+    }
+    setTimeout(() => (copy.textContent = "Copy link"), 2000);
+  });
+
+  // On this page: mark the section being read (the last heading above the top third).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")];
+  if (links.length) {
+    const heads = links
+      .map((a) => document.getElementById(a.dataset.slug ?? ""))
+      .filter((h): h is HTMLElement => Boolean(h));
+    const mark = () => {
+      const line = window.innerHeight / 3;
+      let current = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < line) current = h;
+      for (const a of links) a.setAttribute("aria-current", String(a.dataset.slug === current?.id));
+    };
+    mark();
+    window.addEventListener("scroll", mark, { passive: true });
+  }
+</script>

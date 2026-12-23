@@ -1,0 +1,177 @@
+package com.swoopclient.common.social;
+
+import com.swoopclient.common.cosmetics.PlayerCosmetics;
+import com.swoopclient.common.cosmetics.RemoteCosmetics;
+import com.swoopclient.common.net.UrlHttp;
+
+import java.io.File;
+import java.util.Collection;
+
+/**
+ * The one object a version's mod holds for Swoop Core's social side (docs/core-social.md):
+ * other players' cosmetics and badges from Swoop's public lookup, and friend toasts and invites
+ * from the launcher's bridge. Network work runs on daemon threads; every method here only reads
+ * memory and returns at once. Call {@link #tick} and {@link #nextToast} from the client thread.
+ */
+public final class SwoopSocial {
+	public static final String DEFAULT_API = "https://api.swoopclient.com";
+	/** Overrides the API when there's no bridge file (development). */
+	public static final String API_PROPERTY = "swoop.api";
+
+	private final RemoteCosmetics remote;
+	private final BridgeClient bridge;
+	private final String player;
+	private final Friends friends = new Friends();
+	private final FriendToasts toasts = new FriendToasts();
+
+	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge, String player) {
+		this.remote = remote;
+		this.bridge = bridge;
+		this.player = RemoteCosmetics.canonical(player);
+	}
+
+	/**
+	 * Starts the cosmetics lookup and, when the launcher left a bridge file, the bridge.
+	 *
+	 * @param client sent to the launcher in {@code hello}: {@code "swoop-core 0.1.0 (1.8.9)"}
+	 */
+	public static SwoopSocial start(File gameDir, String client) {
+		BridgeFile bf = BridgeFile.read(gameDir);
+		String api = apiBase(bf, System.getProperty(API_PROPERTY));
+		File cache = new File(new File(new File(gameDir, "swoop"), "cache"), "cosmetics");
+		RemoteCosmetics remote = new RemoteCosmetics(api, cache, new UrlHttp(RemoteCosmetics.MAX_ANSWER_BYTES * 2));
+		remote.start();
+		// The bridge client keeps looking for the file, so a launcher that writes it late is found.
+		BridgeClient bridge = new BridgeClient(gameDir, client);
+		bridge.start();
+		return new SwoopSocial(remote, bridge, bf == null ? null : bf.player());
+	}
+
+	/** The bridge file's API, else the system property's, else Swoop's. */
+	static String apiBase(BridgeFile bf, String property) {
+		if (bf != null && bf.api() != null) {
+			return bf.api();
+		}
+		if (property != null) {
+			String p = property.trim();
+			if (p.startsWith("https://") || p.startsWith("http://")) {
+				return p;
+			}
+		}
+		return DEFAULT_API;
+	}
+
+	/** Once a client tick: applies what came over the bridge and turns it into toasts. */
+	public void tick(long nowMs) {
+		if (bridge == null) {
+			return;
+		}
+		for (SocialEvent e : bridge.drain()) {
+			friends.apply(e);
+			toasts.accept(e, nowMs);
+		}
+	}
+
+	/** The UUIDs of the players in view; unknown or stale ones are looked up in batches. */
+	public void seen(Collection<String> uuids, long nowMs) {
+		remote.seen(uuids, nowMs);
+	}
+
+	/** What this player wears, or null while it isn't known yet. */
+	public PlayerCosmetics cosmetics(String uuid) {
+		return remote.get(uuid);
+	}
+
+	/** The item's texture on disk, or null while it downloads. */
+	public File texture(String itemId) {
+		return remote.texture(itemId);
+	}
+
+	/**
+	 * Whether to draw the Swoop badge. The lookup decides for anyone it lists (a player who turned
+	 * "Show me as a Swoop user" off is listed without one, friends and you included). Friends and
+	 * the local player get the badge before the lookup has answered, or when it doesn't list them.
+	 */
+	public boolean badge(String uuid) {
+		String u = RemoteCosmetics.canonical(uuid);
+		if (u == null) {
+			return false;
+		}
+		PlayerCosmetics p = remote.get(u);
+		// NONE is the lookup's "not listed": it never stands for a listed player.
+		if (p != null && p != PlayerCosmetics.NONE) {
+			return p.badge();
+		}
+		Friend me = friends.me();
+		return u.equals(player) || (me != null && u.equals(me.uuid())) || friends.isFriend(u);
+	}
+
+	/** The next toast to show, or null. */
+	public Toast nextToast() {
+		return toasts.poll();
+	}
+
+	/**
+	 * Asks the launcher to accept an invite. {@code handler} runs on the bridge thread: hand
+	 * {@code join(server)} to the client thread and connect there.
+	 */
+	public void acceptInvite(String inviteId, JoinHandler handler) {
+		if (bridge == null) {
+			handler.failed(BridgeClient.NO_LAUNCHER);
+			return;
+		}
+		bridge.acceptInvite(inviteId, handler);
+	}
+
+	/** Sends a friend a message through the launcher. */
+	public void reply(String friendUuid, String text, BridgeClient.Result result) {
+		if (bridge == null) {
+			result.done(false, BridgeClient.NO_LAUNCHER);
+			return;
+		}
+		bridge.reply(friendUuid, text, result);
+	}
+
+	/** Invites a friend to the server the game is on, through the launcher. */
+	public void invite(String friendUuid, BridgeClient.Result result) {
+		if (bridge == null) {
+			result.done(false, BridgeClient.NO_LAUNCHER);
+			return;
+		}
+		bridge.invite(friendUuid, result);
+	}
+
+	/** The server the game joined (as typed), or null when it left one or opened a world. */
+	public void reportServer(String address) {
+		if (bridge != null) {
+			bridge.reportServer(address);
+		}
+	}
+
+	/** A toast of the mod's own, e.g. why an invite couldn't be accepted. */
+	public void notice(String title, String body) {
+		toasts.notice(title, body);
+	}
+
+	/** Goes up whenever cosmetics data or a texture changes. */
+	public int generation() {
+		return remote.generation();
+	}
+
+	/** Whether the launcher's bridge is connected. */
+	public boolean bridged() {
+		return bridge != null && bridge.connected();
+	}
+
+	/** The friends list from the launcher (empty without one, or when not signed in). */
+	public Friends friends() {
+		return friends;
+	}
+
+	public void stop() {
+		remote.stop();
+		if (bridge != null) {
+			bridge.stop();
+		}
+	}
+}

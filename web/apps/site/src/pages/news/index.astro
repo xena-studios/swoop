@@ -1,0 +1,91 @@
+---
+// Every news post, newest first, as picture cards under a banner, with a filter by tag. The
+// launcher shows the same posts (from /news.json). Without JS every post shows.
+import Arrow from "../../components/Arrow.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import PageBanner from "../../components/PageBanner.astro";
+import Base from "../../layouts/Base.astro";
+import { getNews, newsCover, tagLabel } from "../../data/news";
+
+const posts = await getNews();
+const [latest, ...rest] = posts;
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+---
+
+<Base
+  title="News"
+  hero="dark"
+  description="What's changed in Swoop, the open-source Minecraft launcher and client. The launcher shows the same posts."
+>
+  <PageBanner image={latest ? newsCover(latest) : "/backgrounds/snowy-peaks.webp"} kicker="Swoop" title="News" center>
+    <p class="lede mx-auto text-text">What's changed in Swoop. The launcher's Play screen shows the same posts.</p>
+  </PageBanner>
+
+  <section class="wrap pt-10 pb-20" data-news>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="seg" role="group" aria-label="Show posts about">
+        <button type="button" aria-pressed="true" data-filter="">All</button>
+        {
+          tags.map((t) => (
+            <button type="button" aria-pressed="false" data-filter={t}>
+              {tagLabel[t] ?? t}
+            </button>
+          ))
+        }
+      </div>
+      <span class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/changelog/" class="link-quiet">Changelog <Arrow /></a>
+        <a href="/news.xml" class="link-quiet">RSS feed <Arrow /></a>
+      </span>
+    </div>
+
+    {
+      posts.length === 0 ? (
+        <p class="mt-12 text-text-muted">No news yet.</p>
+      ) : (
+        <>
+          {latest && <NewsCard post={latest} large class="mt-8" />}
+          <ul class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {rest.map((p) => (
+              <li data-item>
+                <NewsCard post={p} class="h-full" />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .seg > button {
+    cursor: pointer;
+    border: 0;
+    font-family: var(--swoop-font-sans);
+  }
+  [data-news] [hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  // Filter by tag: the cards that don't have it hide; the big latest card hides too when it
+  // doesn't match, so the list always starts with a match.
+  const root = document.querySelector<HTMLElement>("[data-news]");
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const cards = [...root.querySelectorAll<HTMLElement>(".ncard")];
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        const tag = b.dataset.filter ?? "";
+        for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+        for (const c of cards) {
+          const show = !tag || (c.dataset.tags ?? "").split(" ").includes(tag);
+          const holder = c.closest<HTMLElement>("[data-item]") ?? c;
+          holder.hidden = !show;
+        }
+      });
+    }
+  }
+</script>

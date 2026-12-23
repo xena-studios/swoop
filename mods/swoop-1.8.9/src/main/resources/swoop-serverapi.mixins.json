@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.serverapi.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "AchievementNotificationAccessor",
+    "ClientPlayNetworkHandlerMixin",
+    "InGameHudToastsMixin",
+    "GameRendererToastsMixin",
+    "MinecraftClientLeaveMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

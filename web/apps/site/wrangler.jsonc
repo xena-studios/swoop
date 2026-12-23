@@ -1,0 +1,19 @@
+// swoopclient.com: the site's build (dist/) as a Cloudflare Worker with static
+// assets only, no Worker code. Headers (the CSP among them) are in public/_headers;
+// unknown paths get dist/404.html with a 404 status.
+//
+// The custom domain swoopclient.com is attached to the "swoop-site" Worker in the
+// dashboard.
+{
+  "name": "swoop-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Only the custom domain, attached once by hand: no workers.dev or preview
+  // addresses.
+  "workers_dev": false,
+  "preview_urls": false
+}

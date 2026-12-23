@@ -1,0 +1,117 @@
+package com.swoopclient.common.social;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.swoopclient.common.cosmetics.RemoteCosmetics;
+import com.swoopclient.common.net.Http;
+
+import java.io.File;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SwoopSocialTest {
+	static final String ME = "069a79f444e94726a5befca90e38aaf5";
+	static final String ROOK = "853c80ef3c3749fdaa49938b674adae6";
+	static final String OPTED_OUT = "11111111111111111111111111111111";
+	static final String STRANGER = "22222222222222222222222222222222";
+	static final String USER = "33333333333333333333333333333333";
+
+	@TempDir
+	File tmp;
+
+	static Http answering(final String json) {
+		return new Http() {
+			@Override
+			public Response get(String url, Map<String, String> headers) {
+				return new Response(200, null, json.getBytes(Charset.forName("UTF-8")));
+			}
+		};
+	}
+
+	@Test
+	void badges() {
+		RemoteCosmetics remote = new RemoteCosmetics("https://api.example.test", tmp, answering(
+				"{\"players\":{\"" + USER + "\":{\"badge\":true,\"equipped\":{}},\"" + OPTED_OUT
+						+ "\":{\"badge\":false,\"equipped\":{\"cape\":\"cape-alabaster\"}}}}"));
+		BridgeClient bridge = new BridgeClient(tmp, "test");
+		SwoopSocial s = new SwoopSocial(remote, bridge, ME);
+		bridge.offer(SocialEvent.welcome(new Friend(ME, "Ada", "online", null),
+				Arrays.asList(new Friend(ROOK, "Rook", "online", null), new Friend(OPTED_OUT, "Shy", "online", null))));
+		s.tick(0);
+
+		// Before the lookup answers: you and your friends.
+		assertTrue(s.badge(ME));
+		assertTrue(s.badge(ROOK));
+		assertTrue(s.badge(OPTED_OUT));
+		assertFalse(s.badge(USER));
+		assertFalse(s.badge("not a uuid"));
+		assertNull(s.cosmetics(USER));
+
+		s.seen(Arrays.asList(ME, ROOK, OPTED_OUT, STRANGER, USER), 0);
+		remote.pump(0);
+		assertTrue(s.badge(USER));
+		// The lookup lists them without a badge: they turned it off, friend or not.
+		assertFalse(s.badge(OPTED_OUT));
+		assertEquals("cape-alabaster", s.cosmetics(OPTED_OUT).equipped("cape"));
+		// Not listed: friends and you keep it, strangers don't get one.
+		assertTrue(s.badge(ROOK));
+		assertTrue(s.badge(ME));
+		assertFalse(s.badge(STRANGER));
+	}
+
+	@Test
+	void yourOwnBadgeFollowsTheLookup() {
+		RemoteCosmetics remote = new RemoteCosmetics("https://api.example.test", tmp,
+				answering("{\"players\":{\"" + ME + "\":{\"badge\":false,\"equipped\":{}}}}"));
+		SwoopSocial s = new SwoopSocial(remote, null, ME);
+		assertTrue(s.badge(ME));
+		s.seen(Collections.singletonList(ME), 0);
+		remote.pump(0);
+		assertFalse(s.badge(ME));
+	}
+
+	@Test
+	void friendToastsAndNoBridge() {
+		BridgeClient bridge = new BridgeClient(tmp, "test");
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge, null);
+		bridge.offer(SocialEvent.welcome(null, Collections.<Friend>emptyList()));
+		bridge.offer(SocialEvent.invite("inv_1", ROOK, "Rook", "pvp.example.net", 0));
+		s.tick(0);
+		Toast t = s.nextToast();
+		assertEquals("inv_1", t.inviteId());
+		assertNull(s.nextToast());
+		assertTrue(s.friends().all().isEmpty());
+		assertFalse(s.bridged());
+
+		final String[] failed = new String[1];
+		new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null, null)
+				.acceptInvite("inv_1", new JoinHandler() {
+					@Override
+					public void join(String server) {
+					}
+
+					@Override
+					public void failed(String message) {
+						failed[0] = message;
+					}
+				});
+		assertEquals(BridgeClient.NO_LAUNCHER, failed[0]);
+	}
+
+	@Test
+	void apiBase() {
+		BridgeFile bf = BridgeFile.parse("{\"version\":1,\"port\":5,\"token\":\"0123456789abcdef0123456789abcdef\",\"api\":\"http://localhost:8790\"}");
+		assertEquals("http://localhost:8790", SwoopSocial.apiBase(bf, "https://other.example"));
+		assertEquals("https://other.example", SwoopSocial.apiBase(null, "https://other.example"));
+		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, "ftp://x"));
+		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, null));
+	}
+}

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "home": "https://swoopclient.com/news/",
+  "items": [
+    {
+      "id": "clean-benchmarks",
+      "title": "Benchmark results on an idle machine",
+      "date": "2026-12-17T23:00:00.000Z",
+      "summary": "On an idle machine, Swoop on 1.8.9 ran our town test at about 560 FPS against vanilla's 84. On 26.4 it matches a popular Sodium-based modpack in game, and starts faster with less memory.",
+      "url": "https://swoopclient.com/news/clean-benchmarks/",
+      "link": "https://swoopclient.com/docs/performance/",
+      "image": null,
+      "tags": [
+        "in-game"
+      ]
+    },
+    {
+      "id": "renderer-1-8-9",
+      "title": "A new terrain renderer for 1.8.9",
+      "date": "2026-12-17T20:00:00.000Z",
+      "summary": "Swoop now draws 1.8.9 terrain from large shared buffers, with far fewer draw calls. In our town test scene, all of Swoop's performance modules took 52.7 FPS to 250.6, measured on a busy development machine.",
+      "url": "https://swoopclient.com/news/renderer-1-8-9/",
+      "link": "https://swoopclient.com/docs/performance/",
+      "image": "https://swoopclient.com/backgrounds/sunset-forest.webp",
+      "tags": [
+        "in-game"
+      ]
+    },
+    {
+      "id": "linux-first-run",
+      "title": "Swoop's first run on Linux",
+      "date": "2026-12-17T19:00:00.000Z",
+      "summary": "Swoop ran on Linux for the first time, headless on Ubuntu 24.04 for x64 and ARM. The Swoop modpack reached the title screen on 1.8.9 and 26.4.1, and the app's .deb and AppImage built and started.",
+      "url": "https://swoopclient.com/news/linux-first-run/",
+      "link": "https://swoopclient.com/docs/supported-versions/",
+      "image": null,
+      "tags": [
+        "launcher"
+      ]
+    },
+    {
+      "id": "swoop-modpack-every-loader",
+      "title": "The Swoop modpack on every loader, including Forge 1.8.9",
+      "date": "2026-12-17T18:00:00.000Z",
+      "summary": "A Swoop instance is now the Swoop modpack for its version, on Fabric, Quilt, NeoForge or Forge. Forge 1.8.9 gets Swoop too, and works next to SkyHanni, NotEnoughUpdates and Patcher.",
+      "url": "https://swoopclient.com/news/swoop-modpack-every-loader/",
+      "link": "https://swoopclient.com/docs/instances/",
+      "image": null,
+      "tags": [
+        "launcher",
+        "in-game"
+      ]
+    },
+    {
+      "id": "right-shift-menu-and-profiles",
+      "title": "The Right Shift menu and profiles",
+      "date": "2026-12-17T17:00:00.000Z",
+      "summary": "Right Shift now opens edit mode over the live game and a panel of every Swoop module with search. Profiles save your Swoop settings and switch them by server.",
+      "url": "https://swoopclient.com/news/right-shift-menu-and-profiles/",
+      "link": "https://swoopclient.com/docs/profiles/",
+      "image": null,
+      "tags": [
+        "in-game"
+      ]
+    },
+    {
+      "id": "discord-presence",
+      "title": "Discord shows what you're playing",
+      "date": "2026-12-17T16:00:00.000Z",
+      "summary": "While a game runs, Discord can show the Minecraft version, the instance and the server you're on. You can turn it off, or hide the server, in Settings.",
+      "url": "https://swoopclient.com/news/discord-presence/",
+      "link": null,
+      "image": null,
+      "tags": [
+        "launcher"
+      ]
+    },
+    {
+      "id": "waypoints",
+      "title": "Waypoints on 1.8.9",
+      "date": "2026-12-17T15:00:00.000Z",
+      "summary": "Waypoints with beams and distance labels, saved per server and world. A death waypoint is added when you die, and servers can send their own.",
+      "url": "https://swoopclient.com/news/waypoints/",
+      "link": null,
+      "image": null,
+      "tags": [
+        "in-game"
+      ]
+    },
+    {
+      "id": "mods-browser",
+      "title": "Mods, resource packs and shaders from Modrinth",
+      "date": "2026-12-17T14:00:00.000Z",
+      "summary": "Search Modrinth from the launcher and add mods, resource packs and shaders to an instance. Swoop adds required dependencies and checks every file.",
+      "url": "https://swoopclient.com/news/mods-browser/",
+      "link": null,
+      "image": null,
+      "tags": [
+        "launcher"
+      ]
+    },
+    {
+      "id": "server-api",
+      "title": "Server owners can turn Swoop features off",
+      "date": "2026-12-17T13:00:00.000Z",
+      "summary": "Swoop Beacon lets a server turn off modules like zoom or fullbright, send notifications and add waypoints. Swoop also reads Lunar Client's Apollo and Badlion's mod API messages.",
+      "url": "https://swoopclient.com/news/server-api/",
+      "link": "https://swoopclient.com/docs/server-api/",
+      "image": null,
+      "tags": [
+        "server-owners"
+      ]
+    },
+    {
+      "id": "hud-and-styles",
+      "title": "The HUD, with seven styles and an editor",
+      "date": "2026-12-17T12:00:00.000Z",
+      "summary": "Ten HUD modules on 1.8.9, including FPS, CPS, keystrokes, armour and coordinates. Pick one of seven styles for all of them or for each one, and place them with a drag-and-drop editor.",
+      "url": "https://swoopclient.com/news/hud-and-styles/",
+      "link": null,
+      "image": "https://swoopclient.com/backgrounds/sunset-forest.webp",
+      "tags": [
+        "in-game"
+      ]
+    },
+    {
+      "id": "join-by-address",
+      "title": "Join a server by its address",
+      "date": "2026-12-17T11:00:00.000Z",
+      "summary": "Type a server's address and Swoop works out the version, loader and mods it needs, shows you the files, then installs them and joins.",
+      "url": "https://swoopclient.com/news/join-by-address/",
+      "link": null,
+      "image": null,
+      "tags": [
+        "launcher",
+        "server-owners"
+      ]
+    },
+    {
+      "id": "every-version-since-1-3-1",
+      "title": "Every version from 1.3.1 to 26.4",
+      "date": "2026-12-17T10:00:00.000Z",
+      "summary": "Swoop installs any release from 1.3.1 to 26.4, with Legacy Fabric for the old ones and Fabric for 1.14 and newer.",
+      "url": "https://swoopclient.com/news/every-version-since-1-3-1/",
+      "link": "https://swoopclient.com/docs/supported-versions/",
+      "image": null,
+      "tags": [
+        "launcher"
+      ]
+    },
+    {
+      "id": "apple-silicon-1-8-9",
+      "title": "1.8.9 runs natively on Apple Silicon",
+      "date": "2026-12-17T09:00:00.000Z",
+      "summary": "In development builds, 1.8.9 runs on M-series Macs without Rosetta. Swoop downloads an arm64 Java 8 and the matching LWJGL for you.",
+      "url": "https://swoopclient.com/news/apple-silicon-1-8-9/",
+      "link": null,
+      "image": "https://swoopclient.com/backgrounds/golden-sea.webp",
+      "tags": [
+        "launcher"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "swoop_core",
+  "version": "${version}",
+  "name": "Swoop Core",
+  "description": "Swoop's settings, server features (Swoop server API, Badlion and Lunar compatibility) and notices. Safe in any modpack: no HUD, menu or gameplay changes.",
+  "authors": ["Xena Studios"],
+  "contact": {
+    "homepage": "https://swoopclient.com"
+  },
+  "license": "AGPL-3.0-only",
+  "icon": "assets/swoop/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.swoopclient.mc.core.loader.SwoopCoreFabric"],
+    "modmenu": ["${modmenuEntry}"]
+  },
+  "mixins": ["swoop_core.mixins.json"${perfConfig}],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${mc}",
+    "java": ">=${java}"
+  }
+}

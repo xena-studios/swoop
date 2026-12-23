@@ -1,0 +1,11 @@
+[{
+  "modid": "swoop",
+  "name": "Swoop",
+  "description": "Swoop for Minecraft ${mc}: ${features}. Needs Swoop Core.",
+  "version": "${version}",
+  "mcversion": "${mc}",
+  "url": "https://swoopclient.com",
+  "authorList": ["Xena Studios"],
+  "dependencies": ["swoop_core"],
+  "logoFile": "assets/swoop/icon.png"
+}]

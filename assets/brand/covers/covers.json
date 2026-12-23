@@ -1,0 +1,218 @@
+[
+  {
+    "family": "26.4",
+    "file": "26.4.webp",
+    "placeholder": "26.4.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#727181"
+  },
+  {
+    "family": "26.3",
+    "file": "26.3.webp",
+    "placeholder": "26.3.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#4a2519"
+  },
+  {
+    "family": "26.2",
+    "file": "26.2.webp",
+    "placeholder": "26.2.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#625231"
+  },
+  {
+    "family": "26.1",
+    "file": "26.1.webp",
+    "placeholder": "26.1.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#7d745d"
+  },
+  {
+    "family": "1.21",
+    "file": "1.21.webp",
+    "placeholder": "1.21.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#5f4334"
+  },
+  {
+    "family": "1.20",
+    "file": "1.20.webp",
+    "placeholder": "1.20.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#827a67"
+  },
+  {
+    "family": "1.19",
+    "file": "1.19.webp",
+    "placeholder": "1.19.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#1a1b1b"
+  },
+  {
+    "family": "1.18",
+    "file": "1.18.webp",
+    "placeholder": "1.18.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#928377"
+  },
+  {
+    "family": "1.17",
+    "file": "1.17.webp",
+    "placeholder": "1.17.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#4b4b30"
+  },
+  {
+    "family": "1.16",
+    "file": "1.16.webp",
+    "placeholder": "1.16.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#460d07"
+  },
+  {
+    "family": "1.15",
+    "file": "1.15.webp",
+    "placeholder": "1.15.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#33421d"
+  },
+  {
+    "family": "1.14",
+    "file": "1.14.webp",
+    "placeholder": "1.14.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#595352"
+  },
+  {
+    "family": "1.13",
+    "file": "1.13.webp",
+    "placeholder": "1.13.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#456a7a"
+  },
+  {
+    "family": "1.12",
+    "file": "1.12.webp",
+    "placeholder": "1.12.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#658249"
+  },
+  {
+    "family": "1.11",
+    "file": "1.11.webp",
+    "placeholder": "1.11.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#716856"
+  },
+  {
+    "family": "1.10",
+    "file": "1.10.webp",
+    "placeholder": "1.10.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#baaca4"
+  },
+  {
+    "family": "1.9",
+    "file": "1.9.webp",
+    "placeholder": "1.9.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#3e1d4d"
+  },
+  {
+    "family": "1.8",
+    "file": "1.8.webp",
+    "placeholder": "1.8.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#224f67"
+  },
+  {
+    "family": "1.7",
+    "file": "1.7.webp",
+    "placeholder": "1.7.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#97715d"
+  },
+  {
+    "family": "1.6",
+    "file": "1.6.webp",
+    "placeholder": "1.6.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#66685c"
+  },
+  {
+    "family": "1.5",
+    "file": "1.5.webp",
+    "placeholder": "1.5.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#513d2d"
+  },
+  {
+    "family": "1.4",
+    "file": "1.4.webp",
+    "placeholder": "1.4.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#2a231e"
+  },
+  {
+    "family": "1.3",
+    "file": "1.3.webp",
+    "placeholder": "1.3.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#b19982"
+  },
+  {
+    "family": "1.2",
+    "file": "1.2.webp",
+    "placeholder": "1.2.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#807056"
+  },
+  {
+    "family": "1.1",
+    "file": "1.1.webp",
+    "placeholder": "1.1.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#c3a782"
+  },
+  {
+    "family": "1.0",
+    "file": "1.0.webp",
+    "placeholder": "1.0.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#524941"
+  },
+  {
+    "family": "Snapshots",
+    "file": "snapshots.webp",
+    "placeholder": "snapshots.placeholder.webp",
+    "width": 1024,
+    "height": 1024,
+    "colour": "#503220"
+  }
+]

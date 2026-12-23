@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.core.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "CoreGameOptionsMixin",
+    "CoreMinecraftClientMixin",
+    "TextFieldWidgetAccessor",
+    "CoreConnectionAutoReadMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,537 @@
+/* swoopclient.com outside the docs: Tailwind v4 on Swoop's tokens, in the old Swoop style:
+   near-black first (warm white when the system is light), monotone, colour only from our
+   in-game captures. Epilogue for
+   headlines, DM Sans for everything you read and press, the pixel face for small labels and
+   status chips, and chunky rounded cards on a solid bottom edge. */
+@import "tailwindcss";
+@import "@swoop/tokens/tailwind.css";
+@import "@swoop/tokens/tokens.css";
+@import "@swoop/tokens/fonts.css";
+
+@theme {
+  /* One ease-out for every UI response (hover, press, a nudge) and the hero's rise. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-xs: 30rem;
+}
+
+:root,
+.theme-dark,
+.theme-light {
+  /* The solid "3D" edge under cards and buttons (the tokens' `edge`), and the accent in
+     shade under accent buttons. It mixes toward the edge colour, not black, so ink (light)
+     still gets an edge you can see; the launcher's --swoop-accent-edge is the same mix. */
+  --edge: var(--swoop-edge);
+  --edge-accent: color-mix(in oklab, var(--swoop-accent) 62%, var(--swoop-edge));
+  --radius-card: var(--swoop-radius-xl);
+  /* The band colour (the middle band, the stepped edges and the footer): ink on the light page,
+     a step lighter than the page when it's dark, so the steps show in both. */
+  --band: #0d0c0b;
+  --radius-btn: var(--swoop-radius-md);
+}
+
+/* Page to page: the browser crossfades (cross-document view transitions, no JS);
+   the header is the same element on both pages, so it stays still. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --band: #1d1c19;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out-quint);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--swoop-bg);
+    color: var(--swoop-text);
+    font-family: var(--swoop-font-sans);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.6;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--swoop-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  ::selection {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--swoop-font-mono);
+  }
+  /* Reduced motion: nothing moves, but colours still ease. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  /* Even vertical rhythm; sections are told apart by their cards, not by rules. */
+  .section {
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  /* Headlines: Epilogue, heavy and tight. The second half of a two-part headline is the same
+     face in the muted colour (`.soft`). */
+  .h-display,
+  .h-page,
+  .h-section,
+  .h-huge {
+    font-family: var(--swoop-font-display);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    text-transform: none;
+  }
+  .soft {
+    color: var(--swoop-text-muted);
+  }
+  .pixel {
+    font-family: var(--swoop-font-pixel);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .h-huge {
+    font-size: clamp(3.5rem, 13vw, 11rem);
+    line-height: 0.92;
+  }
+  .h-display {
+    font-size: clamp(2.75rem, 8vw, 6.5rem);
+    line-height: 0.95;
+  }
+  .h-page {
+    font-size: clamp(2.4rem, 6vw, 4.25rem);
+    line-height: 1;
+  }
+  .h-section {
+    font-size: clamp(2.2rem, 5.4vw, 4.5rem);
+    line-height: 0.98;
+  }
+  /* A subtitle in the pixel face, like a store's tagline. */
+  .tagline {
+    font-family: var(--swoop-font-pixel);
+    font-weight: 400;
+    font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+    letter-spacing: 0.04em;
+    color: var(--swoop-text-muted);
+  }
+  .lede {
+    max-width: 38rem;
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--swoop-text-muted);
+  }
+
+  /* Labels in the pixel face. For lists, mocks, metadata and the footer. */
+  .kicker {
+    font-family: var(--swoop-font-pixel);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--swoop-text-muted);
+  }
+
+  /* `[ WORKING ]`: state spelled out, never colour alone. */
+  .chip {
+    font-family: var(--swoop-font-pixel);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .chip::before {
+    content: "[ ";
+  }
+  .chip::after {
+    content: " ]";
+  }
+
+  /* Buttons: heavy sans, solid fills, a solid edge underneath that the press sinks into. */
+  .btn {
+    --btn-edge: var(--edge);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: var(--radius-btn);
+    font-family: var(--swoop-font-sans);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--swoop-text);
+    background: var(--swoop-sunken);
+    box-shadow: 0 4px 0 var(--btn-edge);
+    transition:
+      background-color 160ms var(--ease-out-quint),
+      color 160ms var(--ease-out-quint),
+      transform 120ms var(--ease-out-quint),
+      box-shadow 120ms var(--ease-out-quint);
+  }
+  .btn-primary {
+    --btn-edge: var(--edge-accent);
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):hover {
+      background: var(--swoop-muted);
+    }
+    .btn-primary:not(:disabled):hover {
+      background: var(--swoop-accent-strong);
+    }
+  }
+  /* A button that can't be used yet (the store's Buy buttons): faded, and the press doesn't
+     sink. The reason is always written next to it. */
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* The press sinks all the way onto the edge, as in the launcher. */
+  .btn:active:not([aria-disabled="true"], :disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--btn-edge);
+    transition-duration: 60ms;
+  }
+  .btn-sm:active:not([aria-disabled="true"], :disabled) {
+    transform: translateY(3px);
+  }
+  .btn-sm {
+    min-height: 2.375rem;
+    padding: 0 0.95rem;
+    font-size: 0.875rem;
+    box-shadow: 0 3px 0 var(--btn-edge);
+  }
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    font-size: 1.0625rem;
+  }
+
+  /* Chunky cards on a solid bottom edge. */
+  .card {
+    background: var(--swoop-raised);
+    border-radius: var(--radius-card);
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .card-head {
+    border-bottom: 1px solid var(--swoop-rule);
+  }
+  /* A card that asks to be noticed (your system on the download page). */
+  .card-accent {
+    box-shadow:
+      0 0 0 2px var(--swoop-accent),
+      0 6px 0 var(--edge-accent);
+  }
+
+  /* Segmented toggle: dark pills, the chosen one in swoop. */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  .seg > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: var(--radius-btn);
+    background: var(--swoop-sunken);
+    color: var(--swoop-text);
+    font-weight: 800;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: background-color 160ms var(--ease-out-quint);
+  }
+  .seg > [aria-current="true"],
+  .seg > [aria-pressed="true"],
+  .seg > [data-active] {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .seg > a:not([data-active]):hover {
+      background: var(--swoop-muted);
+    }
+  }
+
+  /* An input fused to its button, as in the join panel. */
+  .fused {
+    display: flex;
+    align-items: stretch;
+    border-radius: var(--radius-btn);
+    overflow: hidden;
+  }
+  .fused > :first-child {
+    flex: 1;
+    min-width: 0;
+    background: var(--swoop-sunken);
+  }
+
+  .link {
+    color: var(--swoop-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  /* A link that leads somewhere next: bold, an arrow in the accent, underlined on hover. */
+  .link-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 800;
+    font-size: 0.9375rem;
+    color: var(--swoop-text);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 160ms var(--ease-out-quint);
+  }
+  .link-quiet svg {
+    color: var(--swoop-accent);
+    transition: transform 160ms var(--ease-out-quint);
+  }
+  .link-quiet:focus-visible {
+    text-decoration-color: var(--swoop-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link-quiet:hover {
+      text-decoration-color: var(--swoop-accent);
+    }
+    .link-quiet:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn:active:not([aria-disabled="true"], :disabled),
+    .link-quiet:hover svg {
+      transform: none;
+    }
+  }
+
+  /* News cards are links: the colour steps, the card rises 2px on its edge, the arrow
+     nudges. Pointer devices only; reduced motion keeps the colour step alone. */
+  .news-card {
+    color: var(--swoop-text);
+    text-decoration: none;
+    transition:
+      background-color 160ms var(--ease-out-quint),
+      transform 160ms var(--ease-out-quint),
+      box-shadow 160ms var(--ease-out-quint);
+  }
+  .news-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 800;
+    font-size: 0.9375rem;
+  }
+  .news-more svg {
+    color: var(--swoop-accent);
+    transition: transform 160ms var(--ease-out-quint);
+  }
+  .news-cover {
+    transition: transform 400ms var(--ease-out-quint);
+  }
+  .news-card:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--swoop-accent),
+      0 6px 0 var(--edge-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .news-card:hover {
+      background: var(--swoop-muted);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--edge);
+    }
+    .news-card:hover .news-more svg {
+      transform: translateX(3px);
+    }
+    .news-card:hover .news-cover {
+      transform: scale(1.03);
+    }
+    /* The back arrow is rotated with `rotate`; it nudges back the way it points. */
+    .news-back:hover svg {
+      transform: translateX(-3px);
+    }
+  }
+  .news-card:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 var(--edge);
+    transition-duration: 60ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .news-card,
+    .news-card:hover,
+    .news-card:active,
+    .news-card:hover .news-more svg,
+    .news-card:hover .news-cover,
+    .news-back:hover svg {
+      transform: none;
+    }
+  }
+
+  /* Code and config, in the terminal's colours in both themes. */
+  .term {
+    background: var(--swoop-terminal);
+    color: var(--swoop-terminal-text);
+    border-radius: 1rem;
+    font-family: var(--swoop-font-mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color-scheme: dark;
+  }
+
+  /* Long-form text: legal pages. */
+  .prose {
+    max-width: 62ch;
+    line-height: 1.7;
+    font-weight: 450;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose h2 {
+    margin-top: 2em;
+    font-family: var(--swoop-font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .prose h3 {
+    margin-top: 1.6em;
+    font-size: 1.1875rem;
+    font-weight: 800;
+  }
+  .prose a {
+    color: var(--swoop-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+  .prose code {
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--swoop-muted);
+  }
+  .prose strong {
+    font-weight: 800;
+  }
+
+  /* Motion: the hero arrives once on load. The name leads and rises furthest
+     (--rise); the rest follow in shrinking steps (--d) and rise less; the mark and
+     the small print only fade. Under reduced motion it all appears together. */
+  @media (prefers-reduced-motion: no-preference) {
+    .enter {
+      animation: enter 600ms var(--ease-out-quint) var(--d, 0ms) backwards;
+    }
+    .enter-mark {
+      animation: enter-mark 700ms var(--ease-out-quint) backwards;
+    }
+    .enter-fade {
+      animation: enter-fade 500ms var(--ease-out-quint) var(--d, 0ms) backwards;
+    }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise, 0.75rem));
+    }
+  }
+  @keyframes enter-mark {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+  @keyframes enter-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 50;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}

@@ -1,0 +1,32 @@
+---
+// The logo: the mark beside the lowercase wordmark "swoop" in Epilogue, heavy and tight.
+// Takes the text colour, so it works on cream, on ink and on photographs.
+import Mark from "./Mark.astro";
+
+interface Props {
+  class?: string;
+  title?: string;
+}
+const { class: className, title = "Swoop" } = Astro.props;
+---
+
+<span class:list={["logo inline-flex items-center gap-2", className]} role="img" aria-label={title}>
+  <Mark class="logo-mark" />
+  <span class="logo-word" aria-hidden="true">swoop</span>
+</span>
+
+<style>
+  .logo :global(.logo-mark) {
+    width: 1.55em;
+    height: 1.55em;
+    flex: none;
+  }
+  .logo-word {
+    font-family: var(--swoop-font-display);
+    font-weight: 800;
+    font-size: 1.45em;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    transform: translateY(-0.04em);
+  }
+</style>

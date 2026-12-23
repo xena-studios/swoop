@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "swoop",
+  "version": "${version}",
+  "name": "Swoop",
+  "description": "The Swoop Client experience: HUD and HUD editor, menu layouts, themes and the Swoop resource pack. Needs Swoop Core.",
+  "authors": ["Xena Studios"],
+  "contact": {
+    "homepage": "https://swoopclient.com"
+  },
+  "license": "AGPL-3.0-only",
+  "icon": "swoop.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.swoopclient.mc.loader.SwoopFabric"]
+  },
+  "mixins": ["swoop.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${mc}",
+    "java": ">=${java}",
+    "swoop_core": ">=${modVersion}"
+  },
+  "custom": {
+    "modmenu": {"parent": "swoop_core"}
+  }
+}

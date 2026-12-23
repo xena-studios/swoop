@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Swoop",
+    "pack_format": ${packFormat},
+    "supported_formats": [${packFormat}, 999],
+    "min_format": ${packFormat},
+    "max_format": 999
+  }
+}

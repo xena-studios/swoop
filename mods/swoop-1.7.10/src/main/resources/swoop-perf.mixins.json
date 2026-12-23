@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "plugin": "com.swoopclient.mc.perf.PerfMixinPlugin",
+  "package": "com.swoopclient.mc.perf.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "BlockEntityCullableMixin",
+    "BlockEntityRenderDispatcherMixin",
+    "EntityCullableMixin",
+    "EntityRenderDispatcherMixin",
+    "PerfGameRendererMixin",
+    "PerfMinecraftClientMixin",
+    "PerfServerMixin",
+    "TextRendererMixin",
+    "WorldRendererAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

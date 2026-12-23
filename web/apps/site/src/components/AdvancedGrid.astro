@@ -1,0 +1,70 @@
+---
+// The launcher's advanced side: what each instance lets you change, for people who want to.
+// Chunky cards with the status spelled out, and a few of the real option names in the pixel face.
+type Status = "Working" | "In development";
+const items: { title: string; text: string; tags: string[]; status: Status }[] = [
+  {
+    title: "Version and loader",
+    text: "Change an instance's Minecraft version, loader and loader version, and see the components it's built from.",
+    tags: ["Fabric", "Quilt", "Forge", "NeoForge"],
+    status: "Working",
+  },
+  {
+    title: "Java and memory",
+    text: "Swoop picks and downloads the right Java. Set your own, the memory and JVM arguments per instance.",
+    tags: ["Java 8–25", "arm64"],
+    status: "Working",
+  },
+  {
+    title: "Modpacks from five sites",
+    text: "Modrinth, FTB, ATLauncher and Technic today. CurseForge through Swoop's server once its CurseForge access is live, or now with your own key in Settings.",
+    tags: ["Modrinth", "FTB", "ATLauncher", "Technic"],
+    status: "Working",
+  },
+  {
+    title: "Worlds and servers",
+    text: "Rename, back up and import worlds as zip files, see seeds, and edit each instance's server list.",
+    tags: ["Zip import", "Seeds"],
+    status: "Working",
+  },
+  {
+    title: "Logs and crashes",
+    text: "A live console with search, and a crash viewer that explains the likely cause and names the mods the game suspects.",
+    tags: ["Console", "Crash viewer"],
+    status: "Working",
+  },
+  {
+    title: "Export and share",
+    text: "Export an instance as a Modrinth, CurseForge or Prism pack, or copy its setup to another version.",
+    tags: [".mrpack", "CurseForge", "Prism"],
+    status: "Working",
+  },
+];
+const statusClass: Record<Status, string> = { Working: "text-ok", "In development": "text-text-muted" };
+---
+
+<section class="section" aria-labelledby="advanced-title">
+  <div class="wrap">
+    <h2 id="advanced-title" class="h-section max-w-4xl">Advanced options <span class="soft">for every instance.</span></h2>
+    <p class="lede mt-6">
+      Swoop sets everything up on its own. When you want to change something, it's there: the same controls an advanced launcher
+      gives you, without needing them to get started.
+    </p>
+    <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        items.map((it) => (
+          <li class="card flex flex-col p-6 sm:p-7">
+            <span class:list={["chip", statusClass[it.status]]}>{it.status}</span>
+            <h3 class="mt-3 font-display text-[1.45rem] leading-tight font-extrabold tracking-[-0.04em]">{it.title}</h3>
+            <p class="mt-2 text-[0.9375rem] text-text-muted">{it.text}</p>
+            <p class="mt-auto flex flex-wrap gap-2 pt-5" aria-label="Includes">
+              {it.tags.map((t) => (
+                <span class="rounded-md bg-sunken px-2.5 py-1 font-pixel text-[0.75rem] text-text-muted">{t}</span>
+              ))}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

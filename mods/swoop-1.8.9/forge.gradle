@@ -1,0 +1,411 @@
+// Forge build of the legacy mod: the same sources as the Legacy Fabric build, as two Forge jars
+// (Swoop Core + Swoop). Applied by mods/swoop-1.8.9 (Forge 1.8.9) and by the version projects
+// mods/swoop-<version> (Forge 1.7.10, 1.8 and 1.9.4 to 1.12.2), after legacy-versions.gradle and
+// mod.gradle. See docs/forge189-status.md and docs/legacy-versions.md.
+//
+// How: the sources (yarn names) are compiled once more with a few Forge-only files (src/forge:
+// @Mod classes so FML loads the jars' assets, the start-up mixins, the GuiIngameForge HUD hooks,
+// and plain-Mixin versions of the mixins that use MixinExtras). On a version project, both the
+// shared sources and src/forge are rendered for that version (version comments, as for Fabric),
+// and the project's own src/forge is laid over them. The result is remapped named -> SRG (MCP
+// class names, SRG members) with tiny-remapper's Mixin extension (src/forgeTools), split like the
+// Fabric jars, and each jar gets Mixin (`forge_mixin` in gradle.properties: 0.7.11 on Forge
+// 1.8.9, where Skyblock mods ship it; 0.8.x on the others) and a manifest whose TweakClass (the
+// jar's own small tweaker) starts Mixin and registers its configs.
+
+def mc = project.minecraft_version
+// 0.7.11 was only published as a snapshot, and its one build (0.7.11-20180703.121122-1, from
+// 2018) is what resolves. That exact name would pin it, but Gradle can't use it offline; set it
+// once with network access.
+def forgeMixinVersion = project.findProperty("forge_mixin") ?: "0.7.11-SNAPSHOT"
+// Mixin 0.7 bundles a relocated ASM and reads configs with "minVersion" up to 0.7.x.
+def mixin07 = forgeMixinVersion.startsWith("0.7")
+def isShared = project.path == ":swoop-1.8.9"
+def shared = rootProject.file("swoop-1.8.9")
+def coreOnly = project.ext.has("swoopCoreOnly") && project.ext.swoopCoreOnly
+// The performance modules and the renderer (mc/perf), in Swoop Core. A version project sets
+// ext.swoopForgePerf = false to leave them out of its Forge jar.
+def perfEnabled = !project.ext.has("swoopForgePerf") || project.ext.swoopForgePerf
+def perfFiles = ["com/swoopclient/mc/perf/**", "com/swoopclient/common/render/**",
+		"swoop-perf.mixins.json", "swoop-render.mixins.json"]
+
+repositories {
+	maven {
+		name = "Forge (MCP mappings)"
+		url = "https://maven.minecraftforge.net/"
+		metadataSources { artifact() } // the MCP zips have no POMs
+		content { includeGroup "de.oceanlabs.mcp" }
+	}
+	maven {
+		name = "SpongePowered (Mixin)"
+		url = "https://repo.spongepowered.org/repository/maven-public/"
+		content { includeModule "org.spongepowered", "mixin" }
+	}
+	maven {
+		name = "Mojang (LaunchWrapper)"
+		url = "https://libraries.minecraft.net/"
+		content { includeModule "net.minecraft", "launchwrapper" }
+	}
+}
+
+configurations {
+	forgeMixin
+	forgeSrg
+	forgeToolsLibs
+	forgeLaunchWrapper
+}
+
+dependencies {
+	forgeMixin("org.spongepowered:mixin:${forgeMixinVersion}") { transitive = false }
+	forgeSrg "de.oceanlabs.mcp:mcp:${mc}:srg@zip"
+	forgeToolsLibs "net.fabricmc:mapping-io:0.8.0"
+	forgeToolsLibs "net.fabricmc:tiny-remapper:0.15.0"
+	forgeLaunchWrapper("net.minecraft:launchwrapper:1.12") { transitive = false }
+}
+
+def forgeBuild = layout.buildDirectory.dir("forge")
+def forgeSrcDir = forgeBuild.map { it.dir("src") }
+// The shared Forge files, and (on a version project) the version's own, which replace them by path.
+def sharedForgeJava = new File(shared, "src/forge/java")
+def ownForgeJava = isShared ? null : file("src/forge/java")
+// Main sources: src/main/java on 1.8.9; on a version project, its rendered sources (legacy-versions.gradle).
+def mainJava = isShared ? file("src/main/java") : layout.buildDirectory.dir("swoop-src").get().asFile
+def buildFlagsSrc = layout.buildDirectory.dir("generated/sources/swoopBuildFlags")
+def excluded = project.ext.has("swoopExclude") ? project.ext.swoopExclude : []
+// Forge-only files left out on this version (set by the version project).
+def forgeExcluded = project.ext.has("swoopForgeExclude") ? project.ext.swoopForgeExclude : []
+def overlaid = { String path -> (ownForgeJava != null && new File(ownForgeJava, path).isFile()) }
+
+// The Minecraft version for @Mod(acceptedMinecraftVersions) (an annotation needs a constant).
+def forgeTargetSrc = layout.buildDirectory.dir("generated/sources/swoopForgeTarget")
+// The Minecraft versions FML accepts the jars on (forge_minecraft in gradle.properties, default the
+// build's own version): a build can cover a version's earlier releases that Forge has builds for.
+def forgeMinecraft = project.findProperty("forge_minecraft") ?: "[${mc}]"
+def generateForgeTarget = tasks.register("generateForgeTarget") {
+	inputs.property "mc", mc
+	inputs.property "forgeMinecraft", forgeMinecraft
+	outputs.dir forgeTargetSrc
+	doLast {
+		def f = forgeTargetSrc.get().file("com/swoopclient/mc/core/forge/ForgeTarget.java").asFile
+		f.parentFile.mkdirs()
+		f.text = """package com.swoopclient.mc.core.forge;
+
+/** Generated by swoop-1.8.9/forge.gradle: the Minecraft version this Forge build is for. */
+public final class ForgeTarget {
+	public static final String MINECRAFT = "${forgeMinecraft}";
+
+	private ForgeTarget() {}
+}
+"""
+	}
+}
+
+// The main sources without the Fabric entry points, overlaid with src/forge/java, rendered for this version.
+def forgeSources = tasks.register("forgeSources", Sync) {
+	dependsOn "generateBuildFlags", generateForgeTarget
+	if (!isShared) dependsOn "renderSources"
+	inputs.property "mc", mc
+	inputs.property "forgeExclude", forgeExcluded
+	into forgeSrcDir
+	from(mainJava) {
+		exclude "com/swoopclient/mc/core/fabric/**", "com/swoopclient/mc/fabric/**"
+		exclude { e -> new File(sharedForgeJava, e.relativePath.pathString).isFile() || overlaid(e.relativePath.pathString) }
+	}
+	from(sharedForgeJava) {
+		exclude excluded
+		exclude forgeExcluded
+		exclude { e -> overlaid(e.relativePath.pathString) }
+	}
+	if (ownForgeJava != null) from(ownForgeJava)
+	from(buildFlagsSrc)
+	from(forgeTargetSrc)
+	if (!isShared) {
+		def render = project.ext.swoopRenderSource
+		doLast {
+			def root = forgeSrcDir.get().asFile
+			root.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+				if (!f.name.endsWith(".java")) return
+				String text = f.getText("UTF-8")
+				String out = render(text, f.path - root.path - "/")
+				if (out != text) f.setText(out, "UTF-8")
+			}
+		}
+	}
+}
+
+sourceSets {
+	forgeStubs {
+		java.srcDirs = [new File(shared, "src/forgeStubs/java")]
+		resources.srcDirs = []
+		// IModGuiFactory names game classes (yarn names; the remap turns them into Forge's).
+		compileClasspath = configurations.compileClasspath
+	}
+	forgeTools {
+		java.srcDirs = [new File(shared, "src/forgeTools/java")]
+		resources.srcDirs = []
+		compileClasspath = configurations.forgeToolsLibs
+		runtimeClasspath = output + configurations.forgeToolsLibs
+	}
+	forge {
+		java.srcDirs = [forgeSrcDir]
+		resources.srcDirs = []
+	}
+}
+// Forge's Mixin first: the Forge sources compile against the Mixin they run with (its launch API
+// differs from the Fabric fork's), then everything the main sources need.
+sourceSets.forge.compileClasspath = configurations.forgeMixin + configurations.forgeLaunchWrapper +
+		sourceSets.forgeStubs.output + sourceSets.main.compileClasspath
+
+tasks.named("compileForgeJava") {
+	dependsOn forgeSources
+	// No mixin annotation processor: the remap step rewrites Mixin targets directly, so the Forge
+	// jars need no refmap.
+	options.annotationProcessorPath = files()
+	options.compilerArgs.removeIf { it.startsWith("-A") }
+	options.compilerArgs += ["-Xmaxerrs", "2000"]
+}
+tasks.named("compileForgeToolsJava") {
+	sourceCompatibility = "17"
+	targetCompatibility = "17"
+}
+
+// What the full jar has, for its mcmod.info.
+def features = project.ext.has("swoopForgeFeatures") ? project.ext.swoopForgeFeatures
+		: "HUD, menus, PvP and visual tweaks, waypoints, Better F3, 3D skin layers"
+def forgeResources = new File(shared, "src/forge/resources")
+def ownForgeResources = isShared ? null : file("src/forge/resources")
+
+// The compiled (yarn-named) Forge classes with swoop-common and the resources.
+def forgeNamedJar = tasks.register("forgeNamedJar", Jar) {
+	dependsOn "compileForgeJava", ":swoop-common:classes", "processResources"
+	archiveFileName = "swoop-${mc}-forge-named.jar"
+	destinationDirectory = forgeBuild
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from(sourceSets.forge.output.classesDirs) {
+		// Release: dev code is compiled (calls to it sit behind BuildFlags.DEV) but left out,
+		// as in the Fabric jar.
+		if (swoopReleaseBuild) exclude "com/swoopclient/mc/dev/**", "com/swoopclient/mc/core/dev/**", "com/swoopclient/mc/perf/dev/**"
+	}
+	from(project(":swoop-common").sourceSets.main.output)
+	// The version's own Forge resources first (duplicates: the first one wins).
+	if (ownForgeResources != null) from(ownForgeResources) {
+		filesMatching("**/mcmod.info") { expand version: project.version, mc: mc, features: features }
+	}
+	from(forgeResources) {
+		filesMatching("**/mcmod.info") { expand version: project.version, mc: mc, features: features }
+	}
+	// The Fabric build's resources (mixin configs with the version's own laid over, the Swoop pack).
+	from(sourceSets.main.output.resourcesDir) {
+		exclude "fabric.mod.json", "meta/**"
+		filesMatching("*.mixins.json") {
+			// No refmap: targets are already SRG names.
+			if (mixin07) filter { line -> line.replace('"minVersion": "0.8"', '"minVersion": "0.7.10"') }
+			// Forge shows its own loading screen (SplashProgress); vanilla's splash never runs.
+			filter { line -> line.contains('"SplashProgressMixin"') ? null : line }
+		}
+	}
+}
+
+def forgeSrgJar = forgeBuild.map { it.file("swoop-${mc}-forge-srg.jar") }
+def remapForgeJar = tasks.register("remapForgeJar", JavaExec) {
+	dependsOn forgeNamedJar, "compileForgeToolsJava"
+	def named = forgeNamedJar.flatMap { it.archiveFile }
+	def classpathList = forgeBuild.map { it.file("remap-classpath.txt") }
+	inputs.file(named)
+	inputs.files(configurations.forgeSrg)
+	outputs.file(forgeSrgJar)
+	classpath = sourceSets.forgeTools.runtimeClasspath
+	mainClass = "com.swoopclient.buildtools.RemapToSrg"
+	doFirst {
+		def srgZip = configurations.forgeSrg.singleFile
+		def srgDir = forgeBuild.get().dir("mcp").asFile
+		copy { from(zipTree(srgZip)) { include "joined.srg" }; into srgDir }
+		def tiny = loom.mappingConfiguration.tinyMappings.toFile()
+		classpathList.get().asFile.text = sourceSets.main.compileClasspath.files.findAll { it.exists() }.join("\n")
+		args = [named.get().asFile, forgeSrgJar.get().asFile, tiny, new File(srgDir, "joined.srg"), classpathList.get().asFile]
+	}
+}
+
+// Split like the Fabric jars; each gets Forge's Mixin and a manifest that starts it.
+def forgeFullOnly = swoopFullOnly + ["swoop-forge.mixins.json", "meta/full/**", "com/swoopclient/tweak/full/**"]
+def forgeSplitDir = layout.buildDirectory.dir("split")
+// Mixin's licence (MIT) and that of the ASM it includes (BSD), next to Swoop's own in META-INF.
+def mixinNotices = copySpec {
+	from({ zipTree(configurations.forgeMixin.singleFile) }) {
+		include "LICENSE.txt"
+		eachFile { it.path = "META-INF/LICENSE-mixin.txt" }
+	}
+	from(rootProject.file("licenses/asm.txt")) {
+		into "META-INF"
+		rename { "LICENSE-asm.txt" }
+	}
+}
+def mixinJar = { -> zipTree(configurations.forgeMixin.singleFile).matching {
+	exclude "META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "LICENSE*", "*.txt", "*.md",
+		// the annotation processor isn't needed at run time
+		"org/spongepowered/tools/**", "META-INF/services/javax.annotation.processing.Processor",
+		"META-INF/services/org.spongepowered.tools.obfuscation.service.IObfuscationService",
+		// Mixin 0.8's ModLauncher classes (LaunchWrapper only). They're Java 16 classes, and FML's
+		// mod scan ignores a jar with a class it can't read, so the jar wouldn't load as a mod.
+		"org/spongepowered/asm/launch/MixinLaunchPlugin*", "org/spongepowered/asm/launch/MixinTransformationService*",
+		"org/spongepowered/asm/launch/platform/container/ContainerHandleModLauncher*",
+		"org/spongepowered/asm/service/modlauncher/**", "META-INF/services/cpw.*", "module-info.class"
+} }
+// Each jar's own tweaker starts Mixin and registers the jar as a Mixin container, so Mixin reads
+// its MixinConfigs and has FML load it as a mod (Mixin's own tweaker only does that for the first
+// jar naming it).
+def forgeManifest = { String tweaker, String configs -> { Manifest m ->
+	m.attributes(
+		"TweakClass": tweaker,
+		"TweakOrder": "0",
+		"MixinConfigs": configs,
+		"FMLCorePluginContainsFMLMod": "true",
+		"ForceLoadAsMod": "true",
+	)
+} }
+// The Mixin configs in the jars, as the version has them (a version leaves some out, e.g. perf).
+def configsIn = { File jar, List<String> names ->
+	def present = []
+	new java.util.zip.ZipFile(jar).withCloseable { zip -> names.each { if (zip.getEntry(it) != null) present << it } }
+	return present.join(",")
+}
+def coreConfigs = ["swoop-core.mixins.json", "swoop-serverapi.mixins.json", "swoop-safety.mixins.json",
+		"swoop-cosmetics.mixins.json", "swoop-social.mixins.json", "swoop-core-forge.mixins.json"]
+if (perfEnabled) coreConfigs += ["swoop-perf.mixins.json", "swoop-render.mixins.json"]
+def fullConfigs = ["swoop.mixins.json", "swoop-tweaks.mixins.json", "swoop-waypoints.mixins.json",
+		"swoop-debug.mixins.json", "swoop-skins.mixins.json", "swoop-forge.mixins.json"]
+
+def forgeCoreJar = tasks.register("forgeCoreJar", Jar) {
+	group = "build"
+	dependsOn remapForgeJar
+	archiveFileName = "swoop-core-${mc}-forge.jar"
+	destinationDirectory = forgeSplitDir
+	includeEmptyDirs = false
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	// A Core-only version keeps the dev package (dev builds) for its own dev driver, as on Fabric.
+	def coreExclude = (coreOnly ? forgeFullOnly - ["com/swoopclient/mc/dev/**"] : forgeFullOnly) + (perfEnabled ? [] : perfFiles)
+	from({ zipTree(forgeSrgJar) }) {
+		exclude coreExclude
+		exclude "meta/**", "META-INF/MANIFEST.MF"
+	}
+	from({ zipTree(forgeSrgJar) }) {
+		include "meta/core/mcmod.info"
+		eachFile { it.path = "mcmod.info" }
+	}
+	from({ zipTree(forgeSrgJar) }) {
+		include "assets/swoop/icon.png"
+		eachFile { it.path = "assets/swoop_core/icon.png" }
+	}
+	from(mixinJar)
+	with(mixinNotices)
+	doFirst {
+		manifest(forgeManifest("com.swoopclient.tweak.core.CoreTweaker", configsIn(forgeSrgJar.get().asFile, coreConfigs)))
+	}
+}
+
+def forgeFullJar = tasks.register("forgeFullJar", Jar) {
+	group = "build"
+	enabled = !coreOnly
+	dependsOn remapForgeJar
+	archiveFileName = "swoop-${mc}-forge.jar"
+	destinationDirectory = forgeSplitDir
+	includeEmptyDirs = false
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from({ zipTree(forgeSrgJar) }) {
+		include forgeFullOnly
+		exclude "meta/**", "fabric.mod.json"
+	}
+	from({ zipTree(forgeSrgJar) }) {
+		include "meta/full/mcmod.info"
+		eachFile { it.path = "mcmod.info" }
+	}
+	from(mixinJar)
+	with(mixinNotices)
+	doFirst {
+		manifest(forgeManifest("com.swoopclient.tweak.full.SwoopTweaker", configsIn(forgeSrgJar.get().asFile, fullConfigs)))
+	}
+}
+
+/**
+ * Same rules as checkSplit, for the Forge jars; plus: no Fabric classes or yarn names left.
+ */
+def checkForgeSplit = tasks.register("checkForgeSplit") {
+	def core = forgeCoreJar.flatMap { it.archiveFile }
+	def full = forgeFullJar.flatMap { it.archiveFile }
+	inputs.files(coreOnly ? [core] : [core, full])
+	doLast {
+		def fullRef = coreOnly ? ~/com\/swoopclient\/tweak\/full\/|com\/swoopclient\/mc\/(hud|menus|mixin|tweaks|waypoints|debug|skins|forge)\/|com\/swoopclient\/mc\/(SwoopMod|SwoopPack|BuiltinPack)\b/
+				: ~/com\/swoopclient\/tweak\/full\/|com\/swoopclient\/mc\/(hud|menus|mixin|tweaks|waypoints|debug|skins|dev|forge)\/|com\/swoopclient\/mc\/(SwoopMod|SwoopPack|BuiltinPack)\b/
+		// The performance modules, which the rest of Core only starts by name (SwoopCore.registerPerformance).
+		def perfRef = ~/com\/swoopclient\/(mc\/perf|common\/render)\//
+		def perfClass = ~/^com\/swoopclient\/(mc\/perf|common\/render)\//
+		def fabricRef = ~/net\/fabricmc\/(api|loader)\/|com\/llamalad7\/mixinextras/
+		def yarnRef = ~/net\/minecraft\/client\/MinecraftClient\b/
+		def problems = []
+		def packages = [:].withDefault { [] as Set }
+		def scan = { File jar, String which ->
+			new java.util.zip.ZipFile(jar).withCloseable { zip ->
+				zip.entries().each { e ->
+					if (!e.name.endsWith(".class")) return
+					def head = zip.getInputStream(e).withCloseable { it.readNBytes(8) }
+					if (((head[6] & 0xff) << 8 | (head[7] & 0xff)) > 52) problems << "${e.name} is newer than Java 8 (FML would skip the jar)"
+					if (e.name.startsWith("org/spongepowered/")) return
+					packages[e.name.substring(0, e.name.lastIndexOf('/'))] << which
+					def text = new String(zip.getInputStream(e).bytes, "ISO-8859-1")
+					if (which == "core") {
+						def m = text =~ fullRef
+						if (m.find()) problems << "${e.name} uses ${m.group()} (full mod only)"
+					}
+					def p = text =~ perfRef
+					if (!perfClass.matcher(e.name).find() && p.find()) problems << "${e.name} uses ${p.group()} (only the performance modules may)"
+					def f = text =~ fabricRef
+					if (f.find()) problems << "${e.name} uses ${f.group()} (not on Forge)"
+					def y = text =~ yarnRef
+					if (y.find()) problems << "${e.name} still names ${y.group()} (not remapped)"
+				}
+				def info = zip.getEntry("mcmod.info")
+				def id = which == "core" ? '"swoop_core"' : '"swoop"'
+				if (info == null || !new String(zip.getInputStream(info).bytes, "UTF-8").contains(id)) {
+					problems << "${jar.name} has no mcmod.info for ${id}"
+				}
+				if (zip.getEntry("org/spongepowered/asm/launch/MixinTweaker.class") == null) {
+					problems << "${jar.name} doesn't bundle Mixin"
+				}
+				def configs = new java.util.jar.JarFile(jar).withCloseable { it.manifest.mainAttributes.getValue("MixinConfigs") }
+				if (!configs) problems << "${jar.name} names no Mixin configs"
+				else configs.split(",").each { if (zip.getEntry(it) == null) problems << "${jar.name} names ${it}, which it doesn't have" }
+			}
+		}
+		scan(core.get().asFile, "core")
+		new java.util.zip.ZipFile(core.get().asFile).withCloseable { zip ->
+			def has = zip.getEntry("com/swoopclient/mc/perf/Perf.class") != null
+			if (has != perfEnabled) problems << "Swoop Core ${has ? "has" : "lacks"} the performance modules"
+		}
+		if (!coreOnly) scan(full.get().asFile, "full")
+		packages.findAll { k, v -> v.size() > 1 }.each { k, v -> problems << "package ${k} is in both jars" }
+		if (swoopReleaseBuild) {
+			def devEnv = ~/SWOOP_[A-Z_]*(SHOT|SHOTS|CHECK|BENCH|CRASH)/
+			(coreOnly ? [core] : [core, full]).each { j ->
+				new java.util.zip.ZipFile(j.get().asFile).withCloseable { zip ->
+					zip.entries().each { e ->
+						if (e.name.startsWith("com/swoopclient/mc/dev/") || e.name.startsWith("com/swoopclient/mc/core/dev/") || e.name.startsWith("com/swoopclient/mc/perf/dev/")) problems << "dev class in the release jar: ${e.name}"
+						else if (e.name.endsWith(".class") && e.name.startsWith("com/swoopclient/")) {
+							def m = new String(zip.getInputStream(e).bytes, "ISO-8859-1") =~ devEnv
+							if (m.find()) problems << "${e.name} still reads ${m.group()}"
+						}
+					}
+				}
+			}
+		}
+		if (!problems.isEmpty()) {
+			throw new GradleException("Forge ${mc} jars:\n  " + problems.join("\n  "))
+		}
+	}
+}
+
+tasks.register("forgeJars") {
+	group = "build"
+	description = "Builds the Forge ${mc} jars (Swoop Core + Swoop) and checks them."
+	dependsOn forgeCoreJar, forgeFullJar, checkForgeSplit
+}
+tasks.named("build") { dependsOn "forgeJars" }

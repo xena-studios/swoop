@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "player": "00000000000000000000000000000000",
+  "equipped": {
+    "cape": "cape-test",
+    "wings": "wings-test"
+  },
+  "textures": {
+    "cape-test": "cosmetics/cape-test.png",
+    "wings-test": "cosmetics/wings-test.png"
+  }
+}

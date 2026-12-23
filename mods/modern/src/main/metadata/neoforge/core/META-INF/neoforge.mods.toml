@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "swoop_core"
+version = "${version}"
+displayName = "Swoop Core"
+description = "Swoop's settings, server features (Swoop server API, Badlion and Lunar compatibility) and notices. Safe in any modpack: no HUD, menu or gameplay changes."
+authors = "Xena Studios"
+displayURL = "https://swoopclient.com"
+logoFile = "assets/swoop/icon.png"
+
+[[mixins]]
+config = "swoop_core.mixins.json"
+
+[[dependencies.swoop_core]]
+modId = "minecraft"
+type = "required"
+versionRange = "${mcRange}"
+ordering = "NONE"
+side = "CLIENT"

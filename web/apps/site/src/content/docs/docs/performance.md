@@ -1,0 +1,90 @@
+---
+title: Performance
+description: What Swoop does for frame rates on 1.8.9 and on modern versions, how it's checked, and the measured results.
+---
+
+:::note[About these numbers]
+Measured on an Apple Silicon Mac (M1 Pro) on 17 December 2026, with nothing else heavy running, in development builds. Your numbers depend on your computer; the comparisons are what matter.
+:::
+
+## Modern versions
+
+From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the Sodium family on Fabric and Quilt, Sodium's NeoForge builds on NeoForge from 1.21 (Embeddium before that), and Embeddium or Rubidium (with Oculus for shaders) on Forge 1.16.5 to 1.20.2. Swoop's own mod doesn't change rendering on these versions.
+
+1.14 and 1.15 have no Sodium or entity culling mod, so there Swoop has [its own performance modules](#114-and-115).
+
+### Compared with another launcher and modpack
+
+Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of each, medians. The other column is a popular Sodium-based modpack in another open-source launcher, with that launcher's own Java and memory settings; [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md) names both.
+
+| | Swoop pack, Swoop launcher | Other pack and launcher |
+| --- | --- | --- |
+| Average FPS (town) | 359 | 359 |
+| 1% lows (town) | 122.5 FPS | 122.1 FPS |
+| Average FPS (open terrain) | 356 | 353 |
+| Start to title screen | 11.9 s | 13.8 s |
+| Loading the world's chunks | 8.4 s | 9.3 s |
+| Peak memory used | 947 MB | 1,323 MB |
+
+In game, the two are level: both use the Sodium family, and this Mac's graphics card sets the frame rate. Swoop starts about 2 seconds sooner, loads chunks faster and peaks about 28% lower in memory. How the comparison is set up is in [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md).
+
+## 1.8.9
+
+On 1.8.9 (Legacy Fabric and Forge), Swoop has its own performance modules, all on by default. They're part of Swoop Core, so they also run in [other launchers](/docs/other-launchers/), with or without the rest of Swoop. You can switch each one in the Right Shift menu under **Mods → Performance**. Servers can't turn them off.
+
+| Module | What it does |
+| --- | --- |
+| Entity culling | Skips drawing mobs, chests and other block entities hidden behind solid blocks. A background thread checks each one's line of sight from the camera. Players, named mobs and what you ride are always drawn. |
+| Faster chunk handling | Caches work vanilla repeats every frame while the camera turns, and looks each chunk up once per frame instead of once per section. |
+| Less garbage | Removes garbage vanilla makes every frame, which means fewer pauses for garbage collection. |
+| Faster terrain drawing | Draws terrain from large shared buffers, one draw call per region and layer instead of one per chunk section, and skips faces that point away from the camera. Water, stained glass and ice keep vanilla's drawing. Needs OpenGL 1.5. |
+
+With OptiFine installed (Forge 1.8.9), all four stand aside and OptiFine does the job.
+
+### How it's checked
+
+- **Pixel check.** A fixed scene is drawn with every module off, each module on by itself, and all on, from eight angles. A build fails if any run differs from "all off" in more than 0.05% of pixels. With every module on, the largest difference is 0.011%: single pixels on distant leaf edges.
+- **Renderer lifecycle check.** Changing render distance, F3+A, reloading resources and switching the renderer off and on, in a real game: no OpenGL errors and no buffers left behind.
+
+### Results
+
+A town scene built to look like a server lobby: 99 closed houses with chests, villagers and armour stands, plus villagers in the streets. Render distance 12, fancy graphics, 854×480 window. Three runs with the modules on, compared with a run with them off.
+
+| Town scene | Vanilla (modules off) | Swoop (all four on) |
+| --- | --- | --- |
+| Average FPS | 84 | 551 to 573 |
+| 1% lows | 56 FPS | 178 to 180 FPS |
+| Slowest frames (99th percentile) | 15.0 ms | 5.0 ms |
+| CPU time per frame (game thread) | 11.0 ms | 1.2 ms |
+| Memory allocated per frame | 594 KB | 231 KB |
+
+| Open terrain, few entities | Vanilla | Swoop |
+| --- | --- | --- |
+| Average FPS | 131 | 361 to 376 |
+| 1% lows | 80 FPS | 140 to 147 FPS |
+
+In open terrain there's less for entity culling to skip, so most of the gain there is the renderer. On PCs where the processor is the limit rather than the graphics card, the CPU time saved shows up even more in FPS.
+
+How the benchmark works, and every run, is in [docs/perf.md](https://github.com/xena-studios/swoop/blob/main/docs/perf.md) in the repository.
+
+## 1.14 and 1.15
+
+No Sodium, Embeddium or entity culling mod was made for 1.14 and 1.15, so Swoop Core has two performance modules there, on Fabric, Quilt and Forge, both on by default:
+
+| Module | What it does |
+| --- | --- |
+| Entity culling | As on 1.8.9. Glowing mobs are always drawn too, since their outline shows through walls. |
+| Faster chunk handling | Keeps two answers vanilla works out again every frame the camera turns: what the camera's own chunk section can see out of, and whether each section's neighbouring chunks are loaded. |
+
+Pixel checks against vanilla from eight angles: 0.000% of pixels differ. Measured on 1.15.2 the same way as above (town scene, three runs each, Fabric):
+
+| Town scene | Swoop pack without them | Swoop pack with them |
+| --- | --- | --- |
+| Average FPS | 108 | 221 |
+| 1% lows | 40 FPS | 64 FPS |
+| CPU time per frame (game thread) | 8.3 ms | 3.8 ms |
+| Open terrain, average FPS | 179 | 239 |
+
+## Java and memory
+
+Swoop downloads the Java version each Minecraft version needs and suggests a memory amount for each instance. You can change memory and Java arguments on the instance's page.

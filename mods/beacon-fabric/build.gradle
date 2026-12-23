@@ -1,0 +1,20 @@
+subprojects {
+	group = rootProject.maven_group
+	version = rootProject.mod_version
+	// Every jar carries the beacon's licence (MPL-2.0) as META-INF/LICENSE-swoop.txt.
+	tasks.withType(Jar).configureEach {
+		metaInf {
+			from(rootProject.file("LICENSE")) { rename { "LICENSE-swoop.txt" } }
+		}
+	}
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
+	}
+}
+// beacon-core stays Java 8 (the Paper beacon runs on 1.8.8 servers).
+project(":beacon-core") {
+	tasks.withType(JavaCompile).configureEach {
+		options.release = 8
+		options.compilerArgs << "-Xlint:-options"
+	}
+}

@@ -1,0 +1,254 @@
+---
+import { REPO_URL } from "../../data/release";
+import Legal from "../../layouts/Legal.astro";
+
+// Every h2 below, in order. `n(id)` is a heading's numbered title.
+const toc: [string, string][] = [
+  ["who-we-are", "Who we are"],
+  ["the-app", "The Swoop app"],
+  ["services", "Services the app connects to"],
+  ["on-your-computer", "Things that stay on your computer"],
+  ["accounts", "Your Microsoft account"],
+  ["swoop-services", "Swoop's own online services"],
+  ["website", "This website"],
+  ["children", "Children"],
+  ["changes", "Changes to this policy"],
+  ["contact", "Contact us"],
+];
+const n = (id: string) => {
+  const i = toc.findIndex(([x]) => x === id);
+  if (i < 0) throw new Error(`privacy: no section ${id}`);
+  return `${i + 1}. ${toc[i]![1]}`;
+};
+
+// What the app connects to, from the code (crates/swoop-core, crates/swoop-desktop and
+// web/apps/app). Keep this list in step with it: a new host means a new row here first.
+const services: { who: string; hosts: string[]; when: string }[] = [
+  {
+    who: "Mojang",
+    hosts: ["piston-meta.mojang.com", "piston-data.mojang.com", "libraries.minecraft.net", "resources.download.minecraft.net"],
+    when: "Installing a Minecraft version: the version list, the game, its libraries and its sounds and textures.",
+  },
+  {
+    who: "Microsoft, Xbox Live and Minecraft services",
+    hosts: ["login.microsoftonline.com", "user.auth.xboxlive.com", "xsts.auth.xboxlive.com", "api.minecraftservices.com"],
+    when: "Signing in, starting the game with a Microsoft account, and changing your skin or cape.",
+  },
+  {
+    who: "Mojang profiles and skins",
+    hosts: ["sessionserver.mojang.com", "api.mojang.com", "textures.minecraft.net"],
+    when: "Showing a player's skin in the Wardrobe, looked up by name or UUID.",
+  },
+  {
+    who: "Mojang's launcher feed",
+    hosts: ["launchercontent.mojang.com"],
+    when: "The short update notes shown for Minecraft versions (text only).",
+  },
+  {
+    who: "Modrinth",
+    hosts: ["api.modrinth.com", "cdn.modrinth.com"],
+    when: "Searching and installing mods, packs and modpacks, the Swoop modpack, Copy setup, and checking for updates. To recognise mods you added or imported, Swoop sends Modrinth their file hashes.",
+  },
+  {
+    who: "Azul",
+    hosts: ["api.azul.com", "cdn.azul.com"],
+    when: "Downloading the Java version a Minecraft version needs.",
+  },
+  {
+    who: "Mod loaders",
+    hosts: [
+      "meta.fabricmc.net",
+      "meta.legacyfabric.net",
+      "maven.legacyfabric.net",
+      "meta.quiltmc.org",
+      "files.minecraftforge.net",
+      "maven.minecraftforge.net",
+      "maven.neoforged.net",
+    ],
+    when: "Installing Fabric, Legacy Fabric, Quilt, Forge or NeoForge, and the libraries their metadata lists (from their own Maven repositories, and Maven Central for LWJGL on Linux ARM).",
+  },
+  {
+    who: "swoopclient.com",
+    hosts: ["swoopclient.com"],
+    when: "The news on the launcher's Home screen (/news.json). It's a static file: the request carries nothing about you beyond what any web request does.",
+  },
+  {
+    who: "GitHub",
+    hosts: ["github.com"],
+    when: "Checking for Swoop updates shortly after it starts and every few hours, and downloading them.",
+  },
+  {
+    who: "Crafatar",
+    hosts: ["crafatar.com"],
+    when: "The player head shown for a Microsoft account, looked up by its UUID. Offline players get Swoop's own picture.",
+  },
+  {
+    who: "mclo.gs",
+    hosts: ["api.mclo.gs"],
+    when: "Only when you choose to upload a game log to share it. Swoop asks first, because anyone with the link can read the log.",
+  },
+  {
+    who: "The servers you join",
+    hosts: ["the server's address"],
+    when: "Pinging a server (and looking up its DNS records), joining it, and downloading the client pack it asks for, after you agree.",
+  },
+];
+---
+
+<Legal
+  title="Privacy Policy"
+  description="What the Swoop app and swoopclient.com collect, and every service the app connects to."
+  heading="Privacy Policy"
+  lede="The Swoop app doesn't send us usage data, and you don't need a Swoop account to use it."
+  updated="2026-12-19"
+  toc={toc}
+>
+  <Fragment slot="summary">
+    <ul>
+      <li><strong>No telemetry.</strong> The app doesn't send us usage data, crash reports or identifiers.</li>
+      <li>
+        <strong>It downloads from the sources.</strong> Minecraft from Mojang, mod loaders from their projects, Java from Azul,
+        and mods from Modrinth. Each of those sees your IP address, like any download.
+      </li>
+      <li>
+        <strong>Your sign-in stays on your computer.</strong> Microsoft sign-in goes straight from your computer to Microsoft,
+        Xbox Live and Minecraft. We never see your password or tokens.
+      </li>
+      <li><strong>Discord and Raptr run on your computer.</strong> Swoop talks to them locally, not over the internet.</li>
+      <li><strong>This website doesn't use cookies, ads or tracking.</strong></li>
+    </ul>
+  </Fragment>
+
+  <h2 id="who-we-are">{n("who-we-are")}</h2>
+  <p>
+    Swoop is made by Xena Studios, the team behind Raptr. In this policy, “we” means Xena Studios and “Swoop” means the
+    desktop app, its in-game mod, the Swoop Beacon server plugin and this website.
+  </p>
+
+  <h2 id="the-app">{n("the-app")}</h2>
+  <p>
+    The app keeps everything it needs in its own folder on your computer: game versions, libraries, Java runtimes, your
+    instances (worlds, mods and settings), your Swoop profiles and your settings. It sends us nothing. There is no analytics
+    and no crash reporting to us. When a game crashes, Swoop reads the crash report on your computer to show you what
+    happened; it doesn't upload it.
+  </p>
+  <p>
+    The in-game mod doesn't connect to anything on its own. It talks to the server you're playing on, over the game's own
+    connection, to receive that server's Swoop settings.
+  </p>
+
+  <h2 id="services">{n("services")}</h2>
+  <p>
+    The app connects directly to these services, and only for the reasons listed. Each sees your IP address, like any download,
+    and each has its own privacy policy.
+  </p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">When</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          services.map((s) => (
+            <tr>
+              <td>
+                <strong>{s.who}</strong>
+                <br />
+                <span class="font-mono text-[0.8125rem] text-text-muted">{s.hosts.join(", ")}</span>
+              </td>
+              <td>{s.when}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Mods, modpacks and client packs can also download files from addresses their authors chose. Swoop shows you what a
+    modpack or server pack contains before installing it. We don't receive anything about you from any of these services.
+  </p>
+
+  <h2 id="on-your-computer">{n("on-your-computer")}</h2>
+  <ul>
+    <li>
+      <strong>Discord.</strong> If Discord is running, Swoop shows what you're playing on your Discord profile through
+      Discord's local connection on your computer. Swoop itself sends nothing over the internet for this. Turn it off, or hide
+      the server address, in Settings → Discord.
+    </li>
+    <li>
+      <strong>Raptr.</strong> The Host tab starts Raptr's engine on your computer (or connects to the Raptr app if it's
+      running) and talks to it locally. When you make a server, Raptr downloads the server software and Java for it; see
+      <a href="https://raptr.dev">raptr.dev</a> for Raptr's own policy.
+    </li>
+    <li>
+      <strong>Problem reports.</strong> Settings → Help → Report a problem (and Help → Report a Problem on macOS) copies a summary of your Swoop version, system,
+      Java runtimes and instances to your clipboard, with your home folder shortened to <code>~</code>, and opens GitHub. Nothing
+      is sent until you paste it into an issue yourself.
+    </li>
+  </ul>
+
+  <h2 id="accounts">{n("accounts")}</h2>
+  <p>
+    When you sign in with Microsoft, the app receives a refresh token and your Minecraft name and UUID. The token is stored in
+    your system's keychain (or, where there's no keychain, a file only your user account can read). The app uses it to start
+    the game, and the Minecraft access token only goes to Mojang and Microsoft and to the game itself. You can remove a saved
+    account at any time from the app, which deletes it from your computer.
+  </p>
+  <p>
+    Microsoft sign-in is waiting on Mojang's approval for Swoop's app, so development builds don't use it yet.
+  </p>
+
+  <h2 id="swoop-services">{n("swoop-services")}</h2>
+  <p>
+    Swoop has one online service of its own, <code>api.swoopclient.com</code>, for the community skin gallery in the
+    Wardrobe and for Friends. It isn't live yet. When it is, the app contacts it for the gallery only when you open it:
+  </p>
+  <ul>
+    <li>Browsing the gallery sends nothing about you.</li>
+    <li>
+      To share, like or report a skin you sign in with your Minecraft account. Your account is checked with Mojang's session
+      server, the same way a Minecraft server checks it when you join. Our service never receives your Microsoft or Minecraft
+      tokens; it stores your Minecraft name and UUID, the skins you share and your likes.
+    </li>
+    <li>
+      Sign-ins, uploads and moderation actions are logged for 90 days with your IP address shortened (to its /24, or /64 for
+      IPv6), never stored whole.
+    </li>
+  </ul>
+  <p>Friends uses the same sign-in. While you're signed in, the launcher keeps a connection open to it:</p>
+  <ul>
+    <li>
+      It sends whether you're online or in game, and in game the version and loader. The server you joined is shared with
+      your friends only if <strong>Show my server to friends</strong> is on, and <strong>Appear offline</strong> shows you
+      as offline to them. Both are in Settings.
+    </li>
+    <li>
+      The service stores your friends, requests and the players you've blocked. Messages are kept for the last 50 with each
+      friend, for 7 days at most. A party invite is kept for ten minutes.
+    </li>
+  </ul>
+
+  <h2 id="website">{n("website")}</h2>
+  <p>
+    swoopclient.com is a static site served by Cloudflare. It sets no cookies and runs no analytics or ads. Cloudflare
+    processes requests (including your IP address) to deliver the site and protect it from abuse.
+  </p>
+
+  <h2 id="children">{n("children")}</h2>
+  <p>
+    Swoop doesn't collect personal data from anyone, children included. Microsoft's own rules for child accounts apply when
+    signing in.
+  </p>
+
+  <h2 id="changes">{n("changes")}</h2>
+  <p>
+    If what Swoop collects or connects to changes, we'll update this page first and change the date at the top. The full
+    history is in the <a href={REPO_URL}>source repository</a>.
+  </p>
+
+  <h2 id="contact">{n("contact")}</h2>
+  <p>Questions about privacy: open an issue on <a href={REPO_URL}>GitHub</a>.</p>
+</Legal>

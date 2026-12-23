@@ -1,0 +1,93 @@
+---
+// One kind of item (/store/capes/ and so on): its items as a grid, with a filter by tag.
+// Without JS every item shows.
+import ItemCard from "../../components/store/ItemCard.astro";
+import Store from "../../layouts/Store.astro";
+import { type Category, categories, inCategory, lowest, price, tagLabel } from "../../data/store";
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { category: c.id }, props: { cat: c } }));
+}
+interface Props {
+  cat: Category;
+}
+const { cat } = Astro.props;
+const list = inCategory(cat.id);
+const tags = [...new Set(list.flatMap((i) => i.tags))].filter((t) => tagLabel[t]);
+---
+
+<Store
+  title={`${cat.name} · Store`}
+  current={cat.id}
+  description={`${cat.name} in the Swoop store. ${cat.blurb} A preview with sample items; nothing is for sale yet.`}
+>
+  <section class="wrap pt-10 pb-20" data-store-list>
+    <div class="st-head">
+      <div>
+        <h1 class="h-page enter">{cat.name}</h1>
+        <p class="lede enter mt-4" style="--d: 60ms">{cat.blurb}</p>
+      </div>
+      <p class="kicker enter-fade" style="--d: 120ms">{list.length} items · from {price(lowest(list))}</p>
+    </div>
+
+    {
+      tags.length > 0 && (
+        <div class="seg mb-8" role="group" aria-label="Show items">
+          <button type="button" aria-pressed="true" data-filter="">
+            All
+          </button>
+          {tags.map((t) => (
+            <button type="button" aria-pressed="false" data-filter={t}>
+              {tagLabel[t]}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <ul class="st-grid">
+      {
+        list.map((it) => (
+          <li data-item>
+            <ItemCard item={it} hideKind />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-8 text-sm text-text-muted" data-count aria-live="polite"></p>
+  </section>
+</Store>
+
+<style>
+  .seg > button {
+    cursor: pointer;
+    border: 0;
+    font-family: var(--swoop-font-sans);
+  }
+  [data-store-list] [hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  // Filter by tag: items without it hide, and a line says how many show.
+  const root = document.querySelector<HTMLElement>("[data-store-list]");
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const items = [...root.querySelectorAll<HTMLElement>("[data-item]")];
+    const count = root.querySelector<HTMLElement>("[data-count]");
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        const tag = b.dataset.filter ?? "";
+        for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+        let shown = 0;
+        for (const li of items) {
+          const tags = (li.querySelector<HTMLElement>("[data-tags]")?.dataset.tags ?? "").split(" ");
+          li.hidden = Boolean(tag) && !tags.includes(tag);
+          if (!li.hidden) shown++;
+        }
+        if (count) count.textContent = tag ? `${shown} of ${items.length} items` : "";
+      });
+    }
+  }
+</script>

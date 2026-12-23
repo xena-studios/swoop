@@ -1,0 +1,10 @@
+plugins {
+	// Minecraft 26.x ships unobfuscated, so this uses Loom without remapping.
+	id "net.fabricmc.fabric-loom" version "${loom_version}"
+}
+
+// Swoop Beacon for Fabric servers on Minecraft 26.1–26.1.2: the fabric-26.4 sources (../fabric-26.x.gradle).
+ext.mc = "26.1.2"
+ext.fabricApi = "0.155.5+26.1.2"
+ext.mcDep = ">=26.1 <26.2"
+apply from: rootProject.file("fabric-26.x.gradle")

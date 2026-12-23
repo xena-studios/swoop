@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "swoop_core",
+  "version": "${version}",
+  "name": "Swoop Core",
+  "description": "The light part of Swoop that's safe in any modpack: settings, the server API, notices, window title and icon, your Swoop cosmetics and offline skin, other Swoop players' cosmetics and badges, and friend toasts and invites from the launcher. On this version also the performance modules: entity culling, less garbage and a batched terrain renderer. No gameplay changes.",
+  "authors": ["Xena Studios"],
+  "contact": {
+    "homepage": "https://swoopclient.com"
+  },
+  "license": "AGPL-3.0-only",
+  "icon": "assets/swoop_core/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.swoopclient.mc.core.fabric.CoreEntrypoint"]
+  },
+  "mixins": ["swoop-core.mixins.json", "swoop-serverapi.mixins.json", "swoop-safety.mixins.json",
+    "swoop-cosmetics.mixins.json", "swoop-social.mixins.json", "swoop-perf.mixins.json", "swoop-render.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft}"
+  }
+}

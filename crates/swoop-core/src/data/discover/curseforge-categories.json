@@ -1,0 +1,10 @@
+{
+ "data": [
+  { "id": 6, "gameId": 432, "name": "Mods", "slug": "mc-mods", "isClass": true, "classId": null, "parentCategoryId": null, "displayIndex": 1 },
+  { "id": 421, "gameId": 432, "name": "API and Library", "slug": "library-api", "isClass": false, "classId": 6, "parentCategoryId": 6, "displayIndex": 0 },
+  { "id": 6814, "gameId": 432, "name": "Performance", "slug": "performance", "isClass": false, "classId": 6, "parentCategoryId": 6, "displayIndex": 0 },
+  { "id": 420, "gameId": 432, "name": "Storage", "slug": "storage", "isClass": false, "classId": 6, "parentCategoryId": 6, "displayIndex": 0 },
+  { "id": 4485, "gameId": 432, "name": "Blood Magic", "slug": "blood-magic", "isClass": false, "classId": 6, "parentCategoryId": 426, "displayIndex": 0 },
+  { "id": 426, "gameId": 432, "name": "Addons", "slug": "mc-addons", "isClass": false, "classId": 6, "parentCategoryId": 6, "displayIndex": 0 }
+ ]
+}

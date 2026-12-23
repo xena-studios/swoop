@@ -1,0 +1,27 @@
+# Raptr's settings, plus how this repo's other languages are already written.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,jsonc,toml,md,mdx}]
+indent_size = 2
+
+# The web code (Biome formats it: web/biome.json) and the shell scripts.
+[*.{ts,tsx,js,mjs,cjs,astro,css,html,svg,sh}]
+indent_size = 2
+
+# The mods: Java and Gradle with tabs, as Fabric's and Forge's templates do.
+[*.{java,gradle}]
+indent_style = tab
+
+[*.bat]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false

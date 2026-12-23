@@ -1,0 +1,1947 @@
+{
+  "schema": 3,
+  "note": "Made by `swoop downloads --json` from the jars the launcher bundles; don't edit by hand. Files are release assets: https://github.com/xena-studios/swoop/releases/latest/download/<name>. The fabric jars also run on Quilt.",
+  "downloads": [
+    {
+      "game": "26.4.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4.1-fabric.jar",
+        "full": "swoop-26.4.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.4.1-fabric.mrpack"
+      }
+    },
+    {
+      "game": "26.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4.1-fabric.jar",
+        "full": "swoop-26.4.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.4-fabric.mrpack"
+      }
+    },
+    {
+      "game": "26.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.3-fabric.jar",
+        "full": "swoop-26.3-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.3-fabric.mrpack",
+        "quilt": "swoop-pack-26.3-quilt.mrpack"
+      }
+    },
+    {
+      "game": "26.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.2-fabric.jar",
+        "full": "swoop-26.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.2-fabric.mrpack",
+        "quilt": "swoop-pack-26.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "26.1.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-fabric.jar",
+        "full": "swoop-26.1.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.1.2-fabric.mrpack",
+        "quilt": "swoop-pack-26.1.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "26.1.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-fabric.jar",
+        "full": "swoop-26.1.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.1.1-fabric.mrpack",
+        "quilt": "swoop-pack-26.1.1-quilt.mrpack"
+      }
+    },
+    {
+      "game": "26.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-fabric.jar",
+        "full": "swoop-26.1.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-26.1-fabric.mrpack",
+        "quilt": "swoop-pack-26.1-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.11",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.11-fabric.jar",
+        "full": "swoop-1.21.11-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.11-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.11-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.10",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-fabric.jar",
+        "full": "swoop-1.21.10-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.10-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.10-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.9",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-fabric.jar",
+        "full": "swoop-1.21.10-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.9-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.9-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.8",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-fabric.jar",
+        "full": "swoop-1.21.8-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.8-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.8-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.7",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-fabric.jar",
+        "full": "swoop-1.21.8-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.7-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.7-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.6",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-fabric.jar",
+        "full": "swoop-1.21.8-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.6-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.6-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.5",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.5-fabric.jar",
+        "full": "swoop-1.21.5-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.5-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.5-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.4-fabric.jar",
+        "full": "swoop-1.21.4-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.4-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.4-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.3-fabric.jar",
+        "full": "swoop-1.21.3-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.3-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.3-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.3-fabric.jar",
+        "full": "swoop-1.21.3-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.2-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-fabric.jar",
+        "full": "swoop-1.21.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21.1-fabric.mrpack",
+        "quilt": "swoop-pack-1.21.1-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.21",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-fabric.jar",
+        "full": "swoop-1.21.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.21-fabric.mrpack",
+        "quilt": "swoop-pack-1.21-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.6",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.6-fabric.jar",
+        "full": "swoop-1.20.6-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.6-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.6-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.5",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.6-fabric.jar",
+        "full": "swoop-1.20.6-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.5-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.5-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.4-fabric.jar",
+        "full": "swoop-1.20.4-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.4-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.4-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.4-fabric.jar",
+        "full": "swoop-1.20.4-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.3-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.3-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.2-fabric.jar",
+        "full": "swoop-1.20.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.2-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.1-fabric.jar",
+        "full": "swoop-1.20.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.20.1-fabric.mrpack",
+        "quilt": "swoop-pack-1.20.1-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.20",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.1-fabric.jar",
+        "full": "swoop-1.20.1-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.19.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.4-fabric.jar",
+        "full": "swoop-1.19.4-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.19.4-fabric.mrpack",
+        "quilt": "swoop-pack-1.19.4-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.19.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.3-fabric.jar",
+        "full": "swoop-1.19.3-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.19.3-fabric.mrpack",
+        "quilt": "swoop-pack-1.19.3-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.19.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-fabric.jar",
+        "full": "swoop-1.19.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.19.2-fabric.mrpack",
+        "quilt": "swoop-pack-1.19.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.19.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-fabric.jar",
+        "full": "swoop-1.19.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.19",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-fabric.jar",
+        "full": "swoop-1.19.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.18.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-fabric.jar",
+        "full": "swoop-1.18.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.18.2-fabric.mrpack",
+        "quilt": "swoop-pack-1.18.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.18.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-fabric.jar",
+        "full": "swoop-1.18.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.18",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-fabric.jar",
+        "full": "swoop-1.18.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.17.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.17.1-fabric.jar",
+        "full": "swoop-1.17.1-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.17.1-fabric.mrpack",
+        "quilt": "swoop-pack-1.17.1-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.17",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.17.1-fabric.jar",
+        "full": "swoop-1.17.1-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.16.5",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.16.5-fabric.mrpack",
+        "quilt": "swoop-pack-1.16.5-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.16.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.16.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.16.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.16.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.16",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-fabric.jar",
+        "full": "swoop-1.16.5-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.15.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.15.2-fabric.jar",
+        "full": "swoop-1.15.2-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.15.2-fabric.mrpack",
+        "quilt": "swoop-pack-1.15.2-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.15.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.15.2-fabric.jar",
+        "full": "swoop-1.15.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.15",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.15.2-fabric.jar",
+        "full": "swoop-1.15.2-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.14.4",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-fabric.jar",
+        "full": "swoop-1.14.4-fabric.jar"
+      },
+      "packs": {
+        "fabric": "swoop-pack-1.14.4-fabric.mrpack",
+        "quilt": "swoop-pack-1.14.4-quilt.mrpack"
+      }
+    },
+    {
+      "game": "1.14.3",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-fabric.jar",
+        "full": "swoop-1.14.4-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.14.2",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-fabric.jar",
+        "full": "swoop-1.14.4-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.14.1",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-fabric.jar",
+        "full": "swoop-1.14.4-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.14",
+      "loader": "fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-fabric.jar",
+        "full": "swoop-1.14.4-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "26.4.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4.1-forge.jar",
+        "full": "swoop-26.4.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.4.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4.1-forge.jar",
+        "full": "swoop-26.4.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.3",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.3-forge.jar",
+        "full": "swoop-26.3-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.3-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.2-forge.jar",
+        "full": "swoop-26.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.1.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-forge.jar",
+        "full": "swoop-26.1.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.1.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.1.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-forge.jar",
+        "full": "swoop-26.1.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.1.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-forge.jar",
+        "full": "swoop-26.1.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-26.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.11",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.11-forge.jar",
+        "full": "swoop-1.21.11-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.11-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.10",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-forge.jar",
+        "full": "swoop-1.21.10-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.10-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.9",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-forge.jar",
+        "full": "swoop-1.21.10-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.9-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.8",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-forge.jar",
+        "full": "swoop-1.21.8-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.8-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.7",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-forge.jar",
+        "full": "swoop-1.21.8-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.7-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.6",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-forge.jar",
+        "full": "swoop-1.21.8-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.6-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.5",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.5-forge.jar",
+        "full": "swoop-1.21.5-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.5-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.4-forge.jar",
+        "full": "swoop-1.21.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.3",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.3-forge.jar",
+        "full": "swoop-1.21.3-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.3-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-forge.jar",
+        "full": "swoop-1.21.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.21",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-forge.jar",
+        "full": "swoop-1.21.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.21-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.6",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.6-forge.jar",
+        "full": "swoop-1.20.6-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20.6-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.4-forge.jar",
+        "full": "swoop-1.20.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.3",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.4-forge.jar",
+        "full": "swoop-1.20.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20.3-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.2-forge.jar",
+        "full": "swoop-1.20.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.1-forge.jar",
+        "full": "swoop-1.20.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.20",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.1-forge.jar",
+        "full": "swoop-1.20.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.20-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.19.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.4-forge.jar",
+        "full": "swoop-1.19.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.19.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.19.3",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.3-forge.jar",
+        "full": "swoop-1.19.3-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.19.3-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.19.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-forge.jar",
+        "full": "swoop-1.19.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.19.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.19.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-forge.jar",
+        "full": "swoop-1.19.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.19.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.19",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.19.2-forge.jar",
+        "full": "swoop-1.19.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.19-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.18.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-forge.jar",
+        "full": "swoop-1.18.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.18.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.18.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-forge.jar",
+        "full": "swoop-1.18.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.18.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.18",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.18.2-forge.jar",
+        "full": "swoop-1.18.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.18-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.17.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.17.1-forge.jar",
+        "full": "swoop-1.17.1-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.17.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.16.5",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-forge.jar",
+        "full": "swoop-1.16.5-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.16.5-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.16.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-forge.jar",
+        "full": "swoop-1.16.5-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.16.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.16.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.16.5-forge.jar",
+        "full": "swoop-1.16.5-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.16.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.15.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.15.2-forge.jar",
+        "full": "swoop-1.15.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.15.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.14.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-forge.jar",
+        "full": "swoop-1.14.4-forge.jar",
+        "mixin": "swoop-mixin-1.14.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.14.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.14.3",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-forge.jar",
+        "full": "swoop-1.14.4-forge.jar",
+        "mixin": "swoop-mixin-1.14.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.14.3-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.14.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.14.4-forge.jar",
+        "full": "swoop-1.14.4-forge.jar",
+        "mixin": "swoop-mixin-1.14.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.14.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.13.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.13.2-forge.jar",
+        "full": "swoop-1.13.2-forge.jar",
+        "mixin": "swoop-mixin-1.13.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.13.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.12.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.12.2-forge.jar",
+        "full": "swoop-1.12.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.12.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.12.1",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.12.2-forge.jar",
+        "full": "swoop-1.12.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.12.1-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.12",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.12.2-forge.jar",
+        "full": "swoop-1.12.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.12-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.11.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.11.2-forge.jar",
+        "full": "swoop-1.11.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.11.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.11",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.11.2-forge.jar",
+        "full": "swoop-1.11.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.11-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.10.2",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.10.2-forge.jar",
+        "full": "swoop-1.10.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.10.2-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.10",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.10.2-forge.jar",
+        "full": "swoop-1.10.2-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.10-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.9.4",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.9.4-forge.jar",
+        "full": "swoop-1.9.4-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.9.4-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.8.9",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-forge.jar",
+        "full": "swoop-1.8.9-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.8.9-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.8",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8-forge.jar",
+        "full": "swoop-1.8-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.8-forge.mrpack"
+      }
+    },
+    {
+      "game": "1.7.10",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.7.10-forge.jar",
+        "full": "swoop-1.7.10-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.7.10-forge.mrpack"
+      }
+    },
+    {
+      "game": "26.4.1",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4-neoforge.jar",
+        "full": "swoop-26.4-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-26.4.1-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "26.4",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.4-neoforge.jar",
+        "full": "swoop-26.4-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-26.4-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "26.3",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.3-neoforge.jar",
+        "full": "swoop-26.3-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-26.3-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "26.2",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.2-neoforge.jar",
+        "full": "swoop-26.2-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-26.2-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "26.1.2",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-26.1.2-neoforge.jar",
+        "full": "swoop-26.1.2-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-26.1.2-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.11",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.11-neoforge.jar",
+        "full": "swoop-1.21.11-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.11-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.10",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-neoforge.jar",
+        "full": "swoop-1.21.10-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.10-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.9",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.10-neoforge.jar",
+        "full": "swoop-1.21.10-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.9-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.8",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-neoforge.jar",
+        "full": "swoop-1.21.8-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.8-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.7",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.8-neoforge.jar",
+        "full": "swoop-1.21.8-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.7-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.5",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.5-neoforge.jar",
+        "full": "swoop-1.21.5-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.5-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.4",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.4-neoforge.jar",
+        "full": "swoop-1.21.4-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.4-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.3",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.3-neoforge.jar",
+        "full": "swoop-1.21.3-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.3-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.2",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.3-neoforge.jar",
+        "full": "swoop-1.21.3-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.2-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21.1",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-neoforge.jar",
+        "full": "swoop-1.21.1-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21.1-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.21",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.21.1-neoforge.jar",
+        "full": "swoop-1.21.1-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.21-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.6",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.6-neoforge.jar",
+        "full": "swoop-1.20.6-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.20.6-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.5",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.6-neoforge.jar",
+        "full": "swoop-1.20.6-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.20.5-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.4",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.4-neoforge.jar",
+        "full": "swoop-1.20.4-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.20.4-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.20.2",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.2-neoforge.jar",
+        "full": "swoop-1.20.2-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.20.2-neoforge.mrpack"
+      }
+    },
+    {
+      "game": "1.13.2",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.13.2-legacy-fabric.jar",
+        "full": "swoop-1.13.2-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.13.2-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.12.2",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.12.2-legacy-fabric.jar",
+        "full": "swoop-1.12.2-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.12.2-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.11.2",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.11.2-legacy-fabric.jar",
+        "full": "swoop-1.11.2-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.11.2-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.10.2",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.10.2-legacy-fabric.jar",
+        "full": "swoop-1.10.2-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.10.2-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.9.4",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.9.4-legacy-fabric.jar",
+        "full": "swoop-1.9.4-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.9.4-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.8.9",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.8.9-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.8.8",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.8.8-legacy-fabric.zip"
+      }
+    },
+    {
+      "game": "1.8.7",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.6",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.5",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.4",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.3",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.2",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-legacy-fabric.jar",
+        "full": "swoop-1.8.9-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8.1",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8-legacy-fabric.jar",
+        "full": "swoop-1.8-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.8",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8-legacy-fabric.jar",
+        "full": "swoop-1.8-legacy-fabric.jar"
+      },
+      "packs": {}
+    },
+    {
+      "game": "1.7.10",
+      "loader": "legacy-fabric",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.7.10-legacy-fabric.jar",
+        "full": "swoop-1.7.10-legacy-fabric.jar"
+      },
+      "packs": {
+        "legacy-fabric": "swoop-pack-1.7.10-legacy-fabric.zip"
+      }
+    }
+  ],
+  "assets": [
+    "swoop-1.10.2-forge.jar",
+    "swoop-1.10.2-legacy-fabric.jar",
+    "swoop-1.11.2-forge.jar",
+    "swoop-1.11.2-legacy-fabric.jar",
+    "swoop-1.12.2-forge.jar",
+    "swoop-1.12.2-legacy-fabric.jar",
+    "swoop-1.13.2-forge.jar",
+    "swoop-1.13.2-legacy-fabric.jar",
+    "swoop-1.14.4-fabric.jar",
+    "swoop-1.14.4-forge.jar",
+    "swoop-1.15.2-fabric.jar",
+    "swoop-1.15.2-forge.jar",
+    "swoop-1.16.5-fabric.jar",
+    "swoop-1.16.5-forge.jar",
+    "swoop-1.17.1-fabric.jar",
+    "swoop-1.17.1-forge.jar",
+    "swoop-1.18.2-fabric.jar",
+    "swoop-1.18.2-forge.jar",
+    "swoop-1.19.2-fabric.jar",
+    "swoop-1.19.2-forge.jar",
+    "swoop-1.19.3-fabric.jar",
+    "swoop-1.19.3-forge.jar",
+    "swoop-1.19.4-fabric.jar",
+    "swoop-1.19.4-forge.jar",
+    "swoop-1.20.1-fabric.jar",
+    "swoop-1.20.1-forge.jar",
+    "swoop-1.20.2-fabric.jar",
+    "swoop-1.20.2-forge.jar",
+    "swoop-1.20.2-neoforge.jar",
+    "swoop-1.20.4-fabric.jar",
+    "swoop-1.20.4-forge.jar",
+    "swoop-1.20.4-neoforge.jar",
+    "swoop-1.20.6-fabric.jar",
+    "swoop-1.20.6-forge.jar",
+    "swoop-1.20.6-neoforge.jar",
+    "swoop-1.21.1-fabric.jar",
+    "swoop-1.21.1-forge.jar",
+    "swoop-1.21.1-neoforge.jar",
+    "swoop-1.21.10-fabric.jar",
+    "swoop-1.21.10-forge.jar",
+    "swoop-1.21.10-neoforge.jar",
+    "swoop-1.21.11-fabric.jar",
+    "swoop-1.21.11-forge.jar",
+    "swoop-1.21.11-neoforge.jar",
+    "swoop-1.21.3-fabric.jar",
+    "swoop-1.21.3-forge.jar",
+    "swoop-1.21.3-neoforge.jar",
+    "swoop-1.21.4-fabric.jar",
+    "swoop-1.21.4-forge.jar",
+    "swoop-1.21.4-neoforge.jar",
+    "swoop-1.21.5-fabric.jar",
+    "swoop-1.21.5-forge.jar",
+    "swoop-1.21.5-neoforge.jar",
+    "swoop-1.21.8-fabric.jar",
+    "swoop-1.21.8-forge.jar",
+    "swoop-1.21.8-neoforge.jar",
+    "swoop-1.7.10-forge.jar",
+    "swoop-1.7.10-legacy-fabric.jar",
+    "swoop-1.8-forge.jar",
+    "swoop-1.8-legacy-fabric.jar",
+    "swoop-1.8.9-forge.jar",
+    "swoop-1.8.9-legacy-fabric.jar",
+    "swoop-1.9.4-forge.jar",
+    "swoop-1.9.4-legacy-fabric.jar",
+    "swoop-26.1.2-fabric.jar",
+    "swoop-26.1.2-forge.jar",
+    "swoop-26.1.2-neoforge.jar",
+    "swoop-26.2-fabric.jar",
+    "swoop-26.2-forge.jar",
+    "swoop-26.2-neoforge.jar",
+    "swoop-26.3-fabric.jar",
+    "swoop-26.3-forge.jar",
+    "swoop-26.3-neoforge.jar",
+    "swoop-26.4-neoforge.jar",
+    "swoop-26.4.1-fabric.jar",
+    "swoop-26.4.1-forge.jar",
+    "swoop-core-1.10.2-forge.jar",
+    "swoop-core-1.10.2-legacy-fabric.jar",
+    "swoop-core-1.11.2-forge.jar",
+    "swoop-core-1.11.2-legacy-fabric.jar",
+    "swoop-core-1.12.2-forge.jar",
+    "swoop-core-1.12.2-legacy-fabric.jar",
+    "swoop-core-1.13.2-forge.jar",
+    "swoop-core-1.13.2-legacy-fabric.jar",
+    "swoop-core-1.14.4-fabric.jar",
+    "swoop-core-1.14.4-forge.jar",
+    "swoop-core-1.15.2-fabric.jar",
+    "swoop-core-1.15.2-forge.jar",
+    "swoop-core-1.16.5-fabric.jar",
+    "swoop-core-1.16.5-forge.jar",
+    "swoop-core-1.17.1-fabric.jar",
+    "swoop-core-1.17.1-forge.jar",
+    "swoop-core-1.18.2-fabric.jar",
+    "swoop-core-1.18.2-forge.jar",
+    "swoop-core-1.19.2-fabric.jar",
+    "swoop-core-1.19.2-forge.jar",
+    "swoop-core-1.19.3-fabric.jar",
+    "swoop-core-1.19.3-forge.jar",
+    "swoop-core-1.19.4-fabric.jar",
+    "swoop-core-1.19.4-forge.jar",
+    "swoop-core-1.20.1-fabric.jar",
+    "swoop-core-1.20.1-forge.jar",
+    "swoop-core-1.20.2-fabric.jar",
+    "swoop-core-1.20.2-forge.jar",
+    "swoop-core-1.20.2-neoforge.jar",
+    "swoop-core-1.20.4-fabric.jar",
+    "swoop-core-1.20.4-forge.jar",
+    "swoop-core-1.20.4-neoforge.jar",
+    "swoop-core-1.20.6-fabric.jar",
+    "swoop-core-1.20.6-forge.jar",
+    "swoop-core-1.20.6-neoforge.jar",
+    "swoop-core-1.21.1-fabric.jar",
+    "swoop-core-1.21.1-forge.jar",
+    "swoop-core-1.21.1-neoforge.jar",
+    "swoop-core-1.21.10-fabric.jar",
+    "swoop-core-1.21.10-forge.jar",
+    "swoop-core-1.21.10-neoforge.jar",
+    "swoop-core-1.21.11-fabric.jar",
+    "swoop-core-1.21.11-forge.jar",
+    "swoop-core-1.21.11-neoforge.jar",
+    "swoop-core-1.21.3-fabric.jar",
+    "swoop-core-1.21.3-forge.jar",
+    "swoop-core-1.21.3-neoforge.jar",
+    "swoop-core-1.21.4-fabric.jar",
+    "swoop-core-1.21.4-forge.jar",
+    "swoop-core-1.21.4-neoforge.jar",
+    "swoop-core-1.21.5-fabric.jar",
+    "swoop-core-1.21.5-forge.jar",
+    "swoop-core-1.21.5-neoforge.jar",
+    "swoop-core-1.21.8-fabric.jar",
+    "swoop-core-1.21.8-forge.jar",
+    "swoop-core-1.21.8-neoforge.jar",
+    "swoop-core-1.7.10-forge.jar",
+    "swoop-core-1.7.10-legacy-fabric.jar",
+    "swoop-core-1.8-forge.jar",
+    "swoop-core-1.8-legacy-fabric.jar",
+    "swoop-core-1.8.9-forge.jar",
+    "swoop-core-1.8.9-legacy-fabric.jar",
+    "swoop-core-1.9.4-forge.jar",
+    "swoop-core-1.9.4-legacy-fabric.jar",
+    "swoop-core-26.1.2-fabric.jar",
+    "swoop-core-26.1.2-forge.jar",
+    "swoop-core-26.1.2-neoforge.jar",
+    "swoop-core-26.2-fabric.jar",
+    "swoop-core-26.2-forge.jar",
+    "swoop-core-26.2-neoforge.jar",
+    "swoop-core-26.3-fabric.jar",
+    "swoop-core-26.3-forge.jar",
+    "swoop-core-26.3-neoforge.jar",
+    "swoop-core-26.4-neoforge.jar",
+    "swoop-core-26.4.1-fabric.jar",
+    "swoop-core-26.4.1-forge.jar",
+    "swoop-mixin-1.13.2-forge.jar",
+    "swoop-mixin-1.14.4-forge.jar",
+    "swoop-pack-1.10-forge.mrpack",
+    "swoop-pack-1.10.2-forge.mrpack",
+    "swoop-pack-1.10.2-legacy-fabric.zip",
+    "swoop-pack-1.11-forge.mrpack",
+    "swoop-pack-1.11.2-forge.mrpack",
+    "swoop-pack-1.11.2-legacy-fabric.zip",
+    "swoop-pack-1.12-forge.mrpack",
+    "swoop-pack-1.12.1-forge.mrpack",
+    "swoop-pack-1.12.2-forge.mrpack",
+    "swoop-pack-1.12.2-legacy-fabric.zip",
+    "swoop-pack-1.13.2-forge.mrpack",
+    "swoop-pack-1.13.2-legacy-fabric.zip",
+    "swoop-pack-1.14.2-forge.mrpack",
+    "swoop-pack-1.14.3-forge.mrpack",
+    "swoop-pack-1.14.4-fabric.mrpack",
+    "swoop-pack-1.14.4-forge.mrpack",
+    "swoop-pack-1.14.4-quilt.mrpack",
+    "swoop-pack-1.15.2-fabric.mrpack",
+    "swoop-pack-1.15.2-forge.mrpack",
+    "swoop-pack-1.15.2-quilt.mrpack",
+    "swoop-pack-1.16.1-forge.mrpack",
+    "swoop-pack-1.16.2-forge.mrpack",
+    "swoop-pack-1.16.5-fabric.mrpack",
+    "swoop-pack-1.16.5-forge.mrpack",
+    "swoop-pack-1.16.5-quilt.mrpack",
+    "swoop-pack-1.17.1-fabric.mrpack",
+    "swoop-pack-1.17.1-forge.mrpack",
+    "swoop-pack-1.17.1-quilt.mrpack",
+    "swoop-pack-1.18-forge.mrpack",
+    "swoop-pack-1.18.1-forge.mrpack",
+    "swoop-pack-1.18.2-fabric.mrpack",
+    "swoop-pack-1.18.2-forge.mrpack",
+    "swoop-pack-1.18.2-quilt.mrpack",
+    "swoop-pack-1.19-forge.mrpack",
+    "swoop-pack-1.19.1-forge.mrpack",
+    "swoop-pack-1.19.2-fabric.mrpack",
+    "swoop-pack-1.19.2-forge.mrpack",
+    "swoop-pack-1.19.2-quilt.mrpack",
+    "swoop-pack-1.19.3-fabric.mrpack",
+    "swoop-pack-1.19.3-forge.mrpack",
+    "swoop-pack-1.19.3-quilt.mrpack",
+    "swoop-pack-1.19.4-fabric.mrpack",
+    "swoop-pack-1.19.4-forge.mrpack",
+    "swoop-pack-1.19.4-quilt.mrpack",
+    "swoop-pack-1.20-forge.mrpack",
+    "swoop-pack-1.20.1-fabric.mrpack",
+    "swoop-pack-1.20.1-forge.mrpack",
+    "swoop-pack-1.20.1-quilt.mrpack",
+    "swoop-pack-1.20.2-fabric.mrpack",
+    "swoop-pack-1.20.2-forge.mrpack",
+    "swoop-pack-1.20.2-neoforge.mrpack",
+    "swoop-pack-1.20.2-quilt.mrpack",
+    "swoop-pack-1.20.3-fabric.mrpack",
+    "swoop-pack-1.20.3-forge.mrpack",
+    "swoop-pack-1.20.3-quilt.mrpack",
+    "swoop-pack-1.20.4-fabric.mrpack",
+    "swoop-pack-1.20.4-forge.mrpack",
+    "swoop-pack-1.20.4-neoforge.mrpack",
+    "swoop-pack-1.20.4-quilt.mrpack",
+    "swoop-pack-1.20.5-fabric.mrpack",
+    "swoop-pack-1.20.5-neoforge.mrpack",
+    "swoop-pack-1.20.5-quilt.mrpack",
+    "swoop-pack-1.20.6-fabric.mrpack",
+    "swoop-pack-1.20.6-forge.mrpack",
+    "swoop-pack-1.20.6-neoforge.mrpack",
+    "swoop-pack-1.20.6-quilt.mrpack",
+    "swoop-pack-1.21-fabric.mrpack",
+    "swoop-pack-1.21-forge.mrpack",
+    "swoop-pack-1.21-neoforge.mrpack",
+    "swoop-pack-1.21-quilt.mrpack",
+    "swoop-pack-1.21.1-fabric.mrpack",
+    "swoop-pack-1.21.1-forge.mrpack",
+    "swoop-pack-1.21.1-neoforge.mrpack",
+    "swoop-pack-1.21.1-quilt.mrpack",
+    "swoop-pack-1.21.10-fabric.mrpack",
+    "swoop-pack-1.21.10-forge.mrpack",
+    "swoop-pack-1.21.10-neoforge.mrpack",
+    "swoop-pack-1.21.10-quilt.mrpack",
+    "swoop-pack-1.21.11-fabric.mrpack",
+    "swoop-pack-1.21.11-forge.mrpack",
+    "swoop-pack-1.21.11-neoforge.mrpack",
+    "swoop-pack-1.21.11-quilt.mrpack",
+    "swoop-pack-1.21.2-fabric.mrpack",
+    "swoop-pack-1.21.2-neoforge.mrpack",
+    "swoop-pack-1.21.2-quilt.mrpack",
+    "swoop-pack-1.21.3-fabric.mrpack",
+    "swoop-pack-1.21.3-forge.mrpack",
+    "swoop-pack-1.21.3-neoforge.mrpack",
+    "swoop-pack-1.21.3-quilt.mrpack",
+    "swoop-pack-1.21.4-fabric.mrpack",
+    "swoop-pack-1.21.4-forge.mrpack",
+    "swoop-pack-1.21.4-neoforge.mrpack",
+    "swoop-pack-1.21.4-quilt.mrpack",
+    "swoop-pack-1.21.5-fabric.mrpack",
+    "swoop-pack-1.21.5-forge.mrpack",
+    "swoop-pack-1.21.5-neoforge.mrpack",
+    "swoop-pack-1.21.5-quilt.mrpack",
+    "swoop-pack-1.21.6-fabric.mrpack",
+    "swoop-pack-1.21.6-forge.mrpack",
+    "swoop-pack-1.21.6-quilt.mrpack",
+    "swoop-pack-1.21.7-fabric.mrpack",
+    "swoop-pack-1.21.7-forge.mrpack",
+    "swoop-pack-1.21.7-neoforge.mrpack",
+    "swoop-pack-1.21.7-quilt.mrpack",
+    "swoop-pack-1.21.8-fabric.mrpack",
+    "swoop-pack-1.21.8-forge.mrpack",
+    "swoop-pack-1.21.8-neoforge.mrpack",
+    "swoop-pack-1.21.8-quilt.mrpack",
+    "swoop-pack-1.21.9-fabric.mrpack",
+    "swoop-pack-1.21.9-forge.mrpack",
+    "swoop-pack-1.21.9-neoforge.mrpack",
+    "swoop-pack-1.21.9-quilt.mrpack",
+    "swoop-pack-1.7.10-forge.mrpack",
+    "swoop-pack-1.7.10-legacy-fabric.zip",
+    "swoop-pack-1.8-forge.mrpack",
+    "swoop-pack-1.8.8-legacy-fabric.zip",
+    "swoop-pack-1.8.9-forge.mrpack",
+    "swoop-pack-1.8.9-legacy-fabric.zip",
+    "swoop-pack-1.9.4-forge.mrpack",
+    "swoop-pack-1.9.4-legacy-fabric.zip",
+    "swoop-pack-26.1-fabric.mrpack",
+    "swoop-pack-26.1-forge.mrpack",
+    "swoop-pack-26.1-quilt.mrpack",
+    "swoop-pack-26.1.1-fabric.mrpack",
+    "swoop-pack-26.1.1-forge.mrpack",
+    "swoop-pack-26.1.1-quilt.mrpack",
+    "swoop-pack-26.1.2-fabric.mrpack",
+    "swoop-pack-26.1.2-forge.mrpack",
+    "swoop-pack-26.1.2-neoforge.mrpack",
+    "swoop-pack-26.1.2-quilt.mrpack",
+    "swoop-pack-26.2-fabric.mrpack",
+    "swoop-pack-26.2-forge.mrpack",
+    "swoop-pack-26.2-neoforge.mrpack",
+    "swoop-pack-26.2-quilt.mrpack",
+    "swoop-pack-26.3-fabric.mrpack",
+    "swoop-pack-26.3-forge.mrpack",
+    "swoop-pack-26.3-neoforge.mrpack",
+    "swoop-pack-26.3-quilt.mrpack",
+    "swoop-pack-26.4-fabric.mrpack",
+    "swoop-pack-26.4-forge.mrpack",
+    "swoop-pack-26.4-neoforge.mrpack",
+    "swoop-pack-26.4.1-fabric.mrpack",
+    "swoop-pack-26.4.1-forge.mrpack",
+    "swoop-pack-26.4.1-neoforge.mrpack"
+  ]
+}

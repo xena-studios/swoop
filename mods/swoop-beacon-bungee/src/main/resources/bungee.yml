@@ -1,0 +1,5 @@
+name: SwoopBeacon
+main: com.swoopclient.beacon.bungee.SwoopBeaconBungee
+version: ${version}
+author: Xena Studios
+description: Tells Swoop Client what it needs to join, and which Swoop modules are off.

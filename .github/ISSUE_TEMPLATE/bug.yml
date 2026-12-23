@@ -1,0 +1,28 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What you did, what you expected, what happened instead." }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Where
+      description: Where you saw it.
+      options:
+        - The launcher
+        - In game (the Swoop mod)
+        - The server plugin
+        - The website or skin gallery
+      multiple: true
+    validations: { required: true }
+  - type: input
+    attributes: { label: Swoop version and OS, placeholder: "0.1.0 on macOS 26 (Apple Silicon)", description: "Settings → About Swoop." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Minecraft version and loader, placeholder: "1.8.9 / Fabric 1.21.4 / a modpack / …" }
+  - type: textarea
+    attributes:
+      label: Logs
+      description: "After a game crash: the instance's Logs, then Copy on the crash report. Otherwise, the game's log."
+      render: text

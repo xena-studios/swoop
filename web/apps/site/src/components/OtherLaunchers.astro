@@ -1,0 +1,388 @@
+---
+// "For other launchers" on the download page: Swoop's modpack and mod jars for Prism, the
+// Modrinth App, CurseForge or the official launcher. Pick a loader and a Minecraft version
+// (only combinations that exist, from src/data/mods.json) and the two cards show that build's
+// files.
+// Without JS the picker stays hidden and the full list underneath stays open.
+import Arrow from "./Arrow.astro";
+import ModFile from "./ModFile.astro";
+import {
+  FAMILIES,
+  FAMILY_INSTANCE,
+  FAMILY_NAMES,
+  type Family,
+  MOD_DOWNLOADS,
+  type ModDownload,
+  PACK_LOADER_NAMES,
+} from "../data/mods";
+import { latestAsset } from "../data/release";
+
+interface Props {
+  /** The release has every file (else the buttons show "Soon", like the launcher's). */
+  live: boolean;
+}
+const { live } = Astro.props;
+
+const byFamily = (f: Family) => MOD_DOWNLOADS.filter((d) => d.loader === f);
+const first = MOD_DOWNLOADS[0] as ModDownload;
+const packEntries = (d: ModDownload) => Object.entries(d.packs);
+const isZip = (file: string) => file.endsWith(".zip");
+const modNote = (d: ModDownload) =>
+  d.jars.mixin
+    ? `Put Swoop, Swoop Core and Swoop's Mixin loader (${d.jars.mixin}, in the table below) in the mods folder of a ${FAMILY_INSTANCE[d.loader]} ${d.game} instance. Forge ${d.game} has no Mixin of its own; the loader starts it for Swoop.`
+    : d.jars.full
+      ? `Put both jars in the mods folder of a ${FAMILY_INSTANCE[d.loader]} ${d.game} instance. Swoop needs Swoop Core; nothing else is needed.`
+      : `Put it in the mods folder of a ${FAMILY_INSTANCE[d.loader]} ${d.game} instance. Only Swoop Core (settings and the Server API) exists for this version so far.`;
+// For the picker: per family, [game, core, full, packs].
+const compact = Object.fromEntries(
+  FAMILIES.map((f) => [
+    f,
+    byFamily(f).map((d) => [d.game, d.jars.core, d.jars.full, d.packs]),
+  ]),
+);
+---
+
+<section id="other-launchers" class="wrap scroll-mt-24 pt-16 pb-4" aria-labelledby="other-title">
+  <p class="kicker">Prism · Modrinth App · CurseForge · official launcher</p>
+  <h2 id="other-title" class="mt-3 font-display text-[clamp(2rem,4.2vw,3.25rem)] leading-none font-extrabold tracking-[-0.05em]">
+    For other launchers
+  </h2>
+  <p class="lede mt-4">
+    Swoop's mod also runs in the launcher you already use. Get the modpack to start a new instance, or the mod jars to
+    add Swoop to one you have. <a class="link" href="/docs/other-launchers/">How to use them</a>
+  </p>
+
+  <div class="mods-ui mt-8" data-mods-ui hidden>
+    <div class="flex flex-wrap items-end gap-x-8 gap-y-5">
+      <div role="group" aria-labelledby="mods-loader-label">
+        <p id="mods-loader-label" class="kicker">Loader</p>
+        <div class="seg mt-2">
+          {
+            FAMILIES.map((f) => (
+              <button type="button" data-family={f} aria-pressed={f === first.loader ? "true" : "false"}>
+                {FAMILY_NAMES[f]}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <label class="block">
+        <span class="kicker block">Minecraft</span>
+        <select class="mods-select mt-2" data-game>
+          {
+            byFamily(first.loader).map((d) => (
+              <option value={d.game} selected={d.game === first.game}>
+                {d.game}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2" aria-live="polite">
+      <section class="card flex flex-col p-6 sm:p-7" aria-labelledby="pack-title">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="pack-title" class="font-display text-2xl font-extrabold tracking-[-0.04em]">Swoop modpack</h3>
+          <span class="chip text-text-muted" data-pack-chip>{isZip(Object.values(first.packs)[0] ?? "") ? "Prism zip" : ".mrpack"}</span>
+        </div>
+        <p class="mt-2 text-[0.9375rem] text-text-muted">
+          A new instance with Swoop and the performance mods Swoop picks for this version.
+        </p>
+        <ul class="mt-6 space-y-4" data-pack-list>
+          {
+            packEntries(first).map(([loader, file], i) => (
+              <li>
+                {live ? (
+                  <a href={latestAsset(file)} class:list={["btn w-full justify-between", i === 0 && "btn-primary"]} download>
+                    <span>Modpack for {PACK_LOADER_NAMES[loader]}</span>
+                    <Arrow dir="down" class="opacity-80" />
+                  </a>
+                ) : (
+                  <span class="btn w-full cursor-not-allowed justify-between opacity-60" aria-disabled="true">
+                    <span>Modpack for {PACK_LOADER_NAMES[loader]}</span>
+                    <span class="chip">Soon</span>
+                  </span>
+                )}
+                <p class="mt-2 px-1 font-mono text-xs tracking-wide break-all text-text-muted">{file}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6 text-sm text-text-muted" data-pack-none hidden>
+          There's no modpack for this version. The mod jars next to it work in any instance.
+        </p>
+        <ul class="mt-auto space-y-1.5 pt-6 text-sm text-text-muted" data-pack-how>
+          <li><strong class="font-bold text-text">Prism Launcher:</strong> Add Instance → Import, then choose the file.</li>
+          <li data-mrpack-only>
+            <strong class="font-bold text-text">Modrinth App:</strong> the + button → From file, then choose the file.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card flex flex-col p-6 sm:p-7" aria-labelledby="mod-title">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="mod-title" class="font-display text-2xl font-extrabold tracking-[-0.04em]">Swoop mod</h3>
+          <span class="chip text-text-muted">.jar</span>
+        </div>
+        <p class="mt-2 text-[0.9375rem] text-text-muted">For an instance you already have, in any launcher.</p>
+        <ul class="mt-6 space-y-4" data-mod-list>
+          {
+            [
+              ["Swoop", first.jars.full],
+              ["Swoop Core", first.jars.core],
+            ]
+              .filter((pair): pair is [string, string] => pair[1] !== null)
+              .map(([label, file], i) => (
+                <li>
+                  {live ? (
+                    <a href={latestAsset(file)} class:list={["btn w-full justify-between", i === 0 && "btn-primary"]} download>
+                      <span>{label}</span>
+                      <Arrow dir="down" class="opacity-80" />
+                    </a>
+                  ) : (
+                    <span class="btn w-full cursor-not-allowed justify-between opacity-60" aria-disabled="true">
+                      <span>{label}</span>
+                      <span class="chip">Soon</span>
+                    </span>
+                  )}
+                  <p class="mt-2 px-1 font-mono text-xs tracking-wide break-all text-text-muted">{file}</p>
+                </li>
+              ))
+          }
+        </ul>
+        <p class="mt-auto pt-6 text-sm text-text-muted" data-mod-note>{modNote(first)}</p>
+      </section>
+    </div>
+  </div>
+  <script is:inline>
+    // Before first paint: with JS, show the picker (the list below starts closed).
+    document.querySelector("[data-mods-ui]").hidden = false;
+  </script>
+
+  <details class="mods-all mt-10" data-mods-all open>
+    <summary class="btn btn-sm cursor-pointer">Every version and file</summary>
+    {
+      FAMILIES.map((f) => (
+        <div class="mt-4">
+          <h3 class="font-display text-xl font-extrabold tracking-[-0.04em]">{FAMILY_NAMES[f]}</h3>
+          <div class="mods-table-wrap mt-3">
+            <table class="mods-table">
+              <thead>
+                <tr>
+                  <th scope="col">Minecraft</th>
+                  <th scope="col">Swoop</th>
+                  <th scope="col">Swoop Core</th>
+                  <th scope="col">Modpack</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byFamily(f).map((d) => (
+                  <tr>
+                    <th scope="row">{d.game}</th>
+                    <td>{d.jars.full ? <ModFile name={d.jars.full} live={live} /> : <span class="text-text-muted">Not yet</span>}</td>
+                    <td>
+                      <ModFile name={d.jars.core} live={live} block={!!d.jars.mixin} />
+                      {d.jars.mixin && <ModFile name={d.jars.mixin} live={live} block />}
+                    </td>
+                    <td>
+                      {packEntries(d).length ? (
+                        packEntries(d).map(([, file]) => <ModFile name={file} live={live} block />)
+                      ) : (
+                        <span class="text-text-muted">None</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))
+    }
+  </details>
+  <script is:inline>
+    document.querySelector("[data-mods-all]").open = false;
+  </script>
+
+  <script type="application/json" id="mods-data" set:html={JSON.stringify({ live, data: compact })} />
+</section>
+
+<script>
+  import { FAMILY_INSTANCE, PACK_LOADER_NAMES, type Family } from "../data/mods";
+  import { latestAsset } from "../data/release";
+
+  type Row = [
+    game: string,
+    core: string,
+    full: string | null,
+    packs: Record<string, string>,
+  ];
+  const root = document.getElementById("other-launchers");
+  const raw = document.getElementById("mods-data")?.textContent;
+  if (root && raw) {
+    const { live, data } = JSON.parse(raw) as { live: boolean; data: Record<Family, Row[]> };
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+    const select = q<HTMLSelectElement>("[data-game]");
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-family]")];
+    const arrow = root.querySelector("[data-pack-list] svg, [data-mod-list] svg")?.outerHTML ?? "";
+    let family = (buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.family ?? "fabric") as Family;
+
+    // One download row: a button (or "Soon") and the file name under it.
+    const item = (label: string, file: string, primary: boolean) => {
+      const li = document.createElement("li");
+      const btn = document.createElement(live ? "a" : "span");
+      btn.className = `btn w-full justify-between${primary && live ? " btn-primary" : ""}${live ? "" : " cursor-not-allowed opacity-60"}`;
+      const text = document.createElement("span");
+      text.textContent = label;
+      btn.append(text);
+      if (btn instanceof HTMLAnchorElement) {
+        btn.href = latestAsset(file);
+        btn.setAttribute("download", "");
+        btn.insertAdjacentHTML("beforeend", arrow);
+      } else {
+        btn.setAttribute("aria-disabled", "true");
+        btn.insertAdjacentHTML("beforeend", '<span class="chip">Soon</span>');
+      }
+      const name = document.createElement("p");
+      name.className = "mt-2 px-1 font-mono text-xs tracking-wide break-all text-text-muted";
+      name.textContent = file;
+      li.append(btn, name);
+      return li;
+    };
+
+    const render = () => {
+      const rows = data[family];
+      const row = rows.find((r) => r[0] === select?.value) ?? rows[0];
+      if (!row) return;
+      const [game, core, full, packs] = row;
+      const packFiles = Object.entries(packs);
+      q("[data-pack-list]")?.replaceChildren(
+        ...packFiles.map(([loader, file], i) => item(`Modpack for ${PACK_LOADER_NAMES[loader]}`, file, i === 0)),
+      );
+      const zip = packFiles.some(([, f]) => f.endsWith(".zip"));
+      q<HTMLElement>("[data-pack-none]")!.hidden = packFiles.length > 0;
+      q<HTMLElement>("[data-pack-how]")!.hidden = packFiles.length === 0;
+      q<HTMLElement>("[data-mrpack-only]")!.hidden = zip;
+      q<HTMLElement>("[data-pack-chip]")!.textContent = zip ? "Prism zip" : ".mrpack";
+      const jars: [string, string][] = full ? [["Swoop", full], ["Swoop Core", core]] : [["Swoop Core", core]];
+      q("[data-mod-list]")?.replaceChildren(...jars.map(([label, file], i) => item(label, file, i === 0)));
+      q<HTMLElement>("[data-mod-note]")!.textContent =
+        full
+          ? `Put both jars in the mods folder of a ${FAMILY_INSTANCE[family]} ${game} instance. Swoop needs Swoop Core; nothing else is needed.`
+          : `Put it in the mods folder of a ${FAMILY_INSTANCE[family]} ${game} instance. Only Swoop Core (settings and the Server API) exists for this version so far.`;
+    };
+
+    const fillVersions = () => {
+      if (!select) return;
+      const keep = select.value;
+      const games = data[family].map((r) => r[0]);
+      select.replaceChildren(...games.map((g) => new Option(g, g)));
+      select.value = games.includes(keep) ? keep : (games[0] ?? "");
+    };
+
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        family = b.dataset.family as Family;
+        for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+        fillVersions();
+        render();
+      });
+    }
+    select?.addEventListener("change", render);
+  }
+</script>
+
+<style>
+  .mods-ui[hidden],
+  [data-pack-none][hidden],
+  [data-pack-how][hidden],
+  [data-mrpack-only][hidden] {
+    display: none;
+  }
+  .seg > button {
+    border: 0;
+    cursor: pointer;
+    font-family: var(--swoop-font-sans);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .seg > button[aria-pressed="false"]:hover {
+      background: var(--swoop-muted);
+    }
+  }
+  .mods-select {
+    appearance: none;
+    min-width: 9rem;
+    min-height: 2.75rem;
+    padding: 0 2.5rem 0 1rem;
+    border: 0;
+    border-radius: var(--radius-btn);
+    background-color: var(--swoop-sunken);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      right 1.15rem center,
+      right 0.8rem center;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+    color: var(--swoop-text);
+    font-family: var(--swoop-font-mono);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mods-select option {
+    background: var(--swoop-raised);
+    color: var(--swoop-text);
+  }
+  .mods-all > summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .mods-all > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mods-all > summary::before {
+    content: "+";
+    display: inline-block;
+    width: 1ch;
+  }
+  .mods-all[open] > summary::before {
+    content: "−";
+  }
+  .mods-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+    background: var(--swoop-raised);
+    box-shadow: 0 6px 0 var(--edge);
+    margin-bottom: 6px;
+  }
+  .mods-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .mods-table th,
+  .mods-table td {
+    padding: 0.55rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-top: 1px solid var(--swoop-rule);
+  }
+  .mods-table thead th {
+    border-top: 0;
+    font-family: var(--swoop-font-pixel);
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--swoop-text-muted);
+  }
+  .mods-table tbody th {
+    font-family: var(--swoop-font-mono);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+</style>

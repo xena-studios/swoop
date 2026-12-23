@@ -1,0 +1,22 @@
+subprojects {
+	group = rootProject.maven_group
+	version = rootProject.mod_version
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
+		// Minecraft 1.8.9 runs on Java 8.
+		options.release = 8
+		options.compilerArgs << "-Xlint:-options"
+	}
+
+	// Every jar carries the licence it's under, as META-INF/LICENSE-swoop.txt: the beacons are
+	// MPL-2.0 (beacon-core/LICENSE), everything else AGPL-3.0 (the repository's LICENSE). Jars
+	// split out of another jar (mod.gradle, forge.gradle) leave the copy inside it out.
+	def beacon = project.name == "beacon-core" || project.name.startsWith("swoop-beacon")
+	def licence = beacon ? rootProject.file("beacon-core/LICENSE") : rootProject.file("../LICENSE")
+	tasks.withType(Jar).configureEach {
+		metaInf {
+			from(licence) { rename { "LICENSE-swoop.txt" } }
+		}
+	}
+}

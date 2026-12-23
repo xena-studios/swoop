@@ -1,0 +1,147 @@
+/* Generated from tokens.json by build.mjs: don't edit by hand. */
+
+:root {
+  --swoop-font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --swoop-font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --swoop-font-display: "Epilogue Variable", "Epilogue", "DM Sans Variable", system-ui, sans-serif;
+  --swoop-font-pixel: "Pixelify Sans Variable", "Pixelify Sans", ui-monospace, monospace;
+  --swoop-radius-sm: 6px;
+  --swoop-radius-md: 12px;
+  --swoop-radius-lg: 18px;
+  --swoop-radius-xl: 24px;
+  --swoop-radius-pill: 999px;
+  --swoop-space-1: 4px;
+  --swoop-space-2: 8px;
+  --swoop-space-3: 12px;
+  --swoop-space-4: 16px;
+  --swoop-space-5: 24px;
+  --swoop-space-6: 32px;
+  --swoop-space-7: 48px;
+  --swoop-space-8: 64px;
+  --swoop-space-9: 96px;
+}
+
+/* Dark is the default. */
+:root {
+  color-scheme: dark;
+  --swoop-bg: #0D0C0B;
+  --swoop-raised: #181715;
+  --swoop-sunken: #090908;
+  --swoop-muted: #23211E;
+  --swoop-rule: #2B2926;
+  --swoop-edge: #040404;
+  --swoop-text: #F3EFE7;
+  --swoop-text-muted: #A8A196;
+  --swoop-accent: #F3EFE7;
+  --swoop-accent-strong: #FFFFFF;
+  --swoop-accent-wash: #26231F;
+  --swoop-on-accent: #14120F;
+  --swoop-ok: #5BD98A;
+  --swoop-warn: #F2C94C;
+  --swoop-danger: #FF6B7F;
+  --swoop-terminal: #0B0A09;
+  --swoop-terminal-text: #E8E4DC;
+  --swoop-terminal-dim: #8F897F;
+  --swoop-terminal-rule: #23211E;
+  --swoop-terminal-accent: #F3EFE7;
+}
+
+/* Light when the system is light, unless a page pinned dark... */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --swoop-bg: #F3EFE7;
+    --swoop-raised: #FBF9F5;
+    --swoop-sunken: #E9E4DA;
+    --swoop-muted: #E3DDD2;
+    --swoop-rule: #D8D1C4;
+    --swoop-edge: #CCC4B5;
+    --swoop-text: #14120F;
+    --swoop-text-muted: #5C564E;
+    --swoop-accent: #14120F;
+    --swoop-accent-strong: #000000;
+    --swoop-accent-wash: #E6E0D5;
+    --swoop-on-accent: #F7F4EE;
+    --swoop-ok: #1D7A3F;
+    --swoop-warn: #7F5A00;
+    --swoop-danger: #B4123A;
+    --swoop-terminal: #0B0A09;
+    --swoop-terminal-text: #E8E4DC;
+    --swoop-terminal-dim: #8F897F;
+    --swoop-terminal-rule: #23211E;
+    --swoop-terminal-accent: #F3EFE7;
+  }
+}
+
+/* ...and whenever a page pins light (Starlight's theme picker sets data-theme). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --swoop-bg: #F3EFE7;
+  --swoop-raised: #FBF9F5;
+  --swoop-sunken: #E9E4DA;
+  --swoop-muted: #E3DDD2;
+  --swoop-rule: #D8D1C4;
+  --swoop-edge: #CCC4B5;
+  --swoop-text: #14120F;
+  --swoop-text-muted: #5C564E;
+  --swoop-accent: #14120F;
+  --swoop-accent-strong: #000000;
+  --swoop-accent-wash: #E6E0D5;
+  --swoop-on-accent: #F7F4EE;
+  --swoop-ok: #1D7A3F;
+  --swoop-warn: #7F5A00;
+  --swoop-danger: #B4123A;
+  --swoop-terminal: #0B0A09;
+  --swoop-terminal-text: #E8E4DC;
+  --swoop-terminal-dim: #8F897F;
+  --swoop-terminal-rule: #23211E;
+  --swoop-terminal-accent: #F3EFE7;
+}
+
+/* One part of a page in the other theme (a dark band on a light page, and back). */
+.theme-dark {
+  color-scheme: dark;
+  --swoop-bg: #0D0C0B;
+  --swoop-raised: #181715;
+  --swoop-sunken: #090908;
+  --swoop-muted: #23211E;
+  --swoop-rule: #2B2926;
+  --swoop-edge: #040404;
+  --swoop-text: #F3EFE7;
+  --swoop-text-muted: #A8A196;
+  --swoop-accent: #F3EFE7;
+  --swoop-accent-strong: #FFFFFF;
+  --swoop-accent-wash: #26231F;
+  --swoop-on-accent: #14120F;
+  --swoop-ok: #5BD98A;
+  --swoop-warn: #F2C94C;
+  --swoop-danger: #FF6B7F;
+  --swoop-terminal: #0B0A09;
+  --swoop-terminal-text: #E8E4DC;
+  --swoop-terminal-dim: #8F897F;
+  --swoop-terminal-rule: #23211E;
+  --swoop-terminal-accent: #F3EFE7;
+}
+.theme-light {
+  color-scheme: light;
+  --swoop-bg: #F3EFE7;
+  --swoop-raised: #FBF9F5;
+  --swoop-sunken: #E9E4DA;
+  --swoop-muted: #E3DDD2;
+  --swoop-rule: #D8D1C4;
+  --swoop-edge: #CCC4B5;
+  --swoop-text: #14120F;
+  --swoop-text-muted: #5C564E;
+  --swoop-accent: #14120F;
+  --swoop-accent-strong: #000000;
+  --swoop-accent-wash: #E6E0D5;
+  --swoop-on-accent: #F7F4EE;
+  --swoop-ok: #1D7A3F;
+  --swoop-warn: #7F5A00;
+  --swoop-danger: #B4123A;
+  --swoop-terminal: #0B0A09;
+  --swoop-terminal-text: #E8E4DC;
+  --swoop-terminal-dim: #8F897F;
+  --swoop-terminal-rule: #23211E;
+  --swoop-terminal-accent: #F3EFE7;
+}

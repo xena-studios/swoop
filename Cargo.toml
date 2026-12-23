@@ -1,0 +1,49 @@
+[workspace]
+resolver = "3"
+members = ["crates/swoop-core", "crates/swoop-cli", "crates/swoop-desktop"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+repository = "https://github.com/xena-studios/swoop"
+homepage = "https://swoopclient.com"
+
+# Every crate opts in with `[lints] workspace = true`. Kept small on purpose: things that
+# are always a mistake, not style.
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+# Every `unsafe` block says why it's sound (`// SAFETY: …`).
+undocumented_unsafe_blocks = "deny"
+
+[workspace.dependencies]
+swoop-core = { path = "crates/swoop-core" }
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+dirs = "7"
+flate2 = "1"
+futures = "0.3"
+hex = "0.4"
+md5 = { package = "md-5", version = "0.11" }
+png = "0.18"
+reqwest = { version = "0.13", default-features = false, features = ["json", "form", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
+tar = "0.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "process", "io-util", "sync", "time"] }
+zip = "9.9"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

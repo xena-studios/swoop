@@ -1,0 +1,91 @@
+// Swoop's API Worker (api.swoopclient.com): sign-in with a Minecraft account through Mojang's
+// session handshake, the community skin gallery, friends and cosmetics (D1 for the records, R2
+// for the PNGs).
+// The contract is docs/swoop-api.md. Self-hosting: change API_URL to your own domain, create
+// your own D1 database and R2 bucket, and put their names and id below.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "swoop-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  // api.swoopclient.com is attached to this Worker by hand (Workers → swoop-api → Domains),
+  // not here: the deploy token gets no DNS rights.
+  "vars": {
+    // This service's public URL: skin texture links are made from it.
+    "API_URL": "https://api.swoopclient.com",
+    // More origins that get CORS, comma-separated, beyond the launcher's (tauri://localhost,
+    // http(s)://tauri.localhost) and swoopclient.com's, which always do. Empty in production;
+    // `wrangler dev` adds http://localhost:4321 (the site) in .dev.vars.
+    "APP_ORIGIN": "",
+    // Minecraft UUIDs (32 hex characters, no dashes), comma-separated, that may use
+    // /v1/admin: the review queue, restoring and removing skins, upload bans.
+    "ADMIN_UUIDS": "",
+    // Reports from different players that hide a skin until an admin looks at it.
+    "REPORT_HIDE_THRESHOLD": "3"
+  },
+  // Secrets: set with `wrangler secret put <NAME>`, never written here.
+  //   CURSEFORGE_API_KEY  Swoop's CurseForge API key, for /v1/curseforge. Optional: without
+  //                       it that route answers 503 and the launcher uses its own fallbacks.
+  //   TEBEX_WEBHOOK_SECRET  The secret from Tebex's webhook settings, for /v1/webhooks/tebex.
+  //                         Optional: without it that route answers 503.
+  // Limits on /v1/curseforge (src/routes/curseforge.ts): requests per address, and calls on
+  // to CurseForge (cache misses) for everyone together, under one constant key, so many
+  // addresses can't use up Swoop's key between them. Workers rate limits are counted per
+  // Cloudflare location. Nothing to create by hand: namespace_id is a number this account
+  // picks, made on deploy.
+  "ratelimits": [
+    {
+      "name": "CURSEFORGE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 120, "period": 60 }
+    },
+    {
+      "name": "CURSEFORGE_GLOBAL_LIMIT",
+      "namespace_id": "1002",
+      "simple": { "limit": 600, "period": 60 }
+    },
+    // The public cosmetics lookup (/v1/players/…, src/routes/cosmetics.ts): requests per
+    // address, cache hits included. Each game asks for the players in view, a batch at a time.
+    {
+      "name": "PLAYERS_LIMIT",
+      "namespace_id": "1003",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "swoop-api",
+      // PLACEHOLDER: put the id `wrangler d1 create swoop-api` prints here before the first
+      // deploy (docs/swoop-api.md, "Deploying").
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SKINS",
+      // Create it with `wrangler r2 bucket create swoop-skins`. It stays private: textures are
+      // served through the Worker (/v1/textures/<hash>.png, and cosmetic textures under
+      // cosmetics/ as /v1/cosmetics/assets/<hash>.png), cached for good by their hash.
+      "bucket_name": "swoop-skins"
+    }
+  ],
+  // Friends' presence, messages and party invites: one PlayerPresence object per player,
+  // named by UUID (src/presence/). Nothing to create by hand: `wrangler deploy` makes the
+  // namespace from this binding and the migration below.
+  "durable_objects": {
+    "bindings": [{ "name": "PRESENCE", "class_name": "PlayerPresence" }]
+  },
+  "migrations": [
+    // SQLite-backed storage (the Workers Free plan only allows that kind).
+    { "tag": "v1-presence", "new_sqlite_classes": ["PlayerPresence"] }
+  ],
+  // Hourly cleanup of expired challenges and sessions and rate-limit windows, and audit rows
+  // past 90 days.
+  "triggers": { "crons": ["23 * * * *"] },
+  "observability": { "enabled": true }
+}

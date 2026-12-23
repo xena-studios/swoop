@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.waypoints.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "WaypointClientMixin",
+    "WaypointConnectMixin",
+    "WaypointKeysMixin",
+    "WaypointRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

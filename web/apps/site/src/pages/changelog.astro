@@ -1,0 +1,118 @@
+---
+// The changelog: what changed, newest first, grouped by day while 0.1 is in development (from
+// then on, by release). Each entry says where it lands: the launcher, the in-game mod, servers
+// or the site. Keep it to what's in the repository's development builds.
+import PageBanner from "../components/PageBanner.astro";
+import Base from "../layouts/Base.astro";
+
+type Area = "Launcher" | "In-game" | "Servers" | "Brand";
+const days: { date: string; label: string; items: [Area, string][] }[] = [
+  {
+    date: "2026-12-19",
+    label: "Dec 19, 2026",
+    items: [
+      ["Brand", "A monotone look and a new mark: a bird in the shape of an S."],
+      ["Launcher", "Accent themes: Monotone, Gold, Jade, Lapis, Coral and Amethyst, in light and dark."],
+      ["Launcher", "The launcher's new look: Epilogue headings, DM Sans, and the bird gliding while it starts."],
+      ["Launcher", "Friends: see who's online and where they're playing, chat, and invite friends to the server you're on. Privacy settings for all of it."],
+      ["Launcher", "A Store for cosmetics, and a Cosmetics tab in the Wardrobe to wear them, on sample items. Nothing is for sale yet."],
+      ["In-game", "Capes and wings you wear from the Wardrobe, on your own player, on 1.8.9 and on Fabric 1.20.1, 1.21.11 and 26.4.1."],
+      ["In-game", "Swoop's mod and modpack as downloads for other launchers, and the Swoop resource pack in the new colours."],
+      ["Servers", "Swoop Beacon is now under MPL-2.0. The protocol spec stays MIT."],
+      ["In-game", "The Swoop mod on NeoForge for 1.20.2 to 26.3 (18 game versions), tested with Sodium or Embeddium."],
+      ["In-game", "The Swoop mod on Forge for 1.15.2 to 26.4.1, tested with Embeddium or Rubidium where they exist."],
+      ["In-game", "Forge 1.12.2, 1.11.2, 1.10.2 and 1.9.4, and Swoop Core on Forge 1.7.10. 1.12.2 tested with OptiFine and JEI."],
+    ],
+  },
+  {
+    date: "2026-12-18",
+    label: "Dec 18, 2026",
+    items: [
+      ["In-game", "The Swoop mod on Fabric and Quilt for 1.14.1 to 26.3, and on Legacy Fabric 1.9.4 to 1.12.2."],
+      ["Launcher", "A version and loader editor for each instance, with the components it's built from."],
+      ["Launcher", "Worlds: rename, see the seed, export and import as zip files. Edit each instance's server list."],
+      ["Launcher", "A live console with search, and a crash viewer that explains the likely cause."],
+      ["Launcher", "Modpacks from FTB, ATLauncher and Technic, and CurseForge with an API key. Export as a CurseForge pack."],
+      ["Launcher", "Per-instance launch options, Linux performance switches, a Dock menu with recent instances, and a theme setting."],
+      ["Launcher", "Our own screenshot as the cover for every version, in one style."],
+    ],
+  },
+  {
+    date: "2026-12-17",
+    label: "Dec 17, 2026",
+    items: [
+      ["In-game", "The HUD: ten modules in seven styles, placed with a drag-and-drop editor (1.8.9)."],
+      ["In-game", "A new terrain renderer for 1.8.9, and the Right Shift menu with profiles."],
+      ["Servers", "Swoop Beacon and the server API: turn modules off, send notices, waypoints and profile hints."],
+      ["Launcher", "Join a server by its address, Discover (mods, packs and shaders from Modrinth), import from other launchers and Copy setup."],
+      ["Launcher", "Every release from 1.3.1 to 26.4, natively on Apple Silicon. A first run on Linux."],
+    ],
+  },
+];
+const areaClass: Record<Area, string> = {
+  Launcher: "text-text",
+  "In-game": "text-text",
+  Servers: "text-text",
+  Brand: "text-text",
+};
+---
+
+<Base
+  title="Changelog"
+  hero="dark"
+  description="Every change to Swoop, the open-source Minecraft launcher and client, newest first."
+>
+  <PageBanner image="/backgrounds/sea-of-fog.webp" kicker="Swoop 0.1 · in development" title="Changelog" center>
+    <p class="lede mx-auto text-text">Every change in the development builds, newest first. Releases start with 0.1.</p>
+  </PageBanner>
+
+  <section class="wrap pt-12 pb-20">
+    <ol class="log">
+      {
+        days.map((d) => (
+          <li class="log-day">
+            <div class="log-when">
+              <time class="font-display text-2xl font-extrabold tracking-[-0.04em]" datetime={d.date}>
+                {d.label}
+              </time>
+            </div>
+            <ul class="card divide-y divide-rule px-6 py-2">
+              {d.items.map(([area, text]) => (
+                <li class="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-5">
+                  <span class:list={["chip w-28 shrink-0", areaClass[area]]}>{area}</span>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-10 text-sm text-text-muted">
+      For the stories behind these, see the <a href="/news/" class="link">news</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .log {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .log-day {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 64rem) {
+    .log-day {
+      grid-template-columns: 14rem 1fr;
+      gap: 2rem;
+    }
+    .log-when {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+      padding-top: 1.1rem;
+    }
+  }
+</style>

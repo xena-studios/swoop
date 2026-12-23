@@ -1,0 +1,381 @@
+---
+// Features as painted tiles: each one of our own in-game captures, the feature's name and one
+// line on it, and a piece of the launcher or the game rising out of the bottom. Then the
+// smaller features as chunky cards with their status spelled out. Names in the mocks are made
+// up.
+import HudPreview from "./HudPreview.astro";
+
+type Status = "Working" | "In development";
+const small: { title: string; text: string; status: Status }[] = [
+  {
+    title: "Profiles",
+    text: "Save your HUD and settings as a profile, take it to every version and switch by server.",
+    status: "Working",
+  },
+  {
+    title: "Copy setup",
+    text: "Make the same mods, settings and HUD on another version, with a plan for each item first.",
+    status: "Working",
+  },
+  {
+    title: "Apple Silicon",
+    text: "Every version we tested, from Classic to 26.4, runs natively on M-series Macs, with no Rosetta.",
+    status: "Working",
+  },
+  {
+    title: "Microsoft sign-in",
+    text: "Built, and waiting on Mojang's approval of Swoop's app. Offline play works today.",
+    status: "In development",
+  },
+];
+const statusClass: Record<Status, string> = { Working: "text-ok", "In development": "text-text-muted" };
+---
+
+<section id="features" class="section scroll-mt-24" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 id="features-title" class="h-section max-w-4xl">In the launcher <span class="soft">and in game.</span></h2>
+    <p class="lede mt-6">
+      The launcher sets up each version for you. The Swoop mod adds a HUD, a settings menu over the game, zoom, toggle sprint,
+      waypoints and other tweaks, on Fabric, Legacy Fabric, Quilt, Forge and NeoForge for most versions from 1.8 to 26.4.
+    </p>
+
+    <div class="tiles mt-12">
+      <!-- HUD -->
+      <article class="tile tile-wide" style="--photo: url(/backgrounds/snowy-peaks.webp)">
+        <div class="tile-copy">
+          <h3 class="tile-title">The HUD</h3>
+          <p>Ten modules in seven styles. Drag them where you want them over the live game.</p>
+        </div>
+        <div class="tile-ui tile-ui-hud"><HudPreview /></div>
+      </article>
+
+      <!-- Right Shift menu -->
+      <article class="tile" style="--photo: url(/backgrounds/temple-dawn.webp)">
+        <div class="tile-copy">
+          <h3 class="tile-title">Right Shift menu</h3>
+          <p>Every module and setting, searchable, over the game or the title screen.</p>
+        </div>
+        <div class="tile-ui theme-dark" aria-hidden="true">
+          <div class="rs">
+            <div class="rs-side">
+              <span class="rs-search">Search</span>
+              <span class="is-on">Mods <i>12</i></span>
+              <span>HUD <i>10</i></span>
+              <span>Profiles <i>2</i></span>
+              <span>Preferences <i>4</i></span>
+            </div>
+            <div class="rs-grid">
+              {
+                [
+                  ["Zoom", true],
+                  ["Waypoints", true],
+                  ["Fullbright", false],
+                  ["Toggle Sprint", true],
+                ].map(([n, on]) => (
+                  <div class="rs-card">
+                    <b>{n}</b>
+                    <span class:list={["sw", on && "sw-on"]}>
+                      <i />
+                    </span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Discover -->
+      <article class="tile" style="--photo: url(/backgrounds/ice-spikes.webp)">
+        <div class="tile-copy">
+          <h3 class="tile-title">Discover</h3>
+          <p>Modpacks, resource packs, shaders and mods from Modrinth, with dependencies added for you.</p>
+        </div>
+        <div class="tile-ui theme-dark" aria-hidden="true">
+          <ul class="disc">
+            {
+              [
+                ["Quiet Valley", "Modpack · 1.21.11 · Fabric", "/covers/1.21.webp"],
+                ["Stone Age", "Modpack · 1.20.1 · Forge", "/covers/1.20.webp"],
+                ["Soft Light", "Shader · Iris", "/covers/1.18.webp"],
+              ].map(([n, m, img]) => (
+                <li>
+                  <img src={img} alt="" loading="lazy" decoding="async" />
+                  <span>
+                    <b>{n}</b>
+                    <span class="kicker">{m}</span>
+                  </span>
+                  <span class="get">Install</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </article>
+
+      <!-- Import -->
+      <article class="tile tile-wide" style="--photo: url(/backgrounds/frozen-sea.webp)">
+        <div class="tile-copy">
+          <h3 class="tile-title">Bring your instances</h3>
+          <p>From Prism, MultiMC, CurseForge, ATLauncher or the official launcher. Their files stay as they are.</p>
+        </div>
+        <div class="tile-ui theme-dark" aria-hidden="true">
+          <ul class="imp">
+            {
+              [
+                ["Prism Launcher", "6 instances"],
+                ["CurseForge", "3 modpacks"],
+                ["MultiMC", "2 instances"],
+                ["ATLauncher", "1 modpack"],
+                ["Minecraft Launcher", "4 installations"],
+              ].map(([n, c]) => (
+                <li>
+                  <b>{n}</b>
+                  <span>{c}</span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none"
+                    ><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" /></svg
+                  >
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        small.map((f) => (
+          <li class="card flex flex-col p-6">
+            <span class:list={["chip", statusClass[f.status]]}>{f.status}</span>
+            <h3 class="mt-3 font-display text-[1.35rem] leading-tight font-extrabold tracking-[-0.04em]">{f.title}</h3>
+            <p class="mt-2 text-[0.9375rem] text-text-muted">{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tiles {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .tiles {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .tile {
+      grid-column: span 2;
+    }
+    .tile-wide {
+      grid-column: span 3;
+    }
+  }
+
+  /* A tile: the photograph fills it, the words sit at the top on a soft shade, the UI rises
+     from the bottom edge. The photograph eases in a little on hover. */
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 34rem;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    color: #f7f4ee;
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--photo) center / cover no-repeat;
+    transition: transform 700ms var(--ease-out-quint);
+  }
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(14 12 10 / 0.62), rgb(14 12 10 / 0.08) 42%, rgb(14 12 10 / 0.25));
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tile:hover::before {
+      transform: scale(1.03);
+    }
+  }
+  .tile-copy {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: 34rem;
+  }
+  .tile-title {
+    font-family: var(--swoop-font-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .tile-copy p {
+    margin-top: 0.6rem;
+    font-size: 1.0625rem;
+    color: rgb(247 244 238 / 0.9);
+  }
+  .tile-ui {
+    margin: 0 clamp(1rem, 3vw, 2.25rem);
+    padding: 1rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: color-mix(in oklch, var(--swoop-bg) 92%, transparent);
+    color: var(--swoop-text);
+    box-shadow: 0 -20px 50px -20px rgb(0 0 0 / 0.5);
+    font-size: 0.9375rem;
+  }
+  .tile-ui-hud {
+    padding: 0.5rem 0.5rem 0;
+    overflow: hidden;
+  }
+  .tile-ui-hud :global(.hud) {
+    border-radius: 0.9rem 0.9rem 0 0;
+  }
+
+  /* Right Shift menu */
+  .rs {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.9rem;
+  }
+  .rs-side {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+  }
+  .rs-side span {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.6rem;
+    color: var(--swoop-text-muted);
+  }
+  .rs-side i {
+    font-style: normal;
+    font-family: var(--swoop-font-pixel);
+    font-size: 0.75rem;
+  }
+  .rs-side .rs-search {
+    background: var(--swoop-sunken);
+    margin-bottom: 0.3rem;
+  }
+  .rs-side .is-on {
+    background: var(--swoop-muted);
+    color: var(--swoop-text);
+  }
+  .rs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .rs-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 0.8rem;
+    border-radius: 0.9rem;
+    background: var(--swoop-raised);
+    box-shadow: 0 4px 0 var(--swoop-edge);
+  }
+  .rs-card b {
+    font-weight: 700;
+  }
+  .sw {
+    width: 2.3rem;
+    height: 1.3rem;
+    padding: 0.15rem;
+    border-radius: 999px;
+    background: var(--swoop-muted);
+  }
+  .sw i {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--swoop-text-muted);
+  }
+  .sw-on {
+    background: var(--swoop-accent);
+  }
+  .sw-on i {
+    margin-left: auto;
+    background: var(--swoop-on-accent);
+  }
+
+  /* Discover */
+  .disc {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .disc li,
+  .imp li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem;
+    border-radius: 0.9rem;
+    background: var(--swoop-raised);
+  }
+  .disc img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.6rem;
+    object-fit: cover;
+  }
+  .disc b {
+    display: block;
+    font-weight: 700;
+  }
+  .disc .kicker {
+    font-size: 0.7rem;
+  }
+  .get {
+    margin-left: auto;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+
+  /* Import */
+  .imp {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .imp li {
+    padding: 0.7rem 0.9rem;
+  }
+  .imp b {
+    font-weight: 700;
+  }
+  .imp span {
+    margin-left: auto;
+    color: var(--swoop-text-muted);
+  }
+  .imp svg {
+    color: var(--swoop-ok);
+  }
+  @media (max-width: 47.99rem) {
+    .tile {
+      min-height: 28rem;
+    }
+    .rs {
+      grid-template-columns: 1fr;
+    }
+    .rs-side {
+      display: none;
+    }
+  }
+</style>

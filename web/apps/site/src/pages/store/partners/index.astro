@@ -1,0 +1,144 @@
+---
+// The partners: creators and teams with their own collection. All three here are made up for
+// the preview and say so.
+import Arrow from "../../../components/Arrow.astro";
+import Store from "../../../layouts/Store.astro";
+import { art, byPartner, lowest, partnerBadge, partnerPath, partners, price } from "../../../data/store";
+---
+
+<Store
+  title="Partners · Store"
+  current="partners"
+  description="Partner collections in the Swoop store: items made with creators and teams. The partners shown are made-up samples."
+>
+  <section class="wrap pt-10 pb-20">
+    <div class="st-head">
+      <div>
+        <h1 class="h-page enter">Partners</h1>
+        <p class="lede enter mt-4" style="--d: 60ms">
+          Collections made with creators and teams. These three are made up for the preview. Real partners come later, and only with a
+          deal in place.
+        </p>
+      </div>
+    </div>
+
+    <ul class="grid gap-6">
+      {
+        partners.map((p, i) => {
+          const list = byPartner(p.id);
+          return (
+            <li>
+              <a href={partnerPath(p)} class="st-prow enter" style={`--d: ${80 + i * 60}ms`}>
+                <span class="st-prow-who">
+                  <img src={partnerBadge(p)} alt="" width="32" height="32" class="px st-prow-badge" />
+                  <span class="grid gap-2">
+                    <span class="st-prow-name">{p.name}</span>
+                    {p.sample && <span class="chip text-text-muted">Sample partner</span>}
+                    <span class="st-prow-bio">{p.bio}</span>
+                    <span class="st-prow-meta">
+                      {list.length} items · from {price(lowest(list))} <Arrow />
+                    </span>
+                  </span>
+                </span>
+                <span class="st-prow-items" aria-hidden="true">
+                  {list.map((it) => (
+                    <span class="st-stage">
+                      <img src={art(it.icon)} alt="" width="32" height="32" loading="lazy" />
+                    </span>
+                  ))}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</Store>
+
+<style>
+  .st-prow {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--swoop-raised);
+    box-shadow: 0 6px 0 var(--edge);
+    color: var(--swoop-text);
+    text-decoration: none;
+    transition:
+      transform 160ms var(--ease-out-quint),
+      box-shadow 160ms var(--ease-out-quint);
+  }
+  @media (min-width: 64rem) {
+    .st-prow {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 2.5rem;
+      padding: 1.75rem 1.75rem 1.75rem 2rem;
+    }
+  }
+  .st-prow-who {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+  .st-prow-badge {
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .st-prow-name {
+    font-family: var(--swoop-font-display);
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .st-prow-bio {
+    color: var(--swoop-text-muted);
+    max-width: 34rem;
+  }
+  .st-prow-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    font-weight: 800;
+    font-size: 0.9375rem;
+  }
+  .st-prow-items {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .st-prow-items .st-stage {
+    aspect-ratio: 1;
+    border-radius: 1rem;
+  }
+  .st-prow-items img {
+    width: 70%;
+  }
+  .st-prow:focus-visible {
+    outline: 2px solid var(--swoop-accent);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .st-prow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 var(--edge);
+    }
+    .st-prow:hover .st-stage img {
+      transform: translateY(-4px);
+    }
+  }
+  @media (max-width: 29.99rem) {
+    .st-prow-who {
+      flex-direction: column;
+    }
+    .st-prow-badge {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+</style>

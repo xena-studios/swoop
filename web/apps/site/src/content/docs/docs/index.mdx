@@ -1,0 +1,39 @@
+---
+title: Swoop docs
+description: How to install and use Swoop, and how to set up Swoop Beacon on your server.
+---
+
+import { LinkCard, CardGrid } from "@astrojs/starlight/components";
+
+Swoop is an open-source Minecraft launcher and client made by the team behind [Raptr](https://raptr.dev). It installs any version of Minecraft with the mod loader and Java it needs, runs natively on Apple Silicon, and brings its own mods to most versions from 1.7.10 to 26.4.
+
+:::note[Swoop isn't released yet]
+These docs describe Swoop while it's being built. Each page says what works in development builds and what has been tested.
+:::
+
+## Using Swoop
+
+<CardGrid>
+  <LinkCard title="Getting started" description="Install Swoop and launch your first game." href="/docs/getting-started/" />
+  <LinkCard title="Supported versions" description="Versions, loaders and systems, and what's been tested." href="/docs/supported-versions/" />
+  <LinkCard title="Instances and modpacks" description="Where instances come from, the Swoop modpack and Swoop Core." href="/docs/instances/" />
+  <LinkCard title="The Right Shift menu and profiles" description="Swoop's in-game menu, and settings that switch per server." href="/docs/profiles/" />
+  <LinkCard title="Import from other launchers" description="Prism, MultiMC, CurseForge, ATLauncher and the official launcher." href="/docs/import/" />
+  <LinkCard title="Use Swoop in another launcher" description="The Swoop modpack and mod jars for the launcher you already use." href="/docs/other-launchers/" />
+  <LinkCard title="Copy setup to another version" description="The same mods and settings on another Minecraft version." href="/docs/copy-setup/" />
+  <LinkCard title="Performance" description="What Swoop does for frame rates, and the numbers so far." href="/docs/performance/" />
+</CardGrid>
+
+## For server owners
+
+<CardGrid>
+  <LinkCard title="Swoop Beacon" description="Install and configure the plugin on Paper, Spigot, Velocity, BungeeCord or Fabric." href="/docs/beacon/" />
+  <LinkCard title="Server API" description="Protocol version 1, module ids, and other clients' server plugins." href="/docs/server-api/" />
+</CardGrid>
+
+## Help
+
+<CardGrid>
+  <LinkCard title="Troubleshooting" description="Crashes, logs, graphics problems and reporting a bug." href="/docs/troubleshooting/" />
+  <LinkCard title="FAQ" description="Common questions." href="/docs/faq/" />
+</CardGrid>

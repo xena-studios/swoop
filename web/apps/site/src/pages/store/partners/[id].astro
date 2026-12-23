@@ -1,0 +1,79 @@
+---
+// One partner's collection: who they are (made up, for the preview) and their items.
+import ItemCard from "../../../components/store/ItemCard.astro";
+import Store from "../../../layouts/Store.astro";
+import { byPartner, lowest, type Partner, partnerBadge, partners, price } from "../../../data/store";
+
+export function getStaticPaths() {
+  return partners.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+interface Props {
+  p: Partner;
+}
+const { p } = Astro.props;
+const list = byPartner(p.id);
+---
+
+<Store
+  title={`${p.name} · Partners · Store`}
+  current="partners"
+  description={`The ${p.name} collection in the Swoop store. ${p.sample ? "A made-up sample partner for the preview. " : ""}Nothing is for sale yet.`}
+>
+  <section class="wrap pt-8 pb-20">
+    <nav aria-label="Breadcrumb" class="text-sm text-text-muted">
+      <a href="/store/partners/" class="link-quiet text-sm">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true" style="rotate: 180deg"
+          ><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"></path></svg
+        >
+        All partners
+      </a>
+    </nav>
+
+    <header class="st-phead card mt-5">
+      <div class="st-stage st-phead-badge">
+        <img src={partnerBadge(p)} alt="" width="32" height="32" />
+      </div>
+      <div>
+        {p.sample && <p class="chip text-text-muted">Sample partner, made up for the preview</p>}
+        <h1 class="h-page mt-2">{p.name}</h1>
+        <p class="lede mt-3">{p.bio}</p>
+        <p class="kicker mt-5">{list.length} items · from {price(lowest(list))}</p>
+      </div>
+    </header>
+
+    <h2 class="sr-only">The {p.name} collection</h2>
+    <ul class="st-grid mt-10">
+      {
+        list.map((it) => (
+          <li>
+            <ItemCard item={it} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Store>
+
+<style>
+  .st-phead {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    align-items: center;
+  }
+  @media (min-width: 48rem) {
+    .st-phead {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: 2.25rem;
+      padding: 1.25rem 2rem 1.25rem 1.25rem;
+    }
+  }
+  .st-phead-badge {
+    aspect-ratio: 1;
+    max-width: 13rem;
+    border-radius: 1.1rem;
+  }
+  .st-phead-badge img {
+    width: 58%;
+  }
+</style>

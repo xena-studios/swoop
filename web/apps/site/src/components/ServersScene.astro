@@ -1,0 +1,163 @@
+---
+// For server owners: what Swoop Beacon does on the left; on the right one of our captures with
+// the beacon's config and what a Swoop player sees when they join, arriving in order the
+// first time the section is on screen (config first, then the notices, as on joining).
+// Reduced motion: all there at once.
+import { RAPTR_URL } from "../data/release";
+
+const points: [string, string][] = [
+  ["Turn modules off.", "List module ids in the config. Swoop players see them locked, and a notice says which when they join."],
+  ["Notices, waypoints and profiles.", "Send a notice, add waypoints players see in the world, or suggest a profile for your server."],
+  ["Other clients' server plugins.", "Swoop also reads Lunar Client's Apollo and Badlion's mod API, so a server that uses one is covered."],
+  ["Client packs.", "Point Swoop at a pack of client mods and resource packs, installed before the player joins."],
+];
+---
+
+<section id="servers" class="section scroll-mt-24" aria-labelledby="servers-title" data-servers>
+  <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
+    <div>
+      <h2 id="servers-title" class="h-section">For <span class="soft">server owners.</span></h2>
+      <p class="lede mt-6">
+        Swoop Beacon is a small plugin for Paper and Spigot (1.8.8 to the latest), Velocity, BungeeCord and Fabric servers. It
+        tells Swoop what to set up for your server and which modules to turn off.
+      </p>
+      <ul class="mt-8 space-y-4">
+        {
+          points.map(([t, d]) => (
+            <li class="flex gap-3">
+              <span class="tick" aria-hidden="true" />
+              <span>
+                <strong class="font-bold">{t}</strong> <span class="text-text-muted">{d}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a href="/docs/beacon/" class="btn btn-primary">Set up Swoop Beacon</a>
+        <a href={RAPTR_URL} class="link-quiet">
+          Host a server with Raptr
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"
+            ><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2"></path></svg
+          >
+        </a>
+      </div>
+    </div>
+
+    <div class="srv-tile" aria-hidden="true">
+      <div class="srv-term theme-dark">
+        <p class="text-terminal-dim"># Swoop Beacon: config.yml</p>
+        <pre><code>game: "1.8.9"
+modules:
+  disabled: [zoom, fullbright]
+profile: "Bedwars"</code></pre>
+      </div>
+      <ol class="srv-feed theme-dark">
+        <li style="--n:0">
+          <span class="kicker">On joining</span>
+          <b>This server turned off Zoom, Fullbright</b>
+        </li>
+        <li style="--n:1">
+          <span class="kicker">Profile</span>
+          <b>Switched to Bedwars</b>
+        </li>
+        <li style="--n:2">
+          <span class="kicker">Waypoint</span>
+          <b>Spawn · 120 blocks</b>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tick {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+    background: var(--swoop-text);
+    -webkit-mask: radial-gradient(circle at 35% 35%, transparent 0.18rem, #000 0.2rem);
+    mask: radial-gradient(circle at 35% 35%, transparent 0.18rem, #000 0.2rem);
+  }
+  .srv-tile {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
+    min-height: 34rem;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border-radius: 1.75rem;
+    background:
+      linear-gradient(rgb(14 12 10 / 0.25), rgb(14 12 10 / 0.25)),
+      url(/backgrounds/ice-spikes-night.webp) center / cover;
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .srv-term {
+    padding: 1.25rem 1.4rem;
+    border-radius: 1.1rem;
+    background: color-mix(in oklch, var(--swoop-terminal) 92%, transparent);
+    color: var(--swoop-terminal-text);
+    font-family: var(--swoop-font-mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    box-shadow: 0 5px 0 #000;
+  }
+  .srv-term pre {
+    margin-top: 0.5rem;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .srv-feed {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: end;
+    background: none;
+  }
+  .srv-feed li {
+    width: min(100%, 22rem);
+    padding: 0.8rem 1rem;
+    border-radius: 0.9rem;
+    background: color-mix(in oklch, var(--swoop-bg) 90%, transparent);
+    color: var(--swoop-text);
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in oklch, var(--swoop-text) 35%, transparent),
+      0 4px 0 #000;
+  }
+  .srv-feed .kicker {
+    display: block;
+    font-size: 0.7rem;
+  }
+  .srv-feed b {
+    font-weight: 700;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-servers]:not([data-seen]) .srv-feed li {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+    .srv-feed li {
+      transition:
+        opacity 420ms var(--ease-out-quint),
+        transform 520ms var(--ease-out-quint);
+      transition-delay: calc(300ms + var(--n) * 450ms);
+    }
+  }
+</style>
+
+<script>
+  // The notices arrive once, the first time the section is on screen.
+  const s = document.querySelector<HTMLElement>("[data-servers]");
+  if (s) {
+    new IntersectionObserver(
+      ([e], o) => {
+        if (e.isIntersecting) {
+          s.dataset.seen = "";
+          o.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(s);
+  }
+</script>

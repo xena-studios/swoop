@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.cosmetics.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "CosmeticsCapeMixin",
+    "CosmeticsFeaturesAccessor",
+    "CosmeticsRendererMixin",
+    "LocalSkinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

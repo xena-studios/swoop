@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "swoop_bench",
+  "version": "${version}",
+  "name": "Swoop Bench (dev)",
+  "description": "Dev-only benchmark driver (docs/bench-modern.md). Never shipped. Does nothing unless SWOOP_BENCH is set.",
+  "license": "AGPL-3.0-only",
+  "environment": "client",
+  "mixins": ["swoop_bench.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${mc}",
+    "java": ">=${java}"
+  }
+}

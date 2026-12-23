@@ -1,0 +1,38 @@
+/* Generated from tokens.json by build.mjs: don't edit by hand. */
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--swoop-bg);
+  --color-raised: var(--swoop-raised);
+  --color-sunken: var(--swoop-sunken);
+  --color-muted: var(--swoop-muted);
+  --color-rule: var(--swoop-rule);
+  --color-edge: var(--swoop-edge);
+  --color-text: var(--swoop-text);
+  --color-text-muted: var(--swoop-text-muted);
+  --color-accent: var(--swoop-accent);
+  --color-accent-strong: var(--swoop-accent-strong);
+  --color-accent-wash: var(--swoop-accent-wash);
+  --color-on-accent: var(--swoop-on-accent);
+  --color-ok: var(--swoop-ok);
+  --color-warn: var(--swoop-warn);
+  --color-danger: var(--swoop-danger);
+  --color-terminal: var(--swoop-terminal);
+  --color-terminal-text: var(--swoop-terminal-text);
+  --color-terminal-dim: var(--swoop-terminal-dim);
+  --color-terminal-rule: var(--swoop-terminal-rule);
+  --color-terminal-accent: var(--swoop-terminal-accent);
+
+  --font-sans: var(--swoop-font-sans);
+  --font-mono: var(--swoop-font-mono);
+  --font-display: var(--swoop-font-display);
+  --font-pixel: var(--swoop-font-pixel);
+
+  --radius-sm: var(--swoop-radius-sm);
+  --radius-md: var(--swoop-radius-md);
+  --radius-lg: var(--swoop-radius-lg);
+  --radius-xl: var(--swoop-radius-xl);
+  --radius-pill: var(--swoop-radius-pill);
+}

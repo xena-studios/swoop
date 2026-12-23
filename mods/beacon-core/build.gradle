@@ -1,0 +1,30 @@
+plugins {
+	id "java"
+}
+
+// Shared by every beacon (Paper, Velocity, BungeeCord, Fabric): the `swoop` status field,
+// the Server API messages, the status-ping rewriter and the JSON config. MPL-2.0, like the
+// beacon. No platform dependencies: Netty and Gson are provided by every server.
+base {
+	archivesName = "swoop-beacon-core"
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	compileOnly "io.netty:netty-all:4.0.23.Final"
+	// parseString needs Gson 2.8.6+; only the proxy and Fabric beacons use BeaconConfig.
+	compileOnly "com.google.code.gson:gson:2.10.1"
+
+	testImplementation "io.netty:netty-all:4.0.23.Final"
+	testImplementation "com.google.code.gson:gson:2.10.1"
+	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+}

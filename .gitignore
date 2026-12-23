@@ -1,0 +1,36 @@
+/target
+.DS_Store
+*.log
+# Tauri's generated capability schemas (rewritten on every build), as in Raptr
+/crates/swoop-desktop/gen/
+.swoop-dev*/
+__pycache__/
+**/build/
+**/.gradle/
+crates/swoop-desktop/binaries/
+
+# Astro build cache
+web/apps/site/.astro/
+node_modules/
+/dist
+
+# Playwright output
+test-results/
+playwright-report/
+.claude/worktrees/
+web/apps/site/public/demo/
+
+# Copies of assets/cosmetics made by web/apps/site/scripts/sync-cosmetics.mjs
+web/apps/site/src/data/cosmetics.json
+web/apps/site/public/store/art/
+
+# Keys, certificates and local secrets never go in the repo (docs/OWNER-TODO.md keeps the
+# updater key in ~/.tauri/). Wrangler's local secrets file too.
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+.dev.vars

@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "plugin": "com.swoopclient.mc.perf.PerfMixinPlugin",
+  "package": "com.swoopclient.mc.perf.mixin",
+  "compatibilityLevel": "JAVA_${mixinJava}",${refmap}
+  "client": [${perfMixins}],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,40 @@
+[
+ {
+  "id": 8,
+  "position": 9,
+  "name": "Resonant Rise",
+  "type": "public",
+  "devVersions": [],
+  "versions": [
+   {
+    "version": "5.0.0-pre.3",
+    "minecraft": "1.12.2",
+    "canUpdate": true,
+    "isRecommended": true,
+    "hasLoader": true
+   },
+   {
+    "version": "5.0.0-pre.2",
+    "minecraft": "1.12.2",
+    "canUpdate": true,
+    "isRecommended": true,
+    "hasLoader": true
+   },
+   {
+    "version": "5.0.0-pre.1",
+    "minecraft": "1.12.2",
+    "canUpdate": true,
+    "isRecommended": true,
+    "hasLoader": true
+   }
+  ],
+  "createServer": true,
+  "logging": true,
+  "featured": false,
+  "hasDiscordImage": false,
+  "description": "Join the Resonant Rise Discord https://discord.resonantri.se and visit our forums https://forum.resonantri.se\r\n\r\nForged in the heart of the great burning sun by some 'great' pack makers of yore, with the \u2018masterful\u2019 sprinklings of wisdom supplied by a large community, and an unnamed crisp. We are pleased to bring you Resonant Rise 5; yes, the fifth iteration of the Resonant Rise pack. \r\n\r\nIn this pack you will find mods representing a variety of technologies allowing long distance travel, a range of magic, protection and defenses for combat and threats. Resonant Rise allows you to choose your own path through the world that you define.",
+  "discordInviteURL": "https://discord.resonantri.se",
+  "supportURL": "https://forum.resonantri.se/forums/tech-support.9/",
+  "websiteURL": "https://forum.resonantri.se/"
+ }
+]

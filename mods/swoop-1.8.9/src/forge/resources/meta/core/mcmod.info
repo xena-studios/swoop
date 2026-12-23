@@ -1,0 +1,10 @@
+[{
+  "modid": "swoop_core",
+  "name": "Swoop Core",
+  "description": "The light part of Swoop that's safe in any modpack: settings, the server API, notices, window title and icon, your Swoop cosmetics and offline skin, other Swoop players' cosmetics and badges, and friend toasts and invites from the launcher. No gameplay changes.",
+  "version": "${version}",
+  "mcversion": "${mc}",
+  "url": "https://swoopclient.com",
+  "authorList": ["Xena Studios"],
+  "logoFile": "assets/swoop_core/icon.png"
+}]

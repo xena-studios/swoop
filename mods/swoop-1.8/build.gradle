@@ -1,0 +1,28 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+}
+
+// Swoop Core + Swoop for Legacy Fabric 1.8 and 1.8.1: mods/swoop-1.8.9/src
+// rendered for 1.8, with this folder's src/ laid over it. 1.8 and 1.8.1 differ from 1.8.2 in
+// about 60 of the names Swoop uses (the vertex builder, the debug screen, a few model methods);
+// those sit in `//? if <1.8.2` comments, and the vertex builder and the frame times have
+// stand-ins here, as on 1.7.10. See mods/swoop-1.8.9/legacy-versions.gradle and
+// docs/legacy-versions.md.
+// Stonecutter-style swaps (imports only: the stand-ins use the real classes by their full names).
+ext.swoopReplace = [
+	// 1.8.2's vertex builder, over 1.8's.
+	"import net.minecraft.client.render.Tessellator": "import com.swoopclient.mc.compat.Tessellator",
+	"import net.minecraft.client.render.BufferBuilder": "import com.swoopclient.mc.compat.BufferBuilder",
+	"import net.minecraft.client.render.VertexFormats": "import com.swoopclient.mc.compat.VertexFormats",
+	// Better F3's frame times (1.8.2's MetricsData; FrameTimes keeps them on 1.8 and 1.8.1).
+	"net.minecraft.util.MetricsData": "com.swoopclient.mc.debug.FrameTimes",
+	"MetricsData": "FrameTimes",
+	// 1.8's profiler key (Shift + F3) shows the debug graphs: it has no Alt + F3.
+	"debugFpsEnabled": "debugProfilerEnabled",
+]
+apply from: "../swoop-1.8.9/legacy-versions.gradle"
+apply from: "../swoop-1.8.9/mod.gradle"
+
+// Forge 1.8 (11.14.4) build of the same sources; see swoop-1.8.9/forge.gradle.
+apply from: "../swoop-1.8.9/forge.gradle"

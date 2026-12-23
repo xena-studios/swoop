@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.tweaks.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "TweaksArmorFeatureRendererMixin",
+    "TweaksClientPlayerEntityMixin",
+    "TweaksEntityRenderDispatcherMixin",
+    "TweaksGameRendererMixin",
+    "TweaksHeldItemRendererMixin",
+    "TweaksInGameHudMixin",
+    "TweaksInteractionManagerMixin",
+    "TweaksKeyBindingMixin",
+    "TweaksKeyboardInputMixin",
+    "TweaksLivingEntityRendererMixin",
+    "TweaksMinecraftClientMixin",
+    "TweaksOldFirstPersonMixin",
+    "TweaksOldShieldMixin",
+    "TweaksOldThirdPersonMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

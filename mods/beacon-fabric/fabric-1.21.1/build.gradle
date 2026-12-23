@@ -1,0 +1,40 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+}
+
+// Swoop Beacon for Fabric servers on Minecraft 1.21–1.21.10: the fabric-1.21.11 sources with
+// ResourceLocation and the older permission check, built on 1.21.1 with Mojang's names.
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon-fabric-1.21.1"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:1.21.1"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
+	implementation project(":beacon-core")
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version, "minecraft": ">=1.21 <1.21.11"
+	}
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

@@ -1,0 +1,34 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+}
+
+// Swoop Beacon for Fabric servers on Minecraft 1.20.1 (MPL-2.0). Same job as the 26.4 build;
+// written against Mojang's names so the two stay easy to compare. beacon-core is bundled.
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon-fabric-1.20.1"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:1.20.1"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1"
+	implementation project(":beacon-core")
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 17
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

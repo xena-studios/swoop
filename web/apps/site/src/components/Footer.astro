@@ -1,0 +1,81 @@
+---
+import BlockSteps from "./BlockSteps.astro";
+import Logo from "./Logo.astro";
+import XenaMark from "./XenaMark.astro";
+import { RAPTR_URL, REPO_URL } from "../data/release";
+
+const year = new Date().getFullYear();
+const groups: { title: string; links: [string, string][] }[] = [
+  {
+    title: "Swoop",
+    links: [
+      ["/#features", "Features"],
+      ["/#servers", "For server owners"],
+      ["/download/", "Download"],
+      ["/news/", "News"],
+      ["/changelog/", "Changelog"],
+      ["/store/", "Store"],
+    ],
+  },
+  {
+    title: "Docs",
+    links: [
+      ["/docs/getting-started/", "Getting started"],
+      ["/docs/supported-versions/", "Supported versions"],
+      ["/docs/beacon/", "Swoop Beacon"],
+      ["/docs/troubleshooting/", "Troubleshooting"],
+      ["/docs/faq/", "FAQ"],
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      [REPO_URL, "Source code"],
+      [RAPTR_URL, "Raptr"],
+      ["/legal/privacy/", "Privacy"],
+      ["/legal/", "Legal"],
+    ],
+  },
+];
+---
+
+<BlockSteps />
+<footer class="theme-dark bg-(--band) text-text">
+  <div class="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-[1.3fr_repeat(3,1fr)] md:gap-10">
+    <div class="col-span-2 max-w-xs md:col-span-1">
+      <a href="/" class="inline-flex text-text no-underline" aria-label="Swoop home"><Logo class="text-[1.15rem]" /></a>
+      <p class="mt-4 text-[0.9375rem] text-text-muted">
+        An open-source Minecraft launcher and in-game client, made by the team behind Raptr.
+      </p>
+    </div>
+    {
+      groups.map((g) => (
+        <nav aria-label={g.title}>
+          <p class="kicker">{g.title}</p>
+          <ul class="mt-4 space-y-2.5 text-[0.9375rem]">
+            {g.links.map(([href, label]) => (
+              <li>
+                <a href={href} class="text-text-muted no-underline transition-colors hover:text-text">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="border-t border-rule">
+    <div class="wrap flex flex-col gap-2 py-6 text-text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="https://xenastudios.co" class="block text-text transition-colors duration-150 hover:text-text-muted">
+          <XenaMark class="block h-3 w-auto" />
+        </a>
+        <span class="font-mono text-xs tracking-wide uppercase">&copy; {year} Xena Studios</span>
+      </p>
+      <p class="text-xs">
+        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+      </p>
+    </div>
+  </div>
+</footer>

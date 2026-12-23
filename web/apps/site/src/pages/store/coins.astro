@@ -1,0 +1,94 @@
+---
+// Swoop Coins: the packs, and how Coins work. Buying is off until the store opens.
+import CoinPackCard from "../../components/store/CoinPackCard.astro";
+import Store from "../../layouts/Store.astro";
+import { COIN_ICON, coinPacks, coins, price } from "../../data/store";
+
+const best = coinPacks.reduce((a, b) => ((b.coins + b.bonus) / b.priceUsd > (a.coins + a.bonus) / a.priceUsd ? b : a));
+const questions: [string, string][] = [
+  ["What are Coins for?", "Paying for items in the store. Every item has a price in dollars and in Coins, at 100 Coins for each dollar."],
+  [
+    "Why buy Coins and not the item?",
+    `You don't have to. Coins are there if you'd like to buy once and pick items later. Bigger packs come with bonus Coins: the ${coins(best.coins)} pack adds ${coins(best.bonus)}.`,
+  ],
+  ["Where will my Coins live?", "On your Minecraft account, like your items, so they're the same on every computer you play on."],
+  ["Can I buy Coins now?", "No. Nothing is for sale yet. The packs and prices on this page are samples while the store is built."],
+];
+---
+
+<Store
+  title="Swoop Coins · Store"
+  current="coins"
+  description="Swoop Coins: another way to pay for items in the Swoop store, at 100 Coins for each dollar, with bonus Coins on bigger packs. Nothing is for sale yet."
+>
+  <section class="wrap pt-10 pb-6">
+    <div class="st-chead">
+      <div class="st-stage st-chead-coin" aria-hidden="true">
+        <img src={COIN_ICON} alt="" width="18" height="18" />
+      </div>
+      <div>
+        <h1 class="h-page enter">Swoop Coins</h1>
+        <p class="lede enter mt-4" style="--d: 60ms">
+          Another way to pay for items. Every item has a price in Coins as well as dollars: 100 Coins for each dollar. Bigger packs come
+          with bonus Coins.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pt-6 pb-16" aria-labelledby="packs-title">
+    <h2 id="packs-title" class="sr-only">Packs</h2>
+    <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+      {coinPacks.map((p) => <CoinPackCard pack={p} reason="coins-reason" />)}
+    </ul>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
+      <p id="coins-reason">Preview: nothing is for sale yet, so the Buy buttons are off.</p>
+      <p>
+        Packs: {coinPacks.map((p) => `${coins(p.coins + p.bonus)} for ${price(p.priceUsd)}`).join(" · ")}
+      </p>
+    </div>
+  </section>
+
+  <section class="section pt-6" aria-labelledby="coin-faq">
+    <div class="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <h2 id="coin-faq" class="h-section">How Coins <span class="soft">work</span></h2>
+      <dl class="grid gap-4">
+        {
+          questions.map(([q, a]) => (
+            <div class="card p-6">
+              <dt class="font-display text-[1.35rem] font-extrabold tracking-[-0.04em]">{q}</dt>
+              <dd class="mt-1 text-text-muted">{a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</Store>
+
+<style>
+  .st-chead {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .st-chead-coin {
+    flex: none;
+    width: clamp(5.5rem, 14vw, 10rem);
+    aspect-ratio: 1;
+    border-radius: 1.4rem;
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .st-chead-coin img {
+    width: 66%;
+  }
+  .st-chead-coin::after {
+    display: none;
+  }
+  @media (max-width: 29.99rem) {
+    .st-chead {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

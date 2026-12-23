@@ -1,0 +1,713 @@
+name: Release
+
+# A tag v* builds everything and makes a draft release (docs/RELEASING.md):
+#   - the desktop app (macOS arm64 and x64, Windows x64, Linux x64 .deb and AppImage), with
+#     the Swoop mods and Beacon jars built from this commit inside it and `raptr` as a
+#     sidecar, under the names web/apps/site/src/data/release.ts lists;
+#   - Swoop Beacon for server owners: the Spigot/Paper plugin, the Velocity and
+#     BungeeCord/Waterfall plugins, and the Fabric server mod per Minecraft version;
+#   - for other launchers (the "For other launchers" part of the download page): every
+#     Swoop and Swoop Core jar and every Swoop modpack, under the names
+#     `swoop downloads --json` gives, and that list itself as mods.json (docs/RELEASING.md);
+#   - modpack-versions.json: the mod versions the modpacks resolved to on Modrinth;
+#   - THIRD-PARTY-NOTICES.txt (also inside the app), BUILD-INFO.txt (the Swoop and Raptr
+#     commits) and SHA256SUMS for all of them.
+# Before anything is built: the tag must match the workspace version in Cargo.toml and
+# mod_version in mods/gradle.properties, docs/releases/<tag>.md must exist, and the
+# RAPTR_REF variable must be a full xena-studios/raptr commit SHA.
+#
+# Signed runs (a v* tag, or "signed" ticked on a manual run) use the `release` environment
+# (its required reviewers approve the run first) and fail unless the updater key
+# (TAURI_SIGNING_PRIVATE_KEY) and its public half (SWOOP_UPDATER_PUBKEY, built into the app)
+# are both set: an app that can't update itself would be stuck on its version for good.
+# Apple (Developer ID and notarisation; without it the app is ad-hoc signed) and Windows
+# (.github/scripts/sign-windows.ps1: Azure Trusted Signing or a .pfx) sign when their
+# secrets exist.
+#
+# A manual run is a dry run, as in Raptr: it builds and checks everything with a throwaway
+# updater key and drafts nothing. Its builds are for checking, not for installing.
+# Publishing the draft is done by hand; then the `updater` job points the update manifests
+# at it.
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Sign with the real keys (uses the release environment)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One release run per ref at a time, and never cancel one half-way.
+concurrency:
+  group: release-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Fails before anything is built: a tag that doesn't match the versions would publish an
+  # app that calls itself something else (and confuse the updater); a release needs its
+  # notes; and raptr must be built from a fixed commit, not whatever a branch points at.
+  version:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    outputs:
+      raptr: ${{ steps.raptr.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag matches Cargo.toml and the mods
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(awk '/^\[workspace.package\]/ { f = 1; next } /^\[/ { f = 0 }
+            f && $1 == "version" { gsub(/"/, "", $3); print $3; exit }' Cargo.toml)"
+          mods="$(sed -n 's/^mod_version=//p' mods/gradle.properties)"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ] || [ "$version" != "$mods" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, Cargo.toml says $version and mods/gradle.properties says $mods. Bump them together, then tag."
+            exit 1
+          fi
+          echo "v$version matches Cargo.toml and the mods."
+      - name: The tag has release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [ ! -s "$notes" ]; then
+            echo "::error::$notes is missing or empty. Write it (docs/releases/README.md), commit, and tag that commit."
+            exit 1
+          fi
+          echo "Release notes: $notes"
+      - name: Raptr is pinned to a commit
+        id: raptr
+        env:
+          RAPTR_REF: ${{ vars.RAPTR_REF }}
+        run: |
+          if ! printf '%s' "$RAPTR_REF" | grep -Eqx '[0-9a-f]{40}'; then
+            echo "::error::The RAPTR_REF variable must be a full 40-character commit SHA of xena-studios/raptr (now: '${RAPTR_REF:-not set}'). A branch or tag can move between builds. See docs/RELEASING.md."
+            exit 1
+          fi
+          echo "sha=$RAPTR_REF" >> "$GITHUB_OUTPUT"
+          echo "raptr: xena-studios/raptr@$RAPTR_REF"
+      # The public key is a repository variable (it isn't secret); the private key is
+      # checked where it's used, in the release environment.
+      - name: The updater's public key is set
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.signed
+        env:
+          PUBKEY: ${{ vars.SWOOP_UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$PUBKEY" ]; then
+            echo "::error::The repository variable SWOOP_UPDATER_PUBKEY isn't set. Without it this release couldn't update itself. See docs/RELEASING.md."
+            exit 1
+          fi
+
+  mods:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          # 25 for the builds on Loom for 26.x (mods/modern, mods/beacon-fabric); 21, listed
+          # last, stays the default JAVA_HOME for the 1.8.9 build.
+          java-version: |
+            17
+            25
+            21
+          cache: gradle
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "pillow==12.3.0"
+      # The pack first: the 1.8.9 mod's jar includes it, and the build fails without it.
+      - name: Resource pack
+        run: python packs/swoop/tools/build.py
+      # Release jars: dev-only code is left out, and the build fails if any is still in
+      # the 1.8.9 mod (checkReleaseJar; docs/RELEASING.md, "Dev hooks").
+      - name: Mods, plugins and tests (every Gradle project), release build
+        working-directory: mods
+        run: ./gradlew build --no-daemon -Pswoop.release
+      # Every jar the app embeds comes from this build. The checked-in copies go first, so
+      # one that sync-mods.sh doesn't write fails the next step instead of shipping stale.
+      - name: Remove the checked-in jars
+        run: rm -f crates/swoop-core/src/compat/*.jar crates/swoop-desktop/assets/*.jar
+      - name: Copy the jars the app embeds into crates/swoop-core/src/compat and crates/swoop-desktop/assets
+        env:
+          SWOOP_MOD_RELEASE: "1"
+          SWOOP_JDK25: ${{ env.JAVA_HOME_25_X64 }}
+        run: scripts/sync-mods.sh
+      - name: Every checked-in jar was rebuilt
+        run: |
+          git ls-files -- 'crates/swoop-core/src/compat/*.jar' 'crates/swoop-desktop/assets/*.jar' |
+            while read -r f; do
+              [ -f "$f" ] || { echo "::error::$f is checked in, but scripts/sync-mods.sh didn't build it"; exit 1; }
+            done
+      - run: scripts/check-dev-hooks.sh
+      # Swoop Beacon for server owners, under names without the version (the download page
+      # links to releases/latest/download/<name>). The mod jars for other launchers come from
+      # the `downloads` job, which names them.
+      - name: Swoop Beacon, every platform
+        run: |
+          v="$(sed -n 's/^mod_version=//p' mods/gradle.properties)"
+          mkdir -p out
+          cp "mods/swoop-beacon/build/libs/swoop-beacon-$v.jar" out/swoop-beacon.jar
+          cp "mods/swoop-beacon-velocity/build/libs/swoop-beacon-velocity-$v.jar" out/swoop-beacon-velocity.jar
+          cp "mods/swoop-beacon-bungee/build/libs/swoop-beacon-bungee-$v.jar" out/swoop-beacon-bungee.jar
+          # One Fabric build per Minecraft version (mods/beacon-fabric/fabric-<version>):
+          # swoop-beacon-fabric-<version>.jar. The 26.1.2 build covers 26.1 to 26.1.2, and
+          # the app and the Beacon docs call it 26.1.
+          for dir in mods/beacon-fabric/fabric-*/; do
+            jar="$(ls "$dir"build/libs/swoop-beacon-fabric-*-"$v".jar)"
+            name="$(basename "$jar" "-$v.jar")"
+            if [ "$name" = swoop-beacon-fabric-26.1.2 ]; then name=swoop-beacon-fabric-26.1; fi
+            cp "$jar" "out/$name.jar"
+          done
+          ls -l out
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: desktop-assets
+          path: crates/swoop-desktop/assets/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: beacon
+          path: out/*
+          if-no-files-found: error
+
+  # Swoop for other launchers (Prism, the Modrinth App, CurseForge, the official launcher
+  # with a loader), from the jars built above:
+  #   - every Swoop and Swoop Core jar, named swoop[-core]-<node>-<loader>.jar;
+  #   - the standalone Swoop modpack (docs/instances.md) for every version and loader
+  #     swoop_pack::buildable() lists: swoop-pack-<game>-<loader>.mrpack, or .zip (a Prism
+  #     instance zip) for Legacy Fabric;
+  #   - mods.json, the list of them (`swoop downloads --json`), which must match the site's
+  #     copy in web/apps/site/src/data/mods.json;
+  #   - modpack-versions.json, what the packs resolved to.
+  downloads:
+    needs: mods
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Remove the checked-in jars (the build's replace them)
+        run: rm -f crates/swoop-core/src/compat/*.jar
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: "1.100.0"
+      - run: cargo build --locked --release -p swoop-cli
+      - name: The list, and the site's copy of it
+        run: |
+          mkdir -p out
+          target/release/swoop-cli downloads --json > out/mods.json
+          if ! diff -u web/apps/site/src/data/mods.json out/mods.json; then
+            echo "::error::web/apps/site/src/data/mods.json is out of date: run cargo run -q -p swoop-cli -- downloads --json > web/apps/site/src/data/mods.json"
+            exit 1
+          fi
+      - name: The jars, under their release names
+        run: target/release/swoop-cli downloads --jars out
+      # Needs network: the packs' performance mods are looked up on Modrinth, at their
+      # newest versions when this runs. So the release records what they resolved to.
+      - name: The modpacks
+        run: target/release/swoop-cli pack build --all --out out
+      - name: What the modpacks resolved to
+        run: |
+          python3 .github/scripts/modpack-versions.py out > "$RUNNER_TEMP/modpack-versions.json"
+          mv "$RUNNER_TEMP/modpack-versions.json" out/modpack-versions.json
+      - name: Everything in mods.json is here
+        run: |
+          jq -r '.assets[]' out/mods.json | while read -r f; do
+            [ -f "out/$f" ] || { echo "::error::Missing $f (listed in mods.json)"; exit 1; }
+          done
+          ls -l out
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: downloads
+          path: out/*
+          if-no-files-found: error
+
+  # The licences of everything the app ships (npm packages and fonts, Rust crates of Swoop
+  # and of the raptr sidecar, Java libraries inside the mod jars), bundled into the app and
+  # attached to the release.
+  # The licences of everything the app ships. A dry run also makes its throwaway updater
+  # key here, so every build and the check share one.
+  notices:
+    needs: version
+    runs-on: ubuntu-latest
+    outputs:
+      dry_key: ${{ steps.dry.outputs.key }}
+      dry_pubkey: ${{ steps.dry.outputs.pubkey }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: xena-studios/raptr
+          ref: ${{ needs.version.outputs.raptr }}
+          path: raptr
+          token: ${{ secrets.RAPTR_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - name: cargo-about
+        env:
+          VERSION: 0.9.3
+          SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+        run: |
+          name="cargo-about-$VERSION-x86_64-unknown-linux-musl"
+          curl -fsSL -o "$RUNNER_TEMP/$name.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-about/releases/download/$VERSION/$name.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/$name.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      # "@swoop/app..." is the app and the workspace packages it uses (@swoop/tokens with
+      # the fonts, @raptr/protocol). raptr's crates: only raptr-cli, the sidecar.
+      - name: THIRD-PARTY-NOTICES.txt
+        run: |
+          cargo-about generate --locked -c .github/notices/about.toml \
+            .github/notices/about.hbs -o "$RUNNER_TEMP/rust.txt"
+          cargo-about generate --locked -m raptr/crates/raptr-cli/Cargo.toml \
+            -c .github/notices/about.toml .github/notices/about.hbs -o "$RUNNER_TEMP/raptr.txt"
+          (cd web && pnpm --filter "@swoop/app..." licenses list --prod --json) > "$RUNNER_TEMP/npm.json"
+          mkdir -p out
+          node .github/scripts/third-party-notices.mjs \
+            "$RUNNER_TEMP/rust.txt" "$RUNNER_TEMP/raptr.txt" "$RUNNER_TEMP/npm.json" \
+            out/THIRD-PARTY-NOTICES.txt
+      # Not a secret: it signs nothing that's published, and dies with the run.
+      - name: Throwaway updater key (dry run)
+        id: dry
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && !inputs.signed }}
+        working-directory: web
+        run: |
+          pnpm exec tauri signer generate --ci -p dry-run \
+            -w "$RUNNER_TEMP/dry.key" -f >/dev/null
+          echo "key=$(cat "$RUNNER_TEMP/dry.key")" >> "$GITHUB_OUTPUT"
+          echo "pubkey=$(cat "$RUNNER_TEMP/dry.key.pub")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: notices
+          path: out/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error
+
+  desktop:
+    needs: [version, mods, notices]
+    # The signing secrets live in the `release` environment (required reviewers:
+    # docs/OWNER-TODO.md). Dry runs use no environment and sign with a throwaway key.
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, name: macos-arm64, bundles: "app,dmg" }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: macos-x64, bundles: "app,dmg" }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x64, bundles: nsis }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, name: linux-x64, bundles: "deb,appimage" }
+    runs-on: ${{ matrix.os }}
+    env:
+      # The dry run's throwaway key, or else the real one.
+      SWOOP_UPDATER_PUBKEY: ${{ needs.notices.outputs.dry_pubkey || vars.SWOOP_UPDATER_PUBKEY }}
+    steps:
+      # Before anything is built: an app without the updater key could never update.
+      - name: The updater key is set
+        shell: bash
+        env:
+          HAS_UPDATER_KEY: ${{ needs.notices.outputs.dry_key != '' || secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$HAS_UPDATER_KEY" != true ] || [ -z "$SWOOP_UPDATER_PUBKEY" ]; then
+            echo "::error::TAURI_SIGNING_PRIVATE_KEY (a secret in the release environment) and SWOOP_UPDATER_PUBKEY (a repository variable) must both be set. See docs/RELEASING.md."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: xena-studios/raptr
+          ref: ${{ needs.version.outputs.raptr }}
+          path: raptr
+          token: ${{ secrets.RAPTR_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf
+      - run: pnpm install --frozen-lockfile && pnpm --filter @swoop/tokens build
+        working-directory: web
+      # The mods and Beacon jars built above (this commit), not whatever jars are checked
+      # in: those are removed first, and every one must come back from the artifacts.
+      - name: Remove the checked-in jars
+        shell: bash
+        run: rm -f crates/swoop-core/src/compat/*.jar crates/swoop-desktop/assets/*.jar
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: desktop-assets
+          path: crates/swoop-desktop/assets
+      - name: Every jar the app embeds is from this build
+        shell: bash
+        run: |
+          git ls-files -- 'crates/swoop-core/src/compat/*.jar' 'crates/swoop-desktop/assets/*.jar' |
+            while read -r f; do
+              [ -f "$f" ] || { echo "::error::$f is missing from the mods job's artifacts"; exit 1; }
+            done
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: notices
+      # Cargo.lock must already describe this build: --locked fails if it would change.
+      - name: Cargo.lock is current
+        run: cargo fetch --locked
+
+      # `raptr` rides inside the app for the Host tab, built --locked from RAPTR_REF.
+      - name: The raptr sidecar
+        shell: bash
+        env:
+          RAPTR_SRC: ${{ github.workspace }}/raptr
+          TARGET: ${{ matrix.target }}
+        run: scripts/sync-raptr.sh
+
+      # Which signing to do. Only whether each secret exists reaches this step, not the
+      # secret itself; dry runs sign only with the throwaway updater key.
+      - name: Build configuration
+        id: config
+        shell: bash
+        env:
+          HAS_APPLE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && (secrets.APPLE_SIGNING_IDENTITY != '' || secrets.APPLE_CERTIFICATE != '') }}
+          HAS_WINDOWS_PFX: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && secrets.WINDOWS_CERTIFICATE != '' }}
+          HAS_AZURE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && vars.AZURE_SIGNING_ACCOUNT != '' }}
+        run: |
+          bundle='"externalBin":["binaries/raptr"],"resources":{"../../THIRD-PARTY-NOTICES.txt":"THIRD-PARTY-NOTICES.txt","../../LICENSE":"LICENSE.txt"}'
+          # The .sig files the updater checks. Tauri checks each new signature against
+          # plugins.updater.pubkey, which is empty in tauri.conf.json.
+          bundle="$bundle"',"createUpdaterArtifacts":true'
+          plugins=',"plugins":{"updater":{"pubkey":"'"$SWOOP_UPDATER_PUBKEY"'"}}'
+          # Without a Developer ID, an ad-hoc signature: macOS then offers "Open Anyway"
+          # instead of calling the app damaged.
+          if [ "${{ runner.os }}" = macOS ] && [ "$HAS_APPLE" != true ]; then
+            bundle="$bundle"',"macOS":{"signingIdentity":"-"}'
+          fi
+          # Windows signing through our script, with Azure Trusted Signing or a .pfx.
+          if [ "${{ runner.os }}" = Windows ] && { [ "$HAS_AZURE" = true ] || [ "$HAS_WINDOWS_PFX" = true ]; }; then
+            script="$(cygpath -m "$GITHUB_WORKSPACE/.github/scripts/sign-windows.ps1")"
+            bundle="$bundle"',"windows":{"signCommand":"pwsh -NoProfile -File '"$script"' %1"}'
+          fi
+          echo "json={\"bundle\":{$bundle}$plugins}" >> "$GITHUB_OUTPUT"
+
+      # The signing secrets go to this step only (Tauri signs while it bundles), and only
+      # for a signed run. A secret that isn't set arrives as an empty variable, which Tauri
+      # would take as "sign with nothing", so empty ones are unset first.
+      - name: Build the app
+        working-directory: web
+        shell: bash
+        env:
+          # Swoop's Azure app (client) ID for Microsoft sign-in. Not a secret. Only takes
+          # effect once swoop-core reads it at compile time (option_env!); see RELEASING.md.
+          SWOOP_MSA_CLIENT_ID: ${{ vars.SWOOP_MSA_CLIENT_ID }}
+          # Swoop's CurseForge API key, a fallback for when Swoop's CurseForge proxy
+          # (api.swoopclient.com/v1/curseforge) can't be reached (swoop-core
+          # modpacks/curseforge.rs reads it with option_env!). Optional: empty means the proxy only.
+          SWOOP_CURSEFORGE_KEY: ${{ secrets.SWOOP_CURSEFORGE_KEY }}
+          # SWOOP_UPDATER_PUBKEY (the job's env) is built into the app: updater.rs reads
+          # it with option_env!.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ needs.notices.outputs.dry_key || secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ needs.notices.outputs.dry_key != '' && 'dry-run' || secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_ID: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+          WINDOWS_CERTIFICATE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'Windows' && secrets.WINDOWS_CERTIFICATE || '' }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'Windows' && secrets.WINDOWS_CERTIFICATE_PASSWORD || '' }}
+          AZURE_TENANT_ID: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+        run: |
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+            APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID WINDOWS_CERTIFICATE \
+            WINDOWS_CERTIFICATE_PASSWORD AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET \
+            AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_SIGNING_PROFILE; do
+            [ -n "${!v}" ] || unset "$v"
+          done
+          # The key's password may really be empty, so it goes with the key.
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          fi
+          pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} \
+            --config '${{ steps.config.outputs.json }}'
+      - name: The build didn't change Cargo.lock
+        shell: bash
+        run: git diff --exit-code -- Cargo.lock
+      # The key is read at compile time (option_env!): make sure it went in.
+      - name: The app has the updater's public key
+        shell: bash
+        run: |
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=".exe"
+          bin="target/${{ matrix.target }}/release/swoop-desktop$ext"
+          if ! grep -aqF -- "$SWOOP_UPDATER_PUBKEY" "$bin"; then
+            echo "::error::$bin doesn't contain SWOOP_UPDATER_PUBKEY: it couldn't update itself."
+            exit 1
+          fi
+          echo "$bin has the updater's public key."
+
+      - name: Rename to the published names
+        shell: bash
+        run: |
+          b="target/${{ matrix.target }}/release/bundle"
+          mkdir -p out
+          # copy <from> <to>, and its updater signature if there is one.
+          copy() {
+            cp "$1" "out/$2"
+            if [ -f "$1.sig" ]; then cp "$1.sig" "out/$2.sig"; fi
+          }
+          case "${{ matrix.name }}" in
+            macos-*)
+              copy "$(ls "$b"/dmg/*.dmg)" "swoop-${{ matrix.name }}.dmg"
+              copy "$(ls "$b"/macos/*.app.tar.gz)" "swoop-${{ matrix.name }}.app.tar.gz" ;;
+            windows-*)
+              copy "$(ls "$b"/nsis/*-setup.exe)" "swoop-${{ matrix.name }}-setup.exe" ;;
+            linux-*)
+              copy "$(ls "$b"/deb/*.deb)" "swoop-${{ matrix.name }}.deb"
+              copy "$(ls "$b"/appimage/*.AppImage)" "swoop-${{ matrix.name }}.AppImage" ;;
+          esac
+          ls -la out
+      # Tauri notarises the app inside the .dmg; the .dmg itself is notarised and stapled
+      # here, so it opens without a warning even offline. Then Gatekeeper checks both, so
+      # a release can't ship a Mac build that macOS would question. Skipped without the
+      # Apple secrets (dry runs and ad-hoc builds). As in Raptr.
+      - name: Notarise the disk image and check Gatekeeper
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          NAME: ${{ matrix.name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          if [ -z "$APPLE_ID" ] || [ -z "$APPLE_PASSWORD" ] || [ -z "$APPLE_TEAM_ID" ]; then
+            echo "No notarisation secrets: the Mac build is ad-hoc signed."
+            exit 0
+          fi
+          dmg="out/swoop-$NAME.dmg"
+          xcrun notarytool submit "$dmg" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" --wait --timeout 30m
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          spctl -a -vv -t open --context context:primary-signature "$dmg"
+          app="$(ls -d "target/$TARGET/release/bundle/macos/"*.app)"
+          xcrun stapler validate "$app"
+          spctl -a -vv -t exec "$app"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: desktop-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  # Everything a release needs, checked before anything is published, on dry runs too:
+  # every download the site links to, every updater bundle with a signature the app's key
+  # verifies, the update manifest, BUILD-INFO.txt and SHA256SUMS. Dry runs stop here.
+  check:
+    needs: [version, desktop, mods, notices, downloads]
+    runs-on: ubuntu-latest
+    env:
+      PUBKEY: ${{ needs.notices.outputs.dry_pubkey || vars.SWOOP_UPDATER_PUBKEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Each artifact in its own folder, so names can't collide.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: artifacts
+      # The jars the app embeds (the swoop-core-compat and desktop-assets artifacts) are
+      # inputs to the desktop builds, not release assets; the `downloads` and `mods` jobs
+      # attach them under their release names.
+      - name: Gather the release assets
+        run: |
+          mkdir assets
+          for d in artifacts/*/; do
+            case "$(basename "$d")" in swoop-core-compat|desktop-assets) continue ;; esac
+            cp "$d"* assets/
+          done
+      # The download page only switches from "coming soon" when every one of these exists.
+      - name: Every download the site links to is here
+        run: |
+          grep -oE 'file: "[^"]+"' web/apps/site/src/data/release.ts | cut -d'"' -f2 |
+            while read -r f; do
+              [ -f "assets/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/release.ts)"; exit 1; }
+            done
+          jq -r '.assets[]' web/apps/site/src/data/mods.json | while read -r f; do
+            [ -f "assets/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/mods.json)"; exit 1; }
+          done
+          for f in mods.json modpack-versions.json THIRD-PARTY-NOTICES.txt swoop-beacon.jar \
+            swoop-beacon-velocity.jar swoop-beacon-bungee.jar; do
+            [ -f "assets/$f" ] || { echo "::error::Missing $f"; exit 1; }
+          done
+      # A signature the app's key can't check would make every update fail: check each one
+      # before anything is published.
+      - name: The updater signatures match the app's key
+        run: |
+          missing=0
+          # The updater bundles (.github/scripts/updater-manifest.mjs) and their signatures.
+          for name in swoop-macos-arm64.app.tar.gz swoop-macos-x64.app.tar.gz \
+            swoop-windows-x64-setup.exe swoop-linux-x64.AppImage swoop-linux-x64.deb; do
+            [ -f "assets/$name.sig" ] || { echo "::error::$name.sig is missing"; missing=1; }
+          done
+          [ "$missing" = 0 ] || exit 1
+          sigs="$(find assets -maxdepth 1 -name '*.sig' | sort)"
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y --no-install-recommends minisign >/dev/null
+          # Tauri's key and signatures are minisign files, base64-encoded once more.
+          echo "$PUBKEY" | base64 -d > "$RUNNER_TEMP/updater.pub"
+          for sig in $sigs; do
+            [ -f "${sig%.sig}" ] || { echo "::error::$sig has no file next to it"; exit 1; }
+            base64 -d < "$sig" > "$RUNNER_TEMP/updater.minisig"
+            minisign -V -p "$RUNNER_TEMP/updater.pub" -x "$RUNNER_TEMP/updater.minisig" -m "${sig%.sig}"
+          done
+      - name: The update manifest can be written
+        run: |
+          mkdir -p "$RUNNER_TEMP/sigs"
+          cp assets/*.sig "$RUNNER_TEMP/sigs/"
+          node .github/scripts/updater-manifest.mjs "v0.0.0-check" "$RUNNER_TEMP/sigs" > "$RUNNER_TEMP/latest.json"
+          n="$(node -e 'console.log(Object.keys(require(process.argv[1]).platforms).length)' "$RUNNER_TEMP/latest.json")"
+          [ "$n" = 6 ] || { echo "::error::the manifest has $n platforms, not 6"; cat "$RUNNER_TEMP/latest.json"; exit 1; }
+      - name: Build info
+        env:
+          RAPTR_SHA: ${{ needs.version.outputs.raptr }}
+        run: |
+          {
+            echo "Swoop $GITHUB_REF_NAME"
+            echo "swoop: https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+            echo "raptr (the Host tab's engine, inside the app): https://github.com/xena-studios/raptr/commit/$RAPTR_SHA"
+            echo "workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > assets/BUILD-INFO.txt
+          cat assets/BUILD-INFO.txt
+      - name: Checksums
+        working-directory: assets
+        run: sha256sum -- * | grep -v '\.sig$' > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release
+          path: assets/*
+          if-no-files-found: error
+
+  # Only a pushed v* tag drafts a release; manual runs never do.
+  draft:
+    needs: [version, check]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release
+          path: assets
+      # The notes are docs/releases/<tag>.md (the `version` job checked it exists), plus the
+      # commits it was built from.
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RAPTR_SHA: ${{ needs.version.outputs.raptr }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          prerelease=""
+          case "$tag" in *-*) prerelease="--prerelease" ;; esac
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            cat "docs/releases/${tag}.md"
+            echo
+            echo "---"
+            echo
+            echo "Built from $GITHUB_SHA with raptr xena-studios/raptr@$RAPTR_SHA (BUILD-INFO.txt). The modpacks' mod versions are in modpack-versions.json."
+          } > "$notes"
+          gh release create "$tag" --draft --verify-tag $prerelease --title "Swoop ${tag#v}" \
+            --notes-file "$notes" assets/*
+
+  # When a release is published: the update manifests (stable.json for releases,
+  # beta.json for everything) on the `updater` release point at it.
+  updater:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the signatures
+        run: |
+          mkdir sigs
+          gh release download "$TAG" -p '*.sig' -D sigs
+          ls sigs
+      - name: Write the manifests
+        run: |
+          node .github/scripts/updater-manifest.mjs "$TAG" sigs > latest.json
+          cat latest.json
+      - name: Publish the manifests
+        run: |
+          gh release view updater >/dev/null 2>&1 || \
+            gh release create updater --title "Update manifests" --notes "Where Swoop looks for updates. Don't delete." --prerelease
+          cp latest.json beta.json
+          gh release upload updater beta.json --clobber
+          if [ "$PRERELEASE" != "true" ]; then
+            cp latest.json stable.json
+            gh release upload updater stable.json --clobber
+          fi

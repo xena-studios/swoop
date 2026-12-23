@@ -1,0 +1,232 @@
+{
+  "$description": "Swoop pixel art shared by the launcher (web/apps/app/src/lib/icons.ts) and swoop-core (per-instance Dock icons). One character per pixel, \".\" is clear. A palette colour of \"currentColor\" takes the text colour in the launcher; the Dock draws it in warm white.",
+  "icons": {
+    "grass": {
+      "label": "Grass block",
+      "rows": [
+        "GGGGGGGGGGGG",
+        "GgGGGgGGGgGG",
+        "GGgGGGGgGGGg",
+        "dGdDdGdDdGdD",
+        "DdDdDDdDdDDd",
+        "dDDdDdDDdDdD",
+        "DdDDdDDdDDdD",
+        "dDdDDdDdDdDD",
+        "DDdDdDDdDDdD",
+        "dDDdDDdDdDDd",
+        "DdDdDdDDdDdD",
+        "dDDDdDdDDdDD"
+      ],
+      "palette": {
+        "G": "#5FB347",
+        "g": "#4C9A38",
+        "D": "#8A5A35",
+        "d": "#6E4528"
+      }
+    },
+    "sword": {
+      "label": "Sword",
+      "rows": [
+        "..........WW",
+        ".........WLW",
+        "........WLW.",
+        ".......WLW..",
+        "......WLW...",
+        ".....WLW....",
+        "..H.WLW.....",
+        "...HLW......",
+        "...BH.......",
+        "..B..H......",
+        ".B..........",
+        "B..........."
+      ],
+      "palette": {
+        "W": "#F2F2F2",
+        "L": "#AEB8C2",
+        "H": "#F5A524",
+        "B": "#6E4528"
+      }
+    },
+    "gem": {
+      "label": "Swoop",
+      "rows": [
+        "....aaaa....",
+        "...aAAAAa...",
+        "..aAAyyAAa..",
+        ".aAAyyyyAAa.",
+        "aAAAAyyAAAAa",
+        "aAAAAAAAAAAa",
+        "aOOAAAAAAOOa",
+        ".aOOAAAAOOa.",
+        "..aOOAAOOa..",
+        "...aOOOOa...",
+        "....aaaa....",
+        "............"
+      ],
+      "palette": {
+        "a": "#5C564E",
+        "A": "#E3DDD2",
+        "y": "#FFFFFF",
+        "O": "#A8A196"
+      }
+    },
+    "heart": {
+      "label": "Heart",
+      "rows": [
+        "............",
+        "..RR....RR..",
+        ".RrRR..RRRR.",
+        "RrrRRRRRRRRR",
+        "RrRRRRRRRRRR",
+        "RRRRRRRRRRRR",
+        ".RRRRRRRRRR.",
+        "..RRRRRRRR..",
+        "...RRRRRR...",
+        "....RRRR....",
+        ".....RR.....",
+        "............"
+      ],
+      "palette": {
+        "R": "#E5484D",
+        "r": "#FF9A9E"
+      }
+    },
+    "tree": {
+      "label": "Tree",
+      "rows": [
+        "....LLLL....",
+        "..LLLlLLLL..",
+        ".LLlLLLLlLL.",
+        ".LLLLLLlLLL.",
+        "LLlLLLLLLLlL",
+        ".LLLLlLLLLL.",
+        "..LLLLLLLL..",
+        ".....TT.....",
+        ".....TT.....",
+        ".....Tt.....",
+        ".....TT.....",
+        "...gggggg..."
+      ],
+      "palette": {
+        "L": "#3E8E3A",
+        "l": "#5FB347",
+        "T": "#6E4528",
+        "t": "#8A5A35",
+        "g": "#4C9A38"
+      }
+    },
+    "potion": {
+      "label": "Potion",
+      "rows": [
+        ".....CC.....",
+        "....cCCc....",
+        ".....GG.....",
+        ".....GG.....",
+        "....GPPG....",
+        "...GPPPPG...",
+        "..GPpPPPPG..",
+        "..GPPPPPPG..",
+        "..GPPPPPPG..",
+        "...GPPPPG...",
+        "....GGGG....",
+        "............"
+      ],
+      "palette": {
+        "C": "#8A5A35",
+        "c": "#6E4528",
+        "G": "#CFE3F0",
+        "P": "#A04BE0",
+        "p": "#D9A6FF"
+      }
+    },
+    "fire": {
+      "label": "Fire",
+      "rows": [
+        ".....F......",
+        "....FF..F...",
+        "...FFF.FF...",
+        "...FYFFFF.F.",
+        "..FFYYFFFFF.",
+        ".FFYYYYFYFF.",
+        ".FYYWWYYYFF.",
+        ".FYWWWWYYF..",
+        "..FYWWWYF...",
+        "...FFYYFF...",
+        "....FFFF....",
+        "............"
+      ],
+      "palette": {
+        "F": "#E5602A",
+        "Y": "#F5A524",
+        "W": "#FFE08A"
+      }
+    },
+    "server": {
+      "label": "Server",
+      "rows": [
+        "............",
+        ".KKKKKKKKKK.",
+        ".KssssssssK.",
+        ".KsAsssssgK.",
+        ".KssssssssK.",
+        ".KKKKKKKKKK.",
+        ".KssssssssK.",
+        ".KsAsssssgK.",
+        ".KssssssssK.",
+        ".KKKKKKKKKK.",
+        "..K......K..",
+        "............"
+      ],
+      "palette": {
+        "K": "#2A2A2A",
+        "s": "#4A4A4A",
+        "A": "#F5A524",
+        "g": "#5BD98A"
+      }
+    }
+  },
+  "head": {
+    "rows": [
+      "KKKKKKKK",
+      "KAAAAAAK",
+      "KKKKKKKK",
+      "SSSSSSSS",
+      "SWkSSkWS",
+      "SSSSSSSS",
+      "SSSmmSSS",
+      "sSSSSSSs"
+    ],
+    "palette": {
+      "K": "#2A2A2A",
+      "A": "#F3EFE7",
+      "S": "#C68A5A",
+      "s": "#B07A4E",
+      "W": "#FFFFFF",
+      "k": "#1E1E1E",
+      "m": "#7A4B2E"
+    }
+  },
+  "logo": {
+    "rows": [
+      "...............m",
+      ".............mmm",
+      ".....mmmmmmmmmm.",
+      "...mmmmmmmmmmm..",
+      "..mm..mmmmmmm...",
+      ".mm...mmmm......",
+      ".mmmmmm....mm...",
+      ".mmmm....mmmmm..",
+      "..mmmmmmmmmmmmmm",
+      "...mmmmmm.mmmm..",
+      "....mmm..mmmm...",
+      ".......mmmmmm...",
+      "...mmmmmmmmm....",
+      "..mmmmmmmmm.....",
+      ".mmm.mmmm.......",
+      "mm.............."
+    ],
+    "palette": {
+      "m": "currentColor"
+    }
+  }
+}

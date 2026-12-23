@@ -1,0 +1,7 @@
+# LF everywhere, Windows checkouts too: tests and CI compare generated files (the resource
+# pack, mods.json, the bundled jars' sources) byte for byte.
+* text=auto eol=lf
+# Windows batch files keep CRLF (cmd.exe misreads some LF scripts).
+*.bat text eol=crlf
+# A licence text kept exactly as its authors ship it.
+assets/brand/fonts/OFL-PixelifySans.txt -text

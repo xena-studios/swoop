@@ -1,0 +1,29 @@
+{
+  "name": "swoop-web",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "app": "pnpm --filter @swoop/app dev",
+    "desktop": "pnpm tauri dev",
+    "site": "pnpm --filter @swoop/site dev",
+    "api": "pnpm --filter @swoop/api dev",
+    "api:check": "pnpm --filter @swoop/api check",
+    "api:test": "pnpm --filter @swoop/api test",
+    "api:build": "pnpm --filter @swoop/api build",
+    "tauri": "cd ../crates/swoop-desktop && tauri",
+    "build": "pnpm --filter @swoop/tokens build && pnpm --filter @swoop/app build && pnpm --filter @swoop/site build",
+    "check": "biome check && pnpm --filter @swoop/tokens check && pnpm --filter @swoop/app check && pnpm --filter @swoop/site check",
+    "format": "biome check --write",
+    "test": "pnpm --filter @swoop/app test && pnpm --filter @swoop/api test",
+    "e2e": "pnpm --filter @swoop/app test:a11y && pnpm --filter @swoop/site test:a11y"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

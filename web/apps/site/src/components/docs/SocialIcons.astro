@@ -1,0 +1,45 @@
+---
+// The docs header's right side (and the mobile menu's footer): Download, as on every
+// other page, then Starlight's own links (GitHub).
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+---
+
+<a href="/download/" class="docs-download">Download</a>
+<Default />
+
+<style>
+  .docs-download {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.375rem;
+    padding: 0 0.95rem;
+    border-radius: 0.625rem;
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+    box-shadow: 0 3px 0 color-mix(in oklch, var(--swoop-accent) 55%, black);
+    font-family: var(--swoop-font-sans);
+    font-size: 0.875rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docs-download:hover {
+      background: var(--swoop-accent-strong);
+      color: var(--swoop-on-accent);
+    }
+  }
+  .docs-download:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 color-mix(in oklch, var(--swoop-accent) 55%, black);
+    transition-duration: 80ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docs-download:active {
+      transform: none;
+    }
+  }
+</style>

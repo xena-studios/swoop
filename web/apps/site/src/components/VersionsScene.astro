@@ -1,0 +1,148 @@
+---
+// "Every version", set huge and held in place while version covers (our own in-game
+// captures, one per version family) fly out from behind it to the edges as the section
+// scrolls past. CSS scroll-driven (a view timeline on the section), so no script. Without
+// scroll timelines, or with reduced motion, the covers simply sit in their places.
+
+// Each cover: its family, where it lands (% of the stage from the centre), its tilt.
+const cards: [family: string, x: number, y: number, r: number][] = [
+  ["26.4", -36, -30, -6],
+  ["1.21", 34, -32, 5],
+  ["1.8", -42, 4, 4],
+  ["1.20", 40, 2, -5],
+  ["1.12", -30, 34, -3],
+  ["1.16", 30, 36, 6],
+  ["1.7", -12, -40, 3],
+  ["1.18", 13, 41, -4],
+  ["1.4", 16, -42, -7],
+  ["1.13", -15, 42, 5],
+];
+---
+
+<section class="versions" aria-labelledby="versions-title">
+  <div class="versions-stage">
+    <div class="versions-copy wrap">
+      <h2 id="versions-title" class="h-huge">Every <span class="soft">version</span></h2>
+      <p class="lede mx-auto mt-6">
+        Releases, snapshots, Beta, Alpha and Classic, each with the Java it needs, and Fabric, Legacy Fabric, Quilt, Forge or
+        NeoForge wherever they run. Swoop's own mods run on 1.7.10 and newer.
+      </p>
+      <a href="/docs/supported-versions/" class="link-quiet mt-5">
+        Supported versions
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"
+          ><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2"></path></svg
+        >
+      </a>
+    </div>
+    {
+      cards.map(([family, x, y, r], i) => (
+        <figure class:list={["vcard", Math.abs(y) < 20 && "vcard-side"]} style={`--x:${x};--y:${y};--r:${r}deg;--i:${i}`} aria-hidden="true">
+          <img src={`/covers/${family}.webp`} alt="" width="280" height="280" loading="lazy" decoding="async" />
+          <figcaption>{family}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .versions {
+    position: relative;
+    height: 260vh;
+    view-timeline-name: --versions;
+  }
+  .versions-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+  }
+  .versions-copy {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .versions-copy .lede {
+    color: var(--swoop-text-muted);
+  }
+
+  /* A cover: a small instant photo with the version in the pixel face. Final place by default. */
+  .vcard {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    width: clamp(6.5rem, 13vw, 11rem);
+    margin: 0;
+    padding: 0.45rem 0.45rem 0;
+    border-radius: 0.9rem;
+    background: var(--swoop-raised);
+    box-shadow:
+      0 6px 0 var(--edge),
+      0 24px 40px -24px rgb(20 18 15 / 0.45);
+    transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw * 1.1), calc(var(--y) * 1svh)) rotate(var(--r));
+  }
+  .vcard img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 0.55rem;
+    object-fit: cover;
+  }
+  .vcard figcaption {
+    padding: 0.4rem 0.2rem 0.5rem;
+    font-family: var(--swoop-font-pixel);
+    font-size: 0.8rem;
+    color: var(--swoop-text-muted);
+  }
+
+  /* With scroll timelines: the covers start stacked behind the title and fly out in turn. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .vcard {
+        animation: vcard-out linear both;
+      }
+      .vcard {
+        animation-timeline: --versions;
+        animation-range: contain calc(var(--i) * 2.5%) contain calc(45% + var(--i) * 2.5%);
+      }
+      .versions-copy {
+        animation: copy-in linear both;
+      }
+      .versions-copy {
+        animation-timeline: --versions;
+        animation-range: entry 40% contain 15%;
+      }
+    }
+  }
+  @keyframes vcard-out {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes copy-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .versions {
+      height: 200vh;
+    }
+    .vcard-side {
+      display: none;
+    }
+    .vcard {
+      width: 5.5rem;
+      transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw * 0.95), calc(var(--y) * 1.05svh)) rotate(var(--r));
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "ButtonWidgetMixin",
+    "OptionSliderAccessor",
+    "ClientPlayerInteractionManagerMixin",
+    "GameMenuScreenMixin",
+    "GameOptionsMixin",
+    "GameRendererTransitionMixin",
+    "InGameHudMixin",
+    "KeyBindingMixin",
+    "MinecraftClientMixin",
+    "ScreenTransitionMixin",
+    "SplashProgressMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

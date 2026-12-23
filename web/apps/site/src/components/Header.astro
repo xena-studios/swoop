@@ -1,0 +1,214 @@
+---
+// The header. Over a hero (`overHero`) it starts as a full-width bar in the page's own
+// colours; once the page scrolls it gathers into a floating ink pill in the middle. Pages
+// without a hero get the pill from the start. The state is one attribute (`data-pill`) set by
+// a small observer below; without JS the pill is used.
+import Logo from "./Logo.astro";
+import { REPO_URL } from "../data/release";
+
+interface Props {
+  overHero?: boolean | "dark";
+}
+const { overHero = false } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  { href: "/#features", label: "Features" },
+  { href: "/#servers", label: "Server owners" },
+  { href: "/store/", label: "Store" },
+  { href: "/news/", label: "News" },
+  { href: "/docs/", label: "Docs" },
+];
+const current = (href: string) => {
+  if (href.includes("#")) return false;
+  const h = href.replace(/\/$/, "");
+  return path === h || path.startsWith(`${h}/`);
+};
+---
+
+<header
+  style="view-transition-name: site-header"
+  class:list={["site-header pointer-events-none fixed inset-x-0 top-0 z-40", (!overHero || overHero === "dark") && "theme-dark"]}
+  data-dark-hero={overHero === "dark" ? "" : undefined}
+  data-pill={overHero ? undefined : ""}
+  data-site-header
+>
+  <div class="nav-shell pointer-events-auto mx-auto flex items-center justify-between gap-3">
+    <a href="/" class="nav-logo flex items-center rounded-full text-text no-underline" aria-label="Swoop home">
+      <Logo class="text-[0.95rem]" title="Swoop" />
+    </a>
+    <nav aria-label="Main" class="flex items-center gap-1">
+      <ul class="hidden items-center md:flex">
+        {
+          links.map(({ href, label }) => (
+            <li>
+              <a href={href} aria-current={current(href) ? "page" : undefined} class="nav-link">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={REPO_URL} class="nav-link flex items-center" aria-label="Swoop on GitHub">
+            <svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true" fill="currentColor"
+              ><path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              ></path></svg
+            >
+          </a>
+        </li>
+      </ul>
+      <a href="/download/" class="btn btn-primary btn-sm ml-1 max-[22.5rem]:hidden">Download</a>
+
+      <!-- Narrow screens: the same links behind a menu button. Works without JS; the script
+           only closes it on Escape, an outside click or a link. -->
+      <details class="site-menu md:hidden" data-site-menu>
+        <summary class="btn btn-sm list-none [&::-webkit-details-marker]:hidden">
+          <span class="grid" aria-hidden="true">
+            <span class="site-menu-open col-start-1 row-start-1">Menu</span>
+            <span class="site-menu-close col-start-1 row-start-1">Close</span>
+          </span>
+          <span class="sr-only">Menu</span>
+        </summary>
+        <div class="site-menu-panel fixed inset-x-3 top-[4.75rem] rounded-[1.5rem] bg-raised p-2 shadow-[0_6px_0_var(--edge)]">
+          <ul class="px-3 py-1">
+            {
+              links.map(({ href, label }) => (
+                <li class="border-b border-rule last:border-b-0">
+                  <a
+                    href={href}
+                    aria-current={current(href) ? "page" : undefined}
+                    class="flex min-h-12 items-center text-lg font-bold text-text no-underline"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="flex gap-3 border-t border-rule p-3">
+            <a href={REPO_URL} class="btn btn-sm flex-1">GitHub</a>
+          </div>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* The bar: wide and clear over the hero; the pill: narrow, ink, floating. Width, padding
+     and the background ease between the two. */
+  .nav-shell {
+    max-width: 80rem;
+    margin-top: 0;
+    padding: 1.1rem clamp(1rem, 4vw, 2.5rem);
+    border-radius: 999px;
+    background: transparent;
+    transition:
+      max-width 520ms var(--ease-out-quint),
+      margin-top 520ms var(--ease-out-quint),
+      padding 520ms var(--ease-out-quint),
+      background-color 360ms var(--ease-out-quint),
+      box-shadow 360ms var(--ease-out-quint);
+  }
+  [data-pill] .nav-shell {
+    max-width: 50rem;
+    margin-top: 0.85rem;
+    padding: 0.45rem 0.5rem 0.45rem 1.1rem;
+    background: color-mix(in oklch, var(--swoop-bg) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 12px 32px -12px rgb(0 0 0 / 0.45);
+  }
+  @media (max-width: 47.99rem) {
+    [data-pill] .nav-shell {
+      margin-inline: 0.75rem;
+    }
+  }
+  .nav-link {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--swoop-text);
+    text-decoration: none;
+    transition: background-color 160ms var(--ease-out-quint);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      background: color-mix(in oklch, var(--swoop-text) 12%, transparent);
+    }
+  }
+  .nav-link[aria-current="page"] {
+    background: color-mix(in oklch, var(--swoop-text) 14%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-shell {
+      transition: none;
+    }
+  }
+
+  .site-menu-close,
+  .site-menu[open] .site-menu-open {
+    visibility: hidden;
+  }
+  .site-menu[open] .site-menu-close {
+    visibility: visible;
+  }
+  .site-menu-panel {
+    max-height: calc(100svh - 6rem);
+    overflow-y: auto;
+    transition:
+      opacity 180ms var(--ease-out-quint),
+      transform 180ms var(--ease-out-quint);
+  }
+  @starting-style {
+    .site-menu[open] .site-menu-panel {
+      opacity: 0;
+      transform: translateY(-0.375rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @starting-style {
+      .site-menu[open] .site-menu-panel {
+        transform: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  // Over a hero: the pill once the page has scrolled past the first 80px.
+  if (header && !header.hasAttribute("data-pill")) {
+    const update = () => {
+      const pill = window.scrollY > 80;
+      header.toggleAttribute("data-pill", pill);
+      header.classList.toggle("theme-dark", pill || header.hasAttribute("data-dark-hero"));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
+  const menu = document.querySelector<HTMLDetailsElement>("[data-site-menu]");
+  if (menu) {
+    const close = () => {
+      if (menu.open) menu.open = false;
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        close();
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) close();
+    });
+    menu.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("a")) close();
+    });
+  }
+</script>

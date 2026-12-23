@@ -1,0 +1,59 @@
+---
+import { RAPTR_URL, REPO_URL } from "../../data/release";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base title="Legal" description="Swoop's trademark notice, the Mojang update notes the launcher shows, the licences Swoop is released under, and third-party credits.">
+  <article class="wrap pt-14 pb-20 sm:pt-20">
+    <h1 class="h-page enter">Legal</h1>
+    <div class="prose mt-10">
+      <h2 id="trademarks">Trademarks</h2>
+      <p>
+        Swoop is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft. Minecraft
+        is a trademark of Mojang Synergies AB.
+      </p>
+      <p>
+        Swoop is not affiliated with Lunar Client, Badlion or Modrinth. Swoop reads Lunar Client's and Badlion's server plugin
+        messages so that servers using them work with Swoop; their names are used only to say so.
+      </p>
+
+      <h2 id="mojang-artwork">Mojang content in the launcher</h2>
+      <p>
+        The launcher shows the short update notes Mojang publishes for Minecraft versions. It loads their text from Mojang's
+        public launcher feed (launchercontent.mojang.com) while it runs; they aren't part of Swoop's downloads, and we don't
+        change them. The notes are © Mojang Studios. The version covers are Swoop's own gameplay screenshots, not Mojang
+        artwork.
+      </p>
+
+      <h2 id="licence">Licences</h2>
+      <ul>
+        <li>Swoop (the launcher, the in-game mod and this website) is licensed under the AGPL-3.0.</li>
+        <li>
+          Swoop Beacon (the server plugin for Paper, Spigot, Velocity, BungeeCord and Fabric) is licensed under the
+          Mozilla Public License 2.0: servers can build it into their own plugins, and changes to its own files stay open.
+        </li>
+        <li>The server protocol spec is licensed under the MIT licence, so any server or client can implement it.
+        </li>
+      </ul>
+      <p>The full licence texts are in the <a href={REPO_URL}>source repository</a>.</p>
+
+      <h2 id="third-party">Third-party software and credits</h2>
+      <ul>
+        <li>
+          The app is built on open-source software. The licences of everything it ships are listed in
+          <code>THIRD-PARTY-NOTICES.txt</code>, inside the app and attached to every release.
+        </li>
+        <li>Mods, modpacks and resource packs installed from Modrinth or by servers belong to their authors, under their own licences.</li>
+        <li>Player heads in the launcher are from <a href="https://crafatar.com">Crafatar</a>.</li>
+        <li>The fonts Epilogue, DM Sans, DM Mono and Pixelify Sans are used under the SIL Open Font License, served from this site (from Fontsource).</li>
+        <li>
+          The Host tab uses <a href={RAPTR_URL}>Raptr</a>, which has its own terms. Servers made there are Raptr servers.
+        </li>
+        <li>Swoop's logo, icons and background pictures are Swoop's own work.</li>
+      </ul>
+
+      <h2 id="privacy">Privacy</h2>
+      <p>See the <a href="/legal/privacy/">privacy policy</a>.</p>
+    </div>
+  </article>
+</Base>

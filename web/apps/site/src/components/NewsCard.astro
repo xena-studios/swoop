@@ -1,0 +1,139 @@
+---
+// A news post as a picture card: our capture fills it, the tag and the title sit on a shade at
+// the top, the date at the bottom. The whole card is the link; the picture eases in on hover.
+import { type NewsPost, newsCover, newsDate, newsPath, tagLabel } from "../data/news";
+
+interface Props {
+  post: NewsPost;
+  /** The big first card on the news page. */
+  large?: boolean;
+  class?: string;
+}
+const { post, large = false, class: className } = Astro.props;
+const tag = post.data.tags[0];
+---
+
+<a href={newsPath(post)} class:list={["ncard theme-dark", large && "ncard-large", className]} data-tags={post.data.tags.join(" ")}>
+  <img src={newsCover(post)} alt="" width="1280" height="720" loading="lazy" decoding="async" class="ncard-img" />
+  <span class="ncard-top">
+    {tag && <span class="kicker ncard-tag">{tagLabel[tag] ?? tag}</span>}
+    <span class="ncard-title" style={`view-transition-name: news-${post.id}`}>{post.data.title}</span>
+    {large && <span class="ncard-sum">{post.data.summary}</span>}
+  </span>
+  <span class="ncard-foot">
+    <time datetime={post.data.date.toISOString()}>{newsDate(post.data.date)}</time>
+    <span class="ncard-go" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2"></path></svg>
+    </span>
+  </span>
+</a>
+
+<style>
+  .ncard {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 15rem;
+    padding: 1.4rem 1.5rem;
+    overflow: hidden;
+    border-radius: 1.4rem;
+    color: var(--swoop-text);
+    text-decoration: none;
+    box-shadow: 0 6px 0 var(--edge);
+    transition:
+      transform 160ms var(--ease-out-quint),
+      box-shadow 160ms var(--ease-out-quint);
+  }
+  .ncard-large {
+    min-height: 24rem;
+    padding: 2rem 2.2rem;
+  }
+  .ncard-img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out-quint);
+  }
+  .ncard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(9 9 8 / 0.82), rgb(9 9 8 / 0.35) 55%, rgb(9 9 8 / 0.6));
+  }
+  .ncard-top {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ncard-tag {
+    color: rgb(243 239 231 / 0.8);
+  }
+  .ncard-title {
+    font-family: var(--swoop-font-display);
+    font-weight: 800;
+    font-size: 1.4rem;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .ncard-large .ncard-title {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    max-width: 22ch;
+  }
+  .ncard-sum {
+    max-width: 40rem;
+    margin-top: 0.4rem;
+    color: rgb(243 239 231 / 0.82);
+  }
+  .ncard-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    color: rgb(243 239 231 / 0.8);
+  }
+  .ncard-go {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--swoop-text);
+    color: var(--swoop-bg);
+    transition: transform 160ms var(--ease-out-quint);
+  }
+  .ncard:focus-visible {
+    outline: 2px solid var(--swoop-text);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ncard:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--edge);
+    }
+    .ncard:hover .ncard-img {
+      transform: scale(1.03);
+    }
+    .ncard:hover .ncard-go {
+      transform: translateX(3px);
+    }
+  }
+  .ncard:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ncard,
+    .ncard:hover,
+    .ncard:active,
+    .ncard:hover .ncard-img,
+    .ncard:hover .ncard-go {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+// The mark, large, in the text colour, for the hero and the download panel. With `swoop`, it
+// flies in from the upper left once on load, dips under its place and rises into it, leaning
+// the way it flies (as on the in-game title screen, SwoopIn.java). Reduced motion: it's there.
+import svg from "../assets/brand/swoop.svg?raw";
+
+interface Props {
+  class?: string;
+  swoop?: boolean;
+  /** Delay before it flies in, in ms. */
+  delay?: number;
+}
+const { class: className, swoop = false, delay = 0 } = Astro.props;
+const viewBox = svg.match(/viewBox="([^"]+)"/)?.[1] ?? "0 0 160 160";
+const d = svg.match(/ d="([^"]+)"/)?.[1] ?? "";
+---
+
+<span class:list={["bird", swoop && "bird-swoop", className]} style={`--delay:${delay}ms`} aria-hidden="true">
+  <span class="bird-height">
+    <svg viewBox={viewBox} focusable="false"><path fill-rule="evenodd" d={d}></path></svg>
+  </span>
+</span>
+
+<style>
+  .bird,
+  .bird-height {
+    display: block;
+  }
+  .bird {
+    width: var(--size, 6rem);
+    aspect-ratio: 1;
+  }
+  .bird svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--swoop-text);
+    filter: drop-shadow(0 10px 18px rgb(20 18 15 / 0.35));
+  }
+  /* Across, up and down, and the lean are separate animations, so together they make a curve. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bird-swoop {
+      animation: bird-across 1500ms cubic-bezier(0.2, 0.7, 0.25, 1) var(--delay) both;
+    }
+    .bird-swoop .bird-height {
+      animation: bird-dive 1500ms linear var(--delay) both;
+    }
+    .bird-swoop svg {
+      animation: bird-lean 1500ms ease-in-out var(--delay) both;
+    }
+  }
+  @keyframes bird-across {
+    from {
+      transform: translateX(-60vw);
+    }
+  }
+  @keyframes bird-dive {
+    from {
+      transform: translateY(-260%);
+      animation-timing-function: cubic-bezier(0.3, 0.2, 0.5, 1);
+    }
+    45% {
+      transform: translateY(35%);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+  }
+  @keyframes bird-lean {
+    from {
+      transform: rotate(32deg);
+    }
+    45% {
+      transform: rotate(4deg);
+    }
+    65% {
+      transform: rotate(-16deg);
+    }
+  }
+</style>

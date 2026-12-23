@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.swoopclient.mc.social.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "SocialFontMixin",
+    "SocialNameTagMixin",
+    "SocialScreenMixin",
+    "SocialTabMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

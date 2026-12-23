@@ -1,0 +1,29 @@
+{
+  "name": "@swoop/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Swoop's design tokens (colours, fonts, radii, spacing) as one JSON file and the CSS made from it.",
+  "exports": {
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./css/tokens.css",
+    "./tailwind.css": "./css/tailwind.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "files": [
+    "tokens.json",
+    "css",
+    "fonts.css"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/epilogue": "5.3.1",
+    "@fontsource-variable/pixelify-sans": "5.3.0",
+    "@fontsource/dm-mono": "5.3.1"
+  }
+}

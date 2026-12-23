@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.7.10",
+  "package": "com.swoopclient.mc.forge.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["SwoopForgeInitMixin", "ForgeHudMixin", "ForgeDebugMixin"],
+  "injectors": {"defaultRequire": 1}
+}

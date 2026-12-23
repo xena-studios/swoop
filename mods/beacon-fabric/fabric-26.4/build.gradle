@@ -1,0 +1,40 @@
+plugins {
+	// Minecraft 26.x ships unobfuscated, so this uses Loom without remapping.
+	id "net.fabricmc.fabric-loom" version "${loom_version}"
+}
+
+// Swoop Beacon for Fabric servers on Minecraft 26.4 (MPL-2.0): adds the `swoop` field to status
+// pings and speaks the Server API over the swoop:main channel. beacon-core is bundled.
+evaluationDependsOn(":beacon-core")
+
+base {
+	archivesName = "swoop-beacon-fabric-26.4"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:26.4"
+	implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:0.169.4+26.4"
+	implementation project(":beacon-core")
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version, "minecraft": "26.4.x"
+	}
+}
+
+jar {
+	from(project(":beacon-core").sourceSets.main.output)
+}

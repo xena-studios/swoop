@@ -1,0 +1,23 @@
+---
+// One file in the download page's "Every version and file" list: a link to the release asset,
+// or its name alone until a release has it.
+import { latestAsset } from "../data/release";
+
+interface Props {
+  name: string;
+  live: boolean;
+  /** On its own line (a version with two packs). */
+  block?: boolean;
+}
+const { name, live, block = false } = Astro.props;
+---
+
+{
+  live ? (
+    <a class:list={["link font-mono text-[0.8125rem] break-all", block && "block"]} href={latestAsset(name)} download>
+      {name}
+    </a>
+  ) : (
+    <span class:list={["font-mono text-[0.8125rem] break-all text-text-muted", block && "block"]}>{name}</span>
+  )
+}

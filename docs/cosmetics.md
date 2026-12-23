@@ -1,0 +1,129 @@
+# Cosmetics and the store: the contract
+
+Swoop's cosmetics (capes, wings, pets, bodywear, hats, emotes, bundles, partner collections)
+and the store that sells them. This file is the contract the site, the launcher and the mods
+share. Status: **in development, nothing is for sale**. Payments go through **Tebex** (merchant
+of record) once the owner has set up the account; until then everything runs on sample data
+and Tebex's test mode is only wired, never called. Prices are in US dollars, and every item can
+also be bought with **Swoop Coins** (bought in packs with bonus Coins on larger packs).
+
+Cosmetics only change how a player looks. They never change gameplay, and servers can turn
+them off with Swoop Beacon (module id `cosmetics`).
+
+## The catalog: `assets/cosmetics/catalog.json`
+
+One file, copied into the site (`web/apps/site/src/data/cosmetics.json` at build) and the
+launcher (bundled snapshot). The service holds the same ids (`POST /v1/admin/cosmetics` adds
+each item with its texture and Tebex package). Shape:
+
+```jsonc
+{
+  "version": 1,
+  "sample": true,                       // sample data: every page says "Preview, not for sale"
+  "categories": [ { "id": "capes", "name": "Capes", "blurb": "..." } ],   // capes, wings, pets, bodywear, hats, emotes, bundles
+  "partners":   [ { "id": "...", "name": "...", "bio": "...", "sample": true } ],
+  "coinPacks":  [ { "id": "coins-1000", "coins": 1000, "bonus": 0, "priceUsd": 9.99 } ],
+  "items": [
+    {
+      "id": "cape-alabaster",              // stable, kebab-case, unique
+      "name": "Swoop",
+      "category": "capes",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,                  // a partner id for partner collections
+      "tags": ["animated"],             // free-form filters: animated, chroma, winter, ...
+      "icon": "icons/cape-alabaster.png",  // 32x32 pixel-art icon, relative to assets/cosmetics/
+      "texture": "textures/capes/cape-alabaster.png",   // capes: 64x32 like Minecraft's; wings: see below
+      "items": []                       // bundles only: the item ids inside
+    }
+  ]
+}
+```
+
+- `icon` is drawn for every item (the Store and the Wardrobe show it). `texture` exists for the
+  kinds the game renders so far: capes (64x32, Minecraft's cape layout) and wings (64x32: the
+  left wing's outside at (0,0) 32x32, the inside at (32,0); the right wing mirrors the left).
+- Sample partners are made up and say so. No real creator, brand or logo appears until there's
+  a deal.
+
+## What the game wears: `<game dir>/swoop/cosmetics.json`
+
+The launcher writes this into the instance's game directory before every launch, and copies the
+textures it names next to it:
+
+```jsonc
+{
+  "version": 1,
+  "player": "<uuid without dashes>",
+  "equipped": { "cape": "cape-alabaster", "wings": "wings-feather" },   // by slot; absent = none
+  "textures": { "cape-alabaster": "cosmetics/cape-alabaster.png", "wings-feather": "cosmetics/wings-feather.png" }
+}
+```
+
+Slots: `cape`, `wings`, `pet`, `body`, `hat`, `emote` (emotes are played, not worn). The mod
+reads the file at start and when the launcher touches it, renders what's equipped on the local
+player and leaves anything it doesn't know. Other players' cosmetics come from the service's
+public lookup (by UUID), with the same ids ([core-social.md](core-social.md)).
+
+Where `equipped` comes from: a Microsoft account signed in to Swoop wears what the service
+says (synced before each launch, the last copy when offline); offline players and accounts not
+signed in wear the local sample locker. Textures come from the build's bundle, or for items
+only the service has, from the service (checked against their hash).
+
+## The service
+
+Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and checked with
+Mojang's session server, like the skin gallery ([swoop-api.md](swoop-api.md), "Cosmetics").
+Purchases are Tebex checkouts on the website; Tebex's webhook (`POST /v1/webhooks/tebex`)
+grants the items whose `tebexPackage` was bought, and takes them back on a refund or a lost
+dispute. Admins can grant items for events and plans. Nothing is bought inside the launcher.
+
+- The launcher's `cosmetics/tebex.json` maps catalog ids to Tebex packages for checkout; the
+  service's items carry the same mapping for the webhook. Keep them in step.
+- Coins aren't on the service yet; the Store's Coins are still sample Coins.
+- The launcher keeps the local sample "owned" list for offline players and accounts not signed
+  in to Swoop.
+
+## In game (the mod)
+
+What the Swoop mod draws today, from `<game dir>/swoop/cosmetics.json` (shared reading code in
+`mods/swoop-common`, `com.swoopclient.common.cosmetics`). On the legacy versions, cosmetics and
+the offline skin are part of Swoop Core (`mc.cosmetics`), so a player who adds only Swoop Core
+to a modpack still wears them:
+
+- **Where:** 1.8.9 (Legacy Fabric and Forge; the same jars cover 1.8.2 to 1.8.9), 1.7.10 (Legacy
+  Fabric and Forge: 1.7.10 has no "Cape" skin-part toggle and no feature layers, so the wings are
+  drawn after the player's own extras) and every modern node, 1.13.2 to 26.4.1 on Fabric, Legacy
+  Fabric (1.13.2), Quilt, NeoForge and Forge. On modern versions they're part of Swoop Core too,
+  so a modpack with Core alone shows them.
+- **Who:** your own player, everywhere it's drawn (third person, the inventory), and other
+  players from the service's lookup where a version has hook 3 of
+  [core-social.md](core-social.md) (every legacy version, 1.7.10 to 1.12.2, on both loaders);
+  the version-independent client is `com.swoopclient.common.cosmetics.RemoteCosmetics`.
+- **Cape:** the equipped cape's texture replaces the player's own (vanilla, or OptiFine's on Forge
+  1.8.9). The game's own cape layer draws it, so the model, the physics, the "Cape" skin-part
+  toggle and an elytra (which wears the cape's texture, as in vanilla) all stay as they are.
+- **Wings:** two flat, cut-out slabs with thickness (0.75 px), 16 x 16 model pixels each, hinged
+  just below the shoulders and posed with the body, with the player's light and hurt tint. The
+  outside texture is drawn as seen from behind the player, so its root (the edge at the spine) is
+  the right-hand column of the outside square and the tip the left; the inside square is seen from
+  the front, its root on the left. A slow beat at rest, faster and wider when sprinting or flying,
+  folded back along the body while sneaking. Hidden with an elytra on, while invisible, and while
+  flying if "Show wings while flying" is off.
+- **Textures:** 64 x 32, or a larger 2:1 multiple of it (HD). Texture paths must stay inside the
+  `swoop` folder (no absolute paths or `..`); anything else is skipped.
+- **Reload:** read at start, then looked at once a second and when a screen opens (the JSON and
+  the textures it names); a change is picked up without restarting.
+- **Settings:** the Cosmetics module (Visual): "Show my cosmetics", "Show wings while flying".
+- **Servers:** Swoop Beacon's policy can turn it off with the module id `cosmetics`.
+- **Checks:** `SWOOP_COSMETICS_SHOTS=1` (1.8.9, a flat singleplayer world) and
+  `SWOOP_MODERN_SHOTS=cosmetics:<host:port>` (modern) wear the test cape and wings from
+  `mods/swoop-common/src/test/resources/cosmetics/` (drawn by
+  `mods/swoop-1.8.9/tools/cosmetic_fixtures.py`), rewrite `cosmetics.json` between shots and
+  capture the back and side views. The launcher puts them in the game folder: started with
+  `SWOOP_TEST_COSMETICS=<folder>` (`swoop-cli` or the app), it writes `cosmetics.json` from
+  that folder's `cosmetics.json` (its `equipped`, for the launching account) and copies each
+  item's `<id>.png`, in place of the locker. Without it, a launch clears textures of items that
+  aren't worn, so test textures copied in by hand were gone again. `scripts/modern-shots.sh` sets
+  it for the `cosmetics` and `core` walks; set it yourself for `SWOOP_COSMETICS_SHOTS` and
+  `SWOOP_CORE_SHOTS` (legacy versions).

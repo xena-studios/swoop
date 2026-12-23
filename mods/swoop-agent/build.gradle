@@ -1,0 +1,30 @@
+plugins {
+	id "java"
+}
+
+// A tiny Java agent the launcher adds on macOS when it swaps in the arm64 GLFW. It works on
+// every loader (vanilla, Fabric, Quilt, Forge, NeoForge) because it patches LWJGL itself, not
+// Minecraft, before any class loader sees it. No dependencies.
+base {
+	archivesName = "swoop-agent"
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+jar {
+	manifest {
+		attributes("Premain-Class": "com.swoopclient.agent.SwoopAgent")
+	}
+}
+
+test {
+	useJUnitPlatform()
+}

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "plugin": "com.swoopclient.mc.perf.PerfMixinPlugin",
+  "package": "com.swoopclient.mc.perf.render.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "BaseFrustumMixin",
+    "BuiltChunkRegionMixin",
+    "ChunkRenderManagerAccessor",
+    "ChunkUploadMixin",
+    "ListedChunkRenderManagerMixin",
+    "VboChunkRenderManagerMixin",
+    "WorldRendererRegionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

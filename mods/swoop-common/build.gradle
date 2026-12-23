@@ -1,0 +1,21 @@
+plugins {
+	id "java-library"
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// Provided by Minecraft at runtime; never bundled.
+	compileOnly "com.google.code.gson:gson:${rootProject.gson_version}"
+
+	testImplementation "com.google.code.gson:gson:${rootProject.gson_version}"
+	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+}

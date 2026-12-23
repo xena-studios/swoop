@@ -1,0 +1,85 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Swoop",
+  "mainBinaryName": "swoop-desktop",
+  "identifier": "com.swoopclient.desktop",
+  "build": {
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../web/apps/app/dist",
+    "beforeDevCommand": "pnpm --dir ../web --filter @swoop/app dev",
+    "beforeBuildCommand": "pnpm --dir ../web --filter @swoop/app build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Swoop",
+        "center": true,
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 640,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 12, "y": 22 },
+        "backgroundColor": "#0D0C0B",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost https://launchercontent.mojang.com https://swoopclient.com"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg",
+      "nsis",
+      "deb",
+      "appimage"
+    ],
+    "publisher": "Xena Studios",
+    "copyright": "Copyright © 2026 Xena Studios",
+    "category": "Game",
+    "shortDescription": "A fast, open-source Minecraft launcher and client.",
+    "longDescription": "A fast, open-source Minecraft launcher and client: performance mods, 1.8.9 PvP, every version of Minecraft, modpacks from Modrinth, and joining any server by address.",
+    "homepage": "https://swoopclient.com",
+    "resources": {
+      "../../LICENSE": "LICENSE.txt"
+    },
+    "icon": [
+      "../../assets/brand/icons/32x32.png",
+      "../../assets/brand/icons/128x128.png",
+      "../../assets/brand/icons/128x128@2x.png",
+      "../../assets/brand/icons/icon.icns",
+      "../../assets/brand/icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.3"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "games"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": []
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "swoop"
+        ]
+      }
+    }
+  }
+}

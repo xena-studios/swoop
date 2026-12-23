@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sample": true,
+  "categories": [
+    { "id": "capes", "name": "Capes", "blurb": "Worn on your back." },
+    { "id": "wings", "name": "Wings", "blurb": "Fold when you walk." },
+    { "id": "hats", "name": "Hats", "blurb": "On your head." },
+    { "id": "bundles", "name": "Bundles", "blurb": "A few items together." }
+  ],
+  "partners": [
+    { "id": "test-partner", "name": "Test Partner", "bio": "A made-up partner for tests.", "sample": true }
+  ],
+  "coinPacks": [
+    { "id": "coins-500", "coins": 500, "bonus": 0, "priceUsd": 4.99 },
+    { "id": "coins-1000", "coins": 1000, "bonus": 100, "priceUsd": 9.99 }
+  ],
+  "items": [
+    {
+      "id": "cape-test",
+      "name": "Test Cape",
+      "category": "capes",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": ["animated"],
+      "icon": "icons/cape-test.png",
+      "texture": "textures/capes/cape-test.png",
+      "items": []
+    },
+    {
+      "id": "cape-partner",
+      "name": "Partner Cape",
+      "category": "capes",
+      "priceUsd": 5.99,
+      "coins": 599,
+      "partner": "test-partner",
+      "tags": [],
+      "icon": "icons/cape-partner.png",
+      "texture": "textures/capes/cape-partner.png",
+      "items": []
+    },
+    {
+      "id": "wings-test",
+      "name": "Test Wings",
+      "category": "wings",
+      "priceUsd": 7.99,
+      "coins": 799,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/wings-test.png",
+      "texture": "textures/wings/wings-test.png",
+      "items": []
+    },
+    {
+      "id": "hat-test",
+      "name": "Test Hat",
+      "category": "hats",
+      "priceUsd": 2.99,
+      "coins": 299,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/hat-test.png",
+      "items": []
+    },
+    {
+      "id": "bundle-test",
+      "name": "Test Bundle",
+      "category": "bundles",
+      "priceUsd": 9.99,
+      "coins": 999,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/bundle-test.png",
+      "items": ["cape-partner", "hat-test"]
+    }
+  ]
+}

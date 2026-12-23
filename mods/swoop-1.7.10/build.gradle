@@ -1,0 +1,62 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+}
+
+// Swoop Core + Swoop for Legacy Fabric 1.7.10: mods/swoop-1.8.9/src rendered for 1.7.10, with
+// this folder's src/ laid over it. See mods/swoop-1.8.9/legacy-versions.gradle and
+// docs/legacy-versions.md.
+ext.swoopExclude = [
+	// 1.7 animations: 1.7.10 animates that way already.
+	"com/swoopclient/mc/tweaks/mixin/TweaksArmorFeatureRendererMixin.java",
+	// Swoop Core's cosmetics walk (1.8.9's flat-world driver); the full jar's CosmeticsDevShots
+	// covers 1.7.10. The social walk (SocialDevShots) is built.
+	"com/swoopclient/mc/core/dev/CoreDevShots.java",
+	// 3D skin layers: 1.7.10 skins are 64x32, so the hat is the only outer layer, and player
+	// heads draw no hat at all.
+	"com/swoopclient/mc/skins/mixin/SkinsPlayerEntityModelMixin.java",
+	"com/swoopclient/mc/skins/mixin/SkinsPlayerArmMixin.java",
+	"com/swoopclient/mc/skins/mixin/SkinsSkullModelMixin.java", "com/swoopclient/mc/skins/mixin/SkinsSkullRendererMixin.java",
+	// perf.chunks trims 1.8's visibility search, which 1.7.10 doesn't have.
+	"com/swoopclient/mc/perf/ChunkTweaks.java", "com/swoopclient/mc/perf/mixin/ChunkOcclusionDataBuilderMixin.java",
+	"com/swoopclient/mc/perf/mixin/WorldRendererChunksMixin.java",
+	// perf.renderer's 1.8.9 adapter and hooks; 1.7.10 has its own (Terrain1710, render/mixin here).
+	"com/swoopclient/mc/perf/render/Terrain189.java", "com/swoopclient/mc/perf/render/mixin/BaseFrustumMixin.java",
+	"com/swoopclient/mc/perf/render/mixin/BuiltChunkRegionMixin.java", "com/swoopclient/mc/perf/render/mixin/ChunkRenderManagerAccessor.java",
+	"com/swoopclient/mc/perf/render/mixin/ChunkUploadMixin.java", "com/swoopclient/mc/perf/render/mixin/ListedChunkRenderManagerMixin.java",
+	"com/swoopclient/mc/perf/render/mixin/VboChunkRenderManagerMixin.java",
+]
+// 1.7.10 has no GlStateManager: Swoop's stand-in calls OpenGL directly. The other swaps are
+// names that 1.7.10's yarn left unmapped (Stonecutter-style swaps; keep them to plain renames).
+ext.swoopReplace = [
+	"com.mojang.blaze3d.platform.GlStateManager": "com.swoopclient.mc.compat.GlStateManager",
+	// 1.8's vertex builder, over 1.7.10's Tessellator (imports only: the stand-ins use the real one).
+	"import net.minecraft.client.render.Tessellator": "import com.swoopclient.mc.compat.Tessellator",
+	"import net.minecraft.client.render.BufferBuilder": "import com.swoopclient.mc.compat.BufferBuilder",
+	"import net.minecraft.client.render.VertexFormats": "import com.swoopclient.mc.compat.VertexFormats",
+	// Better F3's frame times (1.8's MetricsData; FrameTimes keeps them on 1.7.10).
+	"net.minecraft.util.MetricsData": "com.swoopclient.mc.debug.FrameTimes",
+	"MetricsData": "FrameTimes",
+	// MinecraftClient.player
+	"client.player": "client.field_3805",
+	"c.player": "c.field_3805",
+	"getInstance().player": "getInstance().field_3805",
+	"this).player": "this).field_3805",
+	// ClientPlayerEntity.sendChatMessage
+	"sendChatMessage": "method_1262",
+	// 1.7.10's profiler key (Shift + F3) shows the debug graphs: it has no Alt + F3.
+	"debugFpsEnabled": "debugProfilerEnabled",
+	// TextRenderer.drawWithShadow (whole pixels; Mc.textWithShadow for sub-pixel positions)
+	"drawWithShadow": "method_956",
+]
+apply from: "../swoop-1.8.9/legacy-versions.gradle"
+apply from: "../swoop-1.8.9/mod.gradle"
+
+// Forge build of the same sources (Swoop Core + Swoop); see swoop-1.8.9/forge.gradle.
+// 1.7.10's Forge HUD only calls renderCrosshairs when the crosshair shows, so the 1.8.9 accessor
+// for vanilla's check isn't needed.
+ext.swoopForgeExclude = ["com/swoopclient/mc/forge/mixin/InGameHudAccessor.java"]
+// No performance modules on Forge 1.7.10: Angelica and ArchaicFix do that job there (docs/perf.md).
+ext.swoopForgePerf = false
+ext.swoopForgeFeatures = "HUD, menus, PvP and visual tweaks, waypoints, Better F3"
+apply from: "../swoop-1.8.9/forge.gradle"

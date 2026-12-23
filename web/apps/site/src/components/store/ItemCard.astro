@@ -1,0 +1,30 @@
+---
+// An item in a grid: its icon on a stage, the name, the kind (and partner), the price in
+// dollars and Coins. The whole card links to the item. Styles: layouts/Store.astro (`st-card`).
+import { art, COIN_ICON, coins, type Item, itemPath, kindName, partner, price, tagLabel } from "../../data/store";
+
+interface Props {
+  item: Item;
+  /** Leave the kind out (on a page that is all one kind). */
+  hideKind?: boolean;
+}
+const { item: it, hideKind = false } = Astro.props;
+const p = partner(it.partner);
+const meta = [hideKind ? null : kindName[it.category], p?.name].filter(Boolean).join(" · ");
+const flag = it.tags.find((t) => t === "animated" || t === "chroma");
+---
+
+<a href={itemPath(it)} class="st-card" data-tags={it.tags.join(" ")}>
+  <span class="st-stage">
+    <img src={art(it.icon)} alt="" width="32" height="32" loading="lazy" decoding="async" />
+  </span>
+  {flag && <span class="st-flag chip">{tagLabel[flag]}</span>}
+  <span class="st-card-body">
+    <span class="st-card-name">{it.name}</span>
+    {meta && <span class="st-card-meta">{meta}</span>}
+  </span>
+  <span class="st-card-price">
+    <span>{price(it.priceUsd)}</span>
+    <span class="st-coins"><img src={COIN_ICON} alt="" width="18" height="18" />{coins(it.coins)}<span class="sr-only"> Coins</span></span>
+  </span>
+</a>

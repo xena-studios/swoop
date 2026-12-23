@@ -1,0 +1,459 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@swoop/tokens/tokens.css";
+@import "@swoop/tokens/fonts.css";
+
+/* lib/theme sets <html data-theme>; `dark:` matches exactly when the dark tokens apply. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Every colour comes from @swoop/tokens. The UI kit speaks shadcn's names (primary, card,
+   muted…); they're mapped here onto Swoop's, plus Swoop's own (edge, ok, terminal…).
+   The tokens are monotone; an accent theme (lib/accent.ts) sets --swoop-accent* at runtime. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000;
+  --color-white: #fff;
+
+  --color-background: var(--swoop-bg);
+  --color-foreground: var(--swoop-text);
+  --color-card: var(--swoop-raised);
+  --color-card-foreground: var(--swoop-text);
+  --color-popover: var(--swoop-raised);
+  --color-popover-foreground: var(--swoop-text);
+  --color-primary: var(--swoop-accent);
+  --color-primary-foreground: var(--swoop-on-accent);
+  --color-secondary: var(--swoop-muted);
+  --color-secondary-foreground: var(--swoop-text);
+  --color-muted: var(--swoop-muted);
+  --color-muted-foreground: var(--swoop-text-muted);
+  --color-accent: var(--swoop-muted);
+  --color-accent-foreground: var(--swoop-text);
+  --color-destructive: var(--swoop-danger);
+  --color-border: var(--swoop-rule);
+  --color-input: var(--swoop-rule);
+  --color-ring: var(--swoop-accent);
+
+  --color-raised: var(--swoop-raised);
+  --color-sunken: var(--swoop-sunken);
+  --color-rule: var(--swoop-rule);
+  --color-edge: var(--swoop-edge);
+  --color-brand: var(--swoop-accent);
+  --color-brand-strong: var(--swoop-accent-strong);
+  --color-brand-wash: var(--swoop-accent-wash);
+  /* The accent button's own bottom edge: the accent in shade (--swoop-accent-edge, below). */
+  --color-brand-edge: var(--swoop-accent-edge);
+  --color-ok: var(--swoop-ok);
+  --color-warn: var(--swoop-warn);
+  --color-danger: var(--swoop-danger);
+  --color-danger-wash: color-mix(in oklab, var(--swoop-danger) 10%, var(--swoop-raised));
+  --color-terminal: var(--swoop-terminal);
+  --color-terminal-text: var(--swoop-terminal-text);
+  --color-terminal-dim: var(--swoop-terminal-dim);
+  --color-terminal-rule: var(--swoop-terminal-rule);
+
+  --color-ok-text: color-mix(in oklab, var(--swoop-ok) 70%, var(--swoop-text));
+  --color-warn-text: color-mix(in oklab, var(--swoop-warn) 70%, var(--swoop-text));
+  --color-danger-text: color-mix(in oklab, var(--swoop-danger) 75%, var(--swoop-text));
+
+  --font-sans: var(--swoop-font-sans);
+  --font-mono: var(--swoop-font-mono);
+  --font-display: var(--swoop-font-display);
+  --font-pixel: var(--swoop-font-pixel);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --radius-sm: var(--swoop-radius-sm);
+  --radius-md: var(--swoop-radius-md);
+  --radius-lg: var(--swoop-radius-lg);
+  --radius-xl: var(--swoop-radius-xl);
+  --radius-pill: var(--swoop-radius-pill);
+}
+
+/* The accent button's bottom edge. Dark: the accent in shade. Light: monotone ink can't get
+   darker, so its edge is the ink lifted toward the page; colour themes shade as usual. An
+   accent theme may set this itself (lib/accent.ts). */
+:root {
+  --swoop-accent-edge: color-mix(in oklab, var(--swoop-accent) 62%, #000);
+}
+:root[data-theme="light"]:not([data-accent]) {
+  --swoop-accent-edge: color-mix(in oklab, var(--swoop-accent) 62%, var(--swoop-edge));
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--swoop-bg);
+    color: var(--swoop-text);
+    font-family: var(--swoop-font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* An app, not a page: no stray text selection except where it helps. */
+    user-select: none;
+    cursor: default;
+    overflow: hidden;
+  }
+  input,
+  textarea,
+  .selectable {
+    user-select: text;
+    cursor: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--swoop-accent);
+    outline-offset: 2px;
+  }
+  html {
+    scrollbar-color: color-mix(in oklab, var(--swoop-text) 20%, transparent) transparent;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--swoop-accent) 35%, transparent);
+  }
+  input {
+    caret-color: var(--swoop-accent);
+  }
+  img.pixelated,
+  .pixelated img {
+    image-rendering: pixelated;
+  }
+}
+
+/* The look: chunky surfaces standing on a solid darker edge. A card sits on 6px of edge; a
+   press (see Button) drops what it stands on. */
+@utility chunky {
+  background: var(--swoop-raised);
+  border-radius: var(--swoop-radius-xl);
+  box-shadow: 0 6px 0 var(--swoop-edge);
+}
+/* A chunky card's header: its title over a hairline. */
+@utility chunky-head {
+  padding: 1.125rem 1.5rem;
+  border-bottom: 1px solid var(--swoop-rule);
+}
+
+/* The display face (Epilogue, heavy and tight): headings, titles, big numbers. */
+@utility display {
+  font-family: var(--swoop-font-display);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+/* Small pixel labels: metadata, badges, column heads. Never under 11px. */
+@utility pixel-label {
+  font-family: var(--swoop-font-pixel);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--swoop-text-muted);
+}
+
+/* Reduced motion: nothing moves, slides or scales; colour and opacity still ease. */
+:root {
+  --calm-properties:
+    color, background-color, border-color, outline-color, fill, stroke, opacity, box-shadow;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to win */
+    transition-property: var(--calm-properties) !important;
+  }
+}
+
+/* The home screen's art: a slow push-in while each picture is up. */
+@keyframes ken-burns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+/* The indeterminate progress bar's sweep (components/progress.tsx). */
+@keyframes progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* `[ RUNNING ]`: a state spelled out, never colour alone (components/state.tsx). */
+@utility chip {
+  font-family: var(--swoop-font-pixel);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  &::before {
+    content: "[";
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the line above is the fallback */
+    content: "[" / "";
+    margin-inline-end: 0.3em;
+    opacity: 0.55;
+  }
+  &::after {
+    content: "]";
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the line above is the fallback */
+    content: "]" / "";
+    margin-inline-start: 0.3em;
+    opacity: 0.55;
+  }
+}
+
+/* Poster cards (components/cover.tsx): the cover leans in on hover, only where hover is
+   real (touch fires false hovers on tap). */
+.cover-img {
+  transition: transform 400ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group\/poster:hover .cover-img {
+    transform: scale(1.06);
+  }
+}
+.group\/poster:focus-within .cover-img {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-img {
+    transition: none;
+  }
+  .group\/poster:hover .cover-img,
+  .group\/poster:focus-within .cover-img {
+    transform: none;
+  }
+}
+
+/* ---------- Motion ----------
+   Curves and timings from Emil Kowalski's standards (.claude/skills/review-animations):
+   presses 120ms, UI under 300ms, strong ease-out for anything entering, transform and
+   opacity only. Everything here is a transition (interruptible) except one-time entrances. */
+
+/* Home's pictures: three push-in directions so the art doesn't always drift the same way. */
+@keyframes ken-burns-b {
+  from {
+    transform: scale(1.06) translate3d(-1%, 0, 0);
+  }
+  to {
+    transform: scale(1.15) translate3d(1.5%, -1.5%, 0);
+  }
+}
+@keyframes ken-burns-c {
+  from {
+    transform: scale(1.12) translate3d(1%, -1%, 0);
+  }
+  to {
+    transform: scale(1.04) translate3d(-0.5%, 0.5%, 0);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A group's one entrance: items rise a few pixels and fade, 40ms apart, capped so a long
+   grid's last card isn't late. Only while the container has [data-enter] (first mount), so
+   filtering and searching don't replay it. Never blocks clicks: opacity and transform only. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+}
+[data-enter] > * {
+  animation: rise 420ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 9) * 40ms);
+}
+
+/* Skeletons: a slow linear sweep over the sunken surface. Reduced motion: still. */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--swoop-raised);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--swoop-text) 5%, transparent),
+      transparent
+    );
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+/* The running dot: a slow breath, not a blink. */
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+/* ---------- Screen transitions (View Transitions) ----------
+   The rail and title bar stay put; only the screen (main) moves. Kinds, set by the router
+   (router.tsx): "screen" for the rail, "drill-in"/"drill-out" between the library and an
+   instance, "step-forward"/"step-back" inside the creator. Named elements (a cover shared
+   between the library card and the instance page) morph on their own. Browsers without
+   view transitions (Safari before 18) just swap the screen. */
+:root {
+  view-transition-name: none;
+}
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(screen),
+::view-transition-new(screen) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(screen) {
+  animation-name: screen-out;
+}
+::view-transition-new(screen) {
+  animation-name: screen-in;
+}
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+/* Into an instance: the page settles in from slightly larger; back out, the grid returns
+   from slightly smaller. */
+html:active-view-transition-type(drill-in)::view-transition-new(screen) {
+  animation-name: drill-in;
+}
+html:active-view-transition-type(drill-out)::view-transition-new(screen) {
+  animation-name: drill-out;
+}
+@keyframes drill-in {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+}
+@keyframes drill-out {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+/* Creator steps: the step body slides the way you're going; the title cross-fades. */
+/* Asymmetric: the old step leaves quickly so the two don't sit on top of each other. */
+::view-transition-old(creator-step) {
+  animation-duration: 160ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-new(creator-step) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-out);
+}
+html:active-view-transition-type(step-forward)::view-transition-old(creator-step) {
+  animation-name: step-out-left;
+}
+html:active-view-transition-type(step-forward)::view-transition-new(creator-step) {
+  animation-name: step-in-right;
+}
+html:active-view-transition-type(step-back)::view-transition-old(creator-step) {
+  animation-name: step-out-right;
+}
+html:active-view-transition-type(step-back)::view-transition-new(creator-step) {
+  animation-name: step-in-left;
+}
+@keyframes step-out-left {
+  to {
+    opacity: 0;
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+@keyframes step-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(48px, 0, 0);
+  }
+}
+@keyframes step-out-right {
+  to {
+    opacity: 0;
+    transform: translate3d(32px, 0, 0);
+  }
+}
+@keyframes step-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0);
+  }
+}
+/* Step changes keep the rest of the screen still. */
+html:active-view-transition-type(step-forward)::view-transition-old(screen),
+html:active-view-transition-type(step-forward)::view-transition-new(screen),
+html:active-view-transition-type(step-back)::view-transition-old(screen),
+html:active-view-transition-type(step-back)::view-transition-new(screen) {
+  animation: none;
+}
+/* Reduced motion: transitions become a short cross-fade; nothing slides or morphs. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-name: none;
+  }
+  ::view-transition-old(*) {
+    animation: screen-out 120ms ease both;
+  }
+  ::view-transition-new(*) {
+    animation: backdrop-in 120ms ease both;
+  }
+  [data-enter] > * {
+    animation-name: backdrop-in;
+  }
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* Popovers (the Home account chip): grow from their corner. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.96);
+  }
+}

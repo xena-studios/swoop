@@ -1,0 +1,22 @@
+---
+// Where a finished Tebex checkout comes back to (COMPLETE_URL in
+// crates/swoop-core/src/cosmetics/tebex.rs). Nothing is for sale yet, so nobody lands here
+// from a real payment; the page exists so the link isn't dead when the store opens.
+import Mark from "../../components/Mark.astro";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base title="Thanks · Store" description="After a checkout in the Swoop store." noindex>
+  <section class="wrap flex flex-col items-start py-24 sm:py-32">
+    <Mark class="size-16" />
+    <h1 class="h-page enter mt-8">Thanks</h1>
+    <p class="lede enter mt-5" style="--d: 80ms">
+      When the store opens, this is where you land after paying. What you bought shows up in your cosmetics in the launcher's Wardrobe,
+      ready to wear. <span class="chip text-[0.8125rem]">Preview</span> Nothing is for sale yet.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/store/" class="btn btn-primary">Back to the store</a>
+      <a href="/download/" class="btn">Download Swoop</a>
+    </div>
+  </section>
+</Base>

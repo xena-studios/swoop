@@ -1,0 +1,172 @@
+---
+// The real launcher, running in the page on sample data (the app's own build with its fake
+// backend, served at /demo/). It moves between a few screens by itself until someone clicks
+// to take over. It loads only when the section comes near, so the page stays light.
+---
+
+<div class="demo" data-demo>
+  <div class="demo-frame">
+    <div class="demo-bar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="demo-title">Swoop · sample data</span>
+    </div>
+    <div class="demo-view">
+      <iframe title="The Swoop launcher, running on sample data" data-src="/demo/index.html?fake" loading="lazy" tabindex="-1"
+      ></iframe>
+      <button type="button" class="demo-take" data-take>
+        <span class="demo-dot" aria-hidden="true"></span>
+        Playing by itself · click to take over
+      </button>
+    </div>
+  </div>
+  <p class="mt-5 text-center text-sm text-text-muted">
+    <a href="/demo/index.html?fake" class="link-quiet">Open it full screen</a>
+  </p>
+</div>
+
+<style>
+  .demo-frame {
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--swoop-sunken);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.07),
+      0 40px 80px -40px rgb(0 0 0 / 0.8);
+  }
+  .demo-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+  }
+  .dots {
+    position: absolute;
+    left: 1rem;
+    display: flex;
+    gap: 0.45rem;
+  }
+  .dots i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--swoop-muted);
+  }
+  .demo-title {
+    font-family: var(--swoop-font-mono);
+    font-size: 0.8125rem;
+    color: var(--swoop-text-muted);
+  }
+  .demo-view {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    max-height: 80svh;
+    width: 100%;
+  }
+  .demo-view iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--swoop-bg);
+  }
+  .demo-take {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-btn);
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    box-shadow: 0 4px 0 var(--edge-accent);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .demo-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #1d7a3f;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .demo-dot {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  /* Taken over: the button goes and the launcher takes clicks. */
+  [data-demo][data-live] .demo-take {
+    display: none;
+  }
+  /* Before that, a click anywhere on the launcher takes over. */
+  [data-demo]:not([data-live]) .demo-view iframe {
+    pointer-events: none;
+  }
+  @media (max-width: 47.99rem) {
+    .demo-view {
+      aspect-ratio: 3 / 4;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-demo]");
+  if (root) {
+    const frame = root.querySelector<HTMLIFrameElement>("iframe")!;
+    const take = root.querySelector<HTMLButtonElement>("[data-take]")!;
+    const view = root.querySelector<HTMLElement>(".demo-view")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The screens it moves between, and how long it stays on each.
+    const tour = ["/", "/instances/", "/wardrobe", "/store", "/instances/new", "/settings"];
+    let step = 0;
+    let timer = 0;
+    let near = false;
+
+    const go = (path: string) => {
+      try {
+        frame.contentWindow!.location.hash = `#${path}`;
+      } catch {
+        // Cross-origin or not loaded yet: skip this step.
+      }
+    };
+    const tick = () => {
+      if (root.hasAttribute("data-live") || !near) return;
+      step = (step + 1) % tour.length;
+      go(tour[step]);
+      timer = window.setTimeout(tick, 4200);
+    };
+    const takeOver = () => {
+      clearTimeout(timer);
+      root.setAttribute("data-live", "");
+      frame.removeAttribute("tabindex");
+      frame.focus();
+    };
+    if (still) take.lastChild!.textContent = " Click to try it";
+    take.addEventListener("click", takeOver);
+    view.addEventListener("click", (e) => {
+      if (e.target !== take && !root.hasAttribute("data-live")) takeOver();
+    });
+
+    new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        if (near && !frame.src) frame.src = frame.dataset.src!;
+        clearTimeout(timer);
+        if (near && !still && !root.hasAttribute("data-live")) timer = window.setTimeout(tick, 4200);
+      },
+      { rootMargin: "300px 0px" },
+    ).observe(root);
+  }
+</script>

@@ -1,0 +1,82 @@
+{
+ "data": {
+  "id": 925200,
+  "gameId": 432,
+  "name": "Better MC [FORGE] - BMC4",
+  "slug": "better-mc-forge-bmc4",
+  "links": {
+   "websiteUrl": "https://www.curseforge.com/minecraft/modpacks/better-mc-forge-bmc4",
+   "wikiUrl": "https://bettermc.wiki",
+   "issuesUrl": "https://github.com/BetterMC/issues/issues",
+   "sourceUrl": null
+  },
+  "summary": "Vanilla, but better.",
+  "status": 4,
+  "downloadCount": 6812345.0,
+  "isFeatured": false,
+  "primaryCategoryId": 4475,
+  "categories": [
+   {
+    "id": 4475,
+    "gameId": 432,
+    "name": "Adventure and RPG",
+    "slug": "adventure-and-rpg",
+    "classId": 4471,
+    "parentCategoryId": 4471,
+    "isClass": false
+   },
+   {
+    "id": 5128,
+    "gameId": 432,
+    "name": "Vanilla+",
+    "slug": "vanilla",
+    "classId": 4471,
+    "parentCategoryId": 4471,
+    "isClass": false
+   }
+  ],
+  "classId": 4471,
+  "authors": [
+   { "id": 1, "name": "LunaPixelStudios", "url": "https://www.curseforge.com/members/1-lunapixelstudios" },
+   { "id": 2, "name": "SharkieTheShark", "url": "https://www.curseforge.com/members/2-sharkietheshark" }
+  ],
+  "logo": {
+   "id": 1,
+   "modId": 925200,
+   "title": "logo.png",
+   "description": "",
+   "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/900/1/256/256/logo.png",
+   "url": "https://media.forgecdn.net/avatars/900/1/logo.png"
+  },
+  "screenshots": [
+   {
+    "id": 11,
+    "modId": 925200,
+    "title": "Villages",
+    "description": "Bigger villages with new houses",
+    "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/900/11/310/172/villages.png",
+    "url": "https://media.forgecdn.net/attachments/900/11/villages.png"
+   },
+   {
+    "id": 12,
+    "modId": 925200,
+    "title": "",
+    "description": "",
+    "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/900/12/310/172/caves.png",
+    "url": "https://media.forgecdn.net/attachments/900/12/caves.png"
+   }
+  ],
+  "mainFileId": 6000002,
+  "latestFiles": [],
+  "latestFilesIndexes": [
+   { "gameVersion": "1.20.1", "fileId": 6000002, "filename": "BMC4-v40.zip", "releaseType": 1, "modLoader": 1 }
+  ],
+  "dateCreated": "2023-10-01T10:00:00Z",
+  "dateModified": "2026-12-02T09:30:00Z",
+  "dateReleased": "2026-12-02T09:20:00Z",
+  "allowModDistribution": true,
+  "gamePopularityRank": 40,
+  "isAvailable": true,
+  "thumbsUpCount": 0
+ }
+}

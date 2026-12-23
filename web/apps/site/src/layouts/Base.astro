@@ -1,0 +1,60 @@
+---
+// Every page outside the docs, dark first and light when the system is light: head (title, description, social card, canonical),
+// the header, the page, the footer. No client JS beyond the small scripts a page
+// adds itself (OS detection).
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leave out of search results (the 404 page). */
+  noindex?: boolean;
+  /** The page opens on a full-bleed hero: the header starts clear over it. "dark" when the
+   *  hero is a dark picture in both themes (news banners), so the header starts in light text. */
+  hero?: boolean | "dark";
+}
+
+const { title, description, noindex = false, hero = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === "Swoop" ? "Swoop Client" : `${title} · Swoop`;
+const og = new URL("/og.png", Astro.site);
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0D0C0B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3EFE7" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Swoop" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={`The Swoop logo over a Minecraft landscape, with "The last Minecraft client you'll ever need.", "Free and open source. Plays every version of Minecraft." and swoopclient.com.`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <a class="skip-link btn btn-primary btn-sm" href="#main">Skip to content</a>
+    <Header overHero={hero} />
+    <main id="main" class:list={["flex-1", !hero && "pt-28"]}>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

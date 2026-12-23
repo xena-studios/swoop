@@ -1,0 +1,393 @@
+---
+import BlockSteps from "../components/BlockSteps.astro";
+import AdvancedGrid from "../components/AdvancedGrid.astro";
+import FeatureTiles from "../components/FeatureTiles.astro";
+import JoinScene from "../components/JoinScene.astro";
+import LiveDemo from "../components/LiveDemo.astro";
+import Bird from "../components/Bird.astro";
+import OsDetect from "../components/OsDetect.astro";
+import ServersScene from "../components/ServersScene.astro";
+import VersionsScene from "../components/VersionsScene.astro";
+import { REPO_URL, latestRelease } from "../data/release";
+import Base from "../layouts/Base.astro";
+
+const release = await latestRelease();
+
+const questions: [string, string][] = [
+  [
+    "Is it free?",
+    "Yes. Swoop is open source under the AGPL-3.0 licence: anyone can use and change it, and changed versions stay open source. The server plugin is under MPL-2.0. The launcher, the mod and the plugin are in one repository.",
+  ],
+  [
+    "When can I download it?",
+    "It isn't released yet. The download buttons here start working when version 0.1 is out, for macOS, Windows and Linux.",
+  ],
+  [
+    "Which computers has it been tested on?",
+    "Apple Silicon Macs, where every version we tried, from Classic to 26.4, runs natively. Linux has had a first run in a container. Intel Macs and Windows haven't been tested yet.",
+  ],
+  [
+    "Do I need a Microsoft account?",
+    "To play on online servers, yes, as with any launcher. Microsoft sign-in is built and waiting on Mojang's approval of Swoop's app. Offline play works now.",
+  ],
+  [
+    "Will it change my other launchers?",
+    "No. Import reads instances from Prism, MultiMC, CurseForge, ATLauncher and the official launcher and copies what it needs. Their files stay as they are.",
+  ],
+  [
+    "Which versions does the Swoop mod run on?",
+    "Most versions from 1.8 to 26.4 on Fabric, Legacy Fabric, Quilt, Forge and NeoForge, and a lighter build on 1.7.10. The docs list every version and loader.",
+  ],
+];
+---
+
+<Base
+  title="Swoop"
+  hero
+  description="Swoop is a free, open-source Minecraft launcher and in-game client. It plays every version of Minecraft, with instances, every mod loader, Java and modpacks set up for you. Its in-game client runs on 1.7.10 and newer: a HUD, zoom, waypoints and profiles."
+>
+  <!-- Hero: one of our in-game captures behind the headline, the launcher's window rising from
+       the bottom and the bird swooping in to hover over it. Everything arrives once on load. -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-photo" aria-hidden="true"></div>
+
+
+    <div class="wrap hero-copy">
+      <h1 id="hero-title" class="h-display">
+        <span class="enter block" style="--rise: 1.5rem">The last Minecraft client</span>
+        <span class="enter block" style="--d: 90ms; --rise: 1.5rem"><span class="soft">you'll ever need.</span></span>
+      </h1>
+      <p class="lede enter mx-auto mt-7" style="--d: 180ms">
+        Everything an advanced launcher does, set up for you: instances, every mod loader, Java and modpacks. In game, a HUD, zoom,
+        waypoints and profiles. Free and open source. It plays every version of Minecraft, and the in-game client runs on 1.7.10 and newer.
+      </p>
+      <div class="enter mt-9 flex flex-col items-center justify-center gap-4 xs:flex-row" style="--d: 260ms; --rise: 0.5rem">
+        <a href="/download/" class="btn btn-primary btn-lg" data-os-href data-os-cta>Download Swoop</a>
+        <a href="#demo" class="btn btn-lg">Try it in your browser</a>
+      </div>
+      <p class="enter-fade mt-6 text-sm font-medium" style="--d: 340ms">
+        {
+          release ? (
+            <>Version {release.version} · Free · macOS, Windows and Linux</>
+          ) : (
+            <>
+              <span class="chip">0.1 coming soon</span> · Free · macOS, Windows and Linux
+            </>
+          )
+        }
+      </p>
+    </div>
+
+    <div class="wrap hero-frame">
+      <Bird class="hero-bird" swoop delay={500} />
+      <div class="hero-window">
+        <div class="window-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Swoop</div>
+        <img
+          src="/launcher/play-dark.webp"
+          alt="Swoop's Play screen: the PvP 1.8.9 instance with the Play button, the join box with recent servers, and the news."
+          width="2880"
+          height="1800"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </section>
+
+  <VersionsScene />
+
+  <JoinScene />
+
+  <FeatureTiles />
+
+  <AdvancedGrid />
+
+  <ServersScene />
+
+  <BlockSteps />
+  <div class="band theme-dark text-text">
+    <section id="demo" class="section scroll-mt-24 pt-10" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="text-center">
+          <h2 id="demo-title" class="h-section">The launcher, <span class="soft">running here.</span></h2>
+          <p class="lede mx-auto mt-6">
+            This is Swoop's own launcher on sample data. It moves between screens by itself. Click it to take over.
+          </p>
+        </div>
+        <div class="mt-12"><LiveDemo /></div>
+      </div>
+    </section>
+
+    <section class="section pt-6" aria-labelledby="open-title">
+      <div class="wrap">
+        <h2 id="open-title" class="h-section text-center">Open source, <span class="soft">on your computer.</span></h2>
+        <ul class="mt-12 grid gap-5 md:grid-cols-3">
+          <li class="card bg-sunken p-7">
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Free, with the source.</h3>
+            <p class="mt-2 text-text-muted">
+              AGPL-3.0 for the launcher and the mod, MPL-2.0 for the server plugin. Use it and change it; it stays open.
+            </p>
+          </li>
+          <li class="card bg-sunken p-7">
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Your files stay put.</h3>
+            <p class="mt-2 text-text-muted">
+              Instances are folders on your disk. Importing copies from other launchers and leaves theirs alone.
+            </p>
+          </li>
+          <li class="card bg-sunken p-7">
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Native on Apple Silicon.</h3>
+            <p class="mt-2 text-text-muted">
+              Swoop brings an arm64 Java and the native libraries each version needs, back to the first builds.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <BlockSteps flip />
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div>
+        <h2 id="faq-title" class="h-section">Questions</h2>
+        <p class="lede mt-5">The short answers. For anything else, open an issue on GitHub.</p>
+      </div>
+      <div class="faq">
+        {
+          questions.map(([q, a]) => (
+            <details class="faq-item">
+              <summary>
+                <span>{q}</span>
+                <span class="faq-plus" aria-hidden="true" />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta">
+        <Bird class="cta-bird" />
+        <h2 id="cta-title" class="h-section">Download <span class="soft">Swoop.</span></h2>
+        <p class="lede mx-auto mt-5">Free for macOS, Windows and Linux.</p>
+        <div class="mt-9 flex flex-col justify-center gap-4 xs:flex-row">
+          <a href="/download/" class="btn btn-primary btn-lg" data-os-href data-os-cta>Download Swoop</a>
+          <a href={REPO_URL} class="btn btn-lg">Source code</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <OsDetect />
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    padding-top: clamp(7.5rem, 16vh, 10rem);
+  }
+  /* The quartz temple: by day on the light page, at night on the dark one. */
+  .hero-photo {
+    --hero-photo: url("/backgrounds/quartz-temple-night.webp");
+    position: absolute;
+    inset: 0 0 18rem;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 62% 44% at 50% 42%, color-mix(in oklch, var(--swoop-bg) 72%, transparent), transparent),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--swoop-bg) 62%, transparent),
+        color-mix(in oklch, var(--swoop-bg) 20%, transparent) 55%,
+        transparent 80%
+      ),
+      var(--hero-photo) center 40% / cover no-repeat;
+  }
+  @media (prefers-color-scheme: light) {
+    .hero-photo {
+      --hero-photo: url("/backgrounds/quartz-temple.webp");
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-photo {
+      animation: photo-settle 1800ms var(--ease-out-quint) both;
+    }
+  }
+  @keyframes photo-settle {
+    from {
+      opacity: 0;
+      transform: scale(1.05);
+    }
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .hero-copy .lede,
+  .hero-copy p {
+    color: var(--swoop-text);
+    text-shadow:
+      0 0 14px var(--swoop-bg),
+      0 0 4px var(--swoop-bg);
+  }
+
+
+
+  /* The launcher (a real screenshot of its Play screen) rises from the bottom; the bird hovers
+     over its top edge. The window
+     opens up a little as the page scrolls (scroll-driven, where supported). */
+  /* The window at about the launcher's own size on a laptop, not stretched to the page. */
+  .hero-frame {
+    position: relative;
+    max-width: 60rem;
+    margin-top: clamp(3rem, 8vh, 5rem);
+  }
+  .hero-frame :global(.hero-bird) {
+    --size: clamp(3.5rem, 7vw, 6rem);
+    position: absolute;
+    right: clamp(2rem, 9%, 8rem);
+    top: 0;
+    z-index: 2;
+    translate: 0 -118%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-frame :global(.hero-window) {
+      animation: enter 900ms var(--ease-out-quint) 380ms backwards;
+    }
+    @supports (animation-timeline: view()) {
+      .hero-frame :global(.hero-window) {
+        animation:
+          enter 900ms var(--ease-out-quint) 380ms backwards,
+          open-up linear both;
+        animation-timeline: auto, view();
+        animation-range:
+          normal,
+          entry 0% cover 45%;
+      }
+    }
+  }
+  .hero-window {
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #0d0c0b;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 40px 80px -30px rgb(0 0 0 / 0.65);
+  }
+  .window-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.4rem;
+    font-family: var(--swoop-font-mono);
+    font-size: 0.8125rem;
+    color: #8f897f;
+    background: #090908;
+  }
+  .window-bar .dots {
+    position: absolute;
+    left: 1rem;
+    display: flex;
+    gap: 0.45rem;
+  }
+  .window-bar i {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: #2b2926;
+  }
+  .hero-window img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @keyframes open-up {
+    from {
+      transform: scale(0.94);
+    }
+  }
+
+  /* The band in the middle, its edges stepped like terrain. */
+  .band {
+    background: var(--band);
+  }
+
+  /* Questions */
+  .faq {
+    border-top: 1px solid var(--swoop-rule);
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--swoop-rule);
+  }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.5rem;
+    padding: 1rem 0;
+    font-family: var(--swoop-font-display);
+    font-weight: 800;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    letter-spacing: -0.035em;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-plus {
+    position: relative;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--swoop-raised);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+  .faq-plus::before,
+  .faq-plus::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.85rem;
+    height: 2px;
+    background: var(--swoop-text);
+    translate: -50% -50%;
+    transition: rotate 240ms var(--ease-out-quint);
+  }
+  .faq-plus::after {
+    rotate: 90deg;
+  }
+  .faq-item[open] .faq-plus::after {
+    rotate: 0deg;
+  }
+  .faq-item p {
+    max-width: 44rem;
+    padding: 0 3rem 1.5rem 0;
+    color: var(--swoop-text-muted);
+  }
+
+  /* Closing card */
+  .cta {
+    position: relative;
+    padding: clamp(3rem, 7vw, 5rem) 1.5rem;
+    border-radius: 2rem;
+    text-align: center;
+    background: var(--swoop-raised);
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .cta :global(.cta-bird) {
+    --size: 4.5rem;
+    margin: 0 auto 1.75rem;
+  }
+</style>

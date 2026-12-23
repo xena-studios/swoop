@@ -1,0 +1,13 @@
+plugins {
+	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	id "legacy-looming" version "${loom_version}"
+}
+
+// The Legacy Fabric build (Swoop Core + Swoop), shared with the other
+// Legacy Fabric versions.
+apply from: "mod.gradle"
+// Checks that the version comments in src/ are set for 1.8.9 (legacy-versions.gradle).
+apply from: "legacy-versions.gradle"
+
+// Forge 1.8.9 build of the same sources (Swoop Core + Swoop); see forge.gradle.
+apply from: "forge.gradle"

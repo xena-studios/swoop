@@ -1,0 +1,379 @@
+name: CI
+
+# Every pull request and push to main:
+#   - mods:    the resource pack (and that the committed copy matches it), the Gradle build
+#              and tests, and the jars the app embeds (and that the checked-in ones match);
+#   - rust:    fmt, clippy and tests for the whole workspace on macOS, Windows and Linux,
+#              and that the site's mods.json matches `swoop downloads --json`;
+#   - web:     Biome, tokens, TypeScript, astro check, unit tests, both builds and pnpm audit;
+#   - smoke:   swoop-cli installs 1.8.9 and the latest release on each OS and prints the
+#              launch command (catches Java, natives and path problems per platform);
+#   - bundle:  unsigned installers on each platform (macOS arm64 and x64, Windows, Linux);
+#              not for pull requests from forks (it checks out Raptr with a token).
+# Releases are release.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: short
+
+jobs:
+  # swoop-core embeds the 1.8.9 mod and the compat mod (include_bytes!), so this runs
+  # first and hands the freshly built jars to every Rust job.
+  mods:
+    name: Mods and resource pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          # 25 for the builds on Loom for 26.x (mods/modern, mods/beacon-fabric); 21, listed
+          # last, stays the default JAVA_HOME for the 1.8.9 build.
+          java-version: |
+            17
+            25
+            21
+          cache: gradle
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Pillow (draws the resource pack)
+        run: python -m pip install "pillow==12.3.0"
+      # The pack first: the 1.8.9 mod's jar includes it, and the build fails without it.
+      - name: Resource pack
+        run: python packs/swoop/tools/build.py
+      # build.py's output (packs/swoop/dist and the unpacked packs) is committed: it must
+      # be what build.py makes from the committed sources.
+      - name: The committed resource packs are current
+        run: python scripts/check-packs.py
+      - name: Mods, plugin and tests (every Gradle project)
+        working-directory: mods
+        run: ./gradlew build --no-daemon
+      # The jars the app embeds are checked in (so the app builds without Gradle). Keep a
+      # copy, remove them, rebuild, and compare: a change to mods/ that wasn't synced, a jar
+      # sync-mods.sh no longer writes or a new one not checked in fails here.
+      - name: Set the checked-in jars aside
+        run: |
+          mkdir -p "$RUNNER_TEMP/checked-in/compat" "$RUNNER_TEMP/checked-in/assets"
+          mv crates/swoop-core/src/compat/*.jar "$RUNNER_TEMP/checked-in/compat/"
+          mv crates/swoop-desktop/assets/*.jar "$RUNNER_TEMP/checked-in/assets/"
+      - name: Copy the jars the app embeds into crates/swoop-core/src/compat and crates/swoop-desktop/assets
+        run: scripts/sync-mods.sh
+        env:
+          SWOOP_JDK25: ${{ env.JAVA_HOME_25_X64 }}
+      - name: The checked-in jars match this build
+        run: |
+          python scripts/compare-jars.py \
+            "$RUNNER_TEMP/checked-in/compat" crates/swoop-core/src/compat \
+            "$RUNNER_TEMP/checked-in/assets" crates/swoop-desktop/assets
+      - name: Every dev hook is one we know about
+        run: scripts/check-dev-hooks.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: desktop-assets
+          path: crates/swoop-desktop/assets/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mods
+          path: |
+            mods/swoop-1.8.9/build/libs/*.jar
+            mods/swoop-1.*/build/split/*.jar
+            mods/swoop-beacon/build/libs/*.jar
+            mods/swoop-beacon-velocity/build/libs/*.jar
+            mods/swoop-beacon-bungee/build/libs/*.jar
+            mods/modern/build/libs/*.jar
+            mods/beacon-fabric/fabric-*/build/libs/*.jar
+            packs/swoop/dist/*.zip
+          if-no-files-found: error
+
+  rust:
+    name: Rust (${{ matrix.name }})
+    needs: mods
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-latest }
+          - { name: Windows, os: windows-latest }
+          - { name: Linux, os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: "1.100.0"
+          components: clippy, rustfmt
+      # What Tauri links against on Linux (WebKitGTK, GTK).
+      - name: Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      # swoop-desktop embeds the built React app, so build it first.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Build the React app
+        working-directory: web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @swoop/tokens build
+          pnpm --filter @swoop/app build
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Format
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked
+      # The site's list of mod downloads is made from the jars swoop-core bundles (also a
+      # test in swoop-core's downloads.rs; this one shows the difference).
+      - name: The site's mods.json is current
+        if: runner.os == 'Linux'
+        run: |
+          cargo run --locked -q -p swoop-cli -- downloads --json > "$RUNNER_TEMP/mods.json"
+          diff -u web/apps/site/src/data/mods.json "$RUNNER_TEMP/mods.json" || {
+            echo "::error::Run: cargo run -q -p swoop-cli -- downloads --json > web/apps/site/src/data/mods.json"
+            exit 1
+          }
+
+  # Known vulnerabilities, licences and sources (deny.toml).
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Known vulnerabilities in what ships (the app, the site, the API's runtime
+      # dependencies) fail the build. Development tools are reported but don't.
+      - name: pnpm audit (shipped dependencies)
+        run: pnpm audit --prod
+      - name: pnpm audit (development tools, report only)
+        continue-on-error: true
+        run: pnpm audit
+      - name: Tokens (check builds them; the app and site import the CSS)
+        run: pnpm --filter @swoop/tokens build
+      - name: Biome, tokens, TypeScript and astro check
+        run: pnpm check
+      - name: Unit tests (app and API)
+        run: pnpm test
+      - name: Build (app and site)
+        run: pnpm build
+        env:
+          # The site looks up the latest release; the token avoids the API's rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: API (TypeScript and a dry-run bundle; nothing is deployed. Its tests ran above)
+        run: |
+          pnpm api:check
+          pnpm api:build
+
+  # Accessibility (docs/a11y.md): axe on every launcher screen (fake backend, no window) and
+  # every site page, keyboard and focus checks, reduced motion and reflow at 200% zoom.
+  a11y:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @swoop/tokens build
+      - name: Browser
+        run: pnpm --filter @swoop/app exec playwright install --with-deps chromium
+      - name: Launcher
+        run: pnpm --filter @swoop/app test:a11y
+      - name: Site
+        run: |
+          pnpm --filter @swoop/site build
+          pnpm --filter @swoop/site test:a11y
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The launcher end to end without a window: resolve, download (game, libraries,
+  # assets, Zulu Java, Legacy Fabric or Fabric), extract natives and build the command.
+  # Then check that the downloaded Java actually runs here.
+  smoke:
+    name: Launcher smoke (${{ matrix.name }})
+    needs: mods
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS x64, os: macos-15-intel }
+          - { name: Windows x64, os: windows-latest }
+          - { name: Linux x64, os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: "1.100.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build -p swoop-cli --locked
+      - name: Install and dry-run launch 1.8.9 and the latest release
+        shell: bash
+        env:
+          SWOOP_HOME: ${{ runner.temp }}/swoop
+        run: scripts/smoke-launcher.sh target/debug/swoop-cli
+
+  # Unsigned installers on every platform, so packaging breaks show up before a release.
+  # Includes the `raptr` sidecar (the Host tab), built from xena-studios/raptr. Skipped for
+  # pull requests from forks: Raptr is checked out with RAPTR_CHECKOUT_TOKEN.
+  bundle:
+    name: Installer (${{ matrix.name }})
+    needs: mods
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, name: macos-arm64, bundles: "app,dmg" }
+          - { os: macos-latest, target: x86_64-apple-darwin, name: macos-x64, bundles: "app,dmg" }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-x64, bundles: nsis }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, name: linux-x64, bundles: "deb,appimage" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: xena-studios/raptr
+          # The Raptr commit with guest engines (decision 0012): RAPTR_REF, the commit SHA
+          # releases build (docs/RELEASING.md).
+          ref: ${{ vars.RAPTR_REF || 'main' }}
+          path: raptr
+          token: ${{ secrets.RAPTR_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: swoop-core-compat
+          path: crates/swoop-core/src/compat
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: desktop-assets
+          path: crates/swoop-desktop/assets
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: "1.100.0"
+          targets: ${{ matrix.target }}
+      - name: Cargo.lock is current
+        run: cargo fetch --locked
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile && pnpm --filter @swoop/tokens build
+        working-directory: web
+      - name: The raptr sidecar
+        shell: bash
+        env:
+          RAPTR_SRC: ${{ github.workspace }}/raptr
+          TARGET: ${{ matrix.target }}
+        run: scripts/sync-raptr.sh
+      # `pnpm tauri` runs in crates/swoop-desktop, so config paths are relative to it.
+      # Ad-hoc signed on macOS ("-"): unsigned apps from CI otherwise show as damaged.
+      - name: Build the installer (unsigned)
+        working-directory: web
+        shell: bash
+        run: |
+          pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} \
+            --config tauri.sidecar.json \
+            --config '{"bundle":{"macOS":{"signingIdentity":"-"}}}'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: installer-${{ matrix.name }}
+          path: |
+            target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe
+            target/${{ matrix.target }}/release/bundle/deb/*.deb
+            target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 7

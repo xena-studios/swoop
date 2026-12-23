@@ -1,0 +1,9 @@
+# Copy to .dev.vars for `pnpm api` (wrangler dev). Nothing here is secret but
+# CURSEFORGE_API_KEY, which stays empty unless you have a key of your own.
+# The site's dev server may call the API from its own origin.
+APP_ORIGIN=http://localhost:4321
+# Your own Minecraft UUID (no dashes), to try /v1/admin locally.
+ADMIN_UUIDS=
+# Swoop's CurseForge API key, to try /v1/curseforge locally. Real keys are a secret: never
+# commit one (in production it's `wrangler secret put CURSEFORGE_API_KEY`).
+CURSEFORGE_API_KEY=

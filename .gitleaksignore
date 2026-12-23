@@ -1,0 +1,6 @@
+# Matches that aren't secrets: made-up values in tests, and the code that writes a PEM header.
+crates/swoop-core/src/msa.rs:generic-api-key:459
+mods/swoop-common/src/test/java/com/swoopclient/common/social/BridgeTest.java:generic-api-key:35
+web/apps/api/vitest.config.ts:generic-api-key:18
+web/apps/api/test/curseforge.test.ts:generic-api-key:8
+web/packages/raptr-protocol/src/link/ed25519.ts:private-key:37

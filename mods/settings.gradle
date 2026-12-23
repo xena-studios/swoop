@@ -1,0 +1,47 @@
+pluginManagement {
+	repositories {
+		maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
+		maven { name = "Legacy Fabric"; url = "https://maven.legacyfabric.net/" }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	// Versions from gradle.properties (loom_version, legacy_looming_version), straight to the
+	// plugin modules: Loom's marker is only published for its snapshot line, and naming the module
+	// pins the release (or a snapshot's exact build) instead.
+	def loomVersion = settings.providers.gradleProperty("loom_version").get()
+	def legacyLoomingVersion = settings.providers.gradleProperty("legacy_looming_version").get()
+	resolutionStrategy {
+		eachPlugin {
+			if (requested.id.id == "net.fabricmc.fabric-loom-remap") {
+				useModule("net.fabricmc:fabric-loom:${loomVersion}")
+			} else if (requested.id.id == "legacy-looming") {
+				useModule("net.legacyfabric:legacy-looming:${legacyLoomingVersion}")
+			}
+		}
+	}
+}
+
+rootProject.name = "swoop-mods"
+
+// Version-independent logic (no Minecraft imports).
+include "swoop-common"
+// One project per supported Minecraft version.
+include "swoop-1.8.9"
+// Other Legacy Fabric versions, built from swoop-1.8.9's sources (swoop-1.8.9/legacy-versions.gradle).
+include "swoop-1.12.2"
+include "swoop-1.7.10"
+include "swoop-1.11.2"
+include "swoop-1.10.2"
+include "swoop-1.9.4"
+include "swoop-1.8"
+// Server plugin (Spigot/Paper 1.8.8+) that advertises Swoop join info in status pings.
+include "swoop-beacon"
+// Shared beacon code (status field, Server API messages, JSON config); MPL-2.0, like every beacon.
+include "beacon-core"
+// The beacon for proxies: Velocity, and BungeeCord/Waterfall. (The Fabric server beacons are
+// their own build in beacon-fabric/, because Loom for Minecraft 26.x needs a newer Gradle.)
+include "swoop-beacon-velocity"
+include "swoop-beacon-bungee"
+
+// Launcher-injected platform fixes: a Java agent, so it works on every loader.
+include "swoop-agent"

@@ -1,0 +1,323 @@
+---
+// Every store page: the site's frame, then the preview notice (nothing is for sale yet) and
+// the store's own menu (home, the seven kinds, partners, Coins), then the page. The store's
+// shared pieces (stages, item cards, prices) are styled here, in `st-` classes.
+import Base from "./Base.astro";
+import { art, categories, categoryIcon, categoryPath, COIN_ICON, item } from "../data/store";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Which menu entry is the current page: "home", a category id, "partners" or "coins". */
+  current?: string;
+}
+const { title, description, current } = Astro.props;
+
+const menu = [
+  { key: "home", href: "/store/", label: "Store", icon: null as string | null },
+  ...categories.map((c) => ({ key: c.id, href: categoryPath(c), label: c.name, icon: art(item(categoryIcon[c.id])!.icon) })),
+  { key: "partners", href: "/store/partners/", label: "Partners", icon: art("icons/partner-fernhollow.png") },
+  { key: "coins", href: "/store/coins/", label: "Coins", icon: COIN_ICON },
+];
+---
+
+<Base title={title} description={description}>
+  <div class="wrap">
+    <div class="st-top">
+      <p class="st-notice" role="note">
+        <span class="st-notice-dot" aria-hidden="true"></span>
+        <span><strong>Preview: nothing is for sale yet.</strong> The items, prices and partners here are samples while the store is built.</span>
+      </p>
+      <nav aria-label="Store" class="st-menu">
+        <ul>
+          {
+            menu.map((m) => (
+              <li>
+                <a href={m.href} aria-current={current === m.key ? "page" : undefined}>
+                  {m.icon ? (
+                    <img src={m.icon} alt="" width="32" height="32" class="px" />
+                  ) : (
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">
+                      <path d="M2 7.2 8 2l6 5.2V14H9.6v-4H6.4v4H2z" />
+                    </svg>
+                  )}
+                  {m.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <slot />
+</Base>
+
+<style is:global>
+  :root,
+  .theme-dark {
+    /* The stage behind an item: a soft light from above on the page's darkest colours. */
+    --st-stage-hi: #2c2a26;
+    --st-stage-lo: #141311;
+    --st-stage-dot: rgb(243 239 231 / 0.05);
+    --st-floor: rgb(0 0 0 / 0.45);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --st-stage-hi: #ffffff;
+      --st-stage-lo: #e7e1d6;
+      --st-stage-dot: rgb(20 18 15 / 0.06);
+      --st-floor: rgb(20 18 15 / 0.16);
+    }
+  }
+  .theme-dark {
+    --st-stage-hi: #2c2a26;
+    --st-stage-lo: #141311;
+    --st-stage-dot: rgb(243 239 231 / 0.05);
+    --st-floor: rgb(0 0 0 / 0.45);
+  }
+
+  /* Pixel art stays sharp at any size. */
+  img.px {
+    image-rendering: pixelated;
+  }
+
+  .st-top {
+    display: grid;
+    gap: 1rem;
+  }
+  .st-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    justify-self: start;
+    padding: 0.6rem 1rem;
+    border-radius: 0.9rem;
+    background: var(--swoop-sunken);
+    box-shadow: inset 0 0 0 1px var(--swoop-rule);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--swoop-text-muted);
+  }
+  .st-notice strong {
+    color: var(--swoop-text);
+    font-weight: 700;
+  }
+  .st-notice-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4rem;
+    border-radius: 2px;
+    background: var(--swoop-text);
+    opacity: 0.7;
+  }
+
+  /* The store's menu: one row of pills, scrolling sideways on narrow screens. */
+  .st-menu {
+    margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1);
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 clamp(1rem, 4vw, 2.5rem), #000 calc(100% - clamp(1rem, 4vw, 2.5rem)), transparent);
+  }
+  .st-menu::-webkit-scrollbar {
+    display: none;
+  }
+  .st-menu ul {
+    display: flex;
+    gap: 0.5rem;
+    width: max-content;
+    padding: 0.25rem clamp(1rem, 4vw, 2.5rem) 0.6rem;
+  }
+  .st-menu a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 1rem 0 0.6rem;
+    border-radius: var(--radius-btn);
+    background: var(--swoop-raised);
+    box-shadow: 0 3px 0 var(--edge);
+    color: var(--swoop-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 160ms var(--ease-out-quint),
+      transform 120ms var(--ease-out-quint),
+      box-shadow 120ms var(--ease-out-quint);
+  }
+  .st-menu a > svg {
+    margin-inline: 0.2rem 0.1rem;
+  }
+  .st-menu img {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .st-menu a[aria-current="page"] {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+    box-shadow: 0 3px 0 var(--edge-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .st-menu a:not([aria-current="page"]):hover {
+      background: var(--swoop-muted);
+    }
+  }
+  .st-menu a:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--edge);
+  }
+
+  /* A stage: where an item stands, lit from above, on a faint pixel grid. */
+  .st-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, var(--st-stage-dot) 1px, transparent 1.5px) 0 0 / 12px 12px,
+      radial-gradient(120% 95% at 50% 22%, var(--st-stage-hi), var(--st-stage-lo) 78%);
+  }
+  .st-stage::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 13%;
+    z-index: -1;
+    width: 46%;
+    height: 7%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--st-floor), transparent);
+  }
+  .st-stage > img {
+    width: 60%;
+    height: auto;
+    image-rendering: pixelated;
+    transition: transform 400ms var(--ease-out-quint);
+  }
+
+  /* An item card: the stage, the name and kind, the price in dollars and Coins. */
+  .st-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.5rem;
+    border-radius: var(--radius-card);
+    background: var(--swoop-raised);
+    box-shadow: 0 6px 0 var(--edge);
+    color: var(--swoop-text);
+    text-decoration: none;
+    transition:
+      transform 160ms var(--ease-out-quint),
+      box-shadow 160ms var(--ease-out-quint);
+  }
+  .st-card .st-stage {
+    aspect-ratio: 1;
+    border-radius: calc(var(--radius-card) - 0.5rem);
+  }
+  .st-card-body {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.85rem 0.6rem 0.2rem;
+  }
+  .st-card-name {
+    font-family: var(--swoop-font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .st-card-meta {
+    font-size: 0.875rem;
+    color: var(--swoop-text-muted);
+  }
+  .st-card-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-top: auto;
+    padding: 0.7rem 0.6rem 0.35rem;
+    font-weight: 700;
+  }
+  .st-flag {
+    position: absolute;
+    top: 1.05rem;
+    left: 1.1rem;
+    color: var(--swoop-text-muted);
+  }
+  .st-card:focus-visible {
+    outline: 2px solid var(--swoop-accent);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .st-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 var(--edge);
+    }
+    .st-card:hover .st-stage > img {
+      transform: translateY(-4px) scale(1.04);
+    }
+  }
+  .st-card:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+
+  /* Coins beside a price: the Coin, then the number. */
+  .st-coins {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--swoop-text-muted);
+    white-space: nowrap;
+  }
+  .st-coins img {
+    width: 1rem;
+    height: 1rem;
+    image-rendering: pixelated;
+  }
+
+  .st-grid {
+    display: grid;
+    gap: 1.25rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 48rem) {
+    .st-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem 1.25rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .st-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 29.99rem) {
+    .st-card-name {
+      font-size: 1.05rem;
+    }
+    .st-flag {
+      display: none;
+    }
+  }
+
+  /* A heading row: the title on the left, a link or filter on the right. */
+  .st-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+</style>

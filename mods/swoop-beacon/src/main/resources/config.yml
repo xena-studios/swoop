@@ -1,0 +1,30 @@
+# Swoop Beacon: tells Swoop Client what it needs to join this server.
+# Players type your address into Swoop and it sets everything up.
+# Docs: https://swoopclient.com (docs/server-protocol.md in the Swoop repo)
+
+# Client Minecraft version Swoop should use, e.g. "1.8.9".
+# Empty = Swoop picks from the server's version.
+game: ""
+
+# fabric, legacy-fabric or vanilla. Empty = automatic.
+loader: ""
+
+pack:
+  # Public URL of a Modrinth .mrpack with your client-side mods, configs and
+  # resource packs. Empty = no pack.
+  url: ""
+  # SHA-1 of the .mrpack file (`sha1sum pack.mrpack`). Required with url.
+  # Change it whenever you update the pack; Swoop updates players automatically.
+  sha1: ""
+
+modules:
+  # Swoop modules your players can't use here, by id. Swoop shows them as
+  # "Disabled by server". Ids: zoom, freelook, fullbright, minimap, waypoints,
+  # hitboxes, reach, combo, togglesprint, crosshair, nofog, particles, ...
+  # (full list in docs/server-protocol.md). Example: [zoom, freelook]
+  disabled: []
+
+# A Swoop profile to suggest to players here, by name (for example "Bedwars").
+# Swoop switches to the player's profile with that name if they have one and no
+# rule of their own picks another. Leave empty for none.
+profile: ""

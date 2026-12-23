@@ -1,0 +1,17 @@
+name: SwoopBeacon
+version: "${version}"
+main: com.swoopclient.beacon.SwoopBeacon
+description: Lets Swoop Client players join with the right version and mods automatically.
+website: https://swoopclient.com
+author: Xena Studios
+# Ignored by 1.8-1.12; stops newer servers from loading the plugin in legacy mode.
+api-version: "1.13"
+commands:
+  swoop:
+    description: Show or reload Swoop settings, or send Swoop players a notification.
+    usage: /swoop [reload | notify <player|*> <title> | <text>]
+    permission: swoop.admin
+permissions:
+  swoop.admin:
+    description: Use /swoop.
+    default: op

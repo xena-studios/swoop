@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "swoop",
+  "version": "${version}",
+  "name": "Swoop",
+  "description": "Swoop for Minecraft ${mc}: HUD, menus, PvP and visual tweaks, waypoints, Better F3 and 3D skin layers. Needs Swoop Core.",
+  "authors": [
+    "Xena Studios"
+  ],
+  "contact": {
+    "homepage": "https://swoopclient.com"
+  },
+  "icon": "assets/swoop/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.swoopclient.mc.fabric.SwoopEntrypoint"
+    ]
+  },
+  "mixins": [
+    "swoop.mixins.json",
+    "swoop-tweaks.mixins.json",
+    "swoop-waypoints.mixins.json",
+    "swoop-debug.mixins.json",
+    "swoop-skins.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft}",
+    "swoop_core": "${version}"
+  },
+  "license": "AGPL-3.0-only"
+}

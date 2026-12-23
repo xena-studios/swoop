@@ -1,0 +1,84 @@
+[
+  {
+    "id": "quartz-temple",
+    "file": "quartz-temple.webp",
+    "placeholder": "quartz-temple.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#97928E"
+  },
+  {
+    "id": "temple-ridge",
+    "file": "temple-ridge.webp",
+    "placeholder": "temple-ridge.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#747474"
+  },
+  {
+    "id": "sea-of-fog",
+    "file": "sea-of-fog.webp",
+    "placeholder": "sea-of-fog.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8D807E"
+  },
+  {
+    "id": "ice-spikes-night",
+    "file": "ice-spikes-night.webp",
+    "placeholder": "ice-spikes-night.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#44506D",
+    "night": true
+  },
+  {
+    "id": "frozen-sea",
+    "file": "frozen-sea.webp",
+    "placeholder": "frozen-sea.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8C8F9B"
+  },
+  {
+    "id": "temple-dawn",
+    "file": "temple-dawn.webp",
+    "placeholder": "temple-dawn.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#867779"
+  },
+  {
+    "id": "ice-cave",
+    "file": "ice-cave.webp",
+    "placeholder": "ice-cave.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#64606A"
+  },
+  {
+    "id": "quartz-temple-night",
+    "file": "quartz-temple-night.webp",
+    "placeholder": "quartz-temple-night.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#4B4F57",
+    "night": true
+  },
+  {
+    "id": "snowy-peaks",
+    "file": "snowy-peaks.webp",
+    "placeholder": "snowy-peaks.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#797E88"
+  },
+  {
+    "id": "ice-spikes",
+    "file": "ice-spikes.webp",
+    "placeholder": "ice-spikes.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#A6A9B5"
+  }
+]

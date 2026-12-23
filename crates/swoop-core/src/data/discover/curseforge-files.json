@@ -1,0 +1,72 @@
+{
+ "data": [
+  {
+   "id": 5846810,
+   "gameId": 432,
+   "modId": 238222,
+   "isAvailable": true,
+   "displayName": "jei-1.21.1-neoforge-19.21.0.247.jar",
+   "fileName": "jei-1.21.1-neoforge-19.21.0.247.jar",
+   "releaseType": 1,
+   "fileStatus": 4,
+   "hashes": [
+    { "value": "0b4f4c5f0b8f2a7f19b1bb1a8a2c0a5f8e1d2c3b", "algo": 1 },
+    { "value": "6b1f5c0c0f0e7d1c6f0b8a7e5d4c3b2a", "algo": 2 }
+   ],
+   "fileDate": "2026-11-30T04:47:09.613Z",
+   "fileLength": 1376543,
+   "downloadCount": 81234,
+   "downloadUrl": "https://edge.forgecdn.net/files/5846/810/jei-1.21.1-neoforge-19.21.0.247.jar",
+   "gameVersions": ["NeoForge", "1.21.1", "Client", "Server"],
+   "sortableGameVersions": [],
+   "dependencies": [],
+   "isServerPack": false,
+   "fileFingerprint": 1234567
+  },
+  {
+   "id": 5846804,
+   "gameId": 432,
+   "modId": 238222,
+   "isAvailable": true,
+   "displayName": "jei-1.21.1-fabric-19.21.0.247.jar",
+   "fileName": "jei-1.21.1-fabric-19.21.0.247.jar",
+   "releaseType": 2,
+   "fileStatus": 4,
+   "hashes": [{ "value": "1C4F4C5F0B8F2A7F19B1BB1A8A2C0A5F8E1D2C3B", "algo": 1 }],
+   "fileDate": "2026-11-30T04:45:00Z",
+   "fileLength": 1276543,
+   "downloadCount": 41234,
+   "downloadUrl": "https://edge.forgecdn.net/files/5846/804/jei-1.21.1-fabric-19.21.0.247.jar",
+   "gameVersions": ["Fabric", "Quilt", "1.21.1", "1.21"],
+   "sortableGameVersions": [],
+   "dependencies": [
+    { "modId": 306612, "relationType": 3 },
+    { "modId": 309927, "relationType": 2 },
+    { "modId": 457570, "relationType": 5 }
+   ],
+   "isServerPack": false,
+   "fileFingerprint": 2234567
+  },
+  {
+   "id": 5101366,
+   "gameId": 432,
+   "modId": 238222,
+   "isAvailable": true,
+   "displayName": "jei-1.20.1-forge-15.3.0.4.jar",
+   "fileName": "jei-1.20.1-forge-15.3.0.4.jar",
+   "releaseType": 3,
+   "fileStatus": 4,
+   "hashes": [{ "value": "2c4f4c5f0b8f2a7f19b1bb1a8a2c0a5f8e1d2c3b", "algo": 1 }],
+   "fileDate": "2024-02-01T12:00:00Z",
+   "fileLength": 1176543,
+   "downloadCount": 9912345,
+   "downloadUrl": null,
+   "gameVersions": ["Forge", "1.20.1"],
+   "sortableGameVersions": [],
+   "dependencies": [],
+   "isServerPack": false,
+   "fileFingerprint": 3234567
+  }
+ ],
+ "pagination": { "index": 0, "pageSize": 50, "resultCount": 3, "totalCount": 3 }
+}

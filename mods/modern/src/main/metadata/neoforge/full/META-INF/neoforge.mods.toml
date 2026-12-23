@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "swoop"
+version = "${version}"
+displayName = "Swoop"
+description = "The Swoop Client experience: HUD and HUD editor, menu layouts, themes and the Swoop resource pack. Needs Swoop Core."
+authors = "Xena Studios"
+displayURL = "https://swoopclient.com"
+logoFile = "swoop.png"
+
+[[mixins]]
+config = "swoop.mixins.json"
+
+[[dependencies.swoop]]
+modId = "minecraft"
+type = "required"
+versionRange = "${mcRange}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.swoop]]
+modId = "swoop_core"
+type = "required"
+versionRange = "[${modVersion},)"
+ordering = "AFTER"
+side = "CLIENT"

@@ -1,0 +1,156 @@
+// What's happening to each instance right now (installing, running, its log), fed by the
+// desktop app's events. A tiny store read with useSyncExternalStore: these values tick many
+// times a second, which doesn't belong in the query cache.
+import type { QueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
+import { queryClient } from "./queries";
+import { call, type GameState, on } from "./swoop";
+
+/** Lines kept per instance; older ones drop off the top. The console draws only the lines
+ *  on screen, so this many stay fast. */
+export const LOG_LIMIT = 100_000;
+
+export interface Live {
+  state: GameState;
+  stage: string | null;
+  done: number | null;
+  total: number | null;
+  /** Why the last start failed, or the exit code if the game crashed. */
+  error: string | null;
+  log: string[];
+  /** Lines received since the log last started over, still counting once the oldest drop off. */
+  received: number;
+}
+
+const idle: Live = {
+  state: "stopped",
+  stage: null,
+  done: null,
+  total: null,
+  error: null,
+  log: [],
+  received: 0,
+};
+let byInstance: Record<string, Live> = {};
+const listeners = new Set<() => void>();
+
+function update(name: string, change: (prev: Live) => Live) {
+  byInstance = { ...byInstance, [name]: change(byInstance[name] ?? idle) };
+  for (const l of listeners) l();
+}
+
+/** Appends lines, keeping the newest LOG_LIMIT. Exported for tests. */
+export function appendLog(log: string[], lines: string[]): string[] {
+  const next = log.concat(lines);
+  return next.length > LOG_LIMIT ? next.slice(next.length - LOG_LIMIT) : next;
+}
+
+/** A game session ended: what it may have changed on disk (worlds, screenshots, logs, the
+ *  server list) and the instance's play time and last played are read again. Exported for
+ *  tests. */
+export function refreshAfterGame(client: QueryClient, name: string) {
+  for (const key of ["worlds", "datapacks", "screenshots", "logs", "log", "servers"])
+    void client.invalidateQueries({ queryKey: [key, name] });
+  void client.invalidateQueries({ queryKey: ["instances"] });
+  void client.invalidateQueries({ queryKey: ["recent-servers"] });
+}
+
+let started = false;
+export function startLive(client: QueryClient = queryClient) {
+  if (started) return;
+  started = true;
+  void on("progress", (p) =>
+    update(p.instance, (prev) => ({
+      ...prev,
+      stage: p.stage ?? prev.stage,
+      done: p.done ?? (p.stage ? null : prev.done),
+      total: p.total ?? (p.stage ? null : prev.total),
+    })),
+  );
+  void on("game-log", (p) =>
+    update(p.instance, (prev) => ({
+      ...prev,
+      log: appendLog(prev.log, p.lines),
+      received: prev.received + p.lines.length,
+    })),
+  );
+  void on("game-state", (p) => {
+    const before = (byInstance[p.instance] ?? idle).state;
+    if (p.state === "stopped" && before !== "stopped") refreshAfterGame(client, p.instance);
+    update(p.instance, (prev) => {
+      if (p.state === "installing")
+        return {
+          ...prev,
+          state: p.state,
+          stage: "Preparing",
+          done: null,
+          total: null,
+          error: null,
+          log: [],
+          received: 0,
+        };
+      if (p.state === "running")
+        return { ...prev, state: p.state, stage: null, done: null, total: null };
+      const crashed =
+        p.code !== null && p.code !== 0 ? `The game exited with code ${p.code}.` : null;
+      return {
+        ...prev,
+        state: p.state,
+        stage: null,
+        done: null,
+        total: null,
+        error: p.error ?? crashed,
+      };
+    });
+  });
+  // Games started before the window opened: the launcher closes while a game runs, and
+  // opens again when it exits or from the Dock.
+  void call("running")
+    .then((games) => {
+      for (const g of games) update(g.name, (prev) => ({ ...prev, state: g.state }));
+    })
+    // Nothing to show: no game is marked running, and its events still arrive.
+    .catch(() => {});
+  // What they printed meanwhile, from the desktop app's backlog. Lines can arrive here
+  // while it's on its way, so the two are joined where they overlap.
+  void call("game_log_backlogs")
+    .then((backlogs) => {
+      for (const [name, lines] of Object.entries(backlogs))
+        update(name, (prev) => {
+          const log = mergeBacklog(lines, prev.log);
+          return { ...prev, log, received: prev.received + log.length - prev.log.length };
+        });
+    })
+    .catch(() => {});
+}
+
+/** The backlog, then whatever arrived live that it doesn't already end with. Lines seen
+ *  live started arriving before the backlog was read, so the start of `live` may repeat
+ *  the end of `backlog`. Exported for tests. */
+export function mergeBacklog(backlog: string[], live: string[]): string[] {
+  let overlap = Math.min(backlog.length, live.length);
+  while (overlap > 0) {
+    const tail = backlog.slice(backlog.length - overlap);
+    if (tail.every((line, i) => line === live[i])) break;
+    overlap--;
+  }
+  return appendLog(backlog, live.slice(overlap));
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+export function useLive(name: string): Live {
+  return useSyncExternalStore(subscribe, () => byInstance[name] ?? idle);
+}
+
+/** The console's "Clear": forget what the game printed so far (the game isn't touched). */
+export function clearLog(name: string) {
+  update(name, (prev) => ({ ...prev, log: [] }));
+}
+
+export function useAllLive(): Record<string, Live> {
+  return useSyncExternalStore(subscribe, () => byInstance);
+}
