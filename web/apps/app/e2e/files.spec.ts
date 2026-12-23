@@ -8,10 +8,22 @@ const INSTANCE = "/#/instances/PvP%201.8.9";
 const shots = process.env.SWOOP_SHOTS;
 
 async function axe(page: Page) {
+  // Let fades finish: axe mid-fade reads a low contrast. Spinners never end, so they don't count.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          (a.playState !== "running" && !a.pending) ||
+          a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
+      ),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     // The instance's side column (settings, the advanced profile card) isn't what's tested here.
     .exclude(".xl\\:grid-cols-\\[1fr_22rem\\] > div:nth-child(2)")
+    // Base UI's focus guards: they move focus on at once, and only Safari gets a role on them.
+    .exclude("[data-base-ui-focus-guard]")
     .analyze();
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -121,9 +133,9 @@ for (const scheme of ["dark", "light"] as const) {
       const notice = page.getByRole("dialog");
       await notice.getByRole("button", { name: "Read the report" }).click();
       await expect(notice.getByText("Likely cause")).toBeVisible();
-      await expect(notice.getByRole("button", { name: "Share" })).toBeVisible();
+      // Enabled once the report has loaded.
+      await expect(notice.getByRole("button", { name: "Share" })).toBeEnabled();
       await expect(notice.getByRole("button", { name: "Show in folder" })).toBeVisible();
-      await page.waitForTimeout(400);
       await snap(page, `crash-notice-report-${scheme}`);
       expect(await axe(page)).toEqual([]);
       await notice.getByRole("button", { name: "Done" }).click();
@@ -135,11 +147,12 @@ for (const scheme of ["dark", "light"] as const) {
       await page.getByRole("button", { name: "Share" }).click();
       await expect(page.getByRole("dialog", { name: "Share this report?" })).toBeVisible();
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await snap(page, `logs-crash-${scheme}`);
       expect(await axe(page)).toEqual([]);
     });
 
-    test("logs: drawn like the console, search, copy", async ({ page }) => {
+    test("logs: drawn like the console, search, copy", async ({ page, browserName }) => {
       await openInstance(page);
       await tab(page, "Logs");
       const log = page.getByRole("log", { name: "Log: logs/latest.log" });
@@ -150,7 +163,9 @@ for (const scheme of ["dark", "light"] as const) {
       await page.getByRole("textbox", { name: "Search the log" }).fill("no line has this");
       await expect(log.getByText("Nothing matches.")).toBeVisible();
       await page.getByRole("textbox", { name: "Search the log" }).fill("");
-      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      // WebKit has no such permission: a click may copy.
+      if (browserName === "chromium")
+        await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: "Copy", exact: true }).click();
       await expect(page.getByText("Log copied")).toBeVisible();
       expect(await axe(page)).toEqual([]);

@@ -20,6 +20,8 @@ for (const [label, path] of [
       document
         .getAnimations()
         .filter((a) => a.playState === "running")
+        // Fades stay (styles.css, --calm-properties): a picture may still be fading in.
+        .filter((a) => (a as CSSTransition).transitionProperty !== "opacity")
         .map((a) => {
           const t = a.effect?.getTiming();
           const target = (a.effect as KeyframeEffect | null)?.target as Element | null;

@@ -75,6 +75,9 @@ function Toasts() {
         </Toast.Content>
         <Toast.Close
           aria-label="Dismiss"
+          // Base UI hides it from screen readers until the toasts are hovered or focused, for
+          // stacked toasts that cover each other. These don't: the button always shows.
+          aria-hidden={false}
           className="-m-1 grid size-6 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground coarse:-m-2 coarse:size-9"
         >
           <X className="size-3.5" />

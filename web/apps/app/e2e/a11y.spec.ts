@@ -59,6 +59,8 @@ for (const scheme of ["dark", "light"] as const) {
       await settle(page);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        // Base UI's focus guards: they move focus on at once, and only Safari gets a role on them.
+        .exclude("[data-base-ui-focus-guard]")
         .analyze();
       const serious = results.violations.filter(
         (v) => v.impact === "serious" || v.impact === "critical",
