@@ -335,7 +335,7 @@ fn mrpack_bytes(plan: &Plan, loader_version: &str, with_swoop: bool) -> Result<V
         if with_swoop {
             for jar in compat::swoop_jars(&plan.game, loader) {
                 zip.start_file(format!("overrides/mods/{}", jar.file), opts)?;
-                zip.write_all(jar.bytes)?;
+                zip.write_all(&jar.jar.bytes())?;
             }
             for (file, text) in default_files(&plan.game, loader) {
                 zip.start_file(format!("overrides/{file}"), opts)?;
@@ -682,7 +682,7 @@ pub async fn build(
     let pack = mrpack::read(mrpack_bytes(&plan, &lv, false)?)?;
     mrpack::install(net, &pack, &dir, report).await?;
     for jar in compat::swoop_jars(game, loader) {
-        std::fs::write(dir.join("mods").join(jar.file), jar.bytes)?;
+        std::fs::write(dir.join("mods").join(jar.file), jar.jar.bytes())?;
     }
     apply_defaults(&dir, game, loader)?;
     instance::save(&scratch, &inst)?;

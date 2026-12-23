@@ -21,9 +21,30 @@ pub enum SwoopLayer {
     Off,
 }
 
+// build.rs makes these from src/compat: every distinct piece of the jars once, and a
+// `jar!("<file>")` macro that names one (a jar that isn't there doesn't compile).
+static PIECES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/jars.bin"));
+include!(concat!(env!("OUT_DIR"), "/jars.rs"));
+
+/// A bundled jar: the ranges of `PIECES` that make it up.
+#[derive(Debug, Clone, Copy)]
+pub struct Jar(&'static [(u32, u32)]);
+
+impl Jar {
+    /// The jar, exactly as it was built.
+    pub fn bytes(self) -> Vec<u8> {
+        let pieces: Vec<&[u8]> = self
+            .0
+            .iter()
+            .map(|&(from, to)| &PIECES[from as usize..to as usize])
+            .collect();
+        pieces.concat()
+    }
+}
+
 struct CompatMod {
     file: &'static str,
-    bytes: &'static [u8],
+    jar: Jar,
     when: When,
     kind: Kind,
     /// Which of Swoop's mods this jar is (the agent counts as Core: it always loads).
@@ -122,14 +143,14 @@ const MODS: &[CompatMod] = &[
     // so the same jars run there (docs/legacy-versions.md).
     CompatMod {
         file: "swoop-core-1.8.9-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.8.9.jar"),
+        jar: jar!("swoop-core-1.8.9.jar"),
         when: When::Games(LEGACY_18),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.8.9-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.8.9.jar"),
+        jar: jar!("swoop-1.8.9.jar"),
         when: When::Games(LEGACY_18),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -137,14 +158,14 @@ const MODS: &[CompatMod] = &[
     // 1.8 and 1.8.1: their own build (mods/swoop-1.8), the same three mods.
     CompatMod {
         file: "swoop-core-1.8-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.8.jar"),
+        jar: jar!("swoop-core-1.8.jar"),
         when: When::Games(LEGACY_180),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.8-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.8.jar"),
+        jar: jar!("swoop-1.8.jar"),
         when: When::Games(LEGACY_180),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -153,56 +174,56 @@ const MODS: &[CompatMod] = &[
     // version (mods/swoop-<version>; docs/legacy-versions.md).
     CompatMod {
         file: "swoop-core-1.12.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.12.2.jar"),
+        jar: jar!("swoop-core-1.12.2.jar"),
         when: When::Game("1.12.2"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.12.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.12.2.jar"),
+        jar: jar!("swoop-1.12.2.jar"),
         when: When::Game("1.12.2"),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.11.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.11.2.jar"),
+        jar: jar!("swoop-core-1.11.2.jar"),
         when: When::Game("1.11.2"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.11.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.11.2.jar"),
+        jar: jar!("swoop-1.11.2.jar"),
         when: When::Game("1.11.2"),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.10.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.10.2.jar"),
+        jar: jar!("swoop-core-1.10.2.jar"),
         when: When::Game("1.10.2"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.10.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.10.2.jar"),
+        jar: jar!("swoop-1.10.2.jar"),
         when: When::Game("1.10.2"),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.9.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.9.4.jar"),
+        jar: jar!("swoop-core-1.9.4.jar"),
         when: When::Game("1.9.4"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.9.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.9.4.jar"),
+        jar: jar!("swoop-1.9.4.jar"),
         when: When::Game("1.9.4"),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -210,14 +231,14 @@ const MODS: &[CompatMod] = &[
     // 1.7.10: its own build of both.
     CompatMod {
         file: "swoop-core-1.7.10-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.7.10.jar"),
+        jar: jar!("swoop-core-1.7.10.jar"),
         when: When::Game("1.7.10"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.7.10-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.7.10.jar"),
+        jar: jar!("swoop-1.7.10.jar"),
         when: When::Game("1.7.10"),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -230,14 +251,14 @@ const MODS: &[CompatMod] = &[
     // (docs/legacy-versions.md, "The bundled Mixin").
     CompatMod {
         file: "zz-swoop-core-1.8.9-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.8.9-forge.jar"),
+        jar: jar!("swoop-core-1.8.9-forge.jar"),
         when: When::Game("1.8.9"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.8.9-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.8.9-forge.jar"),
+        jar: jar!("swoop-1.8.9-forge.jar"),
         when: When::Game("1.8.9"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -245,14 +266,14 @@ const MODS: &[CompatMod] = &[
     // Forge 1.8 (11.14.4; Forge has no 1.8.1 build).
     CompatMod {
         file: "zz-swoop-core-1.8-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.8-forge.jar"),
+        jar: jar!("swoop-core-1.8-forge.jar"),
         when: When::Game("1.8"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.8-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.8-forge.jar"),
+        jar: jar!("swoop-1.8-forge.jar"),
         when: When::Game("1.8"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -261,56 +282,56 @@ const MODS: &[CompatMod] = &[
     // 1.12.2 shades Mixin 0.8.5, the others Mixin 0.7.11.
     CompatMod {
         file: "zz-swoop-core-1.12.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.12.2-forge.jar"),
+        jar: jar!("swoop-core-1.12.2-forge.jar"),
         when: When::Games(FORGE_112),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.12.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.12.2-forge.jar"),
+        jar: jar!("swoop-1.12.2-forge.jar"),
         when: When::Games(FORGE_112),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "zz-swoop-core-1.11.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.11.2-forge.jar"),
+        jar: jar!("swoop-core-1.11.2-forge.jar"),
         when: When::Games(FORGE_111),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.11.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.11.2-forge.jar"),
+        jar: jar!("swoop-1.11.2-forge.jar"),
         when: When::Games(FORGE_111),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "zz-swoop-core-1.10.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.10.2-forge.jar"),
+        jar: jar!("swoop-core-1.10.2-forge.jar"),
         when: When::Games(FORGE_110),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.10.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.10.2-forge.jar"),
+        jar: jar!("swoop-1.10.2-forge.jar"),
         when: When::Games(FORGE_110),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "zz-swoop-core-1.9.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.9.4-forge.jar"),
+        jar: jar!("swoop-core-1.9.4-forge.jar"),
         when: When::Game("1.9.4"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.9.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.9.4-forge.jar"),
+        jar: jar!("swoop-1.9.4-forge.jar"),
         when: When::Game("1.9.4"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -319,14 +340,14 @@ const MODS: &[CompatMod] = &[
     // Swoop pack do their job better on Forge 1.7.10.
     CompatMod {
         file: "zz-swoop-core-1.7.10-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.7.10-forge.jar"),
+        jar: jar!("swoop-core-1.7.10-forge.jar"),
         when: When::Game("1.7.10"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "zz-swoop-1.7.10-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.7.10-forge.jar"),
+        jar: jar!("swoop-1.7.10-forge.jar"),
         when: When::Game("1.7.10"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -336,210 +357,210 @@ const MODS: &[CompatMod] = &[
     // modpack) and Swoop (swoop: HUD, menus, tweaks, waypoints, Better F3, pack), which needs Core.
     CompatMod {
         file: "swoop-core-26.4.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.4.1.jar"),
+        jar: jar!("swoop-core-26.4.1.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.4.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.4.1.jar"),
+        jar: jar!("swoop-26.4.1.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.3.jar"),
+        jar: jar!("swoop-core-26.3.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.3.jar"),
+        jar: jar!("swoop-26.3.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.2.jar"),
+        jar: jar!("swoop-core-26.2.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.2.jar"),
+        jar: jar!("swoop-26.2.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.1.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.1.2.jar"),
+        jar: jar!("swoop-core-26.1.2.jar"),
         when: When::Games(&["26.1", "26.1.1", "26.1.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.1.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.1.2.jar"),
+        jar: jar!("swoop-26.1.2.jar"),
         when: When::Games(&["26.1", "26.1.1", "26.1.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.11-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.11.jar"),
+        jar: jar!("swoop-core-1.21.11.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.11-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.11.jar"),
+        jar: jar!("swoop-1.21.11.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.10-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.10.jar"),
+        jar: jar!("swoop-core-1.21.10.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.10-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.10.jar"),
+        jar: jar!("swoop-1.21.10.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.8-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.8.jar"),
+        jar: jar!("swoop-core-1.21.8.jar"),
         when: When::Games(&["1.21.6", "1.21.7", "1.21.8"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.8-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.8.jar"),
+        jar: jar!("swoop-1.21.8.jar"),
         when: When::Games(&["1.21.6", "1.21.7", "1.21.8"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.5-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.5.jar"),
+        jar: jar!("swoop-core-1.21.5.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.5-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.5.jar"),
+        jar: jar!("swoop-1.21.5.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.4.jar"),
+        jar: jar!("swoop-core-1.21.4.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.4.jar"),
+        jar: jar!("swoop-1.21.4.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.3.jar"),
+        jar: jar!("swoop-core-1.21.3.jar"),
         when: When::Games(&["1.21.2", "1.21.3"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.3.jar"),
+        jar: jar!("swoop-1.21.3.jar"),
         when: When::Games(&["1.21.2", "1.21.3"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.1.jar"),
+        jar: jar!("swoop-core-1.21.1.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.1.jar"),
+        jar: jar!("swoop-1.21.1.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.6-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.6.jar"),
+        jar: jar!("swoop-core-1.20.6.jar"),
         when: When::Games(&["1.20.5", "1.20.6"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.6-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.6.jar"),
+        jar: jar!("swoop-1.20.6.jar"),
         when: When::Games(&["1.20.5", "1.20.6"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.4.jar"),
+        jar: jar!("swoop-core-1.20.4.jar"),
         when: When::Games(&["1.20.3", "1.20.4"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.4.jar"),
+        jar: jar!("swoop-1.20.4.jar"),
         when: When::Games(&["1.20.3", "1.20.4"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.2.jar"),
+        jar: jar!("swoop-core-1.20.2.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.2.jar"),
+        jar: jar!("swoop-1.20.2.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.1.jar"),
+        jar: jar!("swoop-core-1.20.1.jar"),
         when: When::Games(&["1.20", "1.20.1"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.1.jar"),
+        jar: jar!("swoop-1.20.1.jar"),
         when: When::Games(&["1.20", "1.20.1"]),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -548,112 +569,112 @@ const MODS: &[CompatMod] = &[
     // each covers and what it leaves out).
     CompatMod {
         file: "swoop-core-1.19.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.4.jar"),
+        jar: jar!("swoop-core-1.19.4.jar"),
         when: When::Games(&["1.19.4"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.4.jar"),
+        jar: jar!("swoop-1.19.4.jar"),
         when: When::Games(&["1.19.4"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.19.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.3.jar"),
+        jar: jar!("swoop-core-1.19.3.jar"),
         when: When::Games(&["1.19.3"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.3-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.3.jar"),
+        jar: jar!("swoop-1.19.3.jar"),
         when: When::Games(&["1.19.3"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.19.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.2.jar"),
+        jar: jar!("swoop-core-1.19.2.jar"),
         when: When::Games(&["1.19", "1.19.1", "1.19.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.2.jar"),
+        jar: jar!("swoop-1.19.2.jar"),
         when: When::Games(&["1.19", "1.19.1", "1.19.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.18.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.18.2.jar"),
+        jar: jar!("swoop-core-1.18.2.jar"),
         when: When::Games(&["1.18", "1.18.1", "1.18.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.18.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.18.2.jar"),
+        jar: jar!("swoop-1.18.2.jar"),
         when: When::Games(&["1.18", "1.18.1", "1.18.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.17.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.17.1.jar"),
+        jar: jar!("swoop-core-1.17.1.jar"),
         when: When::Games(&["1.17", "1.17.1"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.17.1-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.17.1.jar"),
+        jar: jar!("swoop-1.17.1.jar"),
         when: When::Games(&["1.17", "1.17.1"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.16.5-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.16.5.jar"),
+        jar: jar!("swoop-core-1.16.5.jar"),
         when: When::Games(&["1.16", "1.16.1", "1.16.2", "1.16.3", "1.16.4", "1.16.5"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.16.5-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.16.5.jar"),
+        jar: jar!("swoop-1.16.5.jar"),
         when: When::Games(&["1.16", "1.16.1", "1.16.2", "1.16.3", "1.16.4", "1.16.5"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.15.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.15.2.jar"),
+        jar: jar!("swoop-core-1.15.2.jar"),
         when: When::Games(&["1.15", "1.15.1", "1.15.2"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.15.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.15.2.jar"),
+        jar: jar!("swoop-1.15.2.jar"),
         when: When::Games(&["1.15", "1.15.1", "1.15.2"]),
         kind: Kind::FabricMod,
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.14.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.14.4.jar"),
+        jar: jar!("swoop-core-1.14.4.jar"),
         when: When::Games(&["1.14", "1.14.1", "1.14.2", "1.14.3", "1.14.4"]),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.14.4-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.14.4.jar"),
+        jar: jar!("swoop-1.14.4.jar"),
         when: When::Games(&["1.14", "1.14.1", "1.14.2", "1.14.3", "1.14.4"]),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -662,14 +683,14 @@ const MODS: &[CompatMod] = &[
     // "Minecraft 1.13.2").
     CompatMod {
         file: "swoop-core-1.13.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.13.2.jar"),
+        jar: jar!("swoop-core-1.13.2.jar"),
         when: When::Game("1.13.2"),
         kind: Kind::FabricMod,
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.13.2-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.13.2.jar"),
+        jar: jar!("swoop-1.13.2.jar"),
         when: When::Game("1.13.2"),
         kind: Kind::FabricMod,
         part: Part::Full,
@@ -677,14 +698,14 @@ const MODS: &[CompatMod] = &[
     // NeoForge and Forge builds of the same two mods (mods/modern), copied into `mods/`.
     CompatMod {
         file: "swoop-core-26.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.4-neoforge.jar"),
+        jar: jar!("swoop-core-26.4-neoforge.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.4-neoforge.jar"),
+        jar: jar!("swoop-26.4-neoforge.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
@@ -692,196 +713,196 @@ const MODS: &[CompatMod] = &[
     // NeoForge 1.20.2-26.3: one build per NeoForge line, covering the versions it was walked on.
     CompatMod {
         file: "swoop-core-26.3-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.3-neoforge.jar"),
+        jar: jar!("swoop-core-26.3-neoforge.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.3-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.3-neoforge.jar"),
+        jar: jar!("swoop-26.3-neoforge.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.2-neoforge.jar"),
+        jar: jar!("swoop-core-26.2-neoforge.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.2-neoforge.jar"),
+        jar: jar!("swoop-26.2-neoforge.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.1.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.1.2-neoforge.jar"),
+        jar: jar!("swoop-core-26.1.2-neoforge.jar"),
         when: When::Games(&["26.1.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.1.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.1.2-neoforge.jar"),
+        jar: jar!("swoop-26.1.2-neoforge.jar"),
         when: When::Games(&["26.1.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.11-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.11-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.11-neoforge.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.11-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.11-neoforge.jar"),
+        jar: jar!("swoop-1.21.11-neoforge.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.10-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.10-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.10-neoforge.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.10-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.10-neoforge.jar"),
+        jar: jar!("swoop-1.21.10-neoforge.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.8-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.8-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.8-neoforge.jar"),
         when: When::Games(&["1.21.7", "1.21.8"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.8-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.8-neoforge.jar"),
+        jar: jar!("swoop-1.21.8-neoforge.jar"),
         when: When::Games(&["1.21.7", "1.21.8"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.5-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.5-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.5-neoforge.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.5-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.5-neoforge.jar"),
+        jar: jar!("swoop-1.21.5-neoforge.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.4-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.4-neoforge.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.4-neoforge.jar"),
+        jar: jar!("swoop-1.21.4-neoforge.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.3-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.3-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.3-neoforge.jar"),
         when: When::Games(&["1.21.2", "1.21.3"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.3-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.3-neoforge.jar"),
+        jar: jar!("swoop-1.21.3-neoforge.jar"),
         when: When::Games(&["1.21.2", "1.21.3"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.1-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.1-neoforge.jar"),
+        jar: jar!("swoop-core-1.21.1-neoforge.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.1-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.1-neoforge.jar"),
+        jar: jar!("swoop-1.21.1-neoforge.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.6-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.6-neoforge.jar"),
+        jar: jar!("swoop-core-1.20.6-neoforge.jar"),
         when: When::Games(&["1.20.5", "1.20.6"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.6-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.6-neoforge.jar"),
+        jar: jar!("swoop-1.20.6-neoforge.jar"),
         when: When::Games(&["1.20.5", "1.20.6"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.4-neoforge.jar"),
+        jar: jar!("swoop-core-1.20.4-neoforge.jar"),
         when: When::Games(&["1.20.4"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.4-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.4-neoforge.jar"),
+        jar: jar!("swoop-1.20.4-neoforge.jar"),
         when: When::Games(&["1.20.4"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.2-neoforge.jar"),
+        jar: jar!("swoop-core-1.20.2-neoforge.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.2-neoforge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.2-neoforge.jar"),
+        jar: jar!("swoop-1.20.2-neoforge.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::ModsFolder(Loader::NeoForge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.1-forge.jar"),
+        jar: jar!("swoop-core-1.20.1-forge.jar"),
         when: When::Games(&["1.20", "1.20.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.1-forge.jar"),
+        jar: jar!("swoop-1.20.1-forge.jar"),
         when: When::Games(&["1.20", "1.20.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -890,294 +911,294 @@ const MODS: &[CompatMod] = &[
     // copied into `mods/` like 1.20.1's.
     CompatMod {
         file: "swoop-core-26.4.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.4.1-forge.jar"),
+        jar: jar!("swoop-core-26.4.1-forge.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.4.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.4.1-forge.jar"),
+        jar: jar!("swoop-26.4.1-forge.jar"),
         when: When::Games(&["26.4", "26.4.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.3-forge.jar"),
+        jar: jar!("swoop-core-26.3-forge.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.3-forge.jar"),
+        jar: jar!("swoop-26.3-forge.jar"),
         when: When::Games(&["26.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.2-forge.jar"),
+        jar: jar!("swoop-core-26.2-forge.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.2-forge.jar"),
+        jar: jar!("swoop-26.2-forge.jar"),
         when: When::Games(&["26.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-26.1.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-26.1.2-forge.jar"),
+        jar: jar!("swoop-core-26.1.2-forge.jar"),
         when: When::Games(&["26.1", "26.1.1", "26.1.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-26.1.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-26.1.2-forge.jar"),
+        jar: jar!("swoop-26.1.2-forge.jar"),
         when: When::Games(&["26.1", "26.1.1", "26.1.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.11-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.11-forge.jar"),
+        jar: jar!("swoop-core-1.21.11-forge.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.11-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.11-forge.jar"),
+        jar: jar!("swoop-1.21.11-forge.jar"),
         when: When::Games(&["1.21.11"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.10-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.10-forge.jar"),
+        jar: jar!("swoop-core-1.21.10-forge.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.10-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.10-forge.jar"),
+        jar: jar!("swoop-1.21.10-forge.jar"),
         when: When::Games(&["1.21.9", "1.21.10"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.8-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.8-forge.jar"),
+        jar: jar!("swoop-core-1.21.8-forge.jar"),
         when: When::Games(&["1.21.6", "1.21.7", "1.21.8"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.8-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.8-forge.jar"),
+        jar: jar!("swoop-1.21.8-forge.jar"),
         when: When::Games(&["1.21.6", "1.21.7", "1.21.8"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.5-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.5-forge.jar"),
+        jar: jar!("swoop-core-1.21.5-forge.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.5-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.5-forge.jar"),
+        jar: jar!("swoop-1.21.5-forge.jar"),
         when: When::Games(&["1.21.5"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.4-forge.jar"),
+        jar: jar!("swoop-core-1.21.4-forge.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.4-forge.jar"),
+        jar: jar!("swoop-1.21.4-forge.jar"),
         when: When::Games(&["1.21.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.3-forge.jar"),
+        jar: jar!("swoop-core-1.21.3-forge.jar"),
         when: When::Games(&["1.21.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.3-forge.jar"),
+        jar: jar!("swoop-1.21.3-forge.jar"),
         when: When::Games(&["1.21.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.21.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.21.1-forge.jar"),
+        jar: jar!("swoop-core-1.21.1-forge.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.21.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.21.1-forge.jar"),
+        jar: jar!("swoop-1.21.1-forge.jar"),
         when: When::Games(&["1.21", "1.21.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.6-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.6-forge.jar"),
+        jar: jar!("swoop-core-1.20.6-forge.jar"),
         when: When::Games(&["1.20.6"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.6-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.6-forge.jar"),
+        jar: jar!("swoop-1.20.6-forge.jar"),
         when: When::Games(&["1.20.6"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.4-forge.jar"),
+        jar: jar!("swoop-core-1.20.4-forge.jar"),
         when: When::Games(&["1.20.3", "1.20.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.4-forge.jar"),
+        jar: jar!("swoop-1.20.4-forge.jar"),
         when: When::Games(&["1.20.3", "1.20.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.20.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.20.2-forge.jar"),
+        jar: jar!("swoop-core-1.20.2-forge.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.20.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.20.2-forge.jar"),
+        jar: jar!("swoop-1.20.2-forge.jar"),
         when: When::Games(&["1.20.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.19.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.4-forge.jar"),
+        jar: jar!("swoop-core-1.19.4-forge.jar"),
         when: When::Games(&["1.19.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.4-forge.jar"),
+        jar: jar!("swoop-1.19.4-forge.jar"),
         when: When::Games(&["1.19.4"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.19.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.3-forge.jar"),
+        jar: jar!("swoop-core-1.19.3-forge.jar"),
         when: When::Games(&["1.19.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.3-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.3-forge.jar"),
+        jar: jar!("swoop-1.19.3-forge.jar"),
         when: When::Games(&["1.19.3"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.19.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.19.2-forge.jar"),
+        jar: jar!("swoop-core-1.19.2-forge.jar"),
         when: When::Games(&["1.19", "1.19.1", "1.19.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.19.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.19.2-forge.jar"),
+        jar: jar!("swoop-1.19.2-forge.jar"),
         when: When::Games(&["1.19", "1.19.1", "1.19.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.18.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.18.2-forge.jar"),
+        jar: jar!("swoop-core-1.18.2-forge.jar"),
         when: When::Games(&["1.18", "1.18.1", "1.18.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.18.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.18.2-forge.jar"),
+        jar: jar!("swoop-1.18.2-forge.jar"),
         when: When::Games(&["1.18", "1.18.1", "1.18.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.17.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.17.1-forge.jar"),
+        jar: jar!("swoop-core-1.17.1-forge.jar"),
         when: When::Games(&["1.17.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.17.1-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.17.1-forge.jar"),
+        jar: jar!("swoop-1.17.1-forge.jar"),
         when: When::Games(&["1.17.1"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.16.5-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.16.5-forge.jar"),
+        jar: jar!("swoop-core-1.16.5-forge.jar"),
         when: When::Games(&["1.16.1", "1.16.2", "1.16.5"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.16.5-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.16.5-forge.jar"),
+        jar: jar!("swoop-1.16.5-forge.jar"),
         when: When::Games(&["1.16.1", "1.16.2", "1.16.5"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-core-1.15.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.15.2-forge.jar"),
+        jar: jar!("swoop-core-1.15.2-forge.jar"),
         when: When::Games(&["1.15.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.15.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.15.2-forge.jar"),
+        jar: jar!("swoop-1.15.2-forge.jar"),
         when: When::Games(&["1.15.2"]),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
@@ -1185,42 +1206,42 @@ const MODS: &[CompatMod] = &[
     // Forge 1.13.2 to 1.14.4 ship no Mixin: Swoop's Mixin loader goes in with the mods.
     CompatMod {
         file: "swoop-core-1.14.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.14.4-forge.jar"),
+        jar: jar!("swoop-core-1.14.4-forge.jar"),
         when: When::Games(FORGE_114),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.14.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.14.4-forge.jar"),
+        jar: jar!("swoop-1.14.4-forge.jar"),
         when: When::Games(FORGE_114),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-mixin-1.14.4-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-mixin-1.14.4-forge.jar"),
+        jar: jar!("swoop-mixin-1.14.4-forge.jar"),
         when: When::Games(FORGE_114),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::MixinLoader,
     },
     CompatMod {
         file: "swoop-core-1.13.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-core-1.13.2-forge.jar"),
+        jar: jar!("swoop-core-1.13.2-forge.jar"),
         when: When::Game("1.13.2"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Core,
     },
     CompatMod {
         file: "swoop-1.13.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-1.13.2-forge.jar"),
+        jar: jar!("swoop-1.13.2-forge.jar"),
         when: When::Game("1.13.2"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::Full,
     },
     CompatMod {
         file: "swoop-mixin-1.13.2-forge-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-mixin-1.13.2-forge.jar"),
+        jar: jar!("swoop-mixin-1.13.2-forge.jar"),
         when: When::Game("1.13.2"),
         kind: Kind::ModsFolder(Loader::Forge),
         part: Part::MixinLoader,
@@ -1230,7 +1251,7 @@ const MODS: &[CompatMod] = &[
         // Skips glfwSetWindowIcon on macOS: 1.13–1.16 crash on it with the arm64 LWJGL 3.3.x
         // that replaces their LWJGL 3.1/3.2. An agent, so Forge gets the fix too.
         file: "swoop-agent-0.1.0.jar",
-        bytes: include_bytes!("compat/swoop-agent.jar"),
+        jar: jar!("swoop-agent.jar"),
         when: When::Replaced("org.lwjgl:lwjgl-glfw"),
         kind: Kind::Agent,
         part: Part::Core,
@@ -1291,8 +1312,9 @@ pub fn jvm_args_for(
             continue;
         }
         let path = dirs.root.join("compat").join(m.file);
-        if std::fs::read(&path).ok().as_deref() != Some(m.bytes) {
-            crate::net::write_atomic(&path, m.bytes)?;
+        let bytes = m.jar.bytes();
+        if std::fs::read(&path).ok().as_ref() != Some(&bytes) {
+            crate::net::write_atomic(&path, &bytes)?;
         }
         match m.kind {
             Kind::Agent => args.push(format!("-javaagent:{}", path.to_string_lossy())),
@@ -1316,7 +1338,7 @@ pub fn jvm_args_for(
 #[derive(Debug, Clone, Copy)]
 pub struct SwoopJar {
     pub file: &'static str,
-    pub bytes: &'static [u8],
+    pub jar: Jar,
     /// Which of Swoop's mods it is.
     pub part: Part,
 }
@@ -1349,7 +1371,7 @@ pub fn swoop_jars(game: &str, loader: Loader) -> Vec<SwoopJar> {
         })
         .map(|m| SwoopJar {
             file: m.file,
-            bytes: m.bytes,
+            jar: m.jar,
             part: m.part,
         })
         .collect()
@@ -1488,9 +1510,10 @@ pub fn sync_mods_folder(
     }
     for jar in wanted {
         let path = mods.join(jar.file);
-        if std::fs::read(&path).ok().as_deref() != Some(jar.bytes) {
+        let bytes = jar.jar.bytes();
+        if std::fs::read(&path).ok().as_ref() != Some(&bytes) {
             std::fs::create_dir_all(&mods)?;
-            crate::net::write_atomic(&path, jar.bytes)?;
+            crate::net::write_atomic(&path, &bytes)?;
             changes.push(format!("wrote {}", jar.file));
         }
         let (id, title) = (jar.part.mod_id(), jar.part.title());
@@ -1507,7 +1530,7 @@ pub fn sync_mods_folder(
                 .trim_end_matches(".jar")
                 .to_string(),
             file: jar.file.to_string(),
-            sha1: crate::net::sha1_hex(jar.bytes),
+            sha1: crate::net::sha1_hex(&bytes),
             sha512: None,
             icon_url: None,
             dependency: false,
@@ -1657,6 +1680,30 @@ mod tests {
         );
     }
 
+    /// The jars come back from their shared pieces exactly as they were built, and sharing them
+    /// is worth it: most of each jar is in the others too.
+    #[test]
+    fn jars_are_whole() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/compat");
+        let mut built: Vec<Vec<u8>> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "jar"))
+            .map(|p| std::fs::read(p).unwrap())
+            .collect();
+        let mut bundled: Vec<Vec<u8>> = MODS.iter().map(|m| m.jar.bytes()).collect();
+        built.sort();
+        bundled.sort();
+        bundled.dedup();
+        built.dedup();
+        assert!(
+            built == bundled,
+            "the bundled jars aren't the ones in src/compat"
+        );
+        let total: usize = built.iter().map(Vec::len).sum();
+        assert!(PIECES.len() * 4 < total, "{} of {total}", PIECES.len());
+    }
+
     /// The performance modules are in Swoop Core exactly where no better mod does that job
     /// (docs/perf.md): Legacy Fabric 1.7.10 to 1.12.2, Forge 1.8 to 1.12.2 (Angelica and
     /// ArchaicFix are in the pack on Forge 1.7.10), 1.14.x and 1.15.x (Sodium starts at 1.16.3),
@@ -1665,7 +1712,7 @@ mod tests {
     fn performance_modules_where_needed() {
         let mut with = std::collections::BTreeSet::new();
         for m in MODS.iter().filter(|m| m.kind != Kind::Agent) {
-            let zip = zip::ZipArchive::new(std::io::Cursor::new(m.bytes)).unwrap();
+            let zip = zip::ZipArchive::new(std::io::Cursor::new(m.jar.bytes())).unwrap();
             let has = |name: &str| zip.index_for_name(name).is_some();
             let perf = has("com/swoopclient/mc/perf/Perf.class");
             assert_eq!(perf, has("swoop-perf.mixins.json"), "{}", m.file);
@@ -1751,7 +1798,7 @@ mod tests {
             .find(|j| j.part == Part::Core)
             .unwrap();
         assert!(!swoop_in_mods(&game));
-        std::fs::write(game.join("mods/core-by-hand.jar"), core.bytes).unwrap();
+        std::fs::write(game.join("mods/core-by-hand.jar"), core.jar.bytes()).unwrap();
         assert!(swoop_in_mods(&game));
         assert_eq!(args_for_mods(&full, &off, &game), off);
         let _ = std::fs::remove_dir_all(&dirs.root);
@@ -2101,7 +2148,7 @@ mod tests {
         // A standalone Swoop pack's own copy: the launcher adds nothing next to it.
         std::fs::write(
             dir.join("mods/swoop-mine.jar"),
-            swoop_jars("26.4", Loader::NeoForge)[0].bytes,
+            swoop_jars("26.4", Loader::NeoForge)[0].jar.bytes(),
         )
         .unwrap();
         sync_mods_folder(&dir, "26.4", Loader::NeoForge, SwoopLayer::Full).unwrap();

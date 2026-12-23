@@ -180,7 +180,7 @@ pub fn downloads(a: &DownloadsArgs) -> Result<()> {
     if let Some(dir) = &a.jars {
         std::fs::create_dir_all(dir)?;
         for (name, jar) in downloads::jar_assets() {
-            std::fs::write(dir.join(&name), jar.bytes)
+            std::fs::write(dir.join(&name), jar.jar.bytes())
                 .with_context(|| format!("writing {name}"))?;
             if !a.json {
                 println!("Wrote {name} ({})", jar.file);
