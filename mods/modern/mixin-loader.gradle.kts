@@ -23,7 +23,7 @@ val mixinShaded: Configuration by configurations.creating { isTransitive = false
 dependencies {
     "mixinLoaderCompileOnly"("cpw.mods:modlauncher:${property("deps.mixin_loader")}")
     "mixinLoaderCompileOnly"("net.sf.jopt-simple:jopt-simple:5.0.4")
-    "mixinLoaderCompileOnly"("org.apache.logging.log4j:log4j-api:2.15.0")
+    "mixinLoaderCompileOnly"("org.apache.logging.log4j:log4j-api:2.25.5")
     "mixinLoaderCompileOnly"("org.ow2.asm:asm-tree:6.2")
     "mixinLoaderCompileOnly"("org.spongepowered:mixin:$mixinVersion") { isTransitive = false }
     mixinShaded("org.spongepowered:mixin:$mixinVersion")
