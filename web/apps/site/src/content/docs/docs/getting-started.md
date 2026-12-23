@@ -16,10 +16,10 @@ See [supported versions](/docs/supported-versions/#systems) for which systems ha
 
 ## Sign in
 
-Swoop signs in with the Microsoft account you use for Minecraft. It shows a short code, you enter it on Microsoft's sign-in page, and Swoop stays signed in between launches. Account tokens are kept in your system's keychain.
+Swoop signs in with the Microsoft account you use for Minecraft. It shows a short code, you enter it on Microsoft's sign-in page, and Swoop stays signed in between launches. Account tokens are kept in your system's keychain. Once an account that owns Minecraft is signed in, you can also play with an offline name (**Settings → Play as**), in singleplayer and on offline-mode servers.
 
 :::note[Sign-in: waiting on Mojang]
-Microsoft sign-in is built and waiting on Mojang's approval for Swoop's app. Until then, development builds play with an offline name (**Settings → Play as**), which works in singleplayer and on offline-mode servers.
+Microsoft sign-in is built and waiting on Mojang's approval for Swoop's app. Until then, only development builds can start the game, with an offline name.
 :::
 
 ## Choose what to play

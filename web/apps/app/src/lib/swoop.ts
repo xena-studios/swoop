@@ -203,6 +203,8 @@ export interface AccountsView {
   /** The saved Microsoft account to play as; offline when null. */
   active_account: string | null;
   accounts: AccountInfo[];
+  /** False until an account that owns Minecraft has signed in on this computer. */
+  can_play_offline: boolean;
 }
 
 export interface DeviceCode {

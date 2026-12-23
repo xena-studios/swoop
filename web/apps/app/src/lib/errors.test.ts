@@ -7,6 +7,11 @@ describe("explain", () => {
       text: "This server needs a Microsoft account.",
       fix: { label: "Sign in", to: "/settings?setting=account" },
     });
+    expect(
+      explain(
+        "sign in first with the Microsoft account that owns Minecraft: Java Edition; after that you can play offline too",
+      ).fix,
+    ).toEqual({ label: "Sign in", to: "/settings?setting=account" });
     expect(explain("error sending request for url (https://piston-meta.mojang.com)").text).toMatch(
       /couldn't reach the internet/,
     );

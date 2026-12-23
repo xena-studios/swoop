@@ -6,7 +6,7 @@
 //! each launch and never stored. Files from before the keychain are migrated on load.
 
 use crate::Dirs;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -48,6 +48,24 @@ impl Account {
             user_type: "legacy".into(),
         }
     }
+
+    /// The offline account to start the game with. Refused until an account that owns Minecraft
+    /// has signed in on this computer (see [`can_play_offline`]).
+    pub fn offline_to_play(dirs: &Dirs, name: &str) -> Result<Self> {
+        ensure!(can_play_offline(dirs)?, "{SIGN_IN_FIRST}");
+        Ok(Self::offline(name))
+    }
+}
+
+/// The app looks for this text to offer a Sign in button (web/apps/app/src/lib/errors.tsx).
+const SIGN_IN_FIRST: &str = "sign in first with the Microsoft account that owns Minecraft: Java \
+     Edition; after that you can play offline too";
+
+/// Whether the game may start with an offline name: a Microsoft account is signed in, which
+/// msa.rs only saves once Minecraft's services confirm it owns the game. Development builds
+/// skip the check, so the launcher can be tested without an account.
+pub fn can_play_offline(dirs: &Dirs) -> Result<bool> {
+    Ok(cfg!(debug_assertions) || AccountStore::load(dirs)?.has_owner())
 }
 
 /// A Microsoft account remembered between launches.
@@ -162,6 +180,12 @@ impl AccountStore {
         Ok(())
     }
 
+    /// Whether an account that owns Minecraft is signed in. A name without its token doesn't
+    /// count: anyone can write one into accounts.json.
+    fn has_owner(&self) -> bool {
+        self.accounts.iter().any(|a| !a.refresh_token.is_empty())
+    }
+
     /// Add or replace (matched by UUID, so renamed accounts update in place).
     pub fn upsert(&mut self, account: SavedAccount) {
         match self.accounts.iter_mut().find(|a| a.uuid == account.uuid) {
@@ -205,6 +229,34 @@ mod tests {
             Account::offline("Notch").uuid,
             "b50ad385829d3141a2167e7d7539ba7f"
         );
+    }
+
+    #[test]
+    fn offline_play_needs_a_signed_in_owner() {
+        let mut store = AccountStore::default();
+        assert!(!store.has_owner());
+        let mut steve = SavedAccount {
+            name: "Steve".into(),
+            uuid: "aaa".into(),
+            refresh_token: String::new(),
+        };
+        store.upsert(steve.clone());
+        assert!(!store.has_owner(), "listed, but not signed in");
+        steve.refresh_token = "token".into();
+        store.upsert(steve);
+        assert!(store.has_owner());
+        store.remove("Steve");
+        assert!(!store.has_owner());
+    }
+
+    /// The check itself, in the kind of build it applies to: `cargo test --release`.
+    #[test]
+    #[cfg(not(debug_assertions))]
+    fn release_builds_refuse_offline_play_without_an_owner() {
+        let root = std::env::temp_dir().join(format!("swoop-owner-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let e = Account::offline_to_play(&Dirs { root }, "Steve").unwrap_err();
+        assert_eq!(e.to_string(), SIGN_IN_FIRST);
     }
 
     #[test]

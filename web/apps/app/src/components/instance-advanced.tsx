@@ -231,7 +231,7 @@ function EditForm({
                   {a.name} (Microsoft)
                 </option>
               ))}
-              {offline.data?.map((n) => (
+              {(accounts.data?.can_play_offline ? offline.data : [])?.map((n) => (
                 <option key={n} value={`offline:${n}`}>
                   {n} (offline)
                 </option>

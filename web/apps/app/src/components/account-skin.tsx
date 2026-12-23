@@ -9,6 +9,7 @@ import { Card } from "@/components/card";
 import { SkinViewer } from "@/components/skin-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { queries } from "@/lib/queries";
 import { settingsLink } from "@/lib/settings-link";
 import { skinQueries } from "@/lib/skins";
 
@@ -70,6 +71,7 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const account = useQuery({ ...skinQueries.account(), enabled: open });
+  const accounts = useQuery(queries.accounts());
   const a = account.data;
 
   useEffect(() => {
@@ -130,7 +132,9 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
             <p className="text-sm text-muted-foreground">
               {a?.kind === "msa"
                 ? "Signed in with Microsoft."
-                : "Playing offline: only you see your skin."}
+                : accounts.data?.can_play_offline === false
+                  ? "Sign in with the Microsoft account that owns Minecraft to play."
+                  : "Playing offline: only you see your skin."}
             </p>
             <div className="flex gap-2">
               <Link

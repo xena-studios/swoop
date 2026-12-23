@@ -299,7 +299,11 @@ async fn run() -> Result<()> {
                 None => {
                     // Offline: the Wardrobe's skin, as the app does (see start_game).
                     jvm_args.extend(offline_skin_args(&dirs, skin.as_deref(), slim)?);
-                    Account::offline(&name)
+                    if dry_run {
+                        Account::offline(&name)
+                    } else {
+                        Account::offline_to_play(&dirs, &name)?
+                    }
                 }
             };
             let loader = pick_loader(&net, &target).await?;
@@ -429,7 +433,7 @@ async fn run() -> Result<()> {
         } => {
             let account = match &account {
                 Some(a) => msa::login_saved(&net, &dirs, a).await?,
-                None => Account::offline(&name),
+                None => Account::offline_to_play(&dirs, &name)?,
             };
             println!("Checking {address}...");
             let plan = swoop_core::join::plan(&net, &dirs, &address).await?;

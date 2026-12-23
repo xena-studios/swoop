@@ -387,10 +387,14 @@ async fn start_game(
         Some(acc) => msa::login_saved(&state.net, &state.dirs, acc)
             .await
             .map_err(err)?,
-        None => Account::offline(&swoop_core::hooks::offline_name(
-            inst,
-            power::offline_for(inst).unwrap_or(settings.offline_name.trim()),
-        )),
+        None => Account::offline_to_play(
+            &state.dirs,
+            &swoop_core::hooks::offline_name(
+                inst,
+                power::offline_for(inst).unwrap_or(settings.offline_name.trim()),
+            ),
+        )
+        .map_err(err)?,
     };
 
     let reporter: swoop_core::Reporter = {
@@ -765,6 +769,7 @@ struct AccountsView {
     offline_name: String,
     active_account: Option<String>,
     accounts: Vec<AccountInfo>,
+    can_play_offline: bool,
 }
 
 #[derive(Serialize)]
@@ -788,6 +793,7 @@ fn accounts(state: State<'_, AppState>) -> Res<AccountsView> {
                 uuid: a.uuid.clone(),
             })
             .collect(),
+        can_play_offline: swoop_core::auth::can_play_offline(&state.dirs).map_err(err)?,
     })
 }
 

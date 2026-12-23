@@ -149,7 +149,15 @@ if (worst) {
     })),
   ];
 }
-let accounts: AccountsView = { offline_name: "Steve_Builds", active_account: null, accounts: [] };
+// ?signed-out: a release build before anyone has signed in, where offline play is refused.
+const signedOut =
+  typeof location !== "undefined" && new URLSearchParams(location.search).has("signed-out");
+let accounts: AccountsView = {
+  offline_name: "Steve_Builds",
+  active_account: null,
+  accounts: [],
+  can_play_offline: !signedOut,
+};
 let discord: DiscordView = { presence: true, show_server: true, available: true };
 let recent = worst
   ? ["a-very-long-server-address.play.minecraft-community-network.example.org:25570"]
