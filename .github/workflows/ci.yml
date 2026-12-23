@@ -169,7 +169,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Tests
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       # The site's list of mod downloads is made from the jars swoop-core bundles (also a
       # test in swoop-core's downloads.rs; this one shows the difference).
       - name: The site's mods.json is current

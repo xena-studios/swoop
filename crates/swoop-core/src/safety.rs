@@ -12,7 +12,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// What happened, for the app to show.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -38,10 +38,14 @@ pub struct Watch {
     reports_before: HashSet<PathBuf>,
 }
 
+/// File times come from a coarser clock than `SystemTime::now()`, so a file written just after
+/// `now()` can look a few milliseconds older than it.
+const CLOCK_LAG: Duration = Duration::from_millis(20);
+
 pub fn watch(game_dir: &Path) -> Watch {
     Watch {
         game_dir: game_dir.to_path_buf(),
-        started: SystemTime::now(),
+        started: SystemTime::now() - CLOCK_LAG,
         reports_before: crash_files(game_dir),
     }
 }
