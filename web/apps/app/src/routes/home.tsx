@@ -105,7 +105,13 @@ function AccountChip() {
         <PlayerHead uuid={active?.uuid} className="size-9" />
         <span className="flex flex-col">
           <span className="text-sm font-extrabold">{name}</span>
-          <span className="pixel-label text-[0.6875rem]">{active ? "Microsoft" : "Offline"}</span>
+          <span className="pixel-label text-[0.6875rem]">
+            {active
+              ? "Microsoft"
+              : accounts.data?.can_play_offline === false
+                ? "Not signed in"
+                : "Offline"}
+          </span>
         </span>
       </span>
     </AccountPopover>

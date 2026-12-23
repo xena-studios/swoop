@@ -262,7 +262,7 @@ export function AccountControl() {
   const [name, setName] = useState("");
   useEffect(() => {
     if (!view) return;
-    setMode(view.active_account ? "microsoft" : "offline");
+    setMode(view.active_account || !view.can_play_offline ? "microsoft" : "offline");
     setName(view.offline_name);
   }, [view]);
   const refresh = () => client.invalidateQueries({ queryKey: queries.accounts().queryKey });
@@ -277,20 +277,27 @@ export function AccountControl() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Segmented<Mode>
-        label="Account type"
-        value={mode}
-        onChange={(m) => {
-          setMode(m);
-          if (m === "offline" && view.active_account)
-            choose.mutate({ offlineName: view.offline_name, activeAccount: null });
-        }}
-        options={[
-          { value: "offline", label: "Offline", icon: <WifiOff /> },
-          { value: "microsoft", label: "Microsoft", icon: <KeyRound /> },
-        ]}
-      />
-      {mode === "offline" ? (
+      {view.can_play_offline ? (
+        <Segmented<Mode>
+          label="Account type"
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            if (m === "offline" && view.active_account)
+              choose.mutate({ offlineName: view.offline_name, activeAccount: null });
+          }}
+          options={[
+            { value: "offline", label: "Offline", icon: <WifiOff /> },
+            { value: "microsoft", label: "Microsoft", icon: <KeyRound /> },
+          ]}
+        />
+      ) : (
+        <p className="text-sm">
+          Sign in with the Microsoft account that owns Minecraft. After that you can play offline
+          too.
+        </p>
+      )}
+      {mode === "offline" && view.can_play_offline ? (
         <div className="flex items-center gap-4">
           <PlayerHead className="size-12 shadow-[0_4px_0_var(--color-edge)]" />
           <form

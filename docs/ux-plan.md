@@ -121,8 +121,8 @@ Turned on, it also shows:
 
 ## 3. First-run flow
 
-1. **Sign in** card on Play: "Sign in with Microsoft to play online" with "Play offline
-   instead" as a quiet link (offline asks only for a name). Skippable; never a modal wall.
+1. **Sign in** card on Play: "Sign in with Microsoft to play". Offline names are offered once an
+   account that owns Minecraft has signed in. Skippable to look around; never a modal wall.
 2. **"What do you want to play?"** (sketch 1):
    - **PvP 1.8.9**: 1.8.9, Swoop's mod and performance modules, Swoop pack.
    - **Latest**: newest release, Fabric + Swoop Essentials (Sodium family) + Swoop's mod.

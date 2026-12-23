@@ -21,7 +21,7 @@ No. Swoop is made by Xena Studios, the team behind [Raptr](https://raptr.dev). I
 
 ## Do I need to buy Minecraft?
 
-Yes. You sign in with the Microsoft account that owns Minecraft: Java Edition. Microsoft sign-in is waiting on Mojang's approval for Swoop's app; until then, development builds play offline only.
+Yes. You sign in with the Microsoft account that owns Minecraft: Java Edition. Once you've signed in, you can play offline too. Microsoft sign-in is waiting on Mojang's approval for Swoop's app; until then, only development builds can start the game, with an offline name.
 
 ## Which versions does it support?
 

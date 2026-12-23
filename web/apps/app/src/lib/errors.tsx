@@ -11,6 +11,11 @@ export interface Explained {
 
 const RULES: { test: RegExp; text: string; fix?: Explained["fix"] }[] = [
   {
+    test: /sign in first with the microsoft account/i,
+    text: "Sign in with the Microsoft account that owns Minecraft first. After that you can play offline too.",
+    fix: { label: "Sign in", to: settingsHref("account") },
+  },
+  {
     test: /not authenticated|invalid session|online[- ]mode|\b401\b|needs a (microsoft|premium) account/i,
     text: "This server needs a Microsoft account.",
     fix: { label: "Sign in", to: settingsHref("account") },
@@ -41,7 +46,7 @@ export function signInProblem(message: string): { title: string; hint: string } 
   if (/isn't configured|isn't approved|app review/.test(m))
     return {
       title: "Microsoft sign-in isn't available yet",
-      hint: "Play offline for now.",
+      hint: "Swoop is waiting for Mojang to approve it.",
     };
   if (/expired/.test(m))
     return { title: "The code expired", hint: "Sign in again to get a new code." };

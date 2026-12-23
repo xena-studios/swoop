@@ -130,7 +130,7 @@ export function AccountSwitch({ onSwitched }: { onSwitched?: () => void }) {
       pick: () => choose.mutate({ msa: x.name }),
       account: x.name,
     })),
-    ...(offline.data ?? [a.offline_name]).map((n) => ({
+    ...(a.can_play_offline ? (offline.data ?? [a.offline_name]) : []).map((n) => ({
       key: `off:${n}`,
       label: n,
       icon: <WifiOff />,

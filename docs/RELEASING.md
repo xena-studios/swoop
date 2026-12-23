@@ -186,7 +186,7 @@ Raptr):
 | What | ID | Where it lives |
 |---|---|---|
 | Discord application "Swoop Client" (team Xena Studios) | `1583153624652193977` | `crates/swoop-desktop/src/discord.rs` (public, not a secret). Rich Presence art key: `swoop`. |
-| Microsoft / Azure app for sign-in | Not created yet in this repo's config | `SWOOP_MSA_CLIENT_ID`. Needs "Allow public client flows" and Mojang's approval (https://aka.ms/mce-reviewappid). |
+| Microsoft / Azure app for sign-in | `20949e08-3335-4840-aa11-dae30d791404` ("Swoop Client", public, not a secret) | `SWOOP_MSA_CLIENT_ID`, to be set once Mojang approves the app (https://aka.ms/mce-reviewappid). |
 | Bundle identifier | `com.swoopclient.desktop` | `crates/swoop-desktop/tauri.conf.json` |
 | Deep-link scheme | `swoop://` | same file |
 
