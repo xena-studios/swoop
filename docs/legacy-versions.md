@@ -140,9 +140,9 @@ says 1.8.8. It comes from Realms' version constant, read by reflection so javac 
 
 ## How the other versions are built
 
-Stonecutter, which `mods/modern` uses, needs Gradle 9.7 and a JDK 25 runtime since 0.10. The
-legacy build stays on Gradle 9.4 and JDK 21, together with the Forge tooling and the beacons. So
-the legacy build uses a small preprocessor in Stonecutter's comment syntax instead:
+Stonecutter, which `mods/modern` uses, needs a JDK 25 runtime since 0.10. The legacy build stays
+on JDK 21, together with the Forge tooling and the beacons. So the legacy build uses a
+small preprocessor in Stonecutter's comment syntax instead:
 `mods/swoop-1.8.9/legacy-versions.gradle`.
 
 - **One source tree.** `mods/swoop-1.8.9/src` is written for 1.8.9. Code that differs on
