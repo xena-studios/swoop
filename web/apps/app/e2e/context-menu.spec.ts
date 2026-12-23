@@ -113,6 +113,7 @@ test("the web view's own menu is off, except on text fields and selected text", 
   // A text field keeps its menu (in the desktop app, the system's Cut, Copy, Paste).
   await page.goto("/#/mods");
   await settle(page);
+  await page.locator("input").first().waitFor();
   expect(await blocked("input")).toBe(false);
   // Selected text keeps it too.
   const selected = await page.evaluate(() => {
