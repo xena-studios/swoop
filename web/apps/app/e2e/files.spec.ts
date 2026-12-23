@@ -12,6 +12,8 @@ async function axe(page: Page) {
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     // The instance's side column (settings, the advanced profile card) isn't what's tested here.
     .exclude(".xl\\:grid-cols-\\[1fr_22rem\\] > div:nth-child(2)")
+    // Base UI's focus guards: they move focus on at once, and only Safari gets a role on them.
+    .exclude("[data-base-ui-focus-guard]")
     .analyze();
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -139,7 +141,7 @@ for (const scheme of ["dark", "light"] as const) {
       expect(await axe(page)).toEqual([]);
     });
 
-    test("logs: drawn like the console, search, copy", async ({ page }) => {
+    test("logs: drawn like the console, search, copy", async ({ page, browserName }) => {
       await openInstance(page);
       await tab(page, "Logs");
       const log = page.getByRole("log", { name: "Log: logs/latest.log" });
@@ -150,7 +152,9 @@ for (const scheme of ["dark", "light"] as const) {
       await page.getByRole("textbox", { name: "Search the log" }).fill("no line has this");
       await expect(log.getByText("Nothing matches.")).toBeVisible();
       await page.getByRole("textbox", { name: "Search the log" }).fill("");
-      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      // WebKit has no such permission: a click may copy.
+      if (browserName === "chromium")
+        await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: "Copy", exact: true }).click();
       await expect(page.getByText("Log copied")).toBeVisible();
       expect(await axe(page)).toEqual([]);

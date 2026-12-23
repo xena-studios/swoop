@@ -1,9 +1,11 @@
-// Accessibility checks (e2e/a11y.spec.ts): the app in a browser on its fake backend, so no
-// desktop window and no Rust. `pnpm --filter @swoop/app test:a11y`.
+// Flows and accessibility checks: the app in a browser on its fake backend, so no desktop
+// window and no Rust. `pnpm --filter @swoop/app test:a11y`. In WebKit (the web view on macOS
+// and Linux) and Chromium (WebView2 on Windows), as in Raptr; `--project=webkit` for one.
 import { defineConfig, devices } from "@playwright/test";
 
 // E2E_PORT: a port of its own when another run (or the dev server) has 5891.
 const port = Number(process.env.E2E_PORT ?? 5891);
+const viewport = { width: 1280, height: 800 };
 
 export default defineConfig({
   testDir: "e2e",
@@ -14,9 +16,12 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${port}`,
-    ...devices["Desktop Chrome"],
-    viewport: { width: 1280, height: 800 },
+    viewport,
   },
+  projects: [
+    { name: "webkit", use: { ...devices["Desktop Safari"], viewport } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport } },
+  ],
   webServer: {
     // The binary directly: through `pnpm exec` the server outlives the run.
     command: `./node_modules/.bin/vite --port ${port} --strictPort`,

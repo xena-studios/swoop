@@ -6,6 +6,7 @@ name: CI
 #   - rust:    fmt, clippy and tests for the whole workspace on macOS, Windows and Linux,
 #              and that the site's mods.json matches `swoop downloads --json`;
 #   - web:     Biome, tokens, TypeScript, astro check, unit tests, both builds and pnpm audit;
+#   - a11y, webkit: Playwright flows and axe on the launcher (Chromium and WebKit) and the site;
 #   - smoke:   swoop-cli installs 1.8.9 and the latest release on each OS and prints the
 #              launch command (catches Java, natives and path problems per platform);
 #   - bundle:  unsigned installers on each platform (macOS arm64 and x64, Windows, Linux);
@@ -260,13 +261,40 @@ jobs:
       - name: Browser
         run: pnpm --filter @swoop/app exec playwright install --with-deps chromium
       - name: Launcher
-        run: pnpm --filter @swoop/app test:a11y
+        run: pnpm --filter @swoop/app test:a11y --project=chromium
       - name: Site
         run: |
           pnpm --filter @swoop/site build
           pnpm --filter @swoop/site test:a11y
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The launcher's flows and accessibility checks again in WebKit, the web view on macOS and
+  # Linux. A job of its own, so it runs beside the Chromium one.
+  webkit:
+    name: Launcher in WebKit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @swoop/tokens build
+      - name: Browser
+        run: pnpm --filter @swoop/app exec playwright install --with-deps webkit
+      - name: Launcher
+        run: pnpm --filter @swoop/app test:a11y --project=webkit
 
   # The launcher end to end without a window: resolve, download (game, libraries,
   # assets, Zulu Java, Legacy Fabric or Fabric), extract natives and build the command.

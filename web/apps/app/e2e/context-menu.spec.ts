@@ -1,6 +1,7 @@
 // Right-click menus (components/ui/menu.tsx) on the fake backend: they open at the pointer and
 // from the keyboard, close on Escape, run their actions, and the web view's own menu stays off
-// except on text. Chromium here reports itself as Windows, so shortcuts are Ctrl and Delete.
+// except on text. Chromium here reports itself as Windows (Ctrl and Delete), WebKit
+// as a Mac (Command, and Command-Delete to delete).
 import { expect, type Page, test } from "@playwright/test";
 import { settle } from "./helpers";
 
@@ -13,7 +14,10 @@ test.beforeEach(async ({ page }) => {
 const poster = (page: Page, name: string) =>
   page.getByRole("button", { name: new RegExp(`^${name.replaceAll(".", "\\.")}\\b`) }).first();
 
-test("right-click opens the instance menu at the pointer; Escape closes it", async ({ page }) => {
+test("right-click opens the instance menu at the pointer; Escape closes it", async ({
+  page,
+  browserName,
+}) => {
   const card = poster(page, "Survival");
   const box = await card.boundingBox();
   if (!box) throw new Error("no card");
@@ -36,7 +40,7 @@ test("right-click opens the instance menu at the pointer; Escape closes it", asy
   // The shortcut is announced and shown.
   await expect(menu.getByRole("menuitem", { name: /^Delete/ })).toHaveAttribute(
     "aria-keyshortcuts",
-    "Delete",
+    browserName === "webkit" ? "Meta+Backspace" : "Delete",
   );
   // Submenus open to the side.
   await menu.getByRole("menuitem", { name: "Make a copy" }).hover();
@@ -64,19 +68,22 @@ test("Shift+F10 and the menu key open it from the keyboard", async ({ page }) =>
 
 test("an item's action runs on the fake backend: Delete moves the instance away", async ({
   page,
+  browserName,
 }) => {
   await poster(page, "Survival").click({ button: "right" });
   await page.getByRole("menuitem", { name: /^Delete/ }).click();
   const dialog = page.getByRole("dialog");
   // It says where it goes: the Recycle Bin here (a Windows browser), the Trash on a Mac.
-  await expect(dialog).toContainText("goes to the Recycle Bin");
+  await expect(dialog).toContainText(
+    browserName === "webkit" ? "goes to the Trash" : "goes to the Recycle Bin",
+  );
   await dialog.getByRole("button", { name: /Move to/ }).click();
   await expect(poster(page, "Survival")).toHaveCount(0);
 });
 
-test("the shortcut a menu shows works on the focused item", async ({ page }) => {
+test("the shortcut a menu shows works on the focused item", async ({ page, browserName }) => {
   await poster(page, "Survival").focus();
-  await page.keyboard.press("Delete");
+  await page.keyboard.press(browserName === "webkit" ? "Meta+Backspace" : "Delete");
   await expect(page.getByRole("dialog")).toContainText("Delete Survival?");
   await page.getByRole("button", { name: "Keep it" }).click();
   await expect(poster(page, "Survival")).toHaveCount(1);
