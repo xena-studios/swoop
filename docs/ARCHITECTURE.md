@@ -175,12 +175,13 @@ inside the mod jar.
 
 `scripts/sync-mods.sh` builds the pack and all of the mods, copies the client jars into
 `crates/swoop-core/src/compat/` and the beacons into `crates/swoop-desktop/assets/`. Run it
-after changing anything in `mods/` or `packs/`. `compat.rs` embeds the jars with
-`include_bytes!`; at launch they're written to `<data>/compat/` and added by JVM argument:
-`-Dfabric.addMods` (Quilt: `-Dloader.addMods`) for Fabric-style loaders, `-javaagent` for the
-agent. Forge and NeoForge have no `addMods`, so the launcher keeps copies in the instance's
-`mods/` (`sync_mods_folder`). Which jars load follows the instance's `SwoopLayer`: `Full`,
-`Core` (managed modpacks by default) or `Off`.
+after changing anything in `mods/` or `packs/`. The jars mostly hold the same files, so
+`build.rs` stores each distinct piece once (131 MB of jars becomes about 17 MB) and
+`compat.rs` joins the pieces back into the exact jar; at launch they're written to
+`<data>/compat/` and added by JVM argument: `-Dfabric.addMods` (Quilt: `-Dloader.addMods`)
+for Fabric-style loaders, `-javaagent` for the agent. Forge and NeoForge have no `addMods`,
+so the launcher keeps copies in the instance's `mods/` (`sync_mods_folder`). Which jars load
+follows the instance's `SwoopLayer`: `Full`, `Core` (managed modpacks by default) or `Off`.
 
 **The server protocol** ([server-protocol.md](server-protocol.md), MIT): servers advertise
 their client setup in a `swoop` field of the status ping (game, loader, pack with SHA-1),

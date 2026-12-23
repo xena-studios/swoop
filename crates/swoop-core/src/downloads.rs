@@ -68,7 +68,7 @@ pub struct Jars {
 #[derive(Debug, Clone, Copy)]
 pub struct JarAsset {
     pub file: &'static str,
-    pub bytes: &'static [u8],
+    pub jar: compat::Jar,
 }
 
 impl JarAsset {
@@ -186,7 +186,7 @@ pub fn jar_assets() -> Vec<(String, JarAsset)> {
                         name,
                         JarAsset {
                             file: j.file,
-                            bytes: j.bytes,
+                            jar: j.jar,
                         },
                     ));
                 }
