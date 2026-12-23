@@ -71,7 +71,7 @@ Every desktop build contains:
   runs `scripts/sync-mods.sh`, and fails if any checked-in jar wasn't
   rebuilt; the `desktop` job removes them again and takes them from the `mods` job's
   artifacts (`swoop-core-compat`, `desktop-assets`). The checked-in jars are for local
-  builds only, and CI fails when they differ from a fresh build
+  builds only, and CI fails when their contents differ from a fresh build
   (`scripts/compare-jars.py`): after changing `mods/`, run `scripts/sync-mods.sh` and commit
   the jars;
 - `raptr`, the engine behind the Host tab, built with `--locked` from `xena-studios/raptr` at

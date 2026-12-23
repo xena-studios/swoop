@@ -80,6 +80,16 @@ jobs:
           python scripts/compare-jars.py \
             "$RUNNER_TEMP/checked-in/compat" crates/swoop-core/src/compat \
             "$RUNNER_TEMP/checked-in/assets" crates/swoop-desktop/assets
+      - name: Keep the fresh jars when a check fails, to see what differs
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: fresh-jars
+          path: |
+            crates/swoop-core/src/compat/*.jar
+            crates/swoop-desktop/assets/*.jar
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Every dev hook is one we know about
         run: scripts/check-dev-hooks.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
