@@ -553,7 +553,8 @@ mod tests {
         events: &Arc<Mutex<Vec<PresenceEvent>>>,
         check: impl Fn(&[PresenceEvent]) -> bool,
     ) {
-        for _ in 0..300 {
+        // Up to 15 s: Windows takes about 2 s to refuse a connection to a closed port.
+        for _ in 0..1500 {
             if check(&events.lock().unwrap()) {
                 return;
             }

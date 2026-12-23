@@ -117,7 +117,7 @@ The steps for each are in `docs/OWNER-TODO.md` (same order).
 | Updater signing key, generated outside the repo (`~/.tauri/swoop-updater.key`) | Zachary | In-app updates |
 | Apple Developer ID + notarization, Windows signing | Zachary | Installers that don't trip OS warnings |
 | Mojang approval of the Azure app ID | Zachary (form submitted) | Microsoft sign-in, skins, online-mode servers |
-| Site deploy to swoopclient.com; API deploy (D1 `database_id` in `wrangler.jsonc`, R2, migrations) | Zachary | Download page, news feed, gallery, CurseForge proxy |
+| `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Reviewing reported skins |
 | CurseForge API key, then `wrangler secret put CURSEFORGE_API_KEY` after the API deploy | Zachary | CurseForge search and installs through Swoop's proxy |
 | Manual test matrix on every platform (above) | A person per platform | The Platforms gate |
 | Modrinth account/token | Zachary | Standalone modpack (stretch) |

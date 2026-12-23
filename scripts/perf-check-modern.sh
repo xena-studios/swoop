@@ -193,7 +193,7 @@ if [ "$pixels" = 1 ]; then
 	for only in perf.entityculling perf.chunks all; do
 		label="$tag-px-${only#perf.}"
 		ok=0
-		for attempt in 1 2; do
+		for _ in 1 2; do
 			run MP "$label" "$only" shots || continue
 			if python3 "$root/scripts/perf/compare.py" "$shots" "$base" "$label" "$limit"; then
 				ok=1

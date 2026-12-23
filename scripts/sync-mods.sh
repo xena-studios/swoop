@@ -7,9 +7,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 started=$(mktemp)
 trap 'rm -f "$started"' EXIT
 python3 "$root/packs/swoop/tools/build.py"
-# SWOOP_MOD_RELEASE=1 builds release jars: dev-only code left out (mods/swoop-1.8.9/build.gradle).
-release_flag=""
-[ "${SWOOP_MOD_RELEASE:-}" = 1 ] && release_flag="-Pswoop.release"
+# Release jars, as the checked-in ones are: dev-only code left out (mods/swoop-1.8.9/mod.gradle).
+# SWOOP_MOD_DEV=1 keeps that code (the screenshot walks and benchmarks need it). Don't commit those.
+release_flag="-Pswoop.release"
+if [ "${SWOOP_MOD_DEV:-}" = 1 ]; then release_flag=""; fi
 # The other Legacy Fabric versions, built from the 1.8.9 sources (docs/legacy-versions.md).
 legacy="1.8 1.9.4 1.10.2 1.11.2 1.12.2 1.7.10"
 legacy_tasks=""

@@ -11,7 +11,7 @@
 #
 # <server dir> holds a Paper jar named paper.jar that the clients can join (Paper 1.8.8 with
 # ViaVersion, ViaBackwards and ViaRewind in plugins/ covers 1.7.10 to 1.12.2). Its world is
-# replaced by a flat one. Build the dev jars and swoop-cli first (scripts/sync-mods.sh, then
+# replaced by a flat one. Build the dev jars and swoop-cli first (SWOOP_MOD_DEV=1 scripts/sync-mods.sh, then
 # cargo build), and the stub (cargo build -p swoop-core --example social_stub).
 #
 # Environment: JAVA8 (the server's Java, default java), SOCIAL_PORT (25610), SOCIAL_HTTP_PORT

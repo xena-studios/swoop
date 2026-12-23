@@ -16,7 +16,7 @@ if [ "$#" -gt 0 ]; then
   versions=("$@")
 else
   latest=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json |
-    python3 -c 'import json, sys; print(json.load(sys.stdin)["latest"]["release"])')
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["latest"]["release"])' | tr -d '\r')
   versions=(1.8.9 "$latest")
 fi
 
@@ -25,9 +25,11 @@ for v in "${versions[@]}"; do
   "$cli" install "$v"
   cmd=$("$cli" launch "$v" --name Smoke --dry-run | tail -n 1)
   echo "$cmd"
-  # The first word is the java binary (paths with spaces are rare in CI; quote-aware
-  # parsing isn't worth it here).
+  # Everything before the first option is the java binary, in quotes when the path needs them
+  # (always on Windows, for its backslashes).
   java=${cmd%% -*}
+  java=${java#\'}
+  java=${java%\'}
   if [ ! -x "$java" ] && [ ! -x "$java.exe" ]; then
     echo "::error::Minecraft $v: the launch command doesn't start with a runnable java ($java)"
     exit 1

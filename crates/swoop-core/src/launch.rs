@@ -466,10 +466,17 @@ mod tests {
         let old = dirs.natives("1.7.10").join("run-1-0-0");
         std::fs::create_dir_all(&old).unwrap();
         let past = std::time::SystemTime::now() - std::time::Duration::from_secs(7 * 60 * 60);
-        std::fs::File::open(&old)
-            .unwrap()
-            .set_modified(past)
-            .unwrap();
+        let mut open = std::fs::OpenOptions::new();
+        #[cfg(not(windows))]
+        open.read(true);
+        // Windows opens a folder only when asked to (FILE_FLAG_BACKUP_SEMANTICS), and needs
+        // FILE_WRITE_ATTRIBUTES to change its time.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            open.access_mode(0x0100).custom_flags(0x0200_0000);
+        }
+        open.open(&old).unwrap().set_modified(past).unwrap();
         super::clean_stale_natives(&dirs);
         assert!(a.is_dir());
         assert!(!dirs.natives("1.8.9").join("lwjgl.dll").exists());

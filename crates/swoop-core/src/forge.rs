@@ -791,6 +791,7 @@ mod tests {
         );
         assert!(
             substitute("[net.minecraft:client:1.20.1:slim]", &data, &dirs)
+                .replace('\\', "/")
                 .ends_with("libraries/net/minecraft/client/1.20.1/client-1.20.1-slim.jar")
         );
         assert!(

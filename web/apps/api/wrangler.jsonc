@@ -59,9 +59,9 @@
     {
       "binding": "DB",
       "database_name": "swoop-api",
-      // PLACEHOLDER: put the id `wrangler d1 create swoop-api` prints here before the first
-      // deploy (docs/swoop-api.md, "Deploying").
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The production database's id: an identifier, not a secret. Self-hosting: your own, from
+      // `wrangler d1 create swoop-api` (docs/swoop-api.md, "Deploying").
+      "database_id": "d84f4b97-27a1-4f97-bc1e-03e4d2f9eed9",
       "migrations_dir": "migrations"
     }
   ],

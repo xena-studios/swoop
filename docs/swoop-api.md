@@ -416,12 +416,13 @@ sample locker. The "Show me as a Swoop user" switch (Settings → Friends and pr
 
 ## Deploying
 
-Nothing in the repo creates or deploys Cloudflare resources. To go live:
+The production API has been live since 2026-12-23. Nothing in the repo deploys it: after a change,
+run step 4 if there are new migrations, then `wrangler deploy`. To set one up from nothing:
 
 1. A Cloudflare account with Workers (the Paid plan if traffic outgrows the free limits),
    logged in with `wrangler login`, or a CI token with Workers, D1 and R2 edit rights.
 2. `wrangler d1 create swoop-api`, and put the id it prints into `wrangler.jsonc`
-   (`d1_databases[0].database_id`, now a placeholder of zeros).
+   (`d1_databases[0].database_id`).
 3. `wrangler r2 bucket create swoop-skins`. It stays private.
 4. `wrangler d1 migrations apply swoop-api --remote`. The `PlayerPresence` Durable Object
    needs nothing created by hand: the first `wrangler deploy` makes it from the binding and

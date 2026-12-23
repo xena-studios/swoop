@@ -13,6 +13,8 @@ minimumReleaseAge: 20160
 # then. They're kept rather than downgraded; all of them pass the cutoff by 2026-12-30, after
 # which this list can go.
 minimumReleaseAgeExclude:
+  # The hono security fix (GHSA-fchq-xxfc-3c5m), published 2026-12-12.
+  - "hono@4.13.26"
   - "@astrojs/astro2tsx@0.1.6"
   - "@astrojs/compiler-binding-android-arm64@0.6.0"
   - "@astrojs/compiler-binding-darwin-arm64@0.6.0"
@@ -101,3 +103,6 @@ overrides:
   # svgo 4.1.0 (via Astro) still asks for css-what ^7; 8.1.0 fixes GHSA-9j36-46c5-8qff (CSS
   # injection, stack overflows). Same pin as Raptr.
   css-what: 8.1.0
+  # css-select (svgo, via Astro) asks for domutils 3; 4.1.0 fixes GHSA-5pwf-qwq7-cwxj and four
+  # more (deeply nested documents use too much time or stack). Only the site's build uses it.
+  domutils: 4.1.2

@@ -15,6 +15,8 @@ mod friends;
 mod host;
 mod links;
 mod logs;
+// The menu bar is macOS only; elsewhere it still compiles, unused.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod menu;
 mod modpacks;
 mod power;
