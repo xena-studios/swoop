@@ -117,7 +117,7 @@ The steps for each are in `docs/OWNER-TODO.md` (same order).
 | Signing secrets in the GitHub `release` environment | Zachary | Signed release builds |
 | Updater signing key, generated outside the repo (`~/.tauri/swoop-updater.key`) | Zachary | In-app updates |
 | Apple Developer ID + notarization, Windows signing | Zachary | Installers that don't trip OS warnings |
-| Mojang approval of the Azure app ID | Zachary (Azure app is set up; submit the form) | Microsoft sign-in, skins, online-mode servers |
+| Mojang approval of the Azure app ID | Zachary (form submitted 2026-12-23, waiting on Mojang) | Microsoft sign-in, skins, online-mode servers |
 | `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Reviewing reported skins |
 | CurseForge API key, then `wrangler secret put CURSEFORGE_API_KEY` after the API deploy | Zachary | CurseForge search and installs through Swoop's proxy |
 | Manual test matrix on every platform (above) | A person per platform | The Platforms gate |
