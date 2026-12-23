@@ -66,18 +66,16 @@ update. Never put the key in the repo (`.gitignore` ignores `*.key`, but don't r
 Waiting on Mojang's approval of the Azure app (https://aka.ms/mce-reviewappid). When approved, set
 `SWOOP_MSA_CLIENT_ID` and test: sign in, join an online-mode server, change skin and cape.
 
-## 8. Web: domain, site and API
+## 8. Web: domain, site and API (live since 2026-12-23)
 
-- **swoopclient.com** is registered and set up in Cloudflare as the studio's other domains are
-  (2026-12-23). Until the site is up, a redirect rule sends everything to xenastudios.co. To go
-  live: deploy `web/apps/site` (`wrangler.jsonc` there, worker `swoop-site`), delete the
-  placeholder `AAAA` record for `swoopclient.com`, attach the domain to the Worker, and change
-  the redirect rule to raptr.dev's: 301 every other subdomain, except `api.swoopclient.com`,
-  to `https://swoopclient.com`.
-- **Swoop API** (the community skin gallery, friends, and the CurseForge proxy): the steps in
-  `docs/swoop-api.md` ("Deploying"): create the D1 database and put its ID in
-  `web/apps/api/wrangler.jsonc` (`d1_databases[0].database_id`, a placeholder of zeros now),
-  the R2 bucket, migrations, `ADMIN_UUIDS`, deploy, attach `api.swoopclient.com`.
+- **swoopclient.com** serves the `swoop-site` Worker. Every other subdomain, except
+  `api.swoopclient.com`, redirects to it. To update it: `pnpm --filter @swoop/site build`, then
+  `pnpm --dir web/apps/api exec wrangler deploy --config ../site/wrangler.jsonc`.
+- **api.swoopclient.com** serves the `swoop-api` Worker, with the `swoop-api` D1 database and the
+  `swoop-skins` R2 bucket. To update it: apply new migrations, then deploy
+  (`docs/swoop-api.md`, "Deploying").
+- Still to do: `ADMIN_UUIDS` in `web/apps/api/wrangler.jsonc` is empty, so nobody can review
+  reported skins. Add your moderators' Minecraft UUIDs and deploy before the launcher is out.
 
 ## 9. CurseForge API key
 
@@ -85,7 +83,7 @@ Players never need a key: the launcher reaches CurseForge through Swoop's API
 (`/v1/curseforge`, docs/swoop-api.md "CurseForge"), which adds Swoop's key on the server.
 
 1. Apply for a key at https://console.curseforge.com (Prism and ATLauncher have one each).
-2. **After** the Swoop API is deployed (section 8), store it as a Worker secret:
+2. Store it as a Worker secret:
    `pnpm --filter @swoop/api exec wrangler secret put CURSEFORGE_API_KEY` and paste the key.
    Nothing else to create: the per-address rate limiter comes from `wrangler.jsonc` on deploy.
 3. Check it: `curl -i "https://api.swoopclient.com/v1/curseforge/mods/search?gameId=432&pageSize=1"`
