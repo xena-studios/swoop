@@ -14,11 +14,11 @@ repositories {
 }
 
 dependencies {
-	compileOnly "io.netty:netty-all:4.0.23.Final"
+	compileOnly "io.netty:netty-all:4.1.42.Final"
 	// parseString needs Gson 2.8.6+; only the proxy and Fabric beacons use BeaconConfig.
 	compileOnly "com.google.code.gson:gson:2.10.1"
 
-	testImplementation "io.netty:netty-all:4.0.23.Final"
+	testImplementation "io.netty:netty-all:4.1.42.Final"
 	testImplementation "com.google.code.gson:gson:2.10.1"
 	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
 	testImplementation "org.junit.jupiter:junit-jupiter"
