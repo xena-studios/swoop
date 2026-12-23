@@ -142,7 +142,6 @@ jobs:
         run: rm -f crates/swoop-core/src/compat/*.jar crates/swoop-desktop/assets/*.jar
       - name: Copy the jars the app embeds into crates/swoop-core/src/compat and crates/swoop-desktop/assets
         env:
-          SWOOP_MOD_RELEASE: "1"
           SWOOP_JDK25: ${{ env.JAVA_HOME_25_X64 }}
         run: scripts/sync-mods.sh
       - name: Every checked-in jar was rebuilt

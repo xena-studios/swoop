@@ -68,7 +68,7 @@ Every desktop build contains:
 
 - the mods and Beacon jars built from the tagged commit. The `mods` job removes the
   checked-in copies in `crates/swoop-core/src/compat/` and `crates/swoop-desktop/assets/`,
-  runs `scripts/sync-mods.sh` with release flags, and fails if any checked-in jar wasn't
+  runs `scripts/sync-mods.sh`, and fails if any checked-in jar wasn't
   rebuilt; the `desktop` job removes them again and takes them from the `mods` job's
   artifacts (`swoop-core-compat`, `desktop-assets`). The checked-in jars are for local
   builds only, and CI fails when they differ from a fresh build
@@ -237,8 +237,8 @@ belongs in a player's jar. The convention:
    `com.swoopclient.mc.core.BuildFlags` on 1.8.9 (Swoop Core's package, so both jars can use it), which Gradle generates. `DEV` is `true` in normal
    builds and `false` with `-Pswoop.release`. Because it's a compile-time constant, javac
    removes those calls from release builds, so nothing references the dev classes.
-3. A release build (`./gradlew build -Pswoop.release`, or `SWOOP_MOD_RELEASE=1
-   scripts/sync-mods.sh`) leaves `com/swoopclient/mc/dev/` and `com/swoopclient/mc/perf/dev/` out of the jars, and
+3. A release build (`./gradlew build -Pswoop.release`, or `scripts/sync-mods.sh`
+   without `SWOOP_MOD_DEV=1`) leaves `com/swoopclient/mc/dev/` and `com/swoopclient/mc/perf/dev/` out of the jars, and
    `checkReleaseJar` (and `checkForgeSplit` for the Forge jars) fails if any dev class, or any class reading an
    `SWOOP_*SHOT*`/`*CHECK`/`*BENCH`/`*CRASH` variable, is still in it.
 

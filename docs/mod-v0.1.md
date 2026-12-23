@@ -143,6 +143,7 @@ Server-blockable by default: `zoom`, `fullbright`, `waypoints`, `hitboxes`, `rea
 - Build: `cd mods && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew :swoop-1.8.9:build`. If it
   fails in someone else's package, wait ~60s and retry; don't fix their code.
 - After a green build, run `scripts/sync-mods.sh` so the launcher ships your changes.
+  It builds release jars; for the dev hooks below, run it with `SWOOP_MOD_DEV=1` and don't commit those jars.
 - Verify in a real game with your own `SWOOP_HOME=$PWD/.swoop-dev-<you>` and `--name <You>Test`;
   drive the game from inside (the `DevHooks` autoshot approach, `SWOOP_AUTOSHOT`), never with
   keystrokes or clicks that could reach other apps. Only kill your own processes.
