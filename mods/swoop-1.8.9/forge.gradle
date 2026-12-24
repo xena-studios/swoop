@@ -268,7 +268,8 @@ def configsIn = { File jar, List<String> names ->
 	return present.join(",")
 }
 def coreConfigs = ["swoop-core.mixins.json", "swoop-serverapi.mixins.json", "swoop-safety.mixins.json",
-		"swoop-cosmetics.mixins.json", "swoop-social.mixins.json", "swoop-core-forge.mixins.json"]
+		"swoop-cosmetics.mixins.json", "swoop-social.mixins.json", "swoop-core-forge.mixins.json",
+		"swoop-social-forge.mixins.json"]
 if (perfEnabled) coreConfigs += ["swoop-perf.mixins.json", "swoop-render.mixins.json"]
 def fullConfigs = ["swoop.mixins.json", "swoop-tweaks.mixins.json", "swoop-waypoints.mixins.json",
 		"swoop-debug.mixins.json", "swoop-skins.mixins.json", "swoop-forge.mixins.json"]

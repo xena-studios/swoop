@@ -54,6 +54,9 @@ class CosmeticsTest {
 		assertSame(CosmeticsFile.NONE, CosmeticsFile.parse("[1, 2]"));
 		assertSame(CosmeticsFile.NONE, CosmeticsFile.parse("{\"equipped\":{\"cape\":\"a\"}}")); // no version
 		assertSame(CosmeticsFile.NONE, CosmeticsFile.parse("{\"version\":0}"));
+		char[] deep = new char[100000];
+		java.util.Arrays.fill(deep, '[');
+		assertSame(CosmeticsFile.NONE, CosmeticsFile.parse(new String(deep)));
 		assertNull(CosmeticsFile.NONE.equipped(CosmeticsFile.CAPE));
 	}
 

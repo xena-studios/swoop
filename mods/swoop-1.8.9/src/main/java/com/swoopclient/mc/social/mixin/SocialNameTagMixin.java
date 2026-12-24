@@ -25,7 +25,7 @@ public abstract class SocialNameTagMixin {
 	*///?}
 	private void swoop$badgeStart(LivingEntity entity, double x, double y, double z, CallbackInfo ci) {
 		if (entity instanceof PlayerEntity) {
-			Badges.nameTagStart(entity, entity.getName().asFormattedString());
+			Badges.nameTagStart((PlayerEntity) entity);
 		}
 	}
 

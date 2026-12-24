@@ -43,7 +43,8 @@ public final class CoordsModule extends HudModule {
 	/** Rows of [label, value], rebuilt from cached text (nothing new while you stand still). */
 	private Rows rows(MinecraftClient client, boolean preview) {
 		rows.clear();
-		Entity p = com.swoopclient.mc.core.Mc.cameraEntity(client) != null ? com.swoopclient.mc.core.Mc.cameraEntity(client) : client.player;
+		Entity p = com.swoopclient.mc.core.Mc.positionHidden(client) ? null
+				: com.swoopclient.mc.core.Mc.cameraEntity(client) != null ? com.swoopclient.mc.core.Mc.cameraEntity(client) : client.player;
 		int x = 128, y = 64, z = -342;
 		Direction dir = Direction.NORTH;
 		String biomeText = "Plains";
@@ -117,7 +118,7 @@ public final class CoordsModule extends HudModule {
 
 	@Override
 	public boolean hasContent(MinecraftClient client) {
-		return client.player != null;
+		return client.player != null && !com.swoopclient.mc.core.Mc.positionHidden(client);
 	}
 
 	@Override

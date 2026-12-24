@@ -204,7 +204,7 @@ public final class SocialDevShots {
 				}
 				if (ticks == 34) {
 					// As the launcher's friends list has it: no dashes.
-					String to = com.swoopclient.common.cosmetics.RemoteCosmetics.canonical(Social.uuid(subject));
+					String to = com.swoopclient.common.cosmetics.RemoteCosmetics.canonical(Social.uuid(subject).toString());
 					com.swoopclient.common.social.Friend f = s.friends().get(to);
 					if (f == null || !(client.currentScreen instanceof SwoopSettingsScreen)) {
 						fail(client, "the subject isn't on the Friends page");

@@ -2,8 +2,8 @@ package com.swoopclient.common.cosmetics;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.swoopclient.common.AtomicFiles;
+import com.swoopclient.common.SafeJson;
 import com.swoopclient.common.net.Http;
 
 import java.io.File;
@@ -16,8 +16,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -52,10 +53,14 @@ public final class RemoteCosmetics {
 	public static final int MAX_ANSWER_BYTES = 256 * 1024;
 	/** Players not seen for this long are forgotten. */
 	static final long FORGET_MS = 30 * 60 * 1000;
+	/** Most players kept and asked about at once: past it, the ones seen longest ago go first. */
+	public static final int MAX_PLAYERS = 512;
+	/** Most items and textures remembered. */
+	static final int MAX_ITEMS = 2048;
 	static final int MAX_ETAGS = 64;
 	static final int TEXTURES_PER_PUMP = 4;
 
-	private static final Pattern UUID = Pattern.compile("[0-9a-f]{32}");
+	private static final Pattern HEX_32 = Pattern.compile("[0-9a-f]{32}");
 	private static final Pattern TEXTURE_FILE = Pattern.compile("([0-9a-f]{64})\\.png");
 	private static final Charset UTF8 = Charset.forName("UTF-8");
 
@@ -64,22 +69,36 @@ public final class RemoteCosmetics {
 	private final Http http;
 	private final Object lock = new Object();
 
+	/** What the lookup answered; only for players in {@link #wanted}. Keyed by UUID: drawing asks every frame. */
+	private final Map<UUID, Entry> players = new HashMap<UUID, Entry>();
 	/** uuid -> when the game last said it sees them. */
-	private final Map<String, Long> wanted = new HashMap<String, Long>();
-	private final Map<String, Entry> players = new HashMap<String, Entry>();
-	private final Map<String, Item> items = new HashMap<String, Item>();
-	/** Textures known good on disk, by hash. */
-	private final Set<String> verified = new HashSet<String>();
-	/** Hashes waiting to download -> the item's address. */
-	private final Map<String, String> pendingTextures = new LinkedHashMap<String, String>();
-	/** Hashes whose download failed -> when to try again. */
-	private final Map<String, Long> textureRetry = new HashMap<String, Long>();
-	private final LinkedHashMap<String, String> etags = new LinkedHashMap<String, String>(16, 0.75f, true) {
+	private final Map<UUID, Long> wanted = new LinkedHashMap<UUID, Long>(16, 0.75f, true) {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
-			return size() > MAX_ETAGS;
+		protected boolean removeEldestEntry(Map.Entry<UUID, Long> eldest) {
+			if (size() <= MAX_PLAYERS) {
+				return false;
+			}
+			players.remove(eldest.getKey());
+			return true;
 		}
 	};
+	private final Map<String, String> etags = bounded(MAX_ETAGS);
+	private final Map<String, Item> items = new LinkedHashMap<String, Item>(16, 0.75f, true) {
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, Item> eldest) {
+			if (size() <= MAX_ITEMS) {
+				return false;
+			}
+			etags.clear(); // a 304 wouldn't bring the item back
+			return true;
+		}
+	};
+	/** Textures known good on disk, by hash. */
+	private final Set<String> verified = Collections.newSetFromMap(RemoteCosmetics.<Boolean>bounded(MAX_ITEMS));
+	/** Hashes waiting to download -> the item's address. */
+	private final Map<String, String> pendingTextures = bounded(MAX_ITEMS);
+	/** Hashes whose download failed -> when to try again. */
+	private final Map<String, Long> textureRetry = bounded(MAX_ITEMS);
 	private long nextRequestAt = Long.MIN_VALUE;
 	private long backoffUntil = Long.MIN_VALUE;
 	private volatile int generation;
@@ -108,6 +127,16 @@ public final class RemoteCosmetics {
 		}
 	}
 
+	/** A map that forgets its least recently used entry past {@code max}. */
+	private static <V> Map<String, V> bounded(final int max) {
+		return new LinkedHashMap<String, V>(16, 0.75f, true) {
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
+				return size() > max;
+			}
+		};
+	}
+
 	/**
 	 * @param apiBase  Swoop's API, e.g. {@code https://api.swoopclient.com}
 	 * @param cacheDir where textures are kept ({@code <game dir>/swoop/cache/cosmetics})
@@ -128,34 +157,58 @@ public final class RemoteCosmetics {
 			return null;
 		}
 		String u = uuid.replace("-", "").trim().toLowerCase(Locale.ROOT);
-		return UUID.matcher(u).matches() ? u : null;
+		return HEX_32.matcher(u).matches() ? u : null;
+	}
+
+	/** A UUID with or without dashes, or null if it isn't one. */
+	public static UUID uuid(String text) {
+		String c = canonical(text);
+		return c == null ? null : new UUID(Long.parseUnsignedLong(c.substring(0, 16), 16), Long.parseUnsignedLong(c.substring(16), 16));
 	}
 
 	// ---------- Called by the game (memory only) ----------
 
-	/** The players in view. Unknown and stale ones are looked up on the next pump. */
-	public void seen(Collection<String> uuids, long nowMs) {
+	/**
+	 * The players in view, the most important first. Unknown and stale ones are looked up on the
+	 * next pump; past {@link #MAX_PLAYERS} the rest of the list is left out.
+	 */
+	public void seen(Collection<UUID> uuids, long nowMs) {
 		if (uuids == null) {
 			return;
 		}
 		synchronized (lock) {
-			for (String u : uuids) {
-				String c = canonical(u);
-				if (c != null) {
-					wanted.put(c, nowMs);
+			int n = 0;
+			for (UUID u : uuids) {
+				if (u == null) {
+					continue;
+				}
+				Long before = wanted.put(u, nowMs);
+				if ((before == null || before != nowMs) && ++n == MAX_PLAYERS) {
+					return;
 				}
 			}
 		}
 	}
 
+	/** Nothing drawn needs the lookup now: forgets the players, so nobody is asked about. */
+	public void forgetPlayers() {
+		synchronized (lock) {
+			if (!wanted.isEmpty()) {
+				wanted.clear();
+				players.clear();
+				pendingTextures.clear();
+				generation++;
+			}
+		}
+	}
+
 	/** What the lookup said about this player: null until it has answered. */
-	public PlayerCosmetics get(String uuid) {
-		String c = canonical(uuid);
-		if (c == null) {
+	public PlayerCosmetics get(UUID uuid) {
+		if (uuid == null) {
 			return null;
 		}
 		synchronized (lock) {
-			Entry e = players.get(c);
+			Entry e = players.get(uuid);
 			return e == null ? null : e.value;
 		}
 	}
@@ -238,7 +291,8 @@ public final class RemoteCosmetics {
 	}
 
 	private void lookup(long nowMs) {
-		List<String> batch;
+		List<UUID> batch;
+		String key;
 		String etag;
 		synchronized (lock) {
 			forget(nowMs);
@@ -246,31 +300,32 @@ public final class RemoteCosmetics {
 				return;
 			}
 			TreeSet<String> due = new TreeSet<String>();
-			for (String u : wanted.keySet()) {
+			for (UUID u : wanted.keySet()) {
 				Entry e = players.get(u);
 				if (e == null || nowMs - e.fetchedAt >= FRESH_MS) {
-					due.add(u);
+					due.add(canonical(u.toString()));
 				}
 			}
 			if (due.isEmpty()) {
 				return;
 			}
-			batch = new ArrayList<String>(BATCH);
-			for (String u : due) {
+			batch = new ArrayList<UUID>(BATCH);
+			StringBuilder joined = new StringBuilder();
+			// A 304 only helps when every player in the batch is still remembered.
+			boolean allKnown = true;
+			for (String text : due) {
+				UUID u = uuid(text);
 				batch.add(u);
+				joined.append(joined.length() > 0 ? "," : "").append(text);
+				allKnown &= players.containsKey(u);
 				if (batch.size() == BATCH) {
 					break;
 				}
 			}
-			// A 304 only helps when every player in the batch is still remembered.
-			boolean allKnown = true;
-			for (String u : batch) {
-				allKnown &= players.containsKey(u);
-			}
-			etag = allKnown ? etags.get(key(batch)) : null;
+			key = joined.toString();
+			etag = allKnown ? etags.get(key) : null;
 			nextRequestAt = nowMs + REQUEST_EVERY_MS;
 		}
-		String key = key(batch);
 		Map<String, String> headers = new HashMap<String, String>();
 		if (etag != null) {
 			headers.put("If-None-Match", etag);
@@ -287,7 +342,7 @@ public final class RemoteCosmetics {
 		}
 		if (res.status == 304) {
 			synchronized (lock) {
-				for (String u : batch) {
+				for (UUID u : batch) {
 					Entry e = players.get(u);
 					if (e != null) {
 						e.fetchedAt = nowMs;
@@ -300,27 +355,20 @@ public final class RemoteCosmetics {
 			fail(nowMs, res);
 			return;
 		}
-		JsonObject root;
-		try {
-			JsonElement parsed = new JsonParser().parse(new String(res.body, UTF8));
-			if (parsed == null || !parsed.isJsonObject()) {
-				fail(nowMs, null);
-				return;
-			}
-			root = parsed.getAsJsonObject();
-		} catch (RuntimeException e) {
+		JsonElement root = SafeJson.parse(new String(res.body, UTF8), MAX_ANSWER_BYTES);
+		if (root == null || !root.isJsonObject()) {
 			fail(nowMs, null);
 			return;
 		}
-		apply(batch, key, root, res.header("etag"), nowMs);
+		apply(batch, key, root.getAsJsonObject(), res.header("etag"), nowMs);
 	}
 
-	private void apply(List<String> batch, String key, JsonObject root, String etag, long nowMs) {
-		Map<String, PlayerCosmetics> answered = new HashMap<String, PlayerCosmetics>();
+	private void apply(List<UUID> batch, String key, JsonObject root, String etag, long nowMs) {
+		Map<UUID, PlayerCosmetics> answered = new HashMap<UUID, PlayerCosmetics>();
 		JsonObject ps = object(root, "players");
 		if (ps != null) {
 			for (Map.Entry<String, JsonElement> e : ps.entrySet()) {
-				String u = canonical(e.getKey());
+				UUID u = uuid(e.getKey());
 				if (u == null || !e.getValue().isJsonObject()) {
 					continue;
 				}
@@ -342,7 +390,10 @@ public final class RemoteCosmetics {
 		}
 		synchronized (lock) {
 			boolean changed = false;
-			for (String u : batch) {
+			for (UUID u : batch) {
+				if (!wanted.containsKey(u)) {
+					continue; // forgotten while the answer was on its way
+				}
 				PlayerCosmetics v = answered.containsKey(u) ? answered.get(u) : PlayerCosmetics.NONE;
 				Entry old = players.get(u);
 				if (old == null || !old.value.equals(v)) {
@@ -478,9 +529,9 @@ public final class RemoteCosmetics {
 	}
 
 	private void forget(long nowMs) {
-		Iterator<Map.Entry<String, Long>> it = wanted.entrySet().iterator();
+		Iterator<Map.Entry<UUID, Long>> it = wanted.entrySet().iterator();
 		while (it.hasNext()) {
-			Map.Entry<String, Long> e = it.next();
+			Map.Entry<UUID, Long> e = it.next();
 			if (nowMs - e.getValue() > FORGET_MS) {
 				players.remove(e.getKey());
 				it.remove();
@@ -489,17 +540,6 @@ public final class RemoteCosmetics {
 	}
 
 	// ---------- Helpers ----------
-
-	static String key(List<String> sortedBatch) {
-		StringBuilder b = new StringBuilder();
-		for (String u : sortedBatch) {
-			if (b.length() > 0) {
-				b.append(',');
-			}
-			b.append(u);
-		}
-		return b.toString();
-	}
 
 	/** The SHA-256 named by a texture address ({@code .../<sha256>.png}), or null. */
 	static String hashOf(String url) {

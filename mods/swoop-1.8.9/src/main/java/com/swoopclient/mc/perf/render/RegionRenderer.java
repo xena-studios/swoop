@@ -121,6 +121,7 @@ public final class RegionRenderer {
 	 * {@code reload} must rebuild every section through the new path) and frees emptied layers.
 	 */
 	public static void frame(boolean want, Runnable reload) {
+		cullChecked = false;
 		want = want && supported();
 		if (want != active) {
 			active = want;
@@ -352,11 +353,22 @@ public final class RegionRenderer {
 		}
 	}
 
-	/** Face groups can only be skipped while GL throws back faces away (counter-clockwise front). */
+	private static boolean cullChecked;
+	private static boolean culled;
+
+	/**
+	 * Face groups can only be skipped while GL throws back faces away (counter-clockwise front).
+	 * The game always does for terrain, so this only guards against other mods: asked once per
+	 * world pass, not for each layer.
+	 */
 	private static boolean backFacesCulled() {
-		return GL11.glIsEnabled(GL11.GL_CULL_FACE)
-				&& GL11.glGetInteger(GL11.GL_CULL_FACE_MODE) == GL11.GL_BACK
-				&& GL11.glGetInteger(GL11.GL_FRONT_FACE) == GL11.GL_CCW;
+		if (!cullChecked) {
+			cullChecked = true;
+			culled = GL11.glIsEnabled(GL11.GL_CULL_FACE)
+					&& GL11.glGetInteger(GL11.GL_CULL_FACE_MODE) == GL11.GL_BACK
+					&& GL11.glGetInteger(GL11.GL_FRONT_FACE) == GL11.GL_CCW;
+		}
+		return culled;
 	}
 
 	static void setPointers() {

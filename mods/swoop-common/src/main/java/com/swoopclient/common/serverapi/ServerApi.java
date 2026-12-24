@@ -227,4 +227,20 @@ public final class ServerApi {
 		}
 		return out;
 	}
+
+	/** Why the server turned this module off, e.g. "Disabled by server (Lunar Apollo)", or null. */
+	public String blockedReason(Module module) {
+		if (!module.isBlockedByServer()) {
+			return null;
+		}
+		List<PolicySource> sources = blockedBy(module.id());
+		if (sources.isEmpty()) {
+			return "Disabled by server";
+		}
+		StringBuilder sb = new StringBuilder("Disabled by server (");
+		for (int i = 0; i < sources.size(); i++) {
+			sb.append(i == 0 ? "" : ", ").append(sources.get(i).label());
+		}
+		return sb.append(')').toString();
+	}
 }

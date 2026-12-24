@@ -105,7 +105,8 @@ public final class Cosmetics {
 		others(client, now);
 	}
 
-	private static boolean on() {
+	/** Whether cosmetics are drawn: the module (and the server's policy) and "Show my cosmetics". */
+	public static boolean on() {
 		return module != null && module.isActive() && show.isOn();
 	}
 
@@ -159,7 +160,7 @@ public final class Cosmetics {
 			if (!(e instanceof net.minecraft.world.entity.player.Player) || e == client.player) {
 				continue;
 			}
-			com.swoopclient.common.cosmetics.PlayerCosmetics worn = social.cosmetics(e.getUUID().toString());
+			com.swoopclient.common.cosmetics.PlayerCosmetics worn = social.cosmetics(e.getUUID());
 			if (worn == null) {
 				continue;
 			}

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -40,8 +39,8 @@ public final class ApolloCompat {
 	private static final String NOTIFICATION = PREFIX + "notification.v1.DisplayNotificationMessage";
 	private static final Charset UTF_8 = Charset.forName("UTF-8");
 
-	/** Lunar mod ids the server has turned off. */
-	private final Set<String> disabledLunarMods = new LinkedHashSet<String>();
+	/** Swoop module ids the server has turned off (by their Lunar names). */
+	private final Set<String> disabled = new LinkedHashSet<String>();
 	private final List<Notification> notifications = new ArrayList<Notification>();
 
 	public static boolean handles(String channel) {
@@ -49,20 +48,13 @@ public final class ApolloCompat {
 	}
 
 	public void reset() {
-		disabledLunarMods.clear();
+		disabled.clear();
 		notifications.clear();
 	}
 
 	/** Swoop module ids currently disabled through Apollo. */
 	public Set<String> disabledSwoopModules() {
-		Set<String> out = new LinkedHashSet<String>();
-		for (String lunar : disabledLunarMods) {
-			String id = ModNames.fromLunar(lunar);
-			if (id != null) {
-				out.add(id);
-			}
-		}
-		return out;
+		return new LinkedHashSet<String>(disabled);
 	}
 
 	/** Notifications received since the last call. */
@@ -300,11 +292,14 @@ public final class ApolloCompat {
 	}
 
 	private void set(String lunarMod, boolean enabled) {
-		String id = lunarMod.toLowerCase(Locale.ROOT);
+		String id = ModNames.fromLunar(lunarMod);
+		if (id == null) {
+			return; // nothing Swoop has: not kept, so a server can't grow the set
+		}
 		if (enabled) {
-			disabledLunarMods.remove(id);
+			disabled.remove(id);
 		} else {
-			disabledLunarMods.add(id);
+			disabled.add(id);
 		}
 	}
 

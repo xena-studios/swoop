@@ -321,4 +321,17 @@ class ServerApiTest {
 		SwoopProtocol.Message m = SwoopProtocol.decode(utf8("{\"v\":1,\"type\":\"waypoint.add\",\"id\":\"a\",\"name\":\"" + longId + longId + "\",\"x\":0,\"y\":0,\"z\":0}"));
 		assertEquals(SwoopProtocol.MAX_WAYPOINT_NAME, m.waypoint.name.length());
 	}
+
+	@Test
+	void apolloModsSwoopDoesntHaveArentKept() throws Exception {
+		ApolloCompat apollo = new ApolloCompat();
+		for (int i = 0; i < 100; i++) {
+			apollo.read("apollo:json", utf8("{\"@type\":\"type.googleapis.com/lunarclient.apollo.configurable.v1.ConfigurableSettings\","
+					+ "\"apollo_module\":\"mod_setting\",\"properties\":{\"made-up-" + i + ".enabled\":false,\"zoom.enabled\":false}}"));
+		}
+		assertEquals(java.util.Collections.singleton("zoom"), apollo.disabledSwoopModules());
+		java.lang.reflect.Field kept = ApolloCompat.class.getDeclaredField("disabled");
+		kept.setAccessible(true);
+		assertEquals(1, ((java.util.Set<?>) kept.get(apollo)).size());
+	}
 }

@@ -2,7 +2,7 @@ package com.swoopclient.common.cosmetics;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.swoopclient.common.SafeJson;
 
 import java.io.File;
 import java.util.Collections;
@@ -20,6 +20,9 @@ public final class CosmeticsFile {
 	public static final String NAME = "cosmetics.json";
 	public static final String CAPE = "cape";
 	public static final String WINGS = "wings";
+
+	/** Bigger than any real file (a few KB); more isn't read. */
+	static final int MAX_CHARS = 256 * 1024;
 
 	/** Nothing equipped (no file, or a file that can't be read). */
 	public static final CosmeticsFile NONE = new CosmeticsFile(0, null,
@@ -50,12 +53,7 @@ public final class CosmeticsFile {
 		if (json == null) {
 			return NONE;
 		}
-		JsonElement root;
-		try {
-			root = new JsonParser().parse(json);
-		} catch (RuntimeException e) {
-			return NONE;
-		}
+		JsonElement root = SafeJson.parse(json, MAX_CHARS);
 		if (root == null || !root.isJsonObject()) {
 			return NONE;
 		}

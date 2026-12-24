@@ -2,7 +2,7 @@ package com.swoopclient.common.social;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.swoopclient.common.SafeJson;
 
 import java.io.File;
 import java.io.IOException;
@@ -57,16 +57,11 @@ public final class BridgeFile {
 		if (json == null) {
 			return null;
 		}
-		JsonObject o;
-		try {
-			JsonElement root = new JsonParser().parse(json);
-			if (root == null || !root.isJsonObject()) {
-				return null;
-			}
-			o = root.getAsJsonObject();
-		} catch (RuntimeException e) {
+		JsonElement root = SafeJson.parse(json, MAX_BYTES);
+		if (root == null || !root.isJsonObject()) {
 			return null;
 		}
+		JsonObject o = root.getAsJsonObject();
 		int version = number(o.get("version"));
 		int port = number(o.get("port"));
 		String token = string(o.get("token"));

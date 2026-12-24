@@ -6,6 +6,7 @@ import com.swoopclient.common.net.UrlHttp;
 
 import java.io.File;
 import java.util.Collection;
+import java.util.UUID;
 
 /**
  * The one object a version's mod holds for Swoop Core's social side (docs/core-social.md):
@@ -18,16 +19,20 @@ public final class SwoopSocial {
 	/** Overrides the API when there's no bridge file (development). */
 	public static final String API_PROPERTY = "swoop.api";
 
+	private static final long STATUS_MS = 15000;
+
 	private final RemoteCosmetics remote;
 	private final BridgeClient bridge;
-	private final String player;
 	private final Friends friends = new Friends();
 	private final FriendToasts toasts = new FriendToasts();
+	private volatile String server;
+	/** What the last reply or invite did (set on the bridge thread too), and when. */
+	private volatile String status;
+	private volatile long statusAt;
 
-	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge, String player) {
+	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge) {
 		this.remote = remote;
 		this.bridge = bridge;
-		this.player = RemoteCosmetics.canonical(player);
 	}
 
 	/**
@@ -44,7 +49,7 @@ public final class SwoopSocial {
 		// The bridge client keeps looking for the file, so a launcher that writes it late is found.
 		BridgeClient bridge = new BridgeClient(gameDir, client);
 		bridge.start();
-		return new SwoopSocial(remote, bridge, bf == null ? null : bf.player());
+		return new SwoopSocial(remote, bridge);
 	}
 
 	/** The bridge file's API, else the system property's, else Swoop's. */
@@ -72,13 +77,21 @@ public final class SwoopSocial {
 		}
 	}
 
-	/** The UUIDs of the players in view; unknown or stale ones are looked up in batches. */
-	public void seen(Collection<String> uuids, long nowMs) {
+	/**
+	 * The players in view, those in the world before the tab list's; unknown or stale ones are
+	 * looked up in batches.
+	 */
+	public void seen(Collection<UUID> uuids, long nowMs) {
 		remote.seen(uuids, nowMs);
 	}
 
+	/** Cosmetics and badges are both off (by the player or the server): nobody is looked up. */
+	public void seeNobody() {
+		remote.forgetPlayers();
+	}
+
 	/** What this player wears, or null while it isn't known yet. */
-	public PlayerCosmetics cosmetics(String uuid) {
+	public PlayerCosmetics cosmetics(UUID uuid) {
 		return remote.get(uuid);
 	}
 
@@ -89,11 +102,11 @@ public final class SwoopSocial {
 
 	/**
 	 * Whether to draw the Swoop badge. The lookup decides for anyone it lists (a player who turned
-	 * "Show me as a Swoop user" off is listed without one, friends and you included). Friends and
-	 * the local player get the badge before the lookup has answered, or when it doesn't list them.
+	 * "Show me as a Swoop user" off is listed without one, if they wear something). Friends also get
+	 * the badge before the lookup has answered, or when it doesn't list them. You don't: the badge is
+	 * off until you turn it on, so yours shows only once the lookup lists it.
 	 */
-	public boolean badge(String uuid) {
-		String u = RemoteCosmetics.canonical(uuid);
+	public boolean badge(UUID u) {
 		if (u == null) {
 			return false;
 		}
@@ -102,8 +115,7 @@ public final class SwoopSocial {
 		if (p != null && p != PlayerCosmetics.NONE) {
 			return p.badge();
 		}
-		Friend me = friends.me();
-		return u.equals(player) || (me != null && u.equals(me.uuid())) || friends.isFriend(u);
+		return friends.isFriend(u);
 	}
 
 	/** The next toast to show, or null. */
@@ -123,17 +135,39 @@ public final class SwoopSocial {
 		bridge.acceptInvite(inviteId, handler);
 	}
 
-	/** Sends a friend a message through the launcher. */
-	public void reply(String friendUuid, String text, BridgeClient.Result result) {
+	/** Sends {@code text} to a friend through the launcher; {@link #status} says how it went. */
+	public void reply(String friendUuid, final String name, String text) {
+		String t = text == null ? "" : text.trim();
+		if (t.isEmpty()) {
+			return;
+		}
+		say("Sending...");
+		BridgeClient.Result result = new BridgeClient.Result() {
+			@Override
+			public void done(boolean ok, String error) {
+				say(ok ? "Sent to " + name + "." : error);
+			}
+		};
 		if (bridge == null) {
 			result.done(false, BridgeClient.NO_LAUNCHER);
 			return;
 		}
-		bridge.reply(friendUuid, text, result);
+		bridge.reply(friendUuid, t, result);
 	}
 
-	/** Invites a friend to the server the game is on, through the launcher. */
-	public void invite(String friendUuid, BridgeClient.Result result) {
+	/** Invites a friend to the server the game is on; {@link #status} says how it went. */
+	public void invite(String friendUuid, final String name) {
+		final String where = server;
+		if (where == null) {
+			return;
+		}
+		say("Inviting " + name + "...");
+		BridgeClient.Result result = new BridgeClient.Result() {
+			@Override
+			public void done(boolean ok, String error) {
+				say(ok ? "Invited " + name + " to " + where + "." : error);
+			}
+		};
 		if (bridge == null) {
 			result.done(false, BridgeClient.NO_LAUNCHER);
 			return;
@@ -141,11 +175,31 @@ public final class SwoopSocial {
 		bridge.invite(friendUuid, result);
 	}
 
+	private void say(String what) {
+		status = what;
+		statusAt = System.currentTimeMillis();
+	}
+
+	/** What the last reply or invite did ("Sent to Rook.", or why not), for a while; or null. */
+	public String status() {
+		String s = status;
+		return s != null && System.currentTimeMillis() - statusAt < STATUS_MS ? s : null;
+	}
+
 	/** The server the game joined (as typed), or null when it left one or opened a world. */
 	public void reportServer(String address) {
+		if (address == null && server == null) {
+			return;
+		}
+		server = address;
 		if (bridge != null) {
 			bridge.reportServer(address);
 		}
+	}
+
+	/** The server the game is on (as typed), or null in singleplayer and the menus. */
+	public String server() {
+		return server;
 	}
 
 	/** A toast of the mod's own, e.g. why an invite couldn't be accepted. */
