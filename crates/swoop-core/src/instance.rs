@@ -93,6 +93,11 @@ impl Instance {
         Loader::parse(&self.loader).unwrap_or(Loader::Vanilla)
     }
 
+    /// Whether the player or a modpack chose the loader's build, rather than Swoop.
+    pub fn chose_loader_version(&self) -> bool {
+        self.loader_version.is_some() && self.loader_version != self.profile.recommended_loader
+    }
+
     pub fn dir(&self, dirs: &Dirs) -> PathBuf {
         dirs.instance(&self.name)
     }

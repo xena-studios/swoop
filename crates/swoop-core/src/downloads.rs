@@ -82,7 +82,8 @@ impl JarAsset {
 /// `zz-` the launcher puts in front of the legacy Forge jars in `mods/` (compat.rs) goes too.
 fn release_name(file: &str, family: &str) -> String {
     let file = file.strip_prefix("zz-").unwrap_or(file);
-    let stem = file.rsplit_once('-').map_or(file, |(s, _)| s);
+    let version = concat!("-", env!("CARGO_PKG_VERSION"), ".jar");
+    let stem = file.strip_suffix(version).unwrap_or(file);
     let stem = stem
         .strip_suffix("-neoforge")
         .or_else(|| stem.strip_suffix("-forge"))
@@ -204,23 +205,46 @@ mod tests {
     #[test]
     fn release_names_drop_the_version_and_name_the_loader() {
         assert_eq!(
-            release_name("zz-swoop-core-1.8.9-forge-0.1.0.jar", "forge"),
+            release_name(
+                concat!(
+                    "zz-swoop-core-1.8.9-forge-",
+                    env!("CARGO_PKG_VERSION"),
+                    ".jar"
+                ),
+                "forge"
+            ),
             "swoop-core-1.8.9-forge.jar"
         );
         assert_eq!(
-            release_name("swoop-core-1.21.10-0.1.0.jar", "fabric"),
+            release_name(
+                concat!("swoop-core-1.21.10-", env!("CARGO_PKG_VERSION"), ".jar"),
+                "fabric"
+            ),
             "swoop-core-1.21.10-fabric.jar"
         );
         assert_eq!(
-            release_name("swoop-1.20.1-forge-0.1.0.jar", "forge"),
+            release_name(
+                concat!("swoop-1.20.1-forge-", env!("CARGO_PKG_VERSION"), ".jar"),
+                "forge"
+            ),
             "swoop-1.20.1-forge.jar"
         );
         assert_eq!(
-            release_name("swoop-core-26.4-neoforge-0.1.0.jar", "neoforge"),
+            release_name(
+                concat!(
+                    "swoop-core-26.4-neoforge-",
+                    env!("CARGO_PKG_VERSION"),
+                    ".jar"
+                ),
+                "neoforge"
+            ),
             "swoop-core-26.4-neoforge.jar"
         );
         assert_eq!(
-            release_name("swoop-1.8.9-0.1.0.jar", "legacy-fabric"),
+            release_name(
+                concat!("swoop-1.8.9-", env!("CARGO_PKG_VERSION"), ".jar"),
+                "legacy-fabric"
+            ),
             "swoop-1.8.9-legacy-fabric.jar"
         );
     }

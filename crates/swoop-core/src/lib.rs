@@ -41,6 +41,7 @@ pub mod paths;
 pub mod ping;
 pub mod prefs;
 pub mod presence;
+pub mod process;
 pub mod profile;
 pub mod roles;
 pub mod safety;

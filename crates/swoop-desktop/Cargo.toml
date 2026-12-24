@@ -39,13 +39,6 @@ tauri-build = { version = "2", features = [] }
 [target.'cfg(any(windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 
-# Stopping a game with everything it started (process.rs).
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
-
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
-
 # The Dock menu's recent instances (menu.rs): Tauri has no Dock menu of its own.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"

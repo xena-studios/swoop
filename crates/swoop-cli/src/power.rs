@@ -9,6 +9,7 @@ use swoop_core::hooks;
 use swoop_core::instance::{self, Instance};
 use swoop_core::javas;
 use swoop_core::prefs::Prefs;
+use swoop_core::process::Tree;
 use swoop_core::{Account, Dirs, LaunchOptions, Loader, Net, Reporter, msa, profile, settings};
 
 #[derive(Subcommand)]
@@ -735,12 +736,13 @@ async fn play(
             Account::offline_to_play(dirs, name)
         }
     };
+    // Ready to play, or (`Err`) a saved account that still has to sign in.
     let account = match inst.profile.account.as_deref() {
-        Some(a) if a.starts_with("offline:") => offline(&a["offline:".len()..])?,
+        Some(a) if a.starts_with("offline:") => Ok(offline(&a["offline:".len()..])?),
         // A dry run shows the command without signing in.
-        Some(a) if dry_run => msa::saved_for_preview(dirs, a)?,
-        Some(a) => msa::login_saved(net, dirs, a).await?,
-        None => offline(&hooks::offline_name(inst, "Player"))?,
+        Some(a) if dry_run => Ok(msa::saved_for_preview(dirs, a)?),
+        Some(a) => Err(a),
+        None => Ok(offline(&hooks::offline_name(inst, "Player"))?),
     };
     // Seen by the app too, so it won't delete or rename the instance under the game.
     let _running = if dry_run {
@@ -748,7 +750,15 @@ async fn play(
     } else {
         Some(swoop_core::lock::running(dirs, &inst.name)?)
     };
-    let installed = swoop_core::install_instance(net, dirs, inst, report).await?;
+    // Signing in and installing don't need each other.
+    let sign_in = async {
+        match account {
+            Ok(account) => Ok(account),
+            Err(saved) => crate::sign_in(net, dirs, saved).await,
+        }
+    };
+    let install = swoop_core::install_instance(net, dirs, inst, report);
+    let (account, installed) = tokio::try_join!(sign_in, install)?;
     let prefs = Prefs::load(dirs);
     let opts = LaunchOptions {
         game_dir: hooks::game_dir(inst, dirs),
@@ -809,7 +819,7 @@ async fn play(
     }
     if let Some(pre) = &prep.pre_launch {
         println!("Running before launch: {pre}");
-        let (code, out) = hooks::run_command(pre, &prep.env, &prep.cwd).await?;
+        let (code, out) = run_own(pre, &prep).await?;
         print!("{out}");
         if code != 0 {
             bail!("the pre-launch command failed (exit code {code})");
@@ -818,14 +828,16 @@ async fn play(
     println!("\nLaunching {} as {}", inst.name, opts.account.name);
     let watch = swoop_core::safety::watch(&opts.game_dir);
     let started = profile::now_secs();
-    let mut child = tokio::process::Command::new(&prep.program)
+    let mut command = tokio::process::Command::new(&prep.program);
+    command
         .args(&prep.args)
         .envs(prep.env.iter().map(|(k, v)| (k, v)))
         .current_dir(&prep.cwd)
-        .spawn()
+        .stdin(std::process::Stdio::null());
+    let (mut child, tree) = Tree::spawn(&mut command)
         .with_context(|| format!("starting {}", prep.program.display()))?;
     let limits = Prefs::load(dirs).startup_limits();
-    let waited = swoop_core::startup::wait(&mut child, &opts.game_dir, limits).await;
+    let waited = swoop_core::startup::wait(&mut child, &tree, &opts.game_dir, limits).await;
     swoop_core::launch::finished(&natives);
     let (code, hung) = waited?;
     let after = profile::record_session(dirs, &inst.name, started, profile::now_secs())?;
@@ -836,7 +848,7 @@ async fn play(
     );
     if let Some(post) = &prep.post_exit {
         println!("Running after exit: {post}");
-        let (_, out) = hooks::run_command(post, &prep.env, &prep.cwd).await?;
+        let (_, out) = run_own(post, &prep).await?;
         print!("{out}");
     }
     let crash = match &hung {
@@ -847,6 +859,17 @@ async fn play(
         eprintln!("\nThe game crashed: {}", crash.summary);
     }
     std::process::exit(if hung.is_some() { 1 } else { code.unwrap_or(1) });
+}
+
+/// One of the instance's own commands. Ctrl-C stops it, with everything it started.
+async fn run_own(command: &str, prep: &hooks::Prepared) -> Result<(i32, String)> {
+    tokio::select! {
+        done = hooks::run_command(command, &prep.env, &prep.cwd) => done,
+        stopped = swoop_core::process::interrupted() => {
+            stopped?;
+            bail!("stopped")
+        }
+    }
 }
 
 pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Result<()> {
@@ -890,20 +913,23 @@ pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Re
             );
         }
         JavaCmd::Default { major, path, clear } => {
-            let mut prefs = Prefs::load(dirs);
-            if clear {
-                prefs.java_defaults.remove(&major.to_string());
+            let path = if clear {
+                None
             } else {
                 let path = path.context("give a path, or --clear")?;
                 let j = javas::inspect(&path).await?;
                 if j.major != major {
                     bail!("that's Java {}, not Java {major}", j.major);
                 }
-                prefs
-                    .java_defaults
-                    .insert(major.to_string(), path.to_string_lossy().into_owned());
-            }
-            prefs.save(dirs)?;
+                Some(path.to_string_lossy().into_owned())
+            };
+            Prefs::update(dirs, |p| {
+                match path {
+                    Some(path) => p.java_defaults.insert(major.to_string(), path),
+                    None => p.java_defaults.remove(&major.to_string()),
+                };
+                Ok(())
+            })?;
             println!("Saved");
         }
     }
@@ -911,34 +937,35 @@ pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Re
 }
 
 pub fn prefs(cmd: PrefsCmd, dirs: &Dirs) -> Result<()> {
-    let mut p = Prefs::load(dirs);
     match cmd {
-        PrefsCmd::Show => println!("{}", serde_json::to_string_pretty(&p)?),
+        PrefsCmd::Show => println!("{}", serde_json::to_string_pretty(&Prefs::load(dirs))?),
         PrefsCmd::Set { key, value } => {
-            match key.as_str() {
-                "show-advanced" => p.show_advanced = value.parse().context("true or false")?,
-                "parallel-downloads" => {
-                    p.parallel_downloads =
-                        Some(value.parse().context("a number")?).filter(|n| *n > 0)
-                }
-                "proxy" => p.proxy = Some(value).filter(|v| !v.trim().is_empty()),
-                "default-memory" => {
-                    p.default_memory_mb = if value.trim().is_empty() {
-                        None
-                    } else {
-                        let mb: u32 = value.trim().parse().context("memory in MB")?;
-                        if !(512..=65536).contains(&mb) {
-                            bail!("memory is 512 to 65536 MB");
-                        }
-                        Some(mb)
+            Prefs::update(dirs, |p| {
+                match key.as_str() {
+                    "show-advanced" => p.show_advanced = value.parse().context("true or false")?,
+                    "parallel-downloads" => {
+                        p.parallel_downloads =
+                            Some(value.parse().context("a number")?).filter(|n| *n > 0)
                     }
+                    "proxy" => p.proxy = Some(value).filter(|v| !v.trim().is_empty()),
+                    "default-memory" => {
+                        p.default_memory_mb = if value.trim().is_empty() {
+                            None
+                        } else {
+                            let mb: u32 = value.trim().parse().context("memory in MB")?;
+                            if !(512..=65536).contains(&mb) {
+                                bail!("memory is 512 to 65536 MB");
+                            }
+                            Some(mb)
+                        }
+                    }
+                    "default-jvm-args" => p.default_jvm_args = hooks::split_args(&value)?,
+                    _ => bail!(
+                        "keys: show-advanced, parallel-downloads, proxy, default-memory, default-jvm-args"
+                    ),
                 }
-                "default-jvm-args" => p.default_jvm_args = hooks::split_args(&value)?,
-                _ => bail!(
-                    "keys: show-advanced, parallel-downloads, proxy, default-memory, default-jvm-args"
-                ),
-            }
-            p.save(dirs)?;
+                Ok(())
+            })?;
             println!("Saved");
         }
     }

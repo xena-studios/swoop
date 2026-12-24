@@ -129,7 +129,8 @@ pub async fn builds(net: &Net, loader: Loader, game: &str) -> Result<Vec<LoaderB
                 match net.json(&format!("{meta}/versions/loader/{game}")).await {
                     Ok(l) => l,
                     // The meta servers answer 400/404 for unknown game versions.
-                    Err(_) => return Ok(Vec::new()),
+                    Err(e) if refused(&e) => return Ok(Vec::new()),
+                    Err(e) => return Err(e),
                 };
             let mut out: Vec<LoaderBuild> = list
                 .into_iter()
@@ -153,6 +154,13 @@ pub async fn builds(net: &Net, loader: Loader, game: &str) -> Result<Vec<LoaderB
     }
 }
 
+/// The server answered that there's nothing there (a 4xx), rather than not at all.
+fn refused(e: &anyhow::Error) -> bool {
+    e.chain()
+        .filter_map(|c| c.downcast_ref::<reqwest::Error>())
+        .any(|r| r.status().is_some_and(|s| s.is_client_error()))
+}
+
 /// The game versions a loader has builds for, newest first as its own list gives them.
 pub async fn games(net: &Net, loader: Loader) -> Result<Vec<String>> {
     match loader {
@@ -170,7 +178,12 @@ pub async fn games(net: &Net, loader: Loader) -> Result<Vec<String>> {
 pub async fn available(net: &Net, game: &str) -> Result<Vec<Loader>> {
     let mut out = Vec::new();
     for loader in Loader::ALL {
-        let ok = loader == Loader::Vanilla || !builds(net, loader, game).await?.is_empty();
+        let ok = match builds(net, loader, game).await {
+            Ok(list) => loader == Loader::Vanilla || !list.is_empty(),
+            // One meta server being down doesn't hide the other loaders.
+            Err(_) if loader.meta().is_some() => false,
+            Err(e) => return Err(e),
+        };
         if ok {
             out.push(loader);
         }
@@ -272,7 +285,7 @@ pub async fn profile(
         .meta()
         .join("loaders")
         .join(format!("{}-{game}-{version}.json", loader.slug()));
-    Ok(Some(net.json_cached(&url, &cache, None).await?))
+    Ok(Some(net.json_once(&url, &cache).await?))
 }
 
 #[cfg(test)]

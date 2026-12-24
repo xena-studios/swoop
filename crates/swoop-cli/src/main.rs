@@ -211,9 +211,7 @@ async fn run() -> Result<()> {
                 code.verification_uri, code.user_code
             );
             let login = msa::finish_device_code(&net, &code).await?;
-            let mut store = AccountStore::load(&dirs)?;
-            store.upsert(login.saved());
-            store.save(&dirs)?;
+            msa::save_login(&dirs, &login)?;
             println!("Logged in as {}", login.account.name);
         }
         Cmd::Accounts {
@@ -229,11 +227,9 @@ async fn run() -> Result<()> {
             }
         }
         Cmd::Logout { account } => {
-            let mut store = AccountStore::load(&dirs)?;
-            if !store.remove(&account) {
+            if !AccountStore::update(&dirs, |store| store.remove(&account))? {
                 anyhow::bail!("no saved account named {account}");
             }
-            store.save(&dirs)?;
             println!("Removed {account}");
         }
         Cmd::Loaders { version, loader } => {
@@ -295,7 +291,7 @@ async fn run() -> Result<()> {
             let account = match &account {
                 // A dry run shows the command without signing in.
                 Some(a) if dry_run => msa::saved_for_preview(&dirs, a)?,
-                Some(a) => msa::login_saved(&net, &dirs, a).await?,
+                Some(a) => sign_in(&net, &dirs, a).await?,
                 None => {
                     // Offline: the Wardrobe's skin, as the app does (see start_game).
                     jvm_args.extend(offline_skin_args(&dirs, skin.as_deref(), slim)?);
@@ -373,7 +369,8 @@ async fn run() -> Result<()> {
             let watch = swoop_core::safety::watch(&opts.game_dir);
             let mut run = swoop_core::launch(&dirs, &inst, &opts)?;
             let limits = swoop_core::prefs::Prefs::load(&dirs).startup_limits();
-            let waited = swoop_core::startup::wait(&mut run.child, &opts.game_dir, limits).await;
+            let waited =
+                swoop_core::startup::wait(&mut run.child, &run.tree, &opts.game_dir, limits).await;
             swoop_core::launch::finished(&run.cmd.natives);
             let (code, hung) = waited?;
             if let Some(name) = instance.as_deref() {
@@ -463,7 +460,7 @@ async fn run() -> Result<()> {
                 "\nLaunching and joining {}:{}",
                 plan.status.host, plan.status.port
             );
-            let status = run.child.wait().await;
+            let status = run.tree.wait(&mut run.child).await;
             swoop_core::launch::finished(&run.cmd.natives);
             let status = status?;
             std::process::exit(status.code().unwrap_or(1));
@@ -585,6 +582,15 @@ fn confirm(question: &str) -> Result<bool> {
 }
 
 const LOADER_HELP: &str = "loader must be fabric, legacy-fabric, quilt, forge, neoforge or vanilla";
+
+/// A saved account to start the game with; says so when it's offline.
+async fn sign_in(net: &Net, dirs: &Dirs, name: &str) -> Result<Account> {
+    let account = msa::account_to_play(net, dirs, name).await?;
+    if !account.is_online() {
+        eprintln!("No internet connection: playing offline, so online servers won't work.");
+    }
+    Ok(account)
+}
 
 async fn pick_loader(net: &Net, target: &Target) -> Result<Loader> {
     match &target.loader {

@@ -9,14 +9,16 @@
 
 use crate::instance::Instance;
 use crate::libraries::{self, ModMeta};
-use crate::net::{sha1_hex, write_atomic};
+use crate::net::{Part, Sum, sha1_hex, write_atomic};
 use crate::{Event, Net, Reporter};
 use anyhow::{Context, Result, bail};
+use futures::{StreamExt, stream};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha512};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 const API: &str = "https://api.modrinth.com/v2";
 /// Modrinth asks clients to identify themselves: project and version, plus where to find
@@ -703,6 +705,36 @@ pub struct PlanItem {
     pub replaces: Option<String>,
 }
 
+impl PlanItem {
+    /// Its folder in the instance and its file name.
+    fn place(&self) -> Result<(&'static str, String)> {
+        let folder = self.kind.folder();
+        let folder = folder.context("modpacks can't be added to an instance")?;
+        let file = self.version.file();
+        let file = file.with_context(|| format!("{} has no file", self.title))?;
+        Ok((folder, safe_file_name(&file.filename)?))
+    }
+
+    /// How the manifest records it once it's in.
+    pub(crate) fn entry(&self, sha1: String) -> Result<Entry> {
+        let hashes = self.version.file().map(|f| &f.hashes);
+        Ok(Entry {
+            kind: self.kind,
+            project_id: self.project_id.clone(),
+            version_id: self.version.id.clone(),
+            title: self.title.clone(),
+            version_number: self.version.version_number.clone(),
+            file: self.place()?.1,
+            sha1,
+            sha512: hashes.and_then(|h| h.get("sha512").cloned()),
+            icon_url: self.icon_url.clone(),
+            dependency: matches!(self.reason, Reason::Dependency(_)),
+            source: None,
+            revision: None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Plan {
     pub items: Vec<PlanItem>,
@@ -871,8 +903,8 @@ const IRIS: &str = "YL57xq9U";
 
 // ---------- applying a plan ----------
 
-/// Download, check and place every file in the plan, then record it. Old files of updated
-/// projects are removed only after their replacements are in place.
+/// Download, check and place every file in the plan, then record it. Nothing changes unless
+/// everything arrived.
 pub async fn apply(net: &Net, dir: &Path, plan: &Plan, report: &Reporter) -> Result<Manifest> {
     if !plan.conflicts.is_empty() {
         bail!("{}", plan.conflicts.join("; "));
@@ -880,50 +912,102 @@ pub async fn apply(net: &Net, dir: &Path, plan: &Plan, report: &Reporter) -> Res
     if !plan.missing.is_empty() {
         bail!("nothing to install for: {}", plan.missing.join(", "));
     }
+    let mut files = Vec::new();
+    for f in download(net, dir, plan.items.iter().collect(), report).await {
+        files.push(f?);
+    }
+    place(dir, plan.items.iter().zip(files), None)
+}
+
+/// A checked file waiting next to its place in the instance.
+pub(crate) struct Staged {
+    part: Part,
+    sha1: String,
+}
+
+/// Fetch the items' files at the same time, one result for each. They're moved into the
+/// instance by [`place`], and gone if they're dropped before.
+pub(crate) async fn download(
+    net: &Net,
+    dir: &Path,
+    items: Vec<&PlanItem>,
+    report: &Reporter,
+) -> Vec<Result<Staged>> {
+    let total = items.len();
+    match items.as_slice() {
+        [] => return Vec::new(),
+        [one] => report(Event::Stage(format!("Downloading {}", one.title))),
+        _ => report(Event::Stage(format!("Downloading {total} files"))),
+    }
+    report(Event::Progress { done: 0, total });
+    let done = AtomicUsize::new(0);
+    let all: Vec<_> = items
+        .into_iter()
+        .map(|item| {
+            let done = &done;
+            async move {
+                let r = stage(net, dir, item).await;
+                let done = done.fetch_add(1, Ordering::Relaxed) + 1;
+                report(Event::Progress { done, total });
+                r.with_context(|| format!("downloading {}", item.title))
+            }
+        })
+        .collect();
+    stream::iter(all).buffered(net.parallel).collect().await
+}
+
+async fn stage(net: &Net, dir: &Path, item: &PlanItem) -> Result<Staged> {
+    let file = item.version.file().context("it has no file")?;
+    let (folder, name) = item.place()?;
+    let part = Part(crate::net::unique_sibling(
+        &dir.join(folder).join(name),
+        "part",
+    ));
+    // Planning may have fetched the jar already, to read what it needs.
+    if let Some(bytes) = libraries::cached(file) {
+        write_atomic(&part.0, &bytes)?;
+        let sha1 = sha1_hex(&bytes);
+        return Ok(Staged { part, sha1 });
+    }
+    let want = match (file.hashes.get("sha512"), file.hashes.get("sha1")) {
+        (Some(h), _) => Sum::Sha512(h.clone()),
+        (None, Some(h)) => Sum::Sha1(h.clone()),
+        (None, None) => bail!("Modrinth gave no hash for this file"),
+    };
+    let sha1 = net.fetch(&file.url, &part.0, Some(&want)).await?;
+    Ok(Staged { part, sha1 })
+}
+
+/// Move downloaded files into the instance and record them. Old files of updated projects are
+/// removed only after their replacements are in place.
+pub(crate) fn place<'a>(
+    dir: &Path,
+    files: impl IntoIterator<Item = (&'a PlanItem, Staged)>,
+    source: Option<(&str, u32)>,
+) -> Result<Manifest> {
     let mut manifest = Manifest::load(dir);
-    let total = plan.items.len();
-    for (i, item) in plan.items.iter().enumerate() {
-        report(Event::Stage(format!("Downloading {}", item.title)));
-        report(Event::Progress { done: i, total });
-        let file = item
-            .version
-            .file()
-            .with_context(|| format!("{} has no file", item.title))?;
-        let name = safe_file_name(&file.filename)?;
-        let folder = dir.join(
-            item.kind
-                .folder()
-                .context("modpacks can't be added to an instance")?,
-        );
-        let bytes = libraries::file_bytes(net, file, false)
-            .await
-            .with_context(|| format!("downloading {}", item.title))?;
-        let sha1 =
-            verify(&bytes, &file.hashes).with_context(|| format!("checking {}", item.title))?;
-        write_atomic(&folder.join(&name), &bytes)?;
+    let mut put = |item: &PlanItem, staged: Staged| -> Result<()> {
+        let (folder, name) = item.place()?;
+        let folder = dir.join(folder);
+        std::fs::rename(&staged.part.0, folder.join(&name))
+            .with_context(|| format!("adding {name}"))?;
         if let Some(old) = &item.replaces
             && old != &name
         {
             remove_both(&folder, old);
         }
-        manifest.upsert(Entry {
-            kind: item.kind,
-            project_id: item.project_id.clone(),
-            version_id: item.version.id.clone(),
-            title: item.title.clone(),
-            version_number: item.version.version_number.clone(),
-            file: name,
-            sha1,
-            sha512: file.hashes.get("sha512").cloned(),
-            icon_url: item.icon_url.clone(),
-            dependency: matches!(item.reason, Reason::Dependency(_)),
-            source: None,
-            revision: None,
-        });
-        manifest.save(dir)?;
-    }
-    report(Event::Progress { done: total, total });
-    Ok(manifest)
+        let mut entry = item.entry(staged.sha1)?;
+        if let Some((source, revision)) = source {
+            entry.source = Some(source.into());
+            entry.revision = Some(revision);
+        }
+        manifest.upsert(entry);
+        Ok(())
+    };
+    // What was moved is recorded, also when the next one can't be.
+    let result = files.into_iter().try_for_each(|(i, s)| put(i, s));
+    manifest.save(dir)?;
+    result.map(|()| manifest)
 }
 
 /// Checks a download against its SHA-512 (preferred) or SHA-1; returns the SHA-1.
@@ -2263,5 +2347,77 @@ mod tests {
         for bad in ["", "../x.jar", "a/b.jar", "a\\b.jar", ".hidden", "c:x"] {
             assert!(safe_file_name(bad).is_err(), "{bad}");
         }
+    }
+
+    /// An update goes in whole or not at all: the old file and the manifest stay as they were
+    /// until everything has arrived.
+    #[tokio::test]
+    async fn a_plan_goes_in_whole_or_not_at_all() {
+        use crate::net::tests::{Reply, serve, temp};
+        let (base, _) = serve(|path, _| match path {
+            "/gone" => Reply::new(404, ""),
+            p => Reply::new(200, &p[1..]),
+        })
+        .await;
+        let dir = temp("content-apply");
+        let item = |id: &str, body: &str, replaces: Option<&str>| {
+            let file = serde_json::json!({
+                "url": format!("{base}/{id}"),
+                "filename": format!("{id}.jar"),
+                "primary": true,
+                "size": body.len(),
+                "hashes": { "sha512": hex::encode(Sha512::digest(body.as_bytes())) },
+            });
+            let version = serde_json::json!({
+                "id": id, "project_id": replaces.unwrap_or(id), "name": id,
+                "version_number": "1", "game_versions": [], "loaders": [],
+                "version_type": "release", "date_published": "", "dependencies": [],
+                "files": [file],
+            });
+            PlanItem {
+                kind: Kind::Mod,
+                project_id: replaces.unwrap_or(id).into(),
+                title: id.into(),
+                icon_url: None,
+                version: serde_json::from_value(version).unwrap(),
+                reason: Reason::Requested,
+                replaces: replaces.map(|r| format!("{r}.jar")),
+            }
+        };
+        let plan = |items: Vec<PlanItem>| Plan {
+            items,
+            ..Default::default()
+        };
+        let mods = || {
+            let mut v: Vec<_> = std::fs::read_dir(dir.join("mods"))
+                .unwrap()
+                .map(|e| e.unwrap().file_name().into_string().unwrap())
+                .collect();
+            v.sort();
+            v
+        };
+        let net = Net::new().unwrap();
+        let report: Reporter = std::sync::Arc::new(|_| {});
+        let first = plan(vec![item("old", "old", None)]);
+        apply(&net, &dir, &first, &report).await.unwrap();
+        let before = Manifest::load(&dir);
+
+        for bad in [item("gone", "gone", None), item("other", "not this", None)] {
+            let p = plan(vec![item("new", "new", Some("old")), bad]);
+            assert!(apply(&net, &dir, &p, &report).await.is_err());
+            assert_eq!(mods(), ["old.jar"]);
+            assert_eq!(Manifest::load(&dir), before);
+        }
+
+        let p = plan(vec![
+            item("new", "new", Some("old")),
+            item("extra", "extra", None),
+        ]);
+        let m = apply(&net, &dir, &p, &report).await.unwrap();
+        assert_eq!(mods(), ["extra.jar", "new.jar"]);
+        assert_eq!(m, Manifest::load(&dir));
+        assert_eq!(m.by_project("old").unwrap().file, "new.jar");
+        assert_eq!(m.by_project("old").unwrap().sha1, sha1_hex(b"new"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

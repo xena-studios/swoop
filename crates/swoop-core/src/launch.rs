@@ -1,5 +1,6 @@
 //! Builds the Java command line for an installed version and starts the game.
 
+use crate::process::Tree;
 use crate::version::{self, Features};
 use crate::{Account, Dirs, Installed, os};
 use anyhow::{Context, Result};
@@ -35,18 +36,22 @@ pub struct LaunchCommand {
 /// A started game and the natives folder to remove once it exits.
 pub struct Running {
     pub child: Child,
+    /// The game with everything it starts, to stop or wait for.
+    pub tree: Tree,
     pub cmd: LaunchCommand,
 }
 
 pub fn launch(dirs: &Dirs, inst: &Installed, opts: &LaunchOptions) -> Result<Running> {
     let cmd = prepare(dirs, inst, opts)?;
-    let child = Command::new(&cmd.java)
+    let mut command = Command::new(&cmd.java);
+    command
         .args(&cmd.args)
         .current_dir(&cmd.cwd)
-        .spawn()
-        .with_context(|| format!("starting {}", cmd.java.display()));
+        .stdin(std::process::Stdio::null());
+    let child =
+        Tree::spawn(&mut command).with_context(|| format!("starting {}", cmd.java.display()));
     match child {
-        Ok(child) => Ok(Running { child, cmd }),
+        Ok((child, tree)) => Ok(Running { child, tree, cmd }),
         Err(e) => {
             finished(&cmd.natives);
             Err(e)

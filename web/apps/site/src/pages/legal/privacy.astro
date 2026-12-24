@@ -240,9 +240,9 @@ const services: { who: string; hosts: string[]; when: string }[] = [
 
   <h2 id="accounts">{n("accounts")}</h2>
   <p>
-    When you sign in with Microsoft, the app receives a refresh token and your Minecraft name and UUID. The token is stored in
-    your system's keychain (or, where there's no keychain, a file only your user account can read). The app uses it to start
-    the game, and the Minecraft access token only goes to Mojang and Microsoft and to the game itself. You can remove a saved
+    When you sign in with Microsoft, the app receives a refresh token, a Minecraft access token that runs out after about a
+    day, and your Minecraft name and UUID. Both tokens are stored in your system's keychain (or, where there's no keychain, a
+    file only your user account can read). The app uses them to start the game. The Minecraft access token only goes to Mojang and Microsoft and to the game itself. You can remove a saved
     account at any time from the app, which deletes it from your computer.
   </p>
   <p>

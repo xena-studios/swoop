@@ -166,6 +166,7 @@ pub async fn join(
     if inst.game_version != plan.game || inst.loader() != plan.loader {
         inst.game_version = plan.game.clone();
         inst.loader = instance::loader_slug(plan.loader).into();
+        inst.loader_version = None;
         instance::save(dirs, &inst)?;
     }
 

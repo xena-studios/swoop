@@ -16,12 +16,13 @@ use swoop_core::cloud::{Cloud, SessionStore, unix_now};
 use swoop_core::cosmetics::{self, Bundled, Catalog, Locker, Remote, Slot};
 use swoop_core::{Account, AccountStore};
 use tauri::State;
+use tauri::async_runtime::JoinHandle;
 
 /// Equip and unequip read, change and save the locker; one at a time.
 static LOCKER: Mutex<()> = Mutex::new(());
 
-/// How long a launch waits for the service before using the last copy.
-const LAUNCH_SYNC: Duration = Duration::from_secs(5);
+/// How much longer a launch that's ready to go waits for the service before using the last copy.
+const LAUNCH_WAIT: Duration = Duration::from_millis(400);
 
 /// The player the Locker dresses: the launcher's active account, or the offline name. An
 /// instance with its own account wears what that account has equipped.
@@ -196,24 +197,23 @@ async fn unequip(state: &AppState, slot: Slot) -> CloudRes<LockerView> {
 }
 
 /// Before a launch with a Microsoft account signed in to Swoop: bring what it wears up to
-/// date, waiting a few seconds at most. Offline, the last copy is used; never an error.
-pub(crate) async fn sync_for_launch(state: &AppState, account: &Account) {
-    if account.user_type != "msa" {
-        return;
-    }
-    let Ok(uuid) = cosmetics::player_key(&account.uuid) else {
-        return;
-    };
-    let Some(tok) = SessionStore::load(&state.dirs)
-        .ok()
-        .and_then(|s| s.get(&uuid, unix_now()).map(|s| s.token.clone()))
-    else {
-        return;
-    };
-    let cloud = Cloud::new(&state.net);
-    let sync = cosmetics::sync(&cloud, &state.dirs, &tok, &uuid);
-    if let Ok(Err(e)) = tokio::time::timeout(LAUNCH_SYNC, sync).await {
-        eprintln!("cosmetics: couldn't sync before launch: {e:#}");
+/// date, while the rest of the launch goes on. Never an error: offline, the last copy is used.
+pub(crate) fn sync_for_launch(state: &AppState, uuid: &str) -> Option<JoinHandle<()>> {
+    let uuid = cosmetics::player_key(uuid).ok()?;
+    let sessions = SessionStore::load(&state.dirs).ok()?;
+    let tok = sessions.get(&uuid, unix_now())?.token.clone();
+    let (net, dirs) = (state.net.clone(), state.dirs.clone());
+    Some(tauri::async_runtime::spawn(async move {
+        if let Err(e) = cosmetics::sync(&Cloud::new(&net), &dirs, &tok, &uuid).await {
+            eprintln!("cosmetics: couldn't sync before launch: {e:#}");
+        }
+    }))
+}
+
+/// Give the sync a moment to finish. A slow one goes on by itself, for the next launch.
+pub(crate) async fn wait_for_sync(sync: Option<JoinHandle<()>>) {
+    if let Some(sync) = sync {
+        let _ = tokio::time::timeout(LAUNCH_WAIT, sync).await;
     }
 }
 

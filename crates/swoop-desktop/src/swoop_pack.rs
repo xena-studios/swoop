@@ -132,10 +132,11 @@ pub fn swoop_core_default(state: State<'_, AppState>) -> bool {
 
 #[tauri::command(async)]
 pub fn set_swoop_core_default(state: State<'_, AppState>, on: bool) -> Res<bool> {
-    let _saving = crate::one_at_a_time();
-    let mut prefs = Prefs::load(&state.dirs);
-    prefs.swoop_core_in_modpacks = Some(on);
-    prefs.save(&state.dirs).map_err(err)?;
+    Prefs::update(&state.dirs, |p| {
+        p.swoop_core_in_modpacks = Some(on);
+        Ok(())
+    })
+    .map_err(err)?;
     Ok(on)
 }
 

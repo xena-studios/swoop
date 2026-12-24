@@ -252,7 +252,8 @@ pub const COMMAND_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(
 
 /// Run a pre-launch or post-exit command through the shell, with the `INST_*` variables
 /// set. Returns its exit code and combined output. A command still running after
-/// [`COMMAND_TIMEOUT`] is stopped and counts as failed.
+/// [`COMMAND_TIMEOUT`] is stopped and counts as failed. Stopped then, or by dropping this,
+/// means with everything it started.
 pub async fn run_command(
     command: &str,
     env: &[(String, String)],
@@ -271,9 +272,20 @@ async fn run_command_for(
     c.envs(env.iter().map(|(k, v)| (k, v)))
         .current_dir(cwd)
         .stdin(std::process::Stdio::null())
-        // Dropped on timeout: the command goes with it.
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
         .kill_on_drop(true);
-    let out = match tokio::time::timeout(limit, c.output()).await {
+    let (child, tree) =
+        crate::process::Tree::spawn(&mut c).with_context(|| format!("running `{command}`"))?;
+    let output = child.wait_with_output();
+    tokio::pin!(output);
+    // Declared last, so it goes first: the child is still there when the tree is stopped.
+    let running = tree.stop_on_drop();
+    let done = tokio::time::timeout(limit, &mut output).await;
+    if done.is_ok() {
+        running.finished();
+    }
+    let out = match done {
         Ok(out) => out.with_context(|| format!("running `{command}`"))?,
         Err(_) => bail!(
             "`{command}` was still running after {} minutes, so it was stopped",
@@ -646,5 +658,42 @@ mod tests {
         .unwrap_err();
         assert!(err.to_string().contains("still running"), "{err}");
         assert!(started.elapsed() < std::time::Duration::from_secs(10));
+    }
+
+    /// Cancelling the launch stops what the command started too, not only its shell. What a
+    /// finished command left running on purpose stays.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_cancelled_command_takes_its_children_along() {
+        use crate::process::tests::{gone, runs};
+        use std::time::Duration;
+        let dir = crate::net::tests::temp("hooks-cancel");
+        let pid = |file: &str| -> i32 {
+            let text = std::fs::read_to_string(dir.join(file)).unwrap();
+            text.trim().parse().unwrap()
+        };
+        let command = run_command(
+            "sleep 300 & echo $! > pid.tmp; mv pid.tmp pid; wait",
+            &[],
+            &dir,
+        );
+        tokio::select! {
+            r = command => panic!("ended by itself: {r:?}"),
+            () = async {
+                while !dir.join("pid").exists() {
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
+            } => {}
+        }
+        assert!(gone(pid("pid")).await, "the command's child outlived it");
+
+        let left = "sleep 300 > /dev/null 2>&1 & echo $! > kept";
+        let (code, _) = run_command(left, &[], &dir).await.unwrap();
+        assert_eq!(code, 0);
+        let kept = pid("kept");
+        assert!(runs(kept));
+        // SAFETY: a plain system call; the process is this test's own.
+        unsafe { libc::kill(kept, libc::SIGKILL) };
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

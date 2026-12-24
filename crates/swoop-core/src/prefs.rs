@@ -2,7 +2,7 @@
 //! advanced options, download concurrency, a proxy, the default Java per major version,
 //! and moving the data folder.
 
-use crate::{Dirs, Event, Reporter};
+use crate::{Dirs, Event, Reporter, settings};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -48,17 +48,21 @@ pub struct Prefs {
 
 impl Prefs {
     pub fn load(dirs: &Dirs) -> Self {
-        std::fs::read(dirs.root.join(FILE))
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
-            .unwrap_or_default()
+        settings::read_fields(&settings::load_map(dirs, FILE))
     }
 
-    pub fn save(&self, dirs: &Dirs) -> Result<()> {
-        if let Some(p) = &self.proxy {
-            check_proxy(p)?;
-        }
-        crate::net::write_atomic(&dirs.root.join(FILE), &serde_json::to_vec_pretty(self)?)
+    /// Read, change and save the preferences, and return them. Like `settings.json`: one
+    /// change at a time across the app and the CLI, and a value that can't be read costs only
+    /// itself and stays in the file.
+    pub fn update(dirs: &Dirs, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Self> {
+        settings::update_file(dirs, FILE, settings::read_fields, |p: &mut Self| {
+            let proxy = p.proxy.clone();
+            change(p)?;
+            match &p.proxy {
+                Some(new) if proxy.as_ref() != Some(new) => check_proxy(new),
+                _ => Ok(()),
+            }
+        })
     }
 
     /// Whether new Modrinth/imported modpack instances get Swoop Core (on by default).
@@ -246,21 +250,94 @@ mod tests {
         let dirs = Dirs { root: root.clone() };
         assert_eq!(Prefs::load(&dirs), Prefs::default());
         assert_eq!(Prefs::default().parallel(), DEFAULT_PARALLEL_DOWNLOADS);
-        let mut p = Prefs {
-            show_advanced: true,
-            parallel_downloads: Some(4),
-            ..Default::default()
-        };
-        p.save(&dirs).unwrap();
+        let p = Prefs::update(&dirs, |p| {
+            p.show_advanced = true;
+            p.parallel_downloads = Some(4);
+            Ok(())
+        })
+        .unwrap();
         assert_eq!(Prefs::load(&dirs), p);
         assert_eq!(p.parallel(), 4);
-        p.parallel_downloads = Some(0);
+        let set = |n, proxy: &str| {
+            Prefs::update(&dirs, |p| {
+                p.parallel_downloads = Some(n);
+                p.proxy = Some(proxy.into());
+                Ok(())
+            })
+        };
+        assert!(set(8, "ftp://nope").is_err());
+        assert_eq!(Prefs::load(&dirs), p, "nothing of it is saved");
+        let p = set(0, "socks5://127.0.0.1:1080").unwrap();
         assert_eq!(p.parallel(), DEFAULT_PARALLEL_DOWNLOADS);
-        p.proxy = Some("ftp://nope".into());
-        assert!(p.save(&dirs).is_err());
-        p.proxy = Some("socks5://127.0.0.1:1080".into());
-        p.save(&dirs).unwrap();
+        assert_eq!(Prefs::load(&dirs), p);
+        // Cleared is gone from the file, not written as empty.
+        Prefs::update(&dirs, |p| {
+            p.proxy = None;
+            Ok(())
+        })
+        .unwrap();
+        let text = std::fs::read_to_string(root.join(FILE)).unwrap();
+        assert!(!text.contains("proxy"), "{text}");
+        assert_eq!(Prefs::load(&dirs).proxy, None);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_bad_value_costs_only_itself() {
+        let dirs = Dirs {
+            root: crate::net::tests::temp("prefs-bad"),
+        };
+        let file = dirs.root.join(FILE);
+        std::fs::write(
+            &file,
+            r#"{"parallel_downloads":"many","proxy":"http://p:1","java_defaults":{"8":"/j"},"later":1}"#,
+        )
+        .unwrap();
+        let p = Prefs::load(&dirs);
+        assert_eq!(p.parallel_downloads, None);
+        assert_eq!(p.proxy.as_deref(), Some("http://p:1"));
+        assert_eq!(p.java_defaults["8"], "/j");
+        let advanced = |p: &mut Prefs| {
+            p.show_advanced = true;
+            Ok(())
+        };
+        Prefs::update(&dirs, advanced).unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        assert_eq!(v["parallel_downloads"], "many");
+        assert_eq!(
+            (&v["later"], &v["show_advanced"]),
+            (&1.into(), &true.into())
+        );
+
+        std::fs::write(&file, "{\"proxy\": ").unwrap();
+        assert_eq!(Prefs::load(&dirs), Prefs::default());
+        Prefs::update(&dirs, advanced).unwrap();
+        assert!(Prefs::load(&dirs).show_advanced);
+        let kept = std::fs::read_to_string(dirs.root.join("prefs.json.bad")).unwrap();
+        assert_eq!(kept, "{\"proxy\": ");
+        let _ = std::fs::remove_dir_all(&dirs.root);
+    }
+
+    /// The app and the CLI changing different things at once keep each other's.
+    #[test]
+    fn changes_at_the_same_time_are_all_kept() {
+        let dirs = Dirs {
+            root: crate::net::tests::temp("prefs-race"),
+        };
+        std::thread::scope(|scope| {
+            for i in 0..8 {
+                let dirs = &dirs;
+                scope.spawn(move || {
+                    Prefs::update(dirs, |p| {
+                        p.java_defaults.insert(i.to_string(), "/j".into());
+                        Ok(())
+                    })
+                    .unwrap();
+                });
+            }
+        });
+        assert_eq!(Prefs::load(&dirs).java_defaults.len(), 8);
+        let _ = std::fs::remove_dir_all(&dirs.root);
     }
 
     #[test]

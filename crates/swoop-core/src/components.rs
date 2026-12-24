@@ -834,10 +834,7 @@ pub fn view(dirs: &Dirs, inst: &Instance) -> Result<View> {
             kind: "loader".into(),
             name: loader_name(&inst.loader).into(),
             version: inst.loader_version.clone(),
-            detail: inst
-                .loader_version
-                .is_none()
-                .then(|| "Recommended build".to_string()),
+            detail: (!inst.chose_loader_version()).then(|| "Recommended build".to_string()),
             enabled: true,
             reset_by_update: managed,
         });
@@ -897,7 +894,7 @@ pub fn view(dirs: &Dirs, inst: &Instance) -> Result<View> {
         )
     });
     Ok(View {
-        changed: !c.is_empty() || (inst.loader_version.is_some() && !managed),
+        changed: !c.is_empty() || (inst.chose_loader_version() && !managed),
         rows,
         managed_by,
         update_note,
