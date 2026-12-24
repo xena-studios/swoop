@@ -155,6 +155,8 @@ const signedOut =
 // ?playfail: starting a game fails before it comes up.
 const playFails =
   typeof location !== "undefined" && new URLSearchParams(location.search).has("playfail");
+// ?slow: an install takes long enough to look at, or to cancel.
+const slow = typeof location !== "undefined" && new URLSearchParams(location.search).has("slow");
 let accounts: AccountsView = {
   offline_name: "Steve_Builds",
   active_account: null,
@@ -253,19 +255,23 @@ const packs: PackHit[] = [
   categories: ["fabric"],
 }));
 
-async function fakeInstall(name: string, thenRun: boolean) {
+/** Instances still being made: cancelling removes them, as the desktop app does. */
+const making = new Set<string>();
+
+/** False when "stop" cancelled it. */
+async function fakeInstall(name: string, thenRun: boolean): Promise<boolean> {
   running.add(name);
   emit("game-state", { instance: name, state: "installing", code: null, error: null });
   emit("progress", { instance: name, stage: "Downloading game files", done: null, total: null });
   for (let done = 0; done <= 400; done += 40) {
     emit("progress", { instance: name, stage: null, done, total: 400 });
-    await sleep(150);
-    if (!running.has(name)) return; // cancelled: "stop" already said so
+    await sleep(slow ? 2000 : 150);
+    if (!running.has(name)) return false; // cancelled: "stop" already said so
   }
   if (!thenRun) {
     running.delete(name);
     emit("game-state", { instance: name, state: "stopped", code: null, error: null });
-    return;
+    return true;
   }
   emit("game-state", { instance: name, state: "running", code: null, error: null });
   emit("game-log", { instance: name, lines: GAME_START });
@@ -275,6 +281,7 @@ async function fakeInstall(name: string, thenRun: boolean) {
     if (!running.has(name)) return clearInterval(tick);
     emit("game-log", { instance: name, lines: [GAME_TICK[n++ % GAME_TICK.length] as string] });
   }, 1500);
+  return true;
 }
 
 const GAME_START = [
@@ -372,6 +379,12 @@ function fakeLoaderChoices(game: string): LoaderChoice[] {
 export const fake = {
   async call(command: Command, args: Record<string, unknown>): Promise<unknown> {
     await sleep(80);
+    // An update installs first, and can be cancelled (also lib/fake/pack.ts).
+    if (command === "modpack_update" || command === ("fake_update" as Command)) {
+      if (!(await fakeInstall(String(args.instance), false)))
+        throw new Error("You cancelled the update.");
+      if (command !== "modpack_update") return null;
+    }
     if (modpacksFake.handles(command)) return modpacksFake.call(command, args);
     if (cosmeticsFake.handles(command)) return cosmeticsFake.call(command, args);
     switch (command) {
@@ -429,7 +442,8 @@ export const fake = {
             : undefined,
         );
         instances = [inst, ...instances];
-        void sleep(300).then(() => fakeInstall(inst.name, false));
+        making.add(inst.name);
+        void fakeInstall(inst.name, false).then(() => making.delete(inst.name));
         return inst;
       }
       case "loader_choices":
@@ -447,6 +461,7 @@ export const fake = {
       case "running":
         return [...running].map((name) => ({ name, state: "running" }));
       case "play": {
+        if (running.has(String(args.name))) throw new Error(`${args.name} is already installing`);
         if (playFails) {
           // As the desktop app does: the failure is both an event and the answer.
           const error = "error sending request for url (https://piston-meta.mojang.com/mc/game)";
@@ -468,7 +483,9 @@ export const fake = {
         return null;
       }
       case "stop":
-        running.delete(String(args.name));
+        if (!running.delete(String(args.name))) throw new Error(`${args.name} isn't running`);
+        if (making.delete(String(args.name)))
+          instances = instances.filter((i) => i.name !== args.name);
         emit("game-state", { instance: args.name, state: "stopped", code: null, error: null });
         return null;
       case "recent_servers":

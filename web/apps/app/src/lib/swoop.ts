@@ -429,3 +429,6 @@ export async function on<E extends keyof Events>(
   if (!inDesktop) return fake.on(event, handler as (p: unknown) => void);
   return listen<Events[E]>(event, (e) => handler(e.payload));
 }
+
+/** Whether a command failed only because the player cancelled it: nothing to report. */
+export const wasCancelled = (e: Error) => e.message.startsWith("You cancelled ");

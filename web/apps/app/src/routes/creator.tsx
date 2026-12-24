@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { clearPackHandoff, readPackHandoff } from "@/lib/discover";
 import { ExplainedError } from "@/lib/errors";
 import { loaderLabel } from "@/lib/format";
+import { withInstall } from "@/lib/live";
 import { loaderOf } from "@/lib/modpacks";
 import { useEntrance } from "@/lib/motion";
 import { installSwoop, packQueries, setSwoopCore, swoopMissingNote } from "@/lib/pack";
@@ -30,7 +31,7 @@ import { usePlayer } from "@/lib/player";
 import { playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
-import { call, type Instance, type LoaderId } from "@/lib/swoop";
+import { call, type Instance, type LoaderId, wasCancelled } from "@/lib/swoop";
 import { groupEras, loaderFor, loaderWhy, recommendedMemory } from "@/lib/versions";
 
 export type CreatorStep = "start" | "version" | "modpack" | "import" | "customize";
@@ -167,45 +168,52 @@ export function Creator() {
   const { needsSignIn } = usePlayer();
   const create = useMutation({
     mutationFn: async () => {
-      if (c.kind === "swoop")
-        return installSwoop({
+      // The Swoop modpack is installed by the time this returns; the others go on installing.
+      if (c.kind === "swoop") {
+        const inst = await installSwoop({
           name: name.trim(),
           game,
           loader: c.loaderPick,
           icon: c.icon,
           memory_mb: preview.memory_mb,
         });
-      const inst = await call("create_instance", {
-        spec: {
-          name: name.trim(),
-          game_version: game,
-          vanilla: c.vanilla,
-          loader: c.vanilla || c.pack ? null : c.loaderPick,
-          loader_version: c.vanilla || c.pack ? null : c.loaderVersion,
-          icon: c.icon,
-          memory_mb: preview.memory_mb,
-          features: preview.features ?? [],
-          pack: c.pack?.source ?? null,
-          server: null,
-        },
-      });
+        return { inst, over: null };
+      }
+      const { made: inst, over } = await withInstall(name.trim(), () =>
+        call("create_instance", {
+          spec: {
+            name: name.trim(),
+            game_version: game,
+            vanilla: c.vanilla,
+            loader: c.vanilla || c.pack ? null : c.loaderPick,
+            loader_version: c.vanilla || c.pack ? null : c.loaderVersion,
+            icon: c.icon,
+            memory_mb: preview.memory_mb,
+            features: preview.features ?? [],
+            pack: c.pack?.source ?? null,
+            server: null,
+          },
+        }),
+      );
       // A modpack with Swoop Core switched off on the summary.
-      if (c.kind === "modrinth" && !c.core) return setSwoopCore(inst, false);
-      return inst;
+      if (c.kind === "modrinth" && !c.core) return { inst: await setSwoopCore(inst, false), over };
+      return { inst, over };
     },
-    onSuccess: async (inst) => {
+    onSuccess: async ({ inst, over }) => {
       saveSelected(inst.name);
       await client.invalidateQueries({ queryKey: queries.instances().queryKey });
       void navigate({ to: "/" });
-      // Play installs first when it needs to; the panel on Play shows the progress.
       // A CurseForge zip may leave files to download by hand first (the instance shows them).
       // While nobody can play yet, Play there leads to signing in.
-      if (c.pack?.source.kind !== "curseforge" && !needsSignIn)
-        call("play", { name: inst.name, server: null }).catch((e: Error) =>
-          playFailed(e, inst.name),
-        );
+      if (c.pack?.source.kind === "curseforge" || needsSignIn) return;
+      // The panel on Play shows the progress. The instance can't start until its install is
+      // over, and doesn't when that failed (the panel says so) or was cancelled.
+      const ended = await over;
+      if (ended?.error || ended?.cancelled) return;
+      call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e, inst.name));
     },
     onError: (e) =>
+      !wasCancelled(e) &&
       toast.error("Couldn't make the instance", <ExplainedError message={e.message} />),
   });
 

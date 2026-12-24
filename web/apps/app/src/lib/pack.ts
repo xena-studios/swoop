@@ -6,6 +6,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { fake, packFake } from "./fake/lazy";
 import { loaderLabel } from "./format";
+import { withInstall } from "./live";
 import { call, type Instance, inDesktop, type LoaderId } from "./swoop";
 import { loaderFor } from "./versions";
 
@@ -109,23 +110,26 @@ export async function installSwoop(spec: {
       icon: spec.icon,
       memoryMb: spec.memory_mb,
     });
-  const inst = await call("create_instance", {
-    spec: {
-      name: spec.name,
-      game_version: spec.game,
-      vanilla: false,
-      loader:
-        spec.loader && spec.loader !== "fabric" && spec.loader !== "legacy-fabric"
-          ? spec.loader
-          : null,
-      loader_version: null,
-      icon: spec.icon,
-      memory_mb: spec.memory_mb,
-      features: ["essentials", "hud"],
-      pack: null,
-      server: null,
-    },
-  });
+  const { made: inst, over } = await withInstall(spec.name, () =>
+    call("create_instance", {
+      spec: {
+        name: spec.name,
+        game_version: spec.game,
+        vanilla: false,
+        loader:
+          spec.loader && spec.loader !== "fabric" && spec.loader !== "legacy-fabric"
+            ? spec.loader
+            : null,
+        loader_version: null,
+        icon: spec.icon,
+        memory_mb: spec.memory_mb,
+        features: ["essentials", "hud"],
+        pack: null,
+        server: null,
+      },
+    }),
+  );
+  if ((await over).cancelled) throw new Error("You cancelled the install.");
   const tagged: Instance = { ...inst, source: "swoop", swoop: "full" };
   await fake.call("update_instance", { instance: tagged });
   return tagged;

@@ -1,5 +1,5 @@
 import { Play, Square, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useTween } from "@/lib/motion";
 import type { GameState } from "@/lib/swoop";
@@ -7,8 +7,8 @@ import type { GameState } from "@/lib/swoop";
 type Phase = "ready" | "starting" | "installing" | "running";
 
 /** One button for the whole life of a game: Play → Starting → Installing (the button fills
- *  as the download goes, and cancels it) → Stop. Every label sits in the same cell and cross-fades, so the
- *  button never changes width; colours and the fill are transitions, so a state that
+ *  as the download goes, and cancels it) → Stop. Every label sits in the same cell and
+ *  cross-fades, so the button never changes width; colours and the fill are transitions, so a state that
  *  changes mid-way just turns around. */
 export function PlayButton({
   state,
@@ -45,12 +45,6 @@ export function PlayButton({
   const inert = phase === "starting";
   const big = size === "play";
   const pctText = pct === null ? "" : ` ${Math.round(shown ?? pct)}%`;
-  // The second click of a double-click on Play lands here just as the install starts: only a
-  // click a moment later means cancel.
-  const installingSince = useRef(0);
-  useEffect(() => {
-    if (phase === "installing") installingSince.current = Date.now();
-  }, [phase]);
   const installing = (
     <>
       Installing{big ? "" : pctText} <X className={big ? "size-7" : "size-4"} />
@@ -71,9 +65,10 @@ export function PlayButton({
             : undefined
       }
       title={phase === "installing" ? "Cancel" : undefined}
-      onClick={() => {
-        if (phase === "running") onStop();
-        else if (phase === "installing" && Date.now() - installingSince.current > 500) onStop();
+      onClick={(e) => {
+        // A double-click is one press: its second click would land on Cancel.
+        if (e.detail > 1) return;
+        if (phase === "running" || phase === "installing") onStop();
         else if (phase === "ready") onPlay();
       }}
       className={cn(

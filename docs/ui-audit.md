@@ -75,7 +75,7 @@ Headless Chromium, fake mode. Recordings in the session scratchpad (`polish/vide
   overlap for long.
 - **Play:** Play → Installing (the button fills, its label turns dark where the fill has
   reached) → Stop with a breathing dot → Play, at one fixed width. Pressing it while it installs
-  cancels, after the first half second so a double click doesn't.
+  cancels, except as the second click of a double-click.
 
 ## Notes
 

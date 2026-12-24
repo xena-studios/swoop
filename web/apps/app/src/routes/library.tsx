@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronRight, Download, LayoutGrid, Play, Plus, Rows3, Settings2 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { CancelInstall, useStop } from "@/components/cancel-install";
 import { ScreenTitle } from "@/components/card";
 import { InstanceCover, PosterCard, UpdateNotes } from "@/components/cover";
 import { ImportDialog, ImportOffer } from "@/components/import-dialog";
@@ -435,12 +436,15 @@ function LibraryRow({
         )}
       </button>
       {live.state !== "stopped" ? (
-        <StateLabel state={live.state} />
+        <>
+          <StateLabel state={live.state} />
+          <CancelInstall name={inst.name} />
+        </>
       ) : (
         <Button
           size="sm"
           aria-label={`Play ${inst.name}`}
-          onClick={() => play.mutate()}
+          onClick={(e) => e.detail < 2 && play.mutate()}
           className="opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"
         >
           <Play /> Play
@@ -464,6 +468,7 @@ function LibraryPoster({
   onSelect: () => void;
 }) {
   const live = useLive(inst.name);
+  const stop = useStop(inst.name);
   const play = usePlay(inst);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a drag handle for grouping; the card inside is the control
@@ -486,6 +491,7 @@ function LibraryPoster({
           selected={selected}
           onSelect={onSelect}
           onPlay={live.state === "stopped" ? () => play.mutate() : undefined}
+          onCancel={live.state === "installing" ? () => stop.mutate() : undefined}
           cover={<InstanceCover inst={inst} className="size-full" />}
           badge={
             live.state !== "stopped" ? (
@@ -519,10 +525,7 @@ function InstanceDetail({
   const live = useLive(inst.name);
   const pct = percent(live.done, live.total);
   const play = usePlay(inst);
-  const stop = useMutation({
-    mutationFn: () => call("stop", { name: inst.name }),
-    onError: (e) => toast.error("Couldn't stop the game", e.message),
-  });
+  const stop = useStop(inst.name);
   const { needsSignIn } = usePlayer();
   const navigate = useNavigate();
   // The chosen instance is the library's selection: ⌘↩ plays it and ⌘⌫ deletes it.

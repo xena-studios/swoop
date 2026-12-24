@@ -29,8 +29,8 @@ import { queries } from "@/lib/queries";
 import { type ShortcutId, shortcutLabel } from "@/lib/shortcuts";
 import { call, inDesktop } from "@/lib/swoop";
 
-/** The command palette and desktop shortcuts
- *  (`swoop://launch/<instance>`). Mounted once in the app shell. */
+/** The command palette and desktop shortcuts (`swoop://launch/<instance>`). Mounted once in the
+ *  app shell. */
 export function PowerOverlays() {
   return (
     <>
@@ -338,7 +338,8 @@ function LaunchLinks() {
     type LaunchLink = { name: string; trusted: boolean };
     const launch = ({ name, trusted }: LaunchLink) => {
       void navigate({ to: "/instances/$name", params: { name } });
-      if (trusted) void call("play", { name, server: null }).catch((e: Error) => playFailed(e));
+      if (trusted)
+        void call("play", { name, server: null }).catch((e: Error) => playFailed(e, name));
     };
     // The event only says a link is waiting. Taking it is what acts on it, and Rust hands
     // each link over once, so the next window (after a game) can't launch it again.

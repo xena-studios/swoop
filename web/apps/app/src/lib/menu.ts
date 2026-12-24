@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "@/components/ui/toast";
 import { reportProblem } from "@/lib/help";
+import { stopInstance } from "@/lib/live";
 import { queryClient } from "@/lib/queries";
 import { loadSelected } from "@/lib/selected";
 import { call, type Instance, on } from "@/lib/swoop";
@@ -65,7 +66,7 @@ export function useMenuCommands() {
           const name = await selectedInstance();
           if (!name) return toast.error("No instances yet", "Make one first: File → New Instance.");
           if (id === "play") return call("play", { name, server: null });
-          if (id === "stop") return call("stop", { name });
+          if (id === "stop") return stopInstance(name);
           if (id === "game-folder") return call("open_instance_folder", { name });
           return navigate({ to: "/instances/$name", params: { name }, search: { tab: "console" } });
         }

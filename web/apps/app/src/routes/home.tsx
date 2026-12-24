@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { AccountPopover } from "@/components/account-skin";
 import { Backdrop } from "@/components/backdrop";
 import { Wordmark } from "@/components/brand";
+import { useStop } from "@/components/cancel-install";
 import { Card } from "@/components/card";
 import { NewsContextMenu, RecentServerContextMenu, useForgetServer } from "@/components/home-menus";
 import { InputAction } from "@/components/input-action";
@@ -16,7 +17,6 @@ import { PlayButton } from "@/components/play-button";
 import { PlayProblem } from "@/components/play-problem";
 import { FirstRunChooser } from "@/components/start-chooser";
 import { StateLabel } from "@/components/state";
-import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { loaderLabel, percent } from "@/lib/format";
 import { openPage } from "@/lib/help";
@@ -129,10 +129,7 @@ function PlayPanel({
     mutationFn: (name: string) => call("play", { name, server: null }),
     onError: (e, name) => playFailed(e, name),
   });
-  const stop = useMutation({
-    mutationFn: (name: string) => call("stop", { name }),
-    onError: (e) => toast.error("Couldn't stop the game", e.message),
-  });
+  const stop = useStop(current?.name ?? "");
   const { needsSignIn } = usePlayer();
   const pct = percent(live.done, live.total);
 
@@ -200,7 +197,7 @@ function PlayPanel({
           starting={play.isPending}
           playLabel={needsSignIn ? "Sign in to play" : "Play"}
           onPlay={() => (needsSignIn ? void navigate(signInLink) : play.mutate(current.name))}
-          onStop={() => stop.mutate(current.name)}
+          onStop={() => stop.mutate()}
         />
         {live.state !== "stopped" && (
           <span className="animate-in fade-in slide-in-from-left-1 duration-200">

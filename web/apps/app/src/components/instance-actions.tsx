@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import { useStop } from "@/components/cancel-install";
 import { EditInstanceDialog } from "@/components/instance-advanced";
 import { Segmented } from "@/components/segmented";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -64,10 +65,7 @@ export function useInstanceMenu(
     mutationFn: () => call("play", { name: inst.name, server: null }),
     onError: (e) => playFailed(e, inst.name),
   });
-  const stop = useMutation({
-    mutationFn: () => call("stop", { name: inst.name }),
-    onError: (e) => toast.error("Couldn't stop the game", e.message),
-  });
+  const stop = useStop(inst.name);
   const shortcut = useMutation({
     mutationFn: () => power("instance_shortcut", { name: inst.name }),
     onSuccess: (path) => toast.success("Shortcut on your desktop", path),

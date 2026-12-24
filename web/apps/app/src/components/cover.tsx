@@ -1,5 +1,5 @@
 // Cover pictures and the poster cards built on them (library, version picker).
-import { Play } from "lucide-react";
+import { Play, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { InstanceIcon } from "@/components/pixel";
 import { cn } from "@/lib/cn";
@@ -115,6 +115,7 @@ export function PosterCard({
   selected,
   onSelect,
   onPlay,
+  onCancel,
   playLabel = "Play",
   badge,
   transitionName,
@@ -125,6 +126,8 @@ export function PosterCard({
   selected?: boolean;
   onSelect: () => void;
   onPlay?: () => void;
+  /** While it installs: takes Play's place. */
+  onCancel?: () => void;
   playLabel?: string;
   badge?: ReactNode;
   /** A view-transition name, so the cover can morph into the page it opens. */
@@ -164,14 +167,16 @@ export function PosterCard({
           <p className="truncate font-extrabold">{label}</p>
           {meta && <p className="pixel-label truncate">{meta}</p>}
         </div>
-        {onPlay && (
+        {(onPlay ?? onCancel) && (
           <button
             type="button"
-            aria-label={`${playLabel} ${label}`}
-            onClick={onPlay}
+            aria-label={`${onPlay ? playLabel : "Cancel"} ${label}`}
+            title={onPlay ? undefined : "Cancel"}
+            // A double-click is one press: its second click would land on Cancel.
+            onClick={(e) => e.detail < 2 && (onPlay ?? onCancel)?.()}
             className="grid size-8 shrink-0 place-items-center rounded-md text-brand outline-none transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-brand-wash focus-visible:ring-3 focus-visible:ring-ring/45 active:scale-90 active:duration-100"
           >
-            <Play className="size-4 fill-current" />
+            {onPlay ? <Play className="size-4 fill-current" /> : <X className="size-4" />}
           </button>
         )}
       </div>

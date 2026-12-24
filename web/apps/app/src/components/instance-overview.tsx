@@ -34,7 +34,7 @@ import {
 } from "@/lib/pack";
 import { ago, playTime } from "@/lib/power";
 import { queries } from "@/lib/queries";
-import { call, type Instance } from "@/lib/swoop";
+import { call, type Instance, wasCancelled } from "@/lib/swoop";
 
 const SOURCE_LABEL = {
   swoop: "Swoop modpack",
@@ -184,7 +184,7 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
       if (r.problems.length) toast.error("Updated with problems", r.problems.join(" "));
       else toast.success("Updated", "Your own mods and settings were kept.");
     },
-    onError: (e) => toast.error("Couldn't update", e.message),
+    onError: (e) => !wasCancelled(e) && toast.error("Couldn't update", e.message),
   });
   const core = useMutation({
     mutationFn: (on: boolean) => setSwoopCore(inst, on),
@@ -322,7 +322,7 @@ function ModpackRows({ inst, running }: { inst: Instance; running: boolean }) {
       await refresh();
       toast.success("Updated", r.notes.join(" ") || "Your own mods and settings were kept.");
     },
-    onError: (e) => toast.error("Couldn't update", e.message),
+    onError: (e) => !wasCancelled(e) && toast.error("Couldn't update", e.message),
   });
   const added = async (r: { added: number; missing: number }) => {
     await refresh();

@@ -2,6 +2,7 @@
 import { loaderLabel } from "../format";
 import type { PackStatus, SwoopAvailability } from "../pack";
 import type { LoaderId } from "../swoop";
+import { fake } from "./app";
 
 let coreDefault = true;
 const updated = new Set<string>();
@@ -42,7 +43,8 @@ function availability(game: string, loader: LoaderId): SwoopAvailability {
 
 export const packFake = {
   status,
-  update(instance: string): { problems: string[] } {
+  async update(instance: string): Promise<{ problems: string[] }> {
+    await fake.call("fake_update" as "modpack_update", { instance });
     updated.add(instance);
     return { problems: [] };
   },

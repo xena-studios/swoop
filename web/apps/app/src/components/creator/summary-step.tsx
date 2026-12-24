@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Gauge, LayoutDashboard, Sparkles, Sun } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { CancelInstall } from "@/components/cancel-install";
 import { Card } from "@/components/card";
 import { EssentialsBlurb } from "@/components/carry-parts";
 import type { Kind } from "@/components/creator/choices";
@@ -193,6 +194,7 @@ export function SummaryStep({
             "Create and play"
           )}
         </Button>
+        {creating && <CancelInstall name={name.trim()} />}
         <button
           type="button"
           aria-expanded={changing}

@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { CancelInstall } from "@/components/cancel-install";
 import { InstanceCover } from "@/components/cover";
 import { InstallButton } from "@/components/install-button";
 import { Markdown } from "@/components/markdown";
@@ -59,9 +60,10 @@ import {
   sourceInfo,
 } from "@/lib/discover";
 import { loaderLabel } from "@/lib/format";
+import { useLive } from "@/lib/live";
 import { modpackQueries } from "@/lib/modpacks";
 import { queries } from "@/lib/queries";
-import { call, type Instance } from "@/lib/swoop";
+import { call, type Instance, wasCancelled } from "@/lib/swoop";
 import { compareVersions } from "@/lib/versions";
 import { Empty, LoaderChips, ProjectIcon, SourceBadge, Stat, selectClass } from "./bits";
 import { Lightbox } from "./lightbox";
@@ -496,9 +498,10 @@ function ManagedRow({ inst }: { inst: Instance }) {
         r.notes.join(" ") || "Your own mods and settings were kept.",
       );
     },
-    onError: (e) => toast.error(`Couldn't update ${inst.name}`, e.message),
+    onError: (e) => !wasCancelled(e) && toast.error(`Couldn't update ${inst.name}`, e.message),
   });
   const s = status.data;
+  const installing = useLive(inst.name).state === "installing";
   return (
     <div className="flex items-center gap-2.5 rounded-md bg-sunken py-1.5 pr-1.5 pl-2 sm:max-w-80">
       <div className="size-7 shrink-0 overflow-hidden rounded">
@@ -514,7 +517,9 @@ function ManagedRow({ inst }: { inst: Instance }) {
               : ""}
         </span>
       </p>
-      {s?.update_available ? (
+      {installing ? (
+        <CancelInstall name={inst.name} />
+      ) : s?.update_available ? (
         <Button size="sm" onClick={() => update.mutate()} disabled={update.isPending}>
           <RefreshCw /> {update.isPending ? "Updating" : "Update"}
         </Button>

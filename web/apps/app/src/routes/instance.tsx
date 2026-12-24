@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Blocks,
@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useStop } from "@/components/cancel-install";
 import { Card } from "@/components/card";
 import { CarrySettings } from "@/components/carry-parts";
 import { Console } from "@/components/console";
@@ -52,7 +53,10 @@ export function InstanceScreen() {
   const { name } = useParams({ from: "/instances/$name" });
   const instances = useQuery(queries.instances());
   const inst = instances.data?.find((i) => i.name === name);
+  const { cancelled } = useLive(name);
   if (instances.isPending) return null;
+  // Its install was cancelled, which moved it to the Trash.
+  if (!inst && cancelled) return <Navigate to="/instances" replace />;
   if (!inst) return <NotFound />;
   return <InstanceView key={inst.name} inst={inst} />;
 }
@@ -96,10 +100,7 @@ function InstanceView({ inst }: { inst: Instance }) {
     mutationFn: (address: string | null) => call("play", { name: inst.name, server: address }),
     onError: (e) => playFailed(e, inst.name),
   });
-  const stop = useMutation({
-    mutationFn: () => call("stop", { name: inst.name }),
-    onError: (e) => toast.error("Couldn't stop the game", e.message),
-  });
+  const stop = useStop(inst.name);
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">

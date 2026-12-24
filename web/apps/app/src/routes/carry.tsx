@@ -30,6 +30,7 @@ import { loaderLabel } from "@/lib/format";
 import { useEntrance } from "@/lib/motion";
 import { queries } from "@/lib/queries";
 import type { Instance, LoaderId } from "@/lib/swoop";
+import { wasCancelled } from "@/lib/swoop";
 import { loaderFor } from "@/lib/versions";
 import type { CarrySearch } from "@/routes/search";
 
@@ -494,8 +495,10 @@ function CreatePanel({ plan, source }: { plan: CarryPlan; source: Instance }) {
       const off = await onCarryDone((d) => {
         if (d.instance !== created) return;
         void off();
-        if (d.error) toast.error(`Couldn't finish ${created}`, d.error);
-        else if (d.outcome && d.outcome.problems.length > 0)
+        if (d.error) {
+          // Cancelled: it's gone from the library, with nothing to add.
+          if (!wasCancelled(new Error(d.error))) toast.error(`Couldn't finish ${created}`, d.error);
+        } else if (d.outcome && d.outcome.problems.length > 0)
           toast.error(
             `${created} is ready, with ${d.outcome.problems.length} left out`,
             d.outcome.problems.slice(0, 3).join(" · "),
