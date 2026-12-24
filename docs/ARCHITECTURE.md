@@ -177,7 +177,9 @@ inside the mod jar.
 `crates/swoop-core/src/compat/` and the beacons into `crates/swoop-desktop/assets/`. Run it
 after changing anything in `mods/` or `packs/`. The jars mostly hold the same files, so
 `build.rs` stores each distinct piece once (131 MB of jars becomes about 17 MB) and
-`compat.rs` joins the pieces back into the exact jar; at launch they're written to
+`compat.rs` joins the pieces back into the exact jar. `build.rs` also works out which game
+version and loader each jar is for from its file name; its `COVERS` list has the jars that run
+on more than their own version. At launch they're written to
 `<data>/compat/` and added by JVM argument: `-Dfabric.addMods` (Quilt: `-Dloader.addMods`)
 for Fabric-style loaders, `-javaagent` for the agent. Forge and NeoForge have no `addMods`,
 so the launcher keeps copies in the instance's `mods/` (`sync_mods_folder`). Which jars load
@@ -299,6 +301,6 @@ with defaults. The migrations that exist run on load or at startup:
 | A CLI command | A variant of `Cmd` in `crates/swoop-cli/src/main.rs`, or a subcommand in the module for its group. |
 | A modpack site | A module in `modpacks/` that turns a pack version into an `mrpack::Pack`, wired into `modpacks/mod.rs` and, for browsing, `discover.rs`. |
 | A role or Essentials mod | `crates/swoop-core/src/data/roles.json`, then `scripts/verify-roles.py` to check it against Modrinth and refresh `roles-verified.json`. |
-| A Swoop mod version | A node in `mods/modern` (or a legacy folder), copied by `scripts/sync-mods.sh`, with a row in `compat.rs`. |
+| A Swoop mod version | A node in `mods/modern` (or a legacy folder), copied by `scripts/sync-mods.sh`. If it runs on more than its own version, a row in `COVERS` (`crates/swoop-core/build.rs`). |
 | A setting stored on disk | An optional field with a default in `prefs.rs` (core) or `Settings` in the desktop's `main.rs` (app only), so older files still load. |
 | An API route | A file in `web/apps/api/src/routes/`, mounted in `src/index.ts`, and documented in [swoop-api.md](swoop-api.md). |

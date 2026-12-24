@@ -350,7 +350,7 @@ worlds were damaged; with fresh worlds both joined.)
 Besides 26.4, 13 NeoForge nodes, one per NeoForge line, built from the same source as the
 Fabric nodes of the same versions (the Minecraft code is shared; only `src/loader/neoforge`
 differs). Same two jars per node; the launcher copies them into `mods/` of NeoForge instances
-(`compat.rs`). A node covers several versions only where its jar loaded and passed the
+(`compat.rs`). A node covers several versions (`COVERS` in `crates/swoop-core/build.rs`) only where its jar loaded and passed the
 `layouts` walk on each. Every node builds, passes `checkSplit` and the release build
 (`checkReleaseJar`), and its mixins were checked statically against the game NeoForge's
 installer produced for every version it covers (the patched client, so NeoForge's own patches
@@ -428,7 +428,7 @@ Besides 1.20.1, 21 more Forge nodes, one per Forge line people play (1.19.3 adde
 as the Fabric nodes of the same versions. Same two jars per node; the launcher copies them into
 `mods/` of Forge instances (`compat.rs`), and `swoop_pack::buildable()` builds a Swoop pack for
 each. Most nodes claim only the version they were walked on, and their `mods.toml` range is that
-one version. Two cover a pair of versions, and their range and the launcher (`compat.rs`) say so:
+one version. Two cover a pair of versions, and their range and the launcher (`COVERS` in `crates/swoop-core/build.rs`) say so:
 `26.4.1-forge` declares `[26.4,26.5)` and is offered for 26.4 and 26.4.1, and `1.20.1-forge`
 declares `[1.20,1.20.2)` and is offered for 1.20 and 1.20.1 (the "Game versions" column below).
 Every node builds, passes `checkSplit` and the release build (`checkReleaseJar`), and its mixins
@@ -524,7 +524,7 @@ Found and fixed on the way:
 Not covered:
 
 - The other patch releases with a Forge line now run their neighbour's jar (`mods.toml`
-  ranges, `compat.rs`), each passing `layouts` with the newest Forge build of that line:
+  ranges, `COVERS` in `build.rs`), each passing `layouts` with the newest Forge build of that line:
   26.1 (62.0.9) and 26.1.1 (63.0.2) on 26.1.2's, 1.21.9 (59.0.5) on 1.21.10's, 1.21.6 (56.0.9)
   and 1.21.7 (57.0.3) on 1.21.8's, 1.21 (51.0.33) on 1.21.1's, 1.20.3 (49.0.2) on 1.20.4's,
   1.19 (41.1.0) and 1.19.1 (42.0.9) on 1.19.2's, 1.18 (38.0.17) and 1.18.1 (39.1.2) on

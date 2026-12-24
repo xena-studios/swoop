@@ -269,10 +269,10 @@ Only the full jar carries the pack. 1.7.10 has one now, so `Swoop-1.7.10.zip` sh
 
 ## Launcher
 
-- `compat.rs`: the 1.8.9 Legacy Fabric jars cover 1.8.2 to 1.8.9 (`LEGACY_18`), the 1.8 jars
-  1.8 and 1.8.1 (`LEGACY_180`). Each other version has its own rows. The Forge jars of 1.9.4,
-  1.10.2, 1.11.2 and 1.12.2 also cover Forge's earlier releases of the same version
-  (`FORGE_110`: 1.10; `FORGE_111`: 1.11; `FORGE_112`: 1.12 and 1.12.1).
+- `COVERS` in `crates/swoop-core/build.rs`: the 1.8.9 Legacy Fabric jars cover 1.8.2 to 1.8.9,
+  the 1.8 jars 1.8 and 1.8.1. A jar that isn't listed covers its own version. The Forge jars of
+  1.10.2, 1.11.2 and 1.12.2 also cover Forge's earlier releases of the same version (1.10; 1.11;
+  1.12 and 1.12.1).
 - The legacy Forge jars' names in `mods/` start with `zz-`
   (`zz-swoop-core-1.12.2-forge-0.1.0.jar`). FML loads `mods/` in name order, and the first jar that has Mixin's classes decides which Mixin
   runs, so another mod's Mixin now goes first (see [The bundled Mixin](#the-bundled-mixin)).
