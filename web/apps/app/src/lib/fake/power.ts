@@ -30,7 +30,6 @@ let prefs: Prefs = {
   default_jvm_args: [],
 };
 let offline = ["Player", "PvPAlt"];
-const approved = new Set<string>();
 
 const managed: JavaInfo[] = [
   {
@@ -339,7 +338,6 @@ export const powerFake = {
     const name = args.name as string;
     switch (command) {
       case "approve_commands":
-        approved.add(name);
         return null;
       case "instance_duplicate":
       case "instance_rename": {
@@ -604,7 +602,4 @@ export const powerFake = {
         throw new Error(`fake: no command ${command}`);
     }
   },
-
-  /** For the play command's approval check in the main fake. */
-  approved: (name: string) => approved.has(name),
 };

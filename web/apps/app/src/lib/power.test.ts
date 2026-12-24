@@ -6,7 +6,6 @@ import {
   compareGame,
   formatEnv,
   groupInstances,
-  needsCommandApproval,
   type Prefs,
   parseEnv,
   playTime,
@@ -95,10 +94,6 @@ describe("formatting", () => {
     expect(bytes(512)).toBe("512 B");
     expect(bytes(5_501_524)).toBe("5.2 MB");
     expect(bytes(48_211_000)).toBe("46 MB");
-  });
-  it("recognises the play refusal that asks for approval", () => {
-    expect(needsCommandApproval(new Error("CONFIRM_COMMANDS: X runs commands"))).toBe(true);
-    expect(needsCommandApproval(new Error("other"))).toBe(false);
   });
 });
 

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -18,33 +18,23 @@ import {
   SlidersHorizontal,
   Sparkles,
   SquareTerminal,
-  TriangleAlert,
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ImportDialog } from "@/components/import-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { playFailed, power, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { type ShortcutId, shortcutLabel } from "@/lib/shortcuts";
-import { CONFIRM_COMMANDS_EVENT, type ConfirmCommands, call, inDesktop } from "@/lib/swoop";
+import { call, inDesktop } from "@/lib/swoop";
 
-/** The command palette, the "run this instance's commands?" check, and desktop shortcuts
+/** The command palette and desktop shortcuts
  *  (`swoop://launch/<instance>`). Mounted once in the app shell. */
 export function PowerOverlays() {
   return (
     <>
       <CommandPalette />
-      <CommandsCheck />
       <LaunchLinks />
     </>
   );
@@ -334,80 +324,6 @@ function CommandPalette() {
       </Dialog>
       <ImportDialog open={importing} onOpenChange={setImporting} />
     </>
-  );
-}
-
-// ---------- "this instance runs commands: allow?" ----------
-
-/** Raised by `call("play")` and `call("join_server")` (lib/swoop.ts) when an instance's
- *  commands need the player's OK. */
-export const CONFIRM_EVENT = CONFIRM_COMMANDS_EVENT;
-
-function CommandsCheck() {
-  const [asked, setAsked] = useState<ConfirmCommands | null>(null);
-  const name = asked?.name ?? null;
-  const setName = (n: null) => setAsked(n);
-  const client = useQueryClient();
-  const navigate = useNavigate();
-  const instances = useQuery(queries.instances());
-  const inst = instances.data?.find((i) => i.name === name);
-  useEffect(() => {
-    const on = (e: Event) => setAsked((e as CustomEvent<ConfirmCommands>).detail);
-    window.addEventListener(CONFIRM_EVENT, on);
-    return () => window.removeEventListener(CONFIRM_EVENT, on);
-  }, []);
-  const allow = useMutation({
-    mutationFn: async () => {
-      if (!asked) return;
-      await power("approve_commands", { name: asked.name });
-      // Carry on with what asked: the join (it installs the server's pack and joins it),
-      // or the play with its server.
-      if (!asked.join) return void (await call("play", { name: asked.name, server: asked.server }));
-      const joined = await call("join_server", asked.join);
-      await client.invalidateQueries({ queryKey: queries.instances().queryKey });
-      void navigate({ to: "/instances/$name", params: { name: joined } });
-    },
-    onSuccess: () => setAsked(null),
-    onError: (e) => playFailed(e, asked?.name),
-  });
-  const o = inst?.launch ?? {};
-  const rows = [
-    ["Runs the game through", o.wrapper],
-    ["Before launch", o.pre_launch],
-    ["After the game exits", o.post_exit],
-  ].filter(([, v]) => v) as [string, string][];
-  return (
-    <Dialog open={name !== null} onOpenChange={(open) => !open && setName(null)}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="size-5 text-warn" /> {name} runs commands
-          </DialogTitle>
-          <DialogDescription>
-            These run on your computer with your permissions. Allow them only if you know what they
-            do. Swoop asks again if they change.
-          </DialogDescription>
-        </DialogHeader>
-        <dl className="flex flex-col gap-3">
-          {rows.map(([label, cmd]) => (
-            <div key={label}>
-              <dt className="pixel-label">{label}</dt>
-              <dd className="selectable mt-1 rounded-md bg-terminal px-3 py-2 font-mono text-xs break-all text-terminal-text">
-                {cmd}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => setName(null)}>
-            Don't run them
-          </Button>
-          <Button onClick={() => allow.mutate()} disabled={allow.isPending}>
-            {asked?.join ? "Allow and join" : "Allow and play"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

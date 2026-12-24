@@ -140,7 +140,8 @@ function EditForm({
   const save = useMutation({
     mutationFn: async () => {
       await call("update_instance", { instance: next });
-      // Commands the player typed here are theirs: no extra prompt for these.
+      // Changed commands need the player's OK: Swoop asks now, in a system dialog, rather than
+      // at the next Play.
       if (commandsChanged && (o.wrapper || o.pre_launch || o.post_exit)) {
         await power("approve_commands", { name: inst.name });
       }

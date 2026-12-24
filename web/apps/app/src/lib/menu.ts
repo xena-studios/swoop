@@ -7,7 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { reportProblem } from "@/lib/help";
 import { queryClient } from "@/lib/queries";
 import { loadSelected } from "@/lib/selected";
-import { COMMANDS_PENDING, call, type Instance, on } from "@/lib/swoop";
+import { call, type Instance, on } from "@/lib/swoop";
 import { updateKey } from "@/lib/updates";
 
 /** The instance Play and Stop act on: the one picked on Home, else the newest. */
@@ -77,8 +77,7 @@ export function useMenuCommands() {
       const id = (e as CustomEvent<string>).detail;
       run(id).catch((err: unknown) => {
         const message = err instanceof Error ? err.message : String(err);
-        // Play asked about the instance's commands: the dialog says it all.
-        if (message !== COMMANDS_PENDING) toast.error("That didn't work", message);
+        toast.error("That didn't work", message);
       });
     };
     window.addEventListener("swoop:menu", onMenu);

@@ -17,7 +17,6 @@ import type {
 import type { UpdateStatus } from "../updates";
 import { cosmeticsFake } from "./cosmetics";
 import { modpacksFake } from "./modpacks";
-import { powerFake } from "./power";
 
 type Handler = (payload: unknown) => void;
 const handlers = new Map<string, Set<Handler>>();
@@ -448,17 +447,6 @@ export const fake = {
       case "running":
         return [...running].map((name) => ({ name, state: "running" }));
       case "play": {
-        const inst = instances.find((i) => i.name === args.name);
-        const l = inst?.launch;
-        if (
-          l &&
-          (l.wrapper || l.pre_launch || l.post_exit) &&
-          !powerFake.approved(String(args.name))
-        ) {
-          throw new Error(
-            `CONFIRM_COMMANDS: ${args.name} runs commands of its own when it starts or stops. Check them in its settings before playing.`,
-          );
-        }
         if (playFails) {
           // As the desktop app does: the failure is both an event and the answer.
           const error = "error sending request for url (https://piston-meta.mojang.com/mc/game)";

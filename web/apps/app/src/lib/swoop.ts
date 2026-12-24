@@ -361,61 +361,8 @@ export async function call<C extends Command>(
     }
     return await invoke<Commands[C][1]>(command, a);
   } catch (e) {
-    const error = e instanceof Error ? e : new Error(String(e));
-    // An instance with its own commands (wrapper, before/after) asks the player once
-    // (components/power-overlays.tsx shows them, then plays or joins on "Allow").
-    if (error.message.startsWith("CONFIRM_COMMANDS")) {
-      const detail = confirmDetail(command, a, error.message);
-      if (detail) {
-        window.dispatchEvent(new CustomEvent(CONFIRM_COMMANDS_EVENT, { detail }));
-        throw new Error(COMMANDS_PENDING);
-      }
-    }
-    throw error;
+    throw e instanceof Error ? e : new Error(String(e));
   }
-}
-
-/** Raised when an instance's commands need the player's OK (components/power-overlays.tsx). */
-export const CONFIRM_COMMANDS_EVENT = "swoop:confirm-commands";
-
-/** What the approval dialog needs to carry on after "Allow": the instance, and the play or
- *  join that asked (with its server, so the game still joins it). */
-export interface ConfirmCommands {
-  name: string;
-  server: string | null;
-  join: {
-    address: string;
-    pack: string | null;
-    confirmedPack: string | null;
-    fromLink: boolean;
-  } | null;
-}
-
-/** Exported for tests. */
-export function confirmDetail(
-  command: string,
-  a: Record<string, unknown>,
-  message: string,
-): ConfirmCommands | null {
-  const str = (v: unknown) => (typeof v === "string" ? v : null);
-  if (command === "play") return { name: str(a.name) ?? "", server: str(a.server), join: null };
-  if (command === "join_server") {
-    // join_server names the instance it picked only in its message.
-    const name = /^CONFIRM_COMMANDS: (.+?) runs commands of its own/.exec(message)?.[1];
-    if (!name) return null;
-    const address = str(a.address) ?? "";
-    return {
-      name,
-      server: address,
-      join: {
-        address,
-        pack: str(a.pack),
-        confirmedPack: str(a.confirmedPack),
-        fromLink: a.fromLink === true,
-      },
-    };
-  }
-  return null;
 }
 
 /** Sends `bytes` as the raw request body, the other arguments as URI-encoded JSON in a
@@ -482,6 +429,3 @@ export async function on<E extends keyof Events>(
   if (!inDesktop) return fake.on(event, handler as (p: unknown) => void);
   return listen<Events[E]>(event, (e) => handler(e.payload));
 }
-
-/** The play error when the approval dialog has taken over; nothing else to report. */
-export const COMMANDS_PENDING = "Check the commands it runs first.";

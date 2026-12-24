@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/toast";
 import { ExplainedError } from "@/lib/errors";
 import { powerFake } from "./fake/lazy";
 import { liveOf } from "./live";
-import { COMMANDS_PENDING, type Instance, inDesktop } from "./swoop";
+import { type Instance, inDesktop } from "./swoop";
 
 /** Instance settings → Advanced (crates/swoop-core profile.rs `LaunchOverrides`). */
 export interface LaunchOverrides {
@@ -402,18 +402,9 @@ export function openGameFolder(name: string, folder: string): void {
   );
 }
 
-/** "Play" refused because the instance runs commands the player hasn't approved yet. */
-export const CONFIRM_COMMANDS = "CONFIRM_COMMANDS";
-
-export function needsCommandApproval(e: unknown): boolean {
-  return e instanceof Error && e.message.startsWith(CONFIRM_COMMANDS);
-}
-
-/** A failed Play is said once: by the commands dialog when it's already asking, by the
- *  instance's own message where one is on screen (components/play-problem.tsx), else by a
- *  toast. */
+/** A failed Play is said once: by the instance's own message where one is on screen
+ *  (components/play-problem.tsx), else by a toast. */
 export function playFailed(e: Error, instance?: string) {
-  if (e.message === COMMANDS_PENDING) return;
   // The failure also arrives as an event, in either order, and its message takes a render.
   setTimeout(() => {
     const said =
