@@ -12,8 +12,8 @@ name: Release
 #   - modpack-versions.json: the mod versions the modpacks resolved to on Modrinth;
 #   - THIRD-PARTY-NOTICES.txt (also inside the app), BUILD-INFO.txt (the Swoop and Raptr
 #     commits) and SHA256SUMS for all of them.
-# Before anything is built: the tag must match the workspace version in Cargo.toml and
-# mod_version in mods/gradle.properties, docs/releases/<tag>.md must exist, and the
+# Before anything is built: the tag must match the version in Cargo.toml and every
+# file that repeats it (scripts/version.mjs), docs/releases/<tag>.md must exist, and the
 # RAPTR_REF variable must be a full xena-studios/raptr commit SHA.
 #
 # Signed runs (a v* tag, or "signed" ticked on a manual run) use the `release` environment
@@ -67,14 +67,13 @@ jobs:
       - name: The tag matches Cargo.toml and the mods
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          version="$(awk '/^\[workspace.package\]/ { f = 1; next } /^\[/ { f = 0 }
-            f && $1 == "version" { gsub(/"/, "", $3); print $3; exit }' Cargo.toml)"
-          mods="$(sed -n 's/^mod_version=//p' mods/gradle.properties)"
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ] || [ "$version" != "$mods" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, Cargo.toml says $version and mods/gradle.properties says $mods. Bump them together, then tag."
+          node scripts/version.mjs
+          version="$(node scripts/version.mjs --print)"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and Cargo.toml says $version. Run node scripts/version.mjs <version>, commit, then tag."
             exit 1
           fi
-          echo "v$version matches Cargo.toml and the mods."
+          echo "v$version matches the tag."
       - name: The tag has release notes
         if: startsWith(github.ref, 'refs/tags/v')
         run: |

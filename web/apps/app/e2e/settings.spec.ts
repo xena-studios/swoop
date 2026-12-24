@@ -141,6 +141,22 @@ test("command palette: Enter counts even before the settings have loaded", async
   await expect(page.locator("#setting-accent")).toBeInViewport();
 });
 
+test("deleting the Swoop account asks first, then signs out", async ({ page }) => {
+  await page.goto("/#/settings?category=friends");
+  await settle(page);
+  const button = page.getByRole("button", { name: "Delete…" });
+  await button.click();
+  const dialog = page.getByRole("dialog", { name: /Delete .+'s Swoop account\?/ });
+  await expect(dialog).toContainText("including any you bought");
+  await dialog.getByRole("button", { name: "Keep it" }).click();
+  await expect(dialog).toBeHidden();
+  await button.click();
+  await dialog.getByRole("button", { name: "Delete account" }).click();
+  await expect(page.getByText("Your Swoop account is deleted")).toBeVisible();
+  await expect(button).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open Friends" })).toBeVisible();
+});
+
 for (const scheme of ["dark", "light"] as const) {
   test(`search results pass axe (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });

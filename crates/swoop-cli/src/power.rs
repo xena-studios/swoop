@@ -775,27 +775,8 @@ async fn play(
         swoop_core::prepare(dirs, &installed, &opts)?
     };
     let natives = cmd.natives.clone();
-    let major = installed
-        .version
-        .java_version
-        .as_ref()
-        .map_or(8, |j| j.major_version);
-    let default = Prefs::load(dirs)
-        .java_for(major)
-        .unwrap_or_else(|| cmd.java.clone());
-    let java = hooks::resolve_java(net, dirs, o, &default, report).await?;
-    let game_args = installed
-        .version
-        .arguments
-        .as_ref()
-        .map(|a| a.game.as_slice())
-        .unwrap_or(&[]);
-    let quick = swoop_core::version::has_feature(game_args, "is_quick_play_singleplayer");
-    let prep = if dry_run {
-        hooks::apply_preview(cmd, inst, dirs, &java, quick)?
-    } else {
-        hooks::apply(cmd, inst, dirs, &java, quick)?
-    };
+    let host = hooks::Host::detect();
+    let prep = hooks::prepare(net, dirs, inst, &installed, cmd, &host, !dry_run, report).await?;
     for note in &prep.notes {
         println!("Note: {note}");
     }

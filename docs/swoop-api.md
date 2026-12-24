@@ -46,8 +46,8 @@ Mojang only; Swoop's API never receives it.
 ### Deleting an account
 
 `DELETE /v1/me` (signed in, no body) deletes the player's Swoop account and answers
-`{ "ok": true }`. The launcher should ask first, because nothing brings it back, then forget
-its session token. Their Minecraft account isn't touched.
+`{ "ok": true }`. The launcher asks first (Settings → Friends and privacy → "Delete my Swoop
+account"), because nothing brings it back, then forgets its session token. Their Minecraft account isn't touched.
 
 Deleted straight away: the profile (UUID, name, when they joined and were last here), every
 session (open launchers get `4001`), shared skins with their pictures, likes and reports they

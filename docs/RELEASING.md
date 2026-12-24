@@ -84,10 +84,9 @@ CI fails when they differ from `python3 packs/swoop/tools/build.py`
 
 ## Cutting a release
 
-1. Bump the version in **both** places, in one commit:
-   - `Cargo.toml`: `[workspace.package] version`
-   - `mods/gradle.properties`: `mod_version`
-   The workflow refuses a tag that doesn't match both.
+1. Run `node scripts/version.mjs <version>`, which writes it everywhere it's needed (Cargo.toml
+   decides; CI fails when another file differs), then `scripts/sync-mods.sh`, and commit both
+   together. The workflow refuses a tag that doesn't match.
 2. Write the notes in `docs/releases/v<version>.md` (`docs/releases/README.md`). The draft
    uses it, and the workflow fails on a tag without it.
 3. Check that the `RAPTR_REF` variable is the Raptr commit to ship (a full SHA).

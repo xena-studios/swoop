@@ -989,6 +989,7 @@ fn main() {
             cloud::cloud_sign_in,
             cloud::cloud_sessions,
             cloud::cloud_sign_out,
+            cloud::cloud_delete_account,
             cloud::cloud_skins,
             cloud::cloud_skin,
             cloud::cloud_my_skins,

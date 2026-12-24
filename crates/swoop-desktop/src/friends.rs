@@ -485,11 +485,7 @@ pub(crate) async fn presence_connect(
                 // The session ended on the server: forget it here too.
                 if *state == Connection::SignedOut {
                     let dirs = &app.state::<AppState>().dirs;
-                    if let Ok(mut store) = SessionStore::load(dirs)
-                        && store.remove(&uuid).is_some()
-                    {
-                        let _ = store.save(dirs);
-                    }
+                    let _ = SessionStore::update(dirs, |s| s.remove(&uuid));
                     app.state::<Friends>().set_me(None);
                 }
             }

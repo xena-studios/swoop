@@ -102,8 +102,8 @@ let settings: FriendSettings = {
   showServer: true,
   appearOffline: false,
 };
-/** "Show me as a Swoop user" (on by default, as on the API). */
-let showBadge = true;
+/** "Show me as a Swoop user" (off until turned on, as on the API). */
+let showBadge = false;
 let self: SelfStatus = flag("ingame")
   ? { state: "in_game", version: "1.8.9", loader: "legacy-fabric", server: "my.server.net" }
   : { state: "online" };
@@ -155,10 +155,15 @@ const emit = (e: FriendsEvent) => {
   for (const h of handlers) h(e);
 };
 
+/** The Swoop account was deleted (lib/fake/cloud.ts). */
+let deleted = false;
+export const forgetAccount = () => {
+  deleted = true;
+};
 const meState = (): FriendsMe =>
   flag("offline")
     ? { state: "offline" }
-    : flag("signedout")
+    : deleted || flag("signedout")
       ? { state: "signed_out", uuid: ME, name: "Steve_Builds" }
       : { state: "signed_in", uuid: ME, name: "Steve_Builds" };
 

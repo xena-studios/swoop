@@ -10,6 +10,7 @@ use swoop_core::cloud::{
     ApiError, Cloud, CloudUser, LikeState, NewSkin, SessionStore, Skin, SkinPage, SkinQuery,
     unix_now,
 };
+use swoop_core::cosmetics::Remote;
 use swoop_core::{AccountStore, msa};
 use tauri::State;
 
@@ -90,10 +91,8 @@ fn maybe_token(state: &AppState, uuid: Option<&str>) -> Option<String> {
 pub(crate) fn forget_if_signed_out<T>(state: &AppState, uuid: &str, r: CloudRes<T>) -> CloudRes<T> {
     if let Err(e) = &r
         && e.code == "signed_out"
-        && let Ok(mut store) = SessionStore::load(&state.dirs)
-        && store.remove(uuid).is_some()
     {
-        let _ = store.save(&state.dirs);
+        let _ = SessionStore::update(&state.dirs, |s| s.remove(uuid));
     }
     r
 }
@@ -120,9 +119,7 @@ pub async fn cloud_sign_in(state: State<'_, AppState>, account: String) -> Cloud
         .await
         .map_err(cloud_err)?;
     let user = CloudUser::from(&session);
-    let mut store = SessionStore::load(&state.dirs).map_err(cloud_err)?;
-    store.put(session);
-    store.save(&state.dirs).map_err(cloud_err)?;
+    SessionStore::update(&state.dirs, |s| s.put(session)).map_err(cloud_err)?;
     Ok(user)
 }
 
@@ -141,12 +138,26 @@ pub fn cloud_sessions(state: State<'_, AppState>) -> Res<Vec<CloudUser>> {
 
 #[tauri::command]
 pub async fn cloud_sign_out(state: State<'_, AppState>, uuid: String) -> Res<()> {
-    let mut store = SessionStore::load(&state.dirs).map_err(err)?;
-    if let Some(session) = store.remove(&uuid) {
-        store.save(&state.dirs).map_err(err)?;
+    let session = SessionStore::update(&state.dirs, |s| s.remove(&uuid)).map_err(err)?;
+    if let Some(session) = session {
         // Best effort: the local copy is gone either way.
         let _ = Cloud::new(&state.net).sign_out(&session.token).await;
     }
+    Ok(())
+}
+
+/// Deletes the player's Swoop account for good, then forgets its session here. When it fails
+/// they stay signed in and can try again.
+#[tauri::command]
+pub async fn cloud_delete_account(state: State<'_, AppState>, uuid: String) -> CloudRes<()> {
+    let token = token(&state, &uuid)?;
+    let r = Cloud::new(&state.net)
+        .delete_account(&token)
+        .await
+        .map_err(cloud_err);
+    forget_if_signed_out(&state, &uuid, r)?;
+    Remote::forget(&state.dirs, &uuid);
+    SessionStore::update(&state.dirs, |s| s.remove(&uuid)).map_err(cloud_err)?;
     Ok(())
 }
 

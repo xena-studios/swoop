@@ -25,16 +25,16 @@ pub async fn inspect(path: &Path) -> Result<JavaInfo> {
     if !path.is_file() {
         bail!("{} doesn't exist", path.display());
     }
-    let out = tokio::time::timeout(
-        std::time::Duration::from_secs(15),
-        tokio::process::Command::new(path)
-            .args(["-XshowSettings:properties", "-version"])
-            .stdin(std::process::Stdio::null())
-            .output(),
-    )
-    .await
-    .context("Java took too long to answer")?
-    .with_context(|| format!("{} didn't run", path.display()))?;
+    let mut command = tokio::process::Command::new(path);
+    command
+        .args(["-XshowSettings:properties", "-version"])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    let output = crate::process::output(&mut command, std::time::Duration::from_secs(15)).await;
+    let out = output
+        .with_context(|| format!("{} didn't run", path.display()))?
+        .context("Java took too long to answer")?;
     let text =
         String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
     parse(&text, path)

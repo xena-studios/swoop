@@ -568,6 +568,13 @@ impl Remote {
         crate::net::write_atomic(&path, &serde_json::to_vec_pretty(self)?)
     }
 
+    /// Drops the local copy, when the account it came from is deleted.
+    pub fn forget(dirs: &Dirs, uuid: &str) {
+        if let Some(path) = remote_path(dirs, uuid) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+
     /// The synced state for `account`, when it's a Microsoft account with a Swoop session
     /// (read from cloud.json, without touching the keychain).
     pub fn for_account(dirs: &Dirs, account: &Account) -> Option<Remote> {

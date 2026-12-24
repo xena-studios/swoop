@@ -241,6 +241,8 @@ jobs:
         run: pnpm audit
       - name: Tokens (check builds them; the app and site import the CSS)
         run: pnpm --filter @swoop/tokens build
+      - name: Every file says the same version
+        run: node ../scripts/version.mjs
       - name: Biome, tokens, TypeScript and astro check
         run: pnpm check
       - name: Unit tests (app and API)

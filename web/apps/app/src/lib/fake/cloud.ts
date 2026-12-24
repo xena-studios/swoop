@@ -1,6 +1,7 @@
 // The browser stand-in for Swoop's online services (lib/cloud.ts): one account and a small
 // sample gallery, in memory.
 import type { CloudUser, Cmd, GallerySkin, LikeState, SkinPage, SkinQuery } from "../cloud.ts";
+import { forgetAccount } from "./friends.ts";
 import { character } from "./skins.ts";
 
 const FAKE_USER: CloudUser = {
@@ -64,6 +65,10 @@ export async function cloudFake(command: Cmd, args: unknown): Promise<unknown> {
     }
     case "cloud_sessions":
       return fakeSignedIn ? [fakeUser] : [];
+    case "cloud_delete_account":
+      forgetAccount();
+      fakeSignedIn = false;
+      return null;
     case "cloud_sign_out":
       fakeSignedIn = false;
       return null;

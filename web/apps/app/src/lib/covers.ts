@@ -146,10 +146,11 @@ export function summarise(text: string): string {
   const decoded = text
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    // Last, so an escaped "&amp;lt;" stays the text "&lt;".
+    .replace(/&amp;/g, "&");
   return (decoded.split(/\n\s*\n|\n/)[0] ?? "").trim();
 }
 

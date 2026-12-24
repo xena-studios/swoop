@@ -87,5 +87,6 @@ describe("covers", () => {
     expect(summarise("Trails &#x26; Tales is here!\n\nChangelog\n- a")).toBe(
       "Trails & Tales is here!",
     );
+    expect(summarise("Type &amp;lt;name&amp;gt; &lt;here&gt;")).toBe("Type &lt;name&gt; <here>");
   });
 });

@@ -4,7 +4,8 @@
 //! group; on Windows, a Job Object. Neither ties the game to Swoop: if Swoop goes away, the
 //! game keeps running.
 
-use std::process::ExitStatus;
+use std::process::{ExitStatus, Output};
+use std::time::Duration;
 use tokio::process::{Child, Command};
 
 pub struct Tree(imp::Tree);
@@ -71,6 +72,26 @@ impl Drop for StopOnDrop {
         if let Some(tree) = &self.0 {
             tree.0.kill();
         }
+    }
+}
+
+/// What `command` printed (its output has to be piped), or `None` when it was still running
+/// after `limit`. Stopped then, or by dropping this, means with everything it started.
+pub(crate) async fn output(
+    command: &mut Command,
+    limit: Duration,
+) -> std::io::Result<Option<Output>> {
+    let (child, tree) = Tree::spawn(command.kill_on_drop(true))?;
+    let output = child.wait_with_output();
+    tokio::pin!(output);
+    // Declared last, so it goes first: the child is still there when the tree is stopped.
+    let running = tree.stop_on_drop();
+    match tokio::time::timeout(limit, &mut output).await {
+        Ok(done) => {
+            running.finished();
+            done.map(Some)
+        }
+        Err(_) => Ok(None),
     }
 }
 
@@ -256,5 +277,21 @@ pub(crate) mod tests {
         tree.0.pass_on(libc::SIGTERM);
         assert!(!child.wait().await.unwrap().success());
         assert!(gone(game).await);
+    }
+
+    /// A Java that never answers doesn't stay behind.
+    #[tokio::test]
+    async fn output_gives_up_on_the_whole_tree() {
+        let dir = crate::net::tests::temp("process-output");
+        let mut command = Command::new("sh");
+        command
+            .args(["-c", "sleep 300 & echo $! > pid; wait"])
+            .current_dir(&dir)
+            .stdout(Stdio::piped());
+        let out = super::output(&mut command, Duration::from_secs(2)).await;
+        assert!(out.unwrap().is_none());
+        let pid = std::fs::read_to_string(dir.join("pid")).unwrap();
+        assert!(gone(pid.trim().parse().unwrap()).await);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
