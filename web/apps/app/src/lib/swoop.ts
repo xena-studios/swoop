@@ -1,6 +1,6 @@
 // The app's one door to Rust: typed wrappers over the desktop app's Tauri commands
 // (crates/swoop-desktop/src/main.rs) and its events. In a plain browser (`pnpm app`)
-// they run against a small fake (lib/fake.ts), so every screen can be built without Rust.
+// they run against a small fake (lib/fake/app.ts), so every screen can be built without Rust.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Catalog, LockerView, Slot } from "@/lib/cosmetics";
@@ -14,7 +14,7 @@ import type {
   ZipInfo,
 } from "@/lib/modpacks";
 import type { UpdateChannel, UpdateStatus } from "@/lib/updates";
-import { fake } from "./fake-lazy";
+import { fake } from "./fake/lazy";
 
 /** `?fake` runs on the fake backend even inside the desktop app (screenshots), when
  *  the build has it (vite.config.ts). */

@@ -3,7 +3,6 @@
 // does through Swoop's proxy; `?cfdown` pretends it can't be reached (the proxy down and no
 // key), until a key is entered in Settings. `?cfkey` pretends the player entered their own.
 
-import { fakeIcon } from "./fake-gallery";
 import type {
   CurseforgeKey,
   ManualFile,
@@ -11,7 +10,8 @@ import type {
   PackProvider,
   ProviderHit,
   ProviderVersion,
-} from "./modpacks";
+} from "../modpacks";
+import { fakeIcon } from "./gallery";
 
 const flags = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 /** The player entered their own key. */

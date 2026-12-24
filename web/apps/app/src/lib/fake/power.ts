@@ -1,7 +1,6 @@
 // The power layer's stand-in for a plain browser (`pnpm app`), so its screens can be built
-// and looked at without Rust. Instances come from the main fake (lib/fake.ts).
+// and looked at without Rust. Instances come from the main fake (lib/fake/app.ts).
 
-import { fake } from "./fake";
 import type {
   CrashReport,
   Datapack,
@@ -13,15 +12,16 @@ import type {
   Screenshot,
   Server,
   World,
-} from "./power";
-import type { Instance } from "./swoop";
+} from "../power";
+import type { Instance } from "../swoop";
+import { fake } from "./app";
 
 type Handler = (p: PowerProgress) => void;
 const handlers = new Set<Handler>();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const now = Math.floor(Date.now() / 1000);
 
-// Settings → Defaults has a memory default, which "Survival" (lib/fake.ts) uses.
+// Settings → Defaults has a memory default, which "Survival" (lib/fake/app.ts) uses.
 let prefs: Prefs = {
   show_advanced: false,
   parallel_downloads: null,

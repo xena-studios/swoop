@@ -1,7 +1,7 @@
 // The Wardrobe's commands in a plain browser (`pnpm app`): an in-memory library of skins
 // drawn here (original test art, not Mojang's), an offline player by default, and a signed-in
 // player with two capes when the URL has `msa` (`?fake&msa`).
-import type { AccountSkin, CapeView, Library, SkinEntry, Variant } from "./skins";
+import type { AccountSkin, CapeView, Library, SkinEntry, Variant } from "../skins";
 
 type Paint = (put: (x0: number, y0: number, x1: number, y1: number, c: string) => void) => void;
 

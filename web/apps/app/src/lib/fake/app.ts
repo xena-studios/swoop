@@ -2,9 +2,6 @@
 // install and game log, servers and modpacks, so every screen can be built and looked at
 // without Rust.
 
-import { cosmeticsFake } from "./cosmetics-fake";
-import { modpacksFake } from "./modpacks-fake";
-import { powerFake } from "./power-fake";
 import type {
   AccountsView,
   Command,
@@ -16,8 +13,11 @@ import type {
   LoaderChoice,
   NewInstance,
   PackHit,
-} from "./swoop";
-import type { UpdateStatus } from "./updates";
+} from "../swoop";
+import type { UpdateStatus } from "../updates";
+import { cosmeticsFake } from "./cosmetics";
+import { modpacksFake } from "./modpacks";
+import { powerFake } from "./power";
 
 type Handler = (payload: unknown) => void;
 const handlers = new Map<string, Set<Handler>>();
@@ -469,7 +469,7 @@ export const fake = {
         void fakeInstall(String(args.name), true);
         return null;
       }
-      // Used by lib/power-fake.ts to add (or rename) an instance.
+      // Used by lib/fake/power.ts to add (or rename) an instance.
       case "fake_put_instance" as Command: {
         const next = args.instance as Instance;
         const replace = args.replace as string | null;

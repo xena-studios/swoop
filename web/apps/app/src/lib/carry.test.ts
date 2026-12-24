@@ -8,7 +8,7 @@ import {
   packSelected,
   toggle,
 } from "./carry";
-import { carryFake } from "./carry-fake";
+import { carryFake } from "./fake/carry";
 
 const item = (id: string, over: Partial<CarryItem> = {}): CarryItem => ({
   id,

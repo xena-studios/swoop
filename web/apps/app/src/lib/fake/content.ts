@@ -15,10 +15,10 @@ import type {
   SearchQuery,
   Update,
   Version,
-} from "./content";
-import { fake } from "./fake";
-import { fakeGallery } from "./fake-gallery";
-import type { Instance } from "./swoop";
+} from "../content";
+import type { Instance } from "../swoop";
+import { fake } from "./app";
+import { fakeGallery } from "./gallery";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const progressHandlers = new Set<(p: ContentProgress) => void>();
@@ -710,12 +710,12 @@ export const contentFake = {
       progressHandlers.delete(handler);
     };
   },
-  /** For lib/discover-fake.ts: an instance and its (live) content list. */
+  /** For lib/fake/discover.ts: an instance and its (live) content list. */
   async target(name: string): Promise<{ inst: Instance; items: Item[] }> {
     const inst = await instance(name);
     return { inst, items: seeded(inst) };
   },
-  /** For lib/discover-fake.ts: report install progress like the desktop does. */
+  /** For lib/fake/discover.ts: report install progress like the desktop does. */
   emit(p: ContentProgress) {
     for (const h of progressHandlers) h(p);
   },

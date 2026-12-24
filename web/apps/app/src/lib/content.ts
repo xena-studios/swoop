@@ -1,11 +1,11 @@
 // Mods, resource packs and shader packs: typed wrappers over the desktop app's content
 // commands (crates/swoop-desktop/src/content.rs), their TanStack Query options, and the
 // small pure helpers the Mods screen and the Content tab share. In a plain browser they
-// run on lib/content-fake.ts.
+// run on lib/fake/content.ts.
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { contentFake } from "./fake-lazy";
+import { contentFake } from "./fake/lazy";
 import { inDesktop } from "./swoop";
 
 export type Kind = "mod" | "resourcepack" | "shader" | "modpack";

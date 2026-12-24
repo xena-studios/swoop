@@ -15,7 +15,7 @@ import {
   SOURCES,
   sourceInfo,
 } from "./discover";
-import { discoverFake } from "./discover-fake";
+import { discoverFake } from "./fake/discover";
 
 const v = (
   id: string,

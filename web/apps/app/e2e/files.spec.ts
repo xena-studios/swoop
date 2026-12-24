@@ -62,7 +62,7 @@ for (const scheme of ["dark", "light"] as const) {
       await openInstance(page);
       await tab(page, "Console");
       const flood = await page.evaluate(async () => {
-        const { fakeGameLog } = await import("/src/lib/fake.ts");
+        const { fakeGameLog } = await import("/src/lib/fake/app.ts");
         const kinds = [
           "[12:00:00] [Render thread/INFO]: Rendering chunk",
           "[12:00:00] [Server thread/WARN]: Can't keep up!",
@@ -96,7 +96,7 @@ for (const scheme of ["dark", "light"] as const) {
       });
       await expect(page.getByRole("button", { name: /Jump to latest/ })).toBeVisible();
       await page.evaluate(async () => {
-        const { fakeGameLog } = await import("/src/lib/fake.ts");
+        const { fakeGameLog } = await import("/src/lib/fake/app.ts");
         fakeGameLog("PvP 1.8.9", ["[12:00:01] [Render thread/INFO]: after pause"]);
       });
       await expect(page.getByRole("button", { name: /1 new/ })).toBeVisible();

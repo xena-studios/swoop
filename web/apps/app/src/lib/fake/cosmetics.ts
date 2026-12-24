@@ -1,8 +1,8 @@
 // The Store and the Wardrobe's cosmetics on the fake backend (`?fake`, `pnpm app`): a small sample catalog, a
 // sample locker with a few owned items, and capes drawn on a canvas, so the screens work
 // without Rust. When assets/cosmetics/catalog.json exists it's used instead of the fixture.
-import type { Catalog, CosmeticItem, LockerView, Slot } from "./cosmetics";
-import { artUrl, slotOf } from "./cosmetics";
+import type { Catalog, CosmeticItem, LockerView, Slot } from "../cosmetics";
+import { artUrl, slotOf } from "../cosmetics";
 
 const item = (
   id: string,

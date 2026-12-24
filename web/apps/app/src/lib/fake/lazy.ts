@@ -4,16 +4,16 @@
 // built. Each export here stands in for one of them with the same calls; subscribing resolves
 // to the unsubscribe function, as Tauri's listen does.
 import type { UnlistenFn } from "@tauri-apps/api/event";
-import type { carryFake as CarryFake } from "./carry-fake";
-import type { cloudFake as CloudFake } from "./cloud-fake";
-import type { componentsFake as ComponentsFake } from "./components-fake";
-import type { contentFake as ContentFake } from "./content-fake";
-import type { discoverFake as DiscoverFake } from "./discover-fake";
-import type { fake as Fake } from "./fake";
-import type { friendsFake as FriendsFake } from "./friends-fake";
-import type { packFake as PackFake } from "./pack-fake";
-import type { powerFake as PowerFake } from "./power-fake";
-import type { skinsFake as SkinsFake } from "./skins-fake";
+import type { fake as Fake } from "./app";
+import type { carryFake as CarryFake } from "./carry";
+import type { cloudFake as CloudFake } from "./cloud";
+import type { componentsFake as ComponentsFake } from "./components";
+import type { contentFake as ContentFake } from "./content";
+import type { discoverFake as DiscoverFake } from "./discover";
+import type { friendsFake as FriendsFake } from "./friends";
+import type { packFake as PackFake } from "./pack";
+import type { powerFake as PowerFake } from "./power";
+import type { skinsFake as SkinsFake } from "./skins";
 
 function unlisten(off: () => unknown): UnlistenFn {
   return () => {
@@ -25,17 +25,16 @@ const notBuilt = (): never => {
   throw new Error("This build of Swoop only runs in the desktop app");
 };
 const load = {
-  carry: async () => (import.meta.env.VITE_FAKES ? await import("./carry-fake") : notBuilt()),
-  cloud: async () => (import.meta.env.VITE_FAKES ? await import("./cloud-fake") : notBuilt()),
-  components: async () =>
-    import.meta.env.VITE_FAKES ? await import("./components-fake") : notBuilt(),
-  content: async () => (import.meta.env.VITE_FAKES ? await import("./content-fake") : notBuilt()),
-  discover: async () => (import.meta.env.VITE_FAKES ? await import("./discover-fake") : notBuilt()),
-  fake: async () => (import.meta.env.VITE_FAKES ? await import("./fake") : notBuilt()),
-  friends: async () => (import.meta.env.VITE_FAKES ? await import("./friends-fake") : notBuilt()),
-  pack: async () => (import.meta.env.VITE_FAKES ? await import("./pack-fake") : notBuilt()),
-  power: async () => (import.meta.env.VITE_FAKES ? await import("./power-fake") : notBuilt()),
-  skins: async () => (import.meta.env.VITE_FAKES ? await import("./skins-fake") : notBuilt()),
+  carry: async () => (import.meta.env.VITE_FAKES ? await import("./carry") : notBuilt()),
+  cloud: async () => (import.meta.env.VITE_FAKES ? await import("./cloud") : notBuilt()),
+  components: async () => (import.meta.env.VITE_FAKES ? await import("./components") : notBuilt()),
+  content: async () => (import.meta.env.VITE_FAKES ? await import("./content") : notBuilt()),
+  discover: async () => (import.meta.env.VITE_FAKES ? await import("./discover") : notBuilt()),
+  fake: async () => (import.meta.env.VITE_FAKES ? await import("./app") : notBuilt()),
+  friends: async () => (import.meta.env.VITE_FAKES ? await import("./friends") : notBuilt()),
+  pack: async () => (import.meta.env.VITE_FAKES ? await import("./pack") : notBuilt()),
+  power: async () => (import.meta.env.VITE_FAKES ? await import("./power") : notBuilt()),
+  skins: async () => (import.meta.env.VITE_FAKES ? await import("./skins") : notBuilt()),
 };
 
 export const fake = {

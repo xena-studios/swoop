@@ -1,7 +1,7 @@
 // The browser stand-in for Swoop's online services (lib/cloud.ts): one account and a small
 // sample gallery, in memory.
-import type { CloudUser, Cmd, GallerySkin, LikeState, SkinPage, SkinQuery } from "./cloud.ts";
-import { character } from "./skins-fake.ts";
+import type { CloudUser, Cmd, GallerySkin, LikeState, SkinPage, SkinQuery } from "../cloud.ts";
+import { character } from "./skins.ts";
 
 const FAKE_USER: CloudUser = {
   uuid: "0f1e2d3c4b5a69788796a5b4c3d2e1f0",

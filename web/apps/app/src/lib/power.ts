@@ -1,14 +1,14 @@
 // The power-user layer (docs/PRODUCT.md): instance management, import/export, per-instance
 // launch overrides, the Java manager, launcher preferences, the data folder, worlds,
 // screenshots, logs and offline profiles. Commands are in crates/swoop-desktop/src/power.rs;
-// in a plain browser they run against lib/power-fake.ts.
+// in a plain browser they run against lib/fake/power.ts.
 import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { createElement } from "react";
 import { toast } from "@/components/ui/toast";
 import { ExplainedError } from "@/lib/errors";
-import { powerFake } from "./fake-lazy";
+import { powerFake } from "./fake/lazy";
 import { liveOf } from "./live";
 import { COMMANDS_PENDING, type Instance, inDesktop } from "./swoop";
 

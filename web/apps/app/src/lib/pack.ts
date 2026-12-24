@@ -4,7 +4,7 @@
 // stood in for here (an install is create_instance with Swoop's extras).
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { fake, packFake } from "./fake-lazy";
+import { fake, packFake } from "./fake/lazy";
 import { loaderLabel } from "./format";
 import { call, type Instance, inDesktop, type LoaderId } from "./swoop";
 import { loaderFor } from "./versions";

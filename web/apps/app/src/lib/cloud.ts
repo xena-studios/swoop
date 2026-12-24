@@ -7,7 +7,7 @@
 // app`) there's no Rust, so calls answer from a small stand-in gallery.
 
 import { invoke } from "@tauri-apps/api/core";
-import { cloudFake } from "./fake-lazy.ts";
+import { cloudFake } from "./fake/lazy.ts";
 import { inDesktop } from "./swoop.ts";
 
 /**

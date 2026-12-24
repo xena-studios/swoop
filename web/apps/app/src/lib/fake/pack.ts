@@ -1,7 +1,7 @@
 // Swoop's own pack commands (lib/pack.ts) in a plain browser.
-import { loaderLabel } from "./format";
-import type { PackStatus, SwoopAvailability } from "./pack";
-import type { LoaderId } from "./swoop";
+import { loaderLabel } from "../format";
+import type { PackStatus, SwoopAvailability } from "../pack";
+import type { LoaderId } from "../swoop";
 
 let coreDefault = true;
 const updated = new Set<string>();

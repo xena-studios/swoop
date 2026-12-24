@@ -1,10 +1,10 @@
 // "Copy setup to another version" and Swoop Essentials (crates/swoop-core carryover.rs and
 // essentials.rs, commands in crates/swoop-desktop/src/carry.rs). In a plain browser they run
-// against lib/carry-fake.ts.
+// against lib/fake/carry.ts.
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { carryFake } from "./fake-lazy";
+import { carryFake } from "./fake/lazy";
 import { inDesktop } from "./swoop";
 
 export type CarryGroup = "settings" | "modpack" | "mods" | "resource_packs" | "shaders" | "worlds";

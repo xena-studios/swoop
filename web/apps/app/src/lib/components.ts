@@ -1,9 +1,9 @@
 // An instance's Version tab (the components editor, like Prism's "Version" page) and the
 // CurseForge export: typed wrappers over crates/swoop-desktop/src/components.rs. In a plain
-// browser they run on a small in-memory fake (lib/components-fake.ts).
+// browser they run on a small in-memory fake (lib/fake/components.ts).
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { componentsFake } from "./fake-lazy";
+import { componentsFake } from "./fake/lazy";
 import type { Exported } from "./power";
 import { type Instance, inDesktop, type LoaderId } from "./swoop";
 

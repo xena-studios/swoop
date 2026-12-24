@@ -5,9 +5,9 @@ import {
   checkCoords,
   type Row,
   type RowKind,
-} from "./components";
-import { fake } from "./fake";
-import { call, type Instance, type LoaderId } from "./swoop";
+} from "../components";
+import { call, type Instance, type LoaderId } from "../swoop";
+import { fake } from "./app";
 
 interface FakeState {
   libraries: { name: string; repo: string | null; file: string | null; enabled: boolean }[];

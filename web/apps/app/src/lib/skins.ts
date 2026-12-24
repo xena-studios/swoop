@@ -2,10 +2,10 @@
 // (crates/swoop-desktop/src/skins.rs) and their query options. The library API is kept
 // generic — a skin is a 64×64 PNG plus a name and a model — so anything that makes skins
 // (a file, a username, an editor) saves through the same calls. In a plain browser the
-// commands run on lib/skins-fake.ts.
+// commands run on lib/fake/skins.ts.
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { skinsFake } from "./fake-lazy";
+import { skinsFake } from "./fake/lazy";
 import { inDesktop, invokeBytes } from "./swoop";
 
 export type Variant = "classic" | "slim";

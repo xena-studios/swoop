@@ -17,7 +17,7 @@ export default defineConfig(({ command }) => ({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   define: {
     "import.meta.env.VITE_SWOOP_VERSION": JSON.stringify(version),
-    // The fake backends (src/lib/fake-lazy.ts): in the dev server, the tests and the site's
+    // The fake backends (src/lib/fake/lazy.ts): in the dev server, the tests and the site's
     // demo (SWOOP_DEMO=1), never in the desktop app's build.
     "import.meta.env.VITE_FAKES": JSON.stringify(
       command === "serve" || process.env.SWOOP_DEMO === "1",

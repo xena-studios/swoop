@@ -2,7 +2,7 @@
 // content commands (lib/content.ts); CurseForge, FTB, ATLauncher and Technic through the
 // desktop's discover commands (crates/swoop-desktop/src/discover.rs, swoop-core
 // discover.rs). Both are mapped to the types below, so the screen and the project dialog
-// never care where a project is from. In a plain browser they run on lib/discover-fake.ts.
+// never care where a project is from. In a plain browser they run on lib/fake/discover.ts.
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { toast } from "@/components/ui/toast";
@@ -18,7 +18,7 @@ import {
   type Sort,
   type Version,
 } from "./content";
-import { discoverFake } from "./fake-lazy";
+import { discoverFake } from "./fake/lazy";
 import { type PackProvider, PROVIDERS, type ProviderInfo } from "./modpacks";
 import { call, inDesktop, type PackSource } from "./swoop";
 

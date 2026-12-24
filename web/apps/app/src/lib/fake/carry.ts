@@ -8,9 +8,9 @@ import type {
   CarryPlan,
   EssentialsPlan,
   EssentialsSummary,
-} from "./carry";
-import { fake } from "./fake";
-import type { Instance } from "./swoop";
+} from "../carry";
+import type { Instance } from "../swoop";
+import { fake } from "./app";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const done = new Set<(d: CarryDone) => void>();

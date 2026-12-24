@@ -33,7 +33,7 @@ test("⌘S saves a new skin once and keeps the editor open", async ({ page }) =>
   await expect(page.locator("[data-mark]")).toHaveCount(1);
   await expect(undo).toBeEnabled();
   const saved = await page.evaluate(async () => {
-    const { skinsFake } = await import("/src/lib/skins-fake.ts");
+    const { skinsFake } = await import("/src/lib/fake/skins.ts");
     const library = (await skinsFake("skins_list", {})) as { skins: { source: string }[] };
     return library.skins.filter((s) => s.source === "editor").length;
   });
