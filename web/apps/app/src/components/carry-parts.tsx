@@ -63,7 +63,7 @@ export function CarrySettings({ inst }: { inst: Instance }) {
   );
 }
 
-/** The creator's Essentials card text, for the chosen version and loader. */
+/** The creator's performance mods text, for the chosen version and loader. */
 export function EssentialsBlurb({ game, loader }: { game: string; loader: string }) {
   const q = useQuery(carryQueries.essentialsSummary(game, loader));
   if (!q.data) return <>Performance mods for this version.</>;
@@ -84,7 +84,7 @@ const STATE_TEXT: Record<EssentialItem["state"]["state"], string> = {
   unavailable: "Not for this version",
 };
 
-/** The Content tab's Swoop Essentials group: what's covered, and "Update Essentials". */
+/** The Content tab's performance mods: what's covered, and bringing them up to date. */
 export function EssentialsGroup({ inst, running }: { inst: Instance; running: boolean }) {
   const client = useQueryClient();
   const q = useQuery(carryQueries.essentials(inst.name));
@@ -95,29 +95,25 @@ export function EssentialsGroup({ inst, running }: { inst: Instance; running: bo
       void client.invalidateQueries({ queryKey: ["content", inst.name] });
       if (problems.length > 0)
         toast.error("Some couldn't be added", problems.slice(0, 3).join(" · "));
-      else toast.success("Swoop Essentials is up to date");
+      else toast.success("Performance mods are up to date");
     },
-    onError: (e) => toast.error("Couldn't update Essentials", e.message),
+    onError: (e) => toast.error("Couldn't update the performance mods", e.message),
   });
   if (inst.loader === "vanilla" || q.isError) return null;
   const p = q.data;
   const missing = p?.items.filter((i) => i.state.state === "add").length ?? 0;
   const needsUpdate = missing > 0 || (p?.remove.length ?? 0) > 0;
   return (
-    <section aria-label="Swoop Essentials" className="border-b">
+    <section aria-label="Performance mods" className="border-b">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
         <h3 className="pixel-label flex items-center gap-2 [&_svg]:size-3.5">
-          <Gauge /> Swoop Essentials
+          <Gauge /> Performance mods
           {p && <span className="tabular-nums">revision {p.revision}</span>}
         </h3>
         {p && !p.builtin && needsUpdate && (
           <Button size="sm" disabled={running || update.isPending} onClick={() => update.mutate()}>
             <RefreshCw className={cn(update.isPending && "animate-spin")} />
-            {update.isPending
-              ? "Updating"
-              : missing > 0
-                ? `Update Essentials (${missing})`
-                : "Update Essentials"}
+            {update.isPending ? "Updating" : missing > 0 ? `Add missing (${missing})` : "Update"}
           </Button>
         )}
       </div>

@@ -1,6 +1,6 @@
 // Gallery pictures for the fake backends (`?fake`, the site's live demo): Swoop's own
 // in-game captures, bundled with the app, so a project's gallery works offline.
-import { backgrounds, coverPictures } from "./art";
+import { backgrounds, coverPictures } from "../art";
 
 // Absolute, so descriptions can show them too (components/markdown.tsx keeps only http(s)).
 const absolute = (src: string) =>

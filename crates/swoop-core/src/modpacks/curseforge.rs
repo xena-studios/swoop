@@ -41,6 +41,9 @@ const MODPACKS: u32 = 4471;
 const BUILT_IN_KEY: Option<&str> = option_env!("SWOOP_CURSEFORGE_KEY");
 /// The error when no route to CurseForge works; the app shows its own words for it.
 pub const NO_KEY: &str = "CURSEFORGE_KEY: CurseForge can't be reached right now";
+/// The same, when Swoop's own server answered that it has no CurseForge access: trying again
+/// soon won't help.
+pub const NOT_SET_UP: &str = "CURSEFORGE_KEY: CurseForge isn't available in Swoop yet";
 
 /// When the proxy last failed (shared by every [`Access`] in the process).
 static PROXY_DOWN: LazyLock<Arc<Mutex<Option<Instant>>>> = LazyLock::new(Default::default);
@@ -188,6 +191,7 @@ impl Access {
         path: &str,
         body: Option<&serde_json::Value>,
     ) -> Result<reqwest::Response> {
+        let mut not_set_up = false;
         for route in self.routes() {
             let (base, key) = self.base_and_key(route);
             let url = format!("{base}{path}");
@@ -205,6 +209,7 @@ impl Access {
             let res = req.send().await;
             if route == Route::Proxy {
                 if proxied(&res) == Proxied::Down {
+                    not_set_up = res.is_ok_and(|r| r.headers().contains_key(PROXY_HEADER));
                     self.set_proxy_down(true);
                     continue;
                 }
@@ -214,7 +219,7 @@ impl Access {
             check(&res, route)?;
             return Ok(res);
         }
-        bail!(NO_KEY)
+        bail!(if not_set_up { NOT_SET_UP } else { NO_KEY })
     }
 }
 
@@ -1958,7 +1963,14 @@ mod tests {
             .await
             .unwrap_err();
         assert!(unreachable(&e), "{e}");
-        assert!(e.to_string().starts_with("CURSEFORGE_KEY"));
+        assert_eq!(e.to_string(), NOT_SET_UP);
+        // No answer at all is an outage, not a missing setup.
+        let gone = test_access(None, Some(&closed_port().await), None, "http://unused");
+        let e = get::<Mod>(&Net::new().unwrap(), &gone, "/mods/1")
+            .await
+            .unwrap_err();
+        assert!(unreachable(&e));
+        assert_eq!(e.to_string(), NO_KEY);
         // A pack's mods are then listed for the player.
         let (got, manual, reached) = fetch_files(&Net::new().unwrap(), &a, &refs())
             .await

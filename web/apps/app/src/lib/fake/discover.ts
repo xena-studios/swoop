@@ -2,9 +2,8 @@
 // modpacks, mods, resource packs and shaders, and FTB, ATLauncher and Technic modpacks, each
 // with a description, a gallery (Swoop's own captures), versions and changelogs. CurseForge
 // answers as it does through Swoop's proxy; with `?cfdown` it can't be reached until a key is
-// entered in Settings (lib/modpacks-fake.ts). Installing a CurseForge mod goes into lib/content-fake.ts's instances.
-import type { Fit, Item, Kind, Plan, PlanItem, Version } from "./content";
-import { contentFake, fakeBody } from "./content-fake";
+// entered in Settings (lib/fake/modpacks.ts). Installing a CurseForge mod goes into lib/fake/content.ts's instances.
+import type { Fit, Item, Kind, Plan, PlanItem, Version } from "../content";
 import type {
   Category,
   DiscoverCommand,
@@ -14,14 +13,14 @@ import type {
   RawQuery,
   RawRelease,
   Source,
-} from "./discover";
-import { fake } from "./fake";
-import { fakeGallery, fakeIcon } from "./fake-gallery";
-import { modpacksFake } from "./modpacks-fake";
-import type { Instance } from "./swoop";
+} from "../discover";
+import type { Instance } from "../swoop";
+import { fake } from "./app";
+import { contentFake, fakeBody } from "./content";
+import { fakeGallery, fakeIcon } from "./gallery";
+import { modpacksFake, NO_KEY } from "./modpacks";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const NO_KEY = "CURSEFORGE_KEY: CurseForge can't be reached right now";
 const NOW = Math.floor(Date.UTC(2026, 11, 18) / 1000);
 const DAY = 86_400;
 

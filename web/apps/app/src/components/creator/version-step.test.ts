@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beforePack } from "./creator";
+import { beforePack } from "./version-step";
 
 describe("beforePack", () => {
   it("is true for 1.6.4 and older, Beta, Alpha and Classic", () => {

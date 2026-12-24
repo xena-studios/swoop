@@ -5,9 +5,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "@/components/ui/toast";
 import { reportProblem } from "@/lib/help";
+import { stopInstance } from "@/lib/live";
 import { queryClient } from "@/lib/queries";
 import { loadSelected } from "@/lib/selected";
-import { COMMANDS_PENDING, call, type Instance, on } from "@/lib/swoop";
+import { call, type Instance, on } from "@/lib/swoop";
 import { updateKey } from "@/lib/updates";
 
 /** The instance Play and Stop act on: the one picked on Home, else the newest. */
@@ -65,7 +66,7 @@ export function useMenuCommands() {
           const name = await selectedInstance();
           if (!name) return toast.error("No instances yet", "Make one first: File → New Instance.");
           if (id === "play") return call("play", { name, server: null });
-          if (id === "stop") return call("stop", { name });
+          if (id === "stop") return stopInstance(name);
           if (id === "game-folder") return call("open_instance_folder", { name });
           return navigate({ to: "/instances/$name", params: { name }, search: { tab: "console" } });
         }
@@ -77,8 +78,7 @@ export function useMenuCommands() {
       const id = (e as CustomEvent<string>).detail;
       run(id).catch((err: unknown) => {
         const message = err instanceof Error ? err.message : String(err);
-        // Play asked about the instance's commands: the dialog says it all.
-        if (message !== COMMANDS_PENDING) toast.error("That didn't work", message);
+        toast.error("That didn't work", message);
       });
     };
     window.addEventListener("swoop:menu", onMenu);

@@ -30,17 +30,9 @@ import { loaderLabel } from "@/lib/format";
 import { useEntrance } from "@/lib/motion";
 import { queries } from "@/lib/queries";
 import type { Instance, LoaderId } from "@/lib/swoop";
+import { wasCancelled } from "@/lib/swoop";
 import { loaderFor } from "@/lib/versions";
-
-export interface CarrySearch {
-  from?: string;
-  to?: string;
-}
-
-export const validateCarrySearch = (s: Record<string, unknown>): CarrySearch => ({
-  ...(typeof s.from === "string" ? { from: s.from.slice(0, 64) } : {}),
-  ...(typeof s.to === "string" && /^[\w.-]{1,32}$/.test(s.to) ? { to: s.to } : {}),
-});
+import type { CarrySearch } from "@/routes/search";
 
 /** Versions people copy to most; the rest are in the list. */
 const POPULAR = ["1.21.4", "1.20.1", "1.16.5", "1.12.2", "1.8.9"];
@@ -503,8 +495,10 @@ function CreatePanel({ plan, source }: { plan: CarryPlan; source: Instance }) {
       const off = await onCarryDone((d) => {
         if (d.instance !== created) return;
         void off();
-        if (d.error) toast.error(`Couldn't finish ${created}`, d.error);
-        else if (d.outcome && d.outcome.problems.length > 0)
+        if (d.error) {
+          // Cancelled: it's gone from the library, with nothing to add.
+          if (!wasCancelled(new Error(d.error))) toast.error(`Couldn't finish ${created}`, d.error);
+        } else if (d.outcome && d.outcome.problems.length > 0)
           toast.error(
             `${created} is ready, with ${d.outcome.problems.length} left out`,
             d.outcome.problems.slice(0, 3).join(" · "),

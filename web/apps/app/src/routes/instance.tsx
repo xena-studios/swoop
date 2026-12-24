@@ -1,32 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Blocks,
-  ChevronDown,
   FileCog,
   FolderOpen,
   Globe,
   Images,
   LayoutList,
   PenLine,
-  RotateCcw,
   ScrollText,
   Server,
   SquareTerminal,
   Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useStop } from "@/components/cancel-install";
 import { Card } from "@/components/card";
 import { CarrySettings } from "@/components/carry-parts";
 import { Console } from "@/components/console";
 import { ContentTab } from "@/components/content-tab";
 import { InstanceCover } from "@/components/cover";
+import { DefaultLine } from "@/components/default-line";
 import { DeleteDialog, InstanceMoreButton, useInstanceMenu } from "@/components/instance-actions";
 import { EditInstanceDialog } from "@/components/instance-advanced";
 import { LogsTab, ScreenshotsTab, WorldsTab } from "@/components/instance-files";
 import { InstanceOverview } from "@/components/instance-overview";
+import { MEMORY_STEPS, MemorySlider } from "@/components/memory-slider";
 import { PlayButton } from "@/components/play-button";
+import { PlayProblem } from "@/components/play-problem";
 import { Segmented } from "@/components/segmented";
 import { ServersTab } from "@/components/servers-tab";
 import { StateLabel } from "@/components/state";
@@ -37,43 +39,24 @@ import { VersionTab } from "@/components/version-tab";
 import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { loaderLabel, memory, percent } from "@/lib/format";
-import { checkJvmArgs, formatJvmArgs, parseJvmArgs } from "@/lib/jvm-args";
 import { useLive } from "@/lib/live";
 import { coverTransitionName } from "@/lib/motion";
-import { effectiveJvmArgs, effectiveMemory, playFailed, powerQueries } from "@/lib/power";
+import { signInLink, usePlayer } from "@/lib/player";
+import { effectiveMemory, playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
 import { loaderVersionLabel, recommendedMemory } from "@/lib/versions";
 import { NotFound } from "@/routes/not-found";
-
-export type InstanceTab =
-  | "overview"
-  | "console"
-  | "content"
-  | "worlds"
-  | "servers"
-  | "screenshots"
-  | "logs"
-  | "version";
-export const INSTANCE_TABS: InstanceTab[] = [
-  "overview",
-  "console",
-  "content",
-  "worlds",
-  "servers",
-  "screenshots",
-  "logs",
-  "version",
-];
-export interface InstanceSearch {
-  tab?: InstanceTab;
-}
+import type { InstanceTab } from "@/routes/search";
 
 export function InstanceScreen() {
   const { name } = useParams({ from: "/instances/$name" });
   const instances = useQuery(queries.instances());
   const inst = instances.data?.find((i) => i.name === name);
+  const { cancelled } = useLive(name);
   if (instances.isPending) return null;
+  // Its install was cancelled, which moved it to the Trash.
+  if (!inst && cancelled) return <Navigate to="/instances" replace />;
   if (!inst) return <NotFound />;
   return <InstanceView key={inst.name} inst={inst} />;
 }
@@ -103,6 +86,7 @@ function InstanceView({ inst }: { inst: Instance }) {
     // Drop ?tab so coming back starts on Overview again.
     if (search.tab) void navigate({ to: ".", search: {}, replace: true });
   };
+  const { needsSignIn } = usePlayer();
   const busy = live.state !== "stopped";
   const pct = percent(live.done, live.total);
   // One menu for the header's right-click, its "…" button and the page's shortcuts.
@@ -114,12 +98,9 @@ function InstanceView({ inst }: { inst: Instance }) {
 
   const play = useMutation({
     mutationFn: (address: string | null) => call("play", { name: inst.name, server: address }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
-  const stop = useMutation({
-    mutationFn: () => call("stop", { name: inst.name }),
-    onError: (e) => toast.error("Couldn't stop the game", e.message),
-  });
+  const stop = useStop(inst.name);
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -177,7 +158,9 @@ function InstanceView({ inst }: { inst: Instance }) {
             state={live.state}
             pct={pct}
             starting={play.isPending}
-            onPlay={() => play.mutate(null)}
+            {...(needsSignIn
+              ? { playLabel: "Sign in to play", onPlay: () => void navigate(signInLink) }
+              : { onPlay: () => play.mutate(null) })}
             onStop={() => stop.mutate()}
           />
         </div>
@@ -186,15 +169,10 @@ function InstanceView({ inst }: { inst: Instance }) {
 
       <div className="grid gap-6 px-8 pb-10 xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          {live.error && live.state === "stopped" && (
-            <div
-              role="alert"
-              className="rounded-xl bg-danger-wash p-5 text-sm shadow-[0_6px_0_var(--color-edge)]"
-            >
-              <p className="font-bold text-danger-text">The game stopped</p>
-              <p className="mt-1 text-muted-foreground selectable">{live.error}</p>
-            </div>
-          )}
+          <PlayProblem
+            instance={inst.name}
+            className="rounded-xl p-5 shadow-[0_6px_0_var(--color-edge)]"
+          />
           <Segmented
             label="Instance view"
             value={tab}
@@ -256,8 +234,6 @@ function InstanceView({ inst }: { inst: Instance }) {
     </div>
   );
 }
-
-const MEMORY_STEPS = [1024, 1536, 2048, 3072, 4096, 6144, 8192, 12288, 16384];
 
 function SettingsCard({
   inst,
@@ -335,6 +311,7 @@ function SettingsCard({
       />
       {defaultMb !== null && (
         <DefaultLine
+          setting="default-memory"
           usesDefault={usesDefault && mb === current}
           detail={`The default is ${memory(defaultMb)}.`}
           onReset={() => save.mutate(true)}
@@ -346,7 +323,6 @@ function SettingsCard({
           Save memory{running ? " (next launch)" : ""}
         </Button>
       )}
-      <JvmArgs inst={inst} running={running} onSaved={refresh} />
       <CarrySettings inst={inst} />
       <div className="flex flex-wrap gap-2 border-t pt-5">
         <Button
@@ -385,216 +361,4 @@ function memoryReason(inst: Instance, systemMb: number): string {
   return systemMb > 0
     ? `For ${kind} on a computer with ${Math.round(systemMb / 1024)} GB.`
     : `For ${kind}.`;
-}
-
-/** Advanced: extra JVM arguments, added after Swoop's own when the game starts. */
-function JvmArgs({
-  inst,
-  running,
-  onSaved,
-}: {
-  inst: Instance;
-  running: boolean;
-  onSaved: () => Promise<void>;
-}) {
-  const prefs = useQuery(powerQueries.prefs());
-  const defaults = prefs.data?.default_jvm_args ?? [];
-  const usesDefault = Boolean(inst.launch?.default_jvm_args);
-  const saved = effectiveJvmArgs(inst, prefs.data);
-  const [open, setOpen] = useState(saved.length > 0);
-  const [text, setText] = useState(() => formatJvmArgs(saved));
-  // What's saved, compared by value: switching to or from the default refills the box.
-  const savedKey = saved.join("\u0000");
-  useEffect(() => {
-    setText(formatJvmArgs(savedKey ? savedKey.split("\u0000") : []));
-  }, [savedKey]);
-  const args = parseJvmArgs(text);
-  const check = checkJvmArgs(args);
-  const changed = args.join("\u0000") !== savedKey;
-  // Editing makes the arguments this instance's own; "Use the default" goes back.
-  const save = useMutation({
-    mutationFn: (useDefault: boolean) =>
-      call("update_instance", {
-        instance: {
-          ...inst,
-          jvm_args: useDefault ? (inst.jvm_args ?? []) : args,
-          launch: { ...inst.launch, default_jvm_args: useDefault },
-        },
-      }),
-    onSuccess: () => onSaved(),
-    onError: (e) => toast.error("Couldn't save", e.message),
-  });
-
-  return (
-    <div className="flex flex-col gap-3 border-t pt-5">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="-mx-1 flex items-center justify-between rounded-sm px-1 text-left font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
-      >
-        Advanced
-        <ChevronDown
-          className={cn(
-            "size-4 text-muted-foreground transition-transform duration-200 ease-[var(--ease-out)]",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      {open && (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="jvm-args" className="text-sm font-semibold">
-            Java arguments
-          </label>
-          <textarea
-            id="jvm-args"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={2}
-            spellCheck={false}
-            placeholder="-Xss2M -Dsome.option=true"
-            className="resize-y rounded-md bg-sunken px-3 py-2 font-mono text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
-          />
-          <p className="text-xs text-muted-foreground">
-            Added after Swoop's own. Most people never need these.
-          </p>
-          {(defaults.length > 0 || usesDefault) && (
-            <DefaultLine
-              usesDefault={usesDefault && !changed}
-              detail={defaults.length ? undefined : "The default is none."}
-              onReset={() => save.mutate(true)}
-              disabled={save.isPending}
-            />
-          )}
-          {[...check.errors, ...check.warnings].map((m, i) => (
-            <p
-              key={m}
-              className={cn(
-                "text-xs",
-                i < check.errors.length ? "text-danger-text" : "text-warn-text",
-              )}
-            >
-              {m}
-            </p>
-          ))}
-          {changed && (
-            <Button
-              onClick={() => save.mutate(false)}
-              disabled={check.errors.length > 0 || save.isPending}
-            >
-              Save arguments{running ? " (next launch)" : ""}
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Whether a setting follows Settings → Defaults, with a way back to it. */
-function DefaultLine({
-  usesDefault,
-  detail,
-  onReset,
-  disabled,
-}: {
-  usesDefault: boolean;
-  detail?: string;
-  onReset: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-      <span className="font-semibold text-foreground">
-        {usesDefault ? "Using the default" : "Custom for this instance"}
-      </span>
-      {!usesDefault && detail && <span>{detail}</span>}
-      {usesDefault ? (
-        <Link to="/settings" className="font-semibold text-brand hover:underline">
-          Change the default
-        </Link>
-      ) : (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onReset}
-          className="inline-flex items-center gap-1 font-semibold text-brand hover:underline disabled:opacity-50"
-        >
-          <RotateCcw className="size-3" /> Use the default
-        </button>
-      )}
-    </p>
-  );
-}
-
-/** Memory in steps, with Swoop's suggestion marked on the track. */
-export function MemorySlider({
-  steps,
-  step,
-  onStep,
-  recommended,
-  reason,
-  maxSafe,
-}: {
-  steps: number[];
-  step: number;
-  onStep: (step: number) => void;
-  recommended: number;
-  /** One line on why Swoop suggests that much. */
-  reason?: string;
-  /** The most Swoop suggests on this computer: above it, a warning. */
-  maxSafe?: number;
-}) {
-  const mb = steps[step] ?? 2048;
-  const recIndex = Math.max(0, steps.indexOf(recommended));
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between">
-        <label htmlFor="memory" className="font-bold">
-          Memory
-        </label>
-        <span className="display text-xl tabular-nums">{memory(mb)}</span>
-      </div>
-      <div className="relative">
-        <input
-          id="memory"
-          type="range"
-          min={0}
-          max={steps.length - 1}
-          step={1}
-          value={step}
-          onChange={(e) => onStep(Number(e.target.value))}
-          aria-valuetext={memory(mb)}
-          className="w-full accent-[var(--swoop-accent)]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-4 -translate-x-1/2 font-pixel text-[0.6875rem] text-brand"
-          style={{
-            left: `calc(${(recIndex / (steps.length - 1)) * 100}% + ${8 - (recIndex / (steps.length - 1)) * 16}px)`,
-          }}
-        >
-          ▲
-        </span>
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Swoop suggests {memory(recommended)}.{reason ? ` ${reason}` : ""}{" "}
-        {mb !== recommended && (
-          <button
-            type="button"
-            className="font-semibold text-brand hover:underline"
-            onClick={() => onStep(recIndex)}
-          >
-            Use that
-          </button>
-        )}
-      </p>
-      {maxSafe !== undefined && mb > maxSafe && (
-        <p className="text-xs text-warn-text">
-          More than {memory(maxSafe)} leaves this computer short, which makes the game slower, not
-          faster.
-        </p>
-      )}
-    </div>
-  );
 }

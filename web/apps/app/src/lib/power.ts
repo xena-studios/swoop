@@ -1,15 +1,16 @@
 // The power-user layer (docs/PRODUCT.md): instance management, import/export, per-instance
 // launch overrides, the Java manager, launcher preferences, the data folder, worlds,
 // screenshots, logs and offline profiles. Commands are in crates/swoop-desktop/src/power.rs;
-// in a plain browser they run against lib/power-fake.ts.
+// in a plain browser they run against lib/fake/power.ts.
 import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { createElement } from "react";
 import { toast } from "@/components/ui/toast";
 import { ExplainedError } from "@/lib/errors";
-import { powerFake } from "./fake-lazy";
-import { COMMANDS_PENDING, type Instance, inDesktop } from "./swoop";
+import { powerFake } from "./fake/lazy";
+import { liveOf } from "./live";
+import { type Instance, inDesktop } from "./swoop";
 
 /** Instance settings → Advanced (crates/swoop-core profile.rs `LaunchOverrides`). */
 export interface LaunchOverrides {
@@ -401,17 +402,20 @@ export function openGameFolder(name: string, folder: string): void {
   );
 }
 
-/** "Play" refused because the instance runs commands the player hasn't approved yet. */
-export const CONFIRM_COMMANDS = "CONFIRM_COMMANDS";
-
-export function needsCommandApproval(e: unknown): boolean {
-  return e instanceof Error && e.message.startsWith(CONFIRM_COMMANDS);
-}
-
-/** Toast for a failed Play, except when the commands dialog is already asking. */
-export function playFailed(e: Error) {
-  if (e.message !== COMMANDS_PENDING)
-    toast.error("Couldn't start the game", createElement(ExplainedError, { message: e.message }));
+/** A failed Play is said once: by the instance's own message where one is on screen
+ *  (components/play-problem.tsx), else by a toast. */
+export function playFailed(e: Error, instance?: string) {
+  // The failure also arrives as an event, in either order, and its message takes a render.
+  setTimeout(() => {
+    const said =
+      instance !== undefined &&
+      liveOf(instance).error === e.message &&
+      [...document.querySelectorAll<HTMLElement>("[data-play-problem]")].some(
+        (el) => el.dataset.playProblem === instance && el.checkVisibility(),
+      );
+    if (!said)
+      toast.error("Couldn't start the game", createElement(ExplainedError, { message: e.message }));
+  }, 200);
 }
 
 /** 7384 -> "2h 3m", 95 -> "1m", 20 -> "Under a minute", 0 -> "Not yet". */

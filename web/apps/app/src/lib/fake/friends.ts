@@ -16,8 +16,8 @@ import type {
   Person,
   Presence,
   SelfStatus,
-} from "./friends";
-import { character } from "./skins-fake";
+} from "../friends";
+import { character } from "./skins";
 
 const flag = (name: string) =>
   typeof location !== "undefined" && new URLSearchParams(location.search).has(name);
@@ -27,7 +27,7 @@ const now = () => Math.floor(Date.now() / 1000);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const hex = (n: number) => n.toString(16).padStart(32, "a");
 
-/** Original stand-in skins (skins-fake's drawing), one per friend. */
+/** Original stand-in skins (lib/fake/skins.ts draws them), one per friend. */
 const LOOKS: [string, string, string, string, string, string][] = [
   ["#8d5a3b", "#111111", "#1d1d2b", "#20202a", "#3a4d7a", "#1b2442"],
   ["#f6d2b8", "#e07aa0", "#ffffff", "#c45a84", "#f7b7cf", "#e07aa0"],

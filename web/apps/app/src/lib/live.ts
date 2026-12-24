@@ -17,6 +17,10 @@ export interface Live {
   total: number | null;
   /** Why the last start failed, or the exit code if the game crashed. */
   error: string | null;
+  /** Whether the game came up before it stopped, so `error` is a crash and not a failed start. */
+  ran: boolean;
+  /** The player cancelled the install, so it ended without a problem and without a game. */
+  cancelled: boolean;
   log: string[];
   /** Lines received since the log last started over, still counting once the oldest drop off. */
   received: number;
@@ -28,6 +32,8 @@ const idle: Live = {
   done: null,
   total: null,
   error: null,
+  ran: false,
+  cancelled: false,
   log: [],
   received: 0,
 };
@@ -86,11 +92,20 @@ export function startLive(client: QueryClient = queryClient) {
           done: null,
           total: null,
           error: null,
+          ran: false,
+          cancelled: false,
           log: [],
           received: 0,
         };
       if (p.state === "running")
-        return { ...prev, state: p.state, stage: null, done: null, total: null };
+        return {
+          ...prev,
+          state: p.state,
+          stage: null,
+          done: null,
+          total: null,
+          cancelled: false,
+        };
       const crashed =
         p.code !== null && p.code !== 0 ? `The game exited with code ${p.code}.` : null;
       return {
@@ -100,6 +115,8 @@ export function startLive(client: QueryClient = queryClient) {
         done: null,
         total: null,
         error: p.error ?? crashed,
+        // An exit code also means it ran, when the window opened too late to see it start.
+        ran: prev.state === "running" || p.code !== null,
       };
     });
   });
@@ -142,15 +159,60 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
+/** What's known about an instance right now, outside React. */
+export function liveOf(name: string): Live {
+  return byInstance[name] ?? idle;
+}
+
 export function useLive(name: string): Live {
-  return useSyncExternalStore(subscribe, () => byInstance[name] ?? idle);
+  return useSyncExternalStore(subscribe, () => liveOf(name));
+}
+
+/** Stop the game, or cancel what's being installed. For a new instance that also moves what
+ *  was made of it to the Trash. */
+export async function stopInstance(name: string): Promise<void> {
+  // Noted first: the event that it stopped can arrive before the answer.
+  const installing = liveOf(name).state === "installing";
+  if (installing) update(name, (prev) => ({ ...prev, cancelled: true }));
+  try {
+    await call("stop", { name });
+  } catch (e) {
+    if (installing) update(name, (prev) => ({ ...prev, cancelled: false }));
+    // It ended by itself just before.
+    if (e instanceof Error && e.message.endsWith("isn't running")) return;
+    throw e;
+  }
+}
+
+/** Runs `start`, which begins installing `name` in the background, and gives what it made with
+ *  `over`: how that install ended. */
+export async function withInstall<T>(
+  name: string,
+  start: () => Promise<T>,
+): Promise<{ made: T; over: Promise<Live> }> {
+  let off = () => {};
+  const over = new Promise<Live>((resolve) => {
+    let seen = false;
+    const look = () => {
+      const now = liveOf(name);
+      if (now.state === "installing") seen = true;
+      else if (seen) {
+        off();
+        resolve(now);
+      }
+    };
+    const stop = subscribe(look);
+    off = () => void stop();
+  });
+  try {
+    return { made: await start(), over };
+  } catch (e) {
+    off();
+    throw e;
+  }
 }
 
 /** The console's "Clear": forget what the game printed so far (the game isn't touched). */
 export function clearLog(name: string) {
   update(name, (prev) => ({ ...prev, log: [] }));
-}
-
-export function useAllLive(): Record<string, Live> {
-  return useSyncExternalStore(subscribe, () => byInstance);
 }

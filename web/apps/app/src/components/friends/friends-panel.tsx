@@ -225,8 +225,7 @@ function OfflineNote() {
   return (
     <Note icon={<WifiOff />} title="Friends need a Microsoft account">
       <p className="text-muted-foreground">
-        You're playing offline. Add your Microsoft account in Settings to see friends, chat and join
-        each other's games.
+        Add yours in Settings to see friends, chat and join each other's games.
       </p>
       <Button
         variant="secondary"

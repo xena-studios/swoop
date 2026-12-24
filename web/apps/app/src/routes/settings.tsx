@@ -16,6 +16,7 @@ import {
 } from "@/components/settings/registry";
 import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
+import { settingsLink } from "@/lib/settings-link";
 import { searchSettings } from "@/lib/settings-search";
 
 const always = () => true;
@@ -164,7 +165,11 @@ export function SettingsScreen() {
       <div className="flex min-h-0 flex-1 flex-col gap-x-10 px-8 md:flex-row">
         <nav aria-label="Settings categories" className="shrink-0 pb-4 md:w-56 md:pb-10">
           <ul className="flex flex-wrap gap-1 md:flex-col">
-            {CATEGORIES.map((cat) => {
+            {CATEGORIES.filter(
+              // One with only advanced settings waits for them, unless a link opened it.
+              (cat) =>
+                cat.id === active.id || SETTINGS.some((d) => d.category === cat.id && visible(d)),
+            ).map((cat) => {
               const current = !searching && cat.id === active.id;
               return (
                 <li key={cat.id}>
@@ -248,6 +253,18 @@ function CategoryPage({
       <h2 id="settings-category" className="display text-2xl leading-none">
         {category.label}
       </h2>
+      {defs.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Everything here is an advanced option. Turn on{" "}
+          <Link
+            {...settingsLink("show-advanced")}
+            className="rounded-sm font-bold text-brand outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/45"
+          >
+            Show advanced options
+          </Link>{" "}
+          to see it.
+        </p>
+      )}
       {sections.map((key) => {
         const danger = key[0] === "1";
         const title = key.slice(1);

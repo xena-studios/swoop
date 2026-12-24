@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -18,33 +18,23 @@ import {
   SlidersHorizontal,
   Sparkles,
   SquareTerminal,
-  TriangleAlert,
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ImportDialog } from "@/components/import-dialog";
-import { CATEGORIES, categoryById, SETTINGS } from "@/components/settings/registry";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { playFailed, power, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { type ShortcutId, shortcutLabel } from "@/lib/shortcuts";
-import { CONFIRM_COMMANDS_EVENT, type ConfirmCommands, call, inDesktop } from "@/lib/swoop";
+import { call, inDesktop } from "@/lib/swoop";
 
-/** The command palette, the "run this instance's commands?" check, and desktop shortcuts
- *  (`swoop://launch/<instance>`). Mounted once in the app shell. */
+/** The command palette and desktop shortcuts (`swoop://launch/<instance>`). Mounted once in the
+ *  app shell. */
 export function PowerOverlays() {
   return (
     <>
       <CommandPalette />
-      <CommandsCheck />
       <LaunchLinks />
     </>
   );
@@ -87,6 +77,13 @@ function CommandPalette() {
   const qc = useQueryClient();
   const instances = useQuery(queries.instances());
   const prefs = useQuery(powerQueries.prefs());
+  // Settings' own list, fetched when the palette first opens: it brings every control with it.
+  const [registry, setRegistry] = useState<typeof import("@/components/settings/registry")>();
+  useEffect(() => {
+    if (open) void import("@/components/settings/registry").then(setRegistry);
+  }, [open]);
+  // Enter was pressed before that list arrived, with nothing else to open.
+  const [entered, setEntered] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Opened from the keyboard, the palette has no trigger: remember what had focus so closing
   // it puts the player back there.
@@ -111,6 +108,7 @@ function CommandPalette() {
     if (open) {
       setQuery("");
       setActive(0);
+      setEntered(false);
     }
   }, [open]);
 
@@ -163,7 +161,9 @@ function CommandPalette() {
               ...(prefs.data ?? { show_advanced: false }),
               show_advanced: !prefs.data?.show_advanced,
             },
-          }).then(() => qc.invalidateQueries({ queryKey: powerQueries.prefs().queryKey })),
+          })
+            .then(() => qc.invalidateQueries({ queryKey: powerQueries.prefs().queryKey }))
+            .catch((e: Error) => toast.error("Couldn't change that", e.message)),
       },
     ];
     const inst: Entry[] = (instances.data ?? []).flatMap((i) => [
@@ -174,7 +174,9 @@ function CommandPalette() {
         icon: <Play />,
         group: "Instances",
         run: () =>
-          void call("play", { name: i.name, server: null }).catch((e: Error) => playFailed(e)),
+          void call("play", { name: i.name, server: null }).catch((e: Error) =>
+            playFailed(e, i.name),
+          ),
       },
       {
         id: `open:${i.name}`,
@@ -188,27 +190,29 @@ function CommandPalette() {
     // Every Settings category and setting (components/settings/registry.tsx), when searched.
     const advanced = prefs.data?.show_advanced ?? false;
     const settings: Entry[] = [
-      ...CATEGORIES.map((c) => ({
+      ...(registry?.CATEGORIES ?? []).map((c) => ({
         id: `settings:${c.id}`,
         label: `Settings: ${c.label}`,
         icon: <c.icon />,
         group: "Settings",
         run: () => void navigate({ to: "/settings", search: { category: c.id } }),
       })),
-      ...SETTINGS.filter((d) => !d.advanced || advanced).map((d) => ({
-        id: `setting:${d.id}`,
-        label: d.label,
-        hint: categoryById(d.category)?.label ?? "Settings",
-        keywords: (d.keywords ?? []).join(" "),
-        icon: <Settings />,
-        group: "Settings",
-        run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
-      })),
+      ...(registry?.SETTINGS ?? [])
+        .filter((d) => !d.advanced || advanced)
+        .map((d) => ({
+          id: `setting:${d.id}`,
+          label: d.label,
+          hint: registry?.categoryById(d.category)?.label ?? "Settings",
+          keywords: (d.keywords ?? []).join(" "),
+          icon: <Settings />,
+          group: "Settings",
+          run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
+        })),
     ];
     // The menu bar's keys for the same commands (lib/shortcuts.ts).
     for (const e of nav) if (e.id in PALETTE_KEYS) e.shortcut = PALETTE_KEYS[e.id];
     return [...nav, ...inst, ...settings];
-  }, [instances.data, prefs.data, navigate, qc]);
+  }, [instances.data, prefs.data, registry, navigate, qc]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -226,6 +230,11 @@ function CommandPalette() {
     setOpen(false);
     e.run();
   };
+  useEffect(() => {
+    if (!open || !entered || !registry) return;
+    setEntered(false);
+    run(shown[0]);
+  });
   useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
@@ -250,6 +259,7 @@ function CommandPalette() {
               onChange={(e) => {
                 setQuery(e.target.value);
                 setActive(0);
+                setEntered(false);
               }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
@@ -260,7 +270,8 @@ function CommandPalette() {
                   setActive((a) => Math.max(a - 1, 0));
                 } else if (e.key === "Enter") {
                   e.preventDefault();
-                  run(shown[active]);
+                  if (shown.length === 0 && !registry) setEntered(true);
+                  else run(shown[active]);
                 }
               }}
               className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -276,7 +287,7 @@ function CommandPalette() {
             aria-label="Results"
             className="max-h-80 overflow-y-auto p-2"
           >
-            {shown.length === 0 && (
+            {shown.length === 0 && registry && (
               <li className="px-3 py-6 text-center text-muted-foreground">Nothing matches.</li>
             )}
             {shown.map((e, i) => {
@@ -326,80 +337,6 @@ function CommandPalette() {
   );
 }
 
-// ---------- "this instance runs commands: allow?" ----------
-
-/** Raised by `call("play")` and `call("join_server")` (lib/swoop.ts) when an instance's
- *  commands need the player's OK. */
-export const CONFIRM_EVENT = CONFIRM_COMMANDS_EVENT;
-
-function CommandsCheck() {
-  const [asked, setAsked] = useState<ConfirmCommands | null>(null);
-  const name = asked?.name ?? null;
-  const setName = (n: null) => setAsked(n);
-  const client = useQueryClient();
-  const navigate = useNavigate();
-  const instances = useQuery(queries.instances());
-  const inst = instances.data?.find((i) => i.name === name);
-  useEffect(() => {
-    const on = (e: Event) => setAsked((e as CustomEvent<ConfirmCommands>).detail);
-    window.addEventListener(CONFIRM_EVENT, on);
-    return () => window.removeEventListener(CONFIRM_EVENT, on);
-  }, []);
-  const allow = useMutation({
-    mutationFn: async () => {
-      if (!asked) return;
-      await power("approve_commands", { name: asked.name });
-      // Carry on with what asked: the join (it installs the server's pack and joins it),
-      // or the play with its server.
-      if (!asked.join) return void (await call("play", { name: asked.name, server: asked.server }));
-      const joined = await call("join_server", asked.join);
-      await client.invalidateQueries({ queryKey: queries.instances().queryKey });
-      void navigate({ to: "/instances/$name", params: { name: joined } });
-    },
-    onSuccess: () => setAsked(null),
-    onError: (e) => playFailed(e),
-  });
-  const o = inst?.launch ?? {};
-  const rows = [
-    ["Runs the game through", o.wrapper],
-    ["Before launch", o.pre_launch],
-    ["After the game exits", o.post_exit],
-  ].filter(([, v]) => v) as [string, string][];
-  return (
-    <Dialog open={name !== null} onOpenChange={(open) => !open && setName(null)}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="size-5 text-warn" /> {name} runs commands
-          </DialogTitle>
-          <DialogDescription>
-            These run on your computer with your permissions. Allow them only if you know what they
-            do. Swoop asks again if they change.
-          </DialogDescription>
-        </DialogHeader>
-        <dl className="flex flex-col gap-3">
-          {rows.map(([label, cmd]) => (
-            <div key={label}>
-              <dt className="pixel-label">{label}</dt>
-              <dd className="selectable mt-1 rounded-md bg-terminal px-3 py-2 font-mono text-xs break-all text-terminal-text">
-                {cmd}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => setName(null)}>
-            Don't run them
-          </Button>
-          <Button onClick={() => allow.mutate()} disabled={allow.isPending}>
-            {asked?.join ? "Allow and join" : "Allow and play"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 // ---------- desktop shortcuts ----------
 
 function LaunchLinks() {
@@ -411,7 +348,8 @@ function LaunchLinks() {
     type LaunchLink = { name: string; trusted: boolean };
     const launch = ({ name, trusted }: LaunchLink) => {
       void navigate({ to: "/instances/$name", params: { name } });
-      if (trusted) void call("play", { name, server: null }).catch((e: Error) => playFailed(e));
+      if (trusted)
+        void call("play", { name, server: null }).catch((e: Error) => playFailed(e, name));
     };
     // The event only says a link is waiting. Taking it is what acts on it, and Rust hands
     // each link over once, so the next window (after a game) can't launch it again.

@@ -1,5 +1,5 @@
 // Every setting in Settings, in the order they show. Adding one is an entry here plus its
-// control (components/settings/controls.tsx); search, deep links (lib/settings-link.ts) and the
+// control (components/settings/controls/); search, deep links (lib/settings-link.ts) and the
 // command palette pick it up from this list.
 import {
   CircleHelp,
@@ -13,7 +13,14 @@ import {
   Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import * as c from "@/components/settings/controls";
+import * as accounts from "@/components/settings/controls/accounts";
+import * as appearance from "@/components/settings/controls/appearance";
+import * as friends from "@/components/settings/controls/friends";
+import * as game from "@/components/settings/controls/game";
+import * as general from "@/components/settings/controls/general";
+import * as help from "@/components/settings/controls/help";
+import * as modpacks from "@/components/settings/controls/modpacks";
+import * as storage from "@/components/settings/controls/storage";
 import type { ControlProps } from "@/components/settings/parts";
 import type { SettingsCategory } from "@/lib/settings-link";
 
@@ -66,7 +73,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Swoop checks for new versions and installs them when you restart.",
     keywords: ["version", "upgrade", "check", "restart", "release notes"],
     layout: "block",
-    control: c.UpdatesControl,
+    control: general.UpdatesControl,
   },
   {
     id: "update-channel",
@@ -75,8 +82,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Update channel",
     description: "Beta gets new versions first. Going back to Stable never installs an older one.",
     keywords: ["beta", "stable", "test builds"],
-    control: c.UpdateChannelControl,
-    useShown: c.useUpdatesSupported,
+    control: general.UpdateChannelControl,
+    useShown: general.useUpdatesSupported,
   },
   {
     id: "show-advanced",
@@ -85,7 +92,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Show advanced options",
     description: "Extra columns, menus and settings everywhere, opened instead of tucked away.",
     keywords: ["power user", "expert", "console", "java"],
-    control: c.ShowAdvancedControl,
+    control: general.ShowAdvancedControl,
   },
 
   // Appearance
@@ -96,7 +103,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Theme",
     description: "System follows your computer's light or dark mode.",
     keywords: ["dark mode", "light mode", "night"],
-    control: c.ThemeControl,
+    control: appearance.ThemeControl,
   },
   {
     id: "accent",
@@ -106,7 +113,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Colours the Play button, the current place in the sidebar, and links.",
     keywords: ["colour", "color", "monotone"],
     layout: "block",
-    control: c.AccentControl,
+    control: appearance.AccentControl,
   },
 
   // Accounts
@@ -118,7 +125,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Offline works in singleplayer and on offline-mode servers.",
     keywords: ["microsoft", "sign in", "login", "username", "offline name", "account"],
     layout: "block",
-    control: c.AccountControl,
+    control: accounts.AccountControl,
   },
   {
     id: "offline-names",
@@ -128,7 +135,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Switch between them from your player chip on Play.",
     keywords: ["profiles", "username"],
     layout: "block",
-    control: c.OfflineNamesControl,
+    control: accounts.OfflineNamesControl,
     advanced: true,
   },
   {
@@ -138,7 +145,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Skin and cape",
     description: "Change them in the Wardrobe.",
     keywords: ["wardrobe", "cosmetics"],
-    control: c.SkinControl,
+    control: accounts.SkinControl,
   },
 
   // Friends and privacy
@@ -149,8 +156,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Friends",
     description: "Friends need a Microsoft account, signed in to Swoop from the Friends panel.",
     keywords: ["sign in"],
-    control: c.FriendsAccountControl,
-    useShown: c.useFriendsSignedOut,
+    control: friends.FriendsAccountControl,
+    useShown: friends.useFriendsSignedOut,
   },
   {
     id: "friend-requests",
@@ -160,8 +167,8 @@ export const SETTINGS: SettingDef[] = [
     description: "Saved on Swoop's servers, so it follows your account.",
     keywords: ["add", "block", "privacy"],
     layout: "block",
-    control: c.FriendRequestsControl,
-    useShown: c.useFriendsSignedIn,
+    control: friends.FriendRequestsControl,
+    useShown: friends.useFriendsSignedIn,
   },
   {
     id: "friends-show-server",
@@ -170,8 +177,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Show my server to friends",
     description: "Friends see the server you joined through Swoop and can join you.",
     keywords: ["privacy", "join"],
-    control: c.FriendsShowServerControl,
-    useShown: c.useFriendsSignedIn,
+    control: friends.FriendsShowServerControl,
+    useShown: friends.useFriendsSignedIn,
   },
   {
     id: "appear-offline",
@@ -180,8 +187,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Appear offline",
     description: "Friends see you as offline. You still see them and get their messages.",
     keywords: ["invisible", "status", "privacy"],
-    control: c.AppearOfflineControl,
-    useShown: c.useFriendsSignedIn,
+    control: friends.AppearOfflineControl,
+    useShown: friends.useFriendsSignedIn,
   },
   {
     id: "discord-presence",
@@ -190,7 +197,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Discord presence",
     description: "Shows the version, instance and server you're playing on your Discord profile.",
     keywords: ["rich presence", "status"],
-    control: c.DiscordPresenceControl,
+    control: friends.DiscordPresenceControl,
   },
   {
     id: "discord-server",
@@ -199,7 +206,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Show server in Discord",
     description: "Adds the server address to your Discord presence.",
     keywords: ["rich presence", "privacy"],
-    control: c.DiscordServerControl,
+    control: friends.DiscordServerControl,
     advanced: true,
   },
   {
@@ -209,8 +216,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Show me as a Swoop user",
     description: "Other Swoop players see a small Swoop badge by your name in game.",
     keywords: ["badge", "privacy", "nametag", "tab list"],
-    control: c.SwoopBadgeControl,
-    useShown: c.useFriendsSignedIn,
+    control: friends.SwoopBadgeControl,
+    useShown: friends.useFriendsSignedIn,
   },
 
   // Game
@@ -221,7 +228,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Keep the launcher open",
     description: "Off: Swoop closes while the game runs, so the game gets that memory.",
     keywords: ["close", "minimize", "hide", "launch"],
-    control: c.KeepOpenControl,
+    control: game.KeepOpenControl,
   },
   {
     id: "default-memory",
@@ -230,8 +237,9 @@ export const SETTINGS: SettingDef[] = [
     label: "Default memory",
     description: "For instances set to use the default. Off: each uses what Swoop suggested.",
     keywords: ["ram", "heap", "xmx", "performance"],
-    control: c.DefaultMemoryControl,
-    extra: c.DefaultMemoryAmount,
+    control: game.DefaultMemoryControl,
+    extra: game.DefaultMemoryAmount,
+    advanced: true,
   },
   {
     id: "default-jvm-args",
@@ -241,7 +249,7 @@ export const SETTINGS: SettingDef[] = [
     description: "For instances set to use the default, on one line.",
     keywords: ["jvm", "flags", "garbage collector", "gc"],
     layout: "block",
-    control: c.DefaultJvmArgsControl,
+    control: game.DefaultJvmArgsControl,
     advanced: true,
   },
   {
@@ -252,7 +260,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Swoop downloads the Java each version needs. You can pick your own.",
     keywords: ["jre", "jdk", "runtime"],
     layout: "block",
-    control: c.JavaControl,
+    control: game.JavaControl,
     advanced: true,
   },
 
@@ -264,8 +272,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Add Swoop Core to new modpacks",
     description: "Swoop's settings, server features and skins. Doesn't change gameplay.",
     keywords: ["modrinth", "mod"],
-    control: c.CoreDefaultControl,
-    useShown: c.useCoreDefaultSupported,
+    control: modpacks.CoreDefaultControl,
   },
   {
     id: "import",
@@ -274,7 +281,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Import instances",
     description: "From Prism, MultiMC, CurseForge, ATLauncher or the Minecraft Launcher.",
     keywords: ["migrate", "zip", "move"],
-    control: c.ImportControl,
+    control: modpacks.ImportControl,
   },
   {
     id: "curseforge-key",
@@ -285,7 +292,7 @@ export const SETTINGS: SettingDef[] = [
       "Optional. Swoop reaches CurseForge without one; yours is used instead if you add it.",
     keywords: ["api", "token", "curseforge"],
     layout: "block",
-    control: c.CurseforgeKeyControl,
+    control: modpacks.CurseforgeKeyControl,
     advanced: true,
   },
   {
@@ -295,9 +302,9 @@ export const SETTINGS: SettingDef[] = [
     label: "Remove your CurseForge key",
     description: "Swoop goes back to reaching CurseForge on its own.",
     keywords: ["api", "delete", "clear"],
-    control: c.RemoveCurseforgeKeyControl,
+    control: modpacks.RemoveCurseforgeKeyControl,
     danger: true,
-    useShown: c.useHasOwnCurseforgeKey,
+    useShown: modpacks.useHasOwnCurseforgeKey,
   },
 
   // Downloads and storage
@@ -308,7 +315,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Downloads at once",
     description: "1 to 128, or empty for the default. Applies from the next start.",
     keywords: ["parallel", "speed", "concurrent"],
-    control: c.ParallelDownloadsControl,
+    control: storage.ParallelDownloadsControl,
+    advanced: true,
   },
   {
     id: "proxy",
@@ -318,7 +326,8 @@ export const SETTINGS: SettingDef[] = [
     description: "Send Swoop's downloads through a proxy. Applies from the next start.",
     keywords: ["http", "socks", "network"],
     layout: "block",
-    control: c.ProxyControl,
+    control: storage.ProxyControl,
+    advanced: true,
   },
   {
     id: "data-folder",
@@ -328,7 +337,8 @@ export const SETTINGS: SettingDef[] = [
     description: "Instances, Java, libraries and settings. Move it if you're short on space.",
     keywords: ["disk", "drive", "location", "path", "move"],
     layout: "block",
-    control: c.DataFolderControl,
+    control: storage.DataFolderControl,
+    advanced: true,
   },
 
   // Help and about
@@ -339,7 +349,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Report a problem",
     description: "Copies your system details (no user names) and opens GitHub issues.",
     keywords: ["bug", "issue", "crash", "diagnostics"],
-    control: c.ReportProblemControl,
+    control: help.ReportProblemControl,
   },
   {
     id: "logs-folder",
@@ -348,7 +358,8 @@ export const SETTINGS: SettingDef[] = [
     label: "Logs folder",
     description: "The launcher's logs, with a fresh diagnostics.txt for a report.",
     keywords: ["log", "diagnostics", "debug"],
-    control: c.LogsFolderControl,
+    control: help.LogsFolderControl,
+    advanced: true,
   },
   {
     id: "help-site",
@@ -357,7 +368,17 @@ export const SETTINGS: SettingDef[] = [
     label: "Swoop help",
     description: "Guides, troubleshooting and the FAQ.",
     keywords: ["docs", "faq", "guide"],
-    control: c.HelpSiteControl,
+    control: help.HelpSiteControl,
+  },
+  {
+    id: "command-line",
+    category: "help",
+    section: "Help",
+    label: "Command line",
+    description: "Install and start instances from a terminal, for scripts and testing.",
+    keywords: ["cli", "terminal", "script", "swoop-cli"],
+    control: help.CommandLineControl,
+    advanced: true,
   },
   {
     id: "legal",
@@ -366,7 +387,7 @@ export const SETTINGS: SettingDef[] = [
     label: "Legal and licences",
     description: "Trademarks, licences, third-party credits and privacy.",
     keywords: ["license", "privacy", "terms"],
-    control: c.LegalControl,
+    control: help.LegalControl,
   },
   {
     id: "about",
@@ -376,7 +397,7 @@ export const SETTINGS: SettingDef[] = [
     description: "Version, website and credits.",
     keywords: ["version", "credits", "source"],
     layout: "block",
-    control: c.AboutControl,
+    control: help.AboutControl,
   },
 ];
 

@@ -34,10 +34,10 @@ import {
 } from "@/lib/pack";
 import { ago, playTime } from "@/lib/power";
 import { queries } from "@/lib/queries";
-import { call, type Instance } from "@/lib/swoop";
+import { call, type Instance, wasCancelled } from "@/lib/swoop";
 
 const SOURCE_LABEL = {
-  swoop: "Swoop pack",
+  swoop: "Swoop modpack",
   modrinth: "Modrinth modpack",
   vanilla: "Vanilla",
   import: "Imported",
@@ -184,26 +184,16 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
       if (r.problems.length) toast.error("Updated with problems", r.problems.join(" "));
       else toast.success("Updated", "Your own mods and settings were kept.");
     },
-    onError: (e) => toast.error("Couldn't update", e.message),
+    onError: (e) => !wasCancelled(e) && toast.error("Couldn't update", e.message),
   });
   const core = useMutation({
     mutationFn: (on: boolean) => setSwoopCore(inst, on),
-    onSuccess: async (next) => {
-      if (!next) {
-        toast.error("Not in this build yet", "Update Swoop to switch Swoop Core here.");
-        return;
-      }
-      await refresh();
-    },
+    onSuccess: refresh,
     onError: (e) => toast.error("Couldn't change Swoop Core", e.message),
   });
   const perf = useMutation({
     mutationFn: () => addPerformanceMods(inst.name),
     onSuccess: async (r) => {
-      if (!r) {
-        toast.error("Not in this build yet", "Update Swoop to add performance mods here.");
-        return;
-      }
       await client.invalidateQueries({ queryKey: ["content", inst.name] });
       if (r.added.length) toast.success("Added", r.added.join(", "));
       else toast.success("Nothing to add", "This instance already has them.");
@@ -228,8 +218,8 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
         <Row
           title={
             status.data?.update_available
-              ? "An update to the Swoop pack is ready"
-              : `Swoop pack${status.data?.installed_revision ? ` r${status.data.installed_revision}` : ""}`
+              ? "An update to the Swoop modpack is ready"
+              : `Swoop modpack${status.data?.installed_revision ? ` r${status.data.installed_revision}` : ""}`
           }
           body={
             status.data?.update_available
@@ -286,7 +276,7 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
       {source === "custom" && fabricLike && inst.loader !== "legacy-fabric" && (
         <Row
           title="Performance mods"
-          body="The same performance set as the Swoop pack for this version. Adds nothing you already have."
+          body="The same performance mods as the Swoop modpack for this version. Adds nothing you already have."
           action={
             <Button
               variant="secondary"
@@ -332,7 +322,7 @@ function ModpackRows({ inst, running }: { inst: Instance; running: boolean }) {
       await refresh();
       toast.success("Updated", r.notes.join(" ") || "Your own mods and settings were kept.");
     },
-    onError: (e) => toast.error("Couldn't update", e.message),
+    onError: (e) => !wasCancelled(e) && toast.error("Couldn't update", e.message),
   });
   const added = async (r: { added: number; missing: number }) => {
     await refresh();

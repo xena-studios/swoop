@@ -5,6 +5,7 @@ import { call } from "@/lib/swoop";
 
 export const HELP_LINKS = {
   help: "https://swoopclient.com/docs/",
+  commandLine: "https://swoopclient.com/docs/getting-started/#build-from-source",
   issues: "https://github.com/xena-studios/swoop/issues",
   legal: "https://swoopclient.com/legal/",
   source: "https://github.com/xena-studios/swoop",

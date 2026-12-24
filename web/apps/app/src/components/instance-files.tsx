@@ -28,6 +28,7 @@ import {
   useState,
 } from "react";
 import { Card } from "@/components/card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { LogLines } from "@/components/console";
 import { CrashReportView, ShareLogDialog } from "@/components/crash-report";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ContextMenu, type MenuList } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { useArrowKeys } from "@/lib/arrow-keys";
 import { cn } from "@/lib/cn";
 import { claimDrops } from "@/lib/drop-target";
 import { copyText } from "@/lib/help";
@@ -522,10 +524,14 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
     });
     void qc.invalidateQueries({ queryKey: powerQueries.worlds(inst.name).queryKey });
   };
+  const [removing, setRemoving] = useState<string | null>(null);
   const remove = useMutation({
     mutationFn: (file: string) =>
       power("datapack_remove", { name: inst.name, world: world.folder, file }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setRemoving(null);
+      refresh();
+    },
     onError: (e) => toast.error("Couldn't remove it", e.message),
   });
   // Dropped .zip files go into this world's datapacks folder (over the Worlds tab's own
@@ -595,7 +601,7 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
               size="icon-sm"
               variant="ghost"
               aria-label={`Remove ${p.file}`}
-              onClick={() => remove.mutate(p.file)}
+              onClick={() => setRemoving(p.file)}
             >
               <Trash2 />
             </Button>
@@ -610,6 +616,15 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
       >
         <FolderOpen /> Open saves folder
       </Button>
+      <ConfirmDialog
+        open={removing !== null}
+        title={`Remove ${removing ?? "this data pack"}?`}
+        body={`It's deleted from ${world.name}. Anything it added to the world may stop working.`}
+        action="Remove data pack"
+        busy={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing)}
+        onClose={() => setRemoving(null)}
+      />
     </div>
   );
 }
@@ -643,6 +658,8 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
     if (next) setViewing(next.file);
   };
   const [confirm, setConfirm] = useState<string | null>(null);
+  // Not while the delete question is on top.
+  useArrowKeys(viewing !== null && confirm === null ? go : null);
   const reveal = (file: string) =>
     void power("screenshot_reveal", { name: inst.name, file }).catch((e: Error) =>
       toast.error("Couldn't show it", e.message),
@@ -704,19 +721,7 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
         ))}
       </div>
       <Dialog open={viewing !== null} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent
-          className="sm:max-w-4xl"
-          onKeyDown={(e) => {
-            if (e.target instanceof HTMLInputElement) return;
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              go(1);
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              go(-1);
-            }
-          }}
-        >
+        <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle className="truncate pr-8 font-mono text-sm">{viewing}</DialogTitle>
             <DialogDescription>
@@ -758,12 +763,7 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
           </div>
           <DialogFooter>
             {viewing && <CopyImage inst={inst} file={viewing} />}
-            <Button
-              variant="secondary"
-              onClick={() =>
-                viewing && power("screenshot_reveal", { name: inst.name, file: viewing })
-              }
-            >
+            <Button variant="secondary" onClick={() => viewing && reveal(viewing)}>
               <ExternalLink /> Show in folder
             </Button>
             <Button

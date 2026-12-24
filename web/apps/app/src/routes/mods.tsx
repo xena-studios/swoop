@@ -41,7 +41,7 @@ import {
   Stat,
   selectClass,
 } from "@/components/discover/bits";
-import { PROJECT_TABS, ProjectDialog, type ProjectTab } from "@/components/discover/project-dialog";
+import { ProjectDialog } from "@/components/discover/project-dialog";
 import { InstallButton } from "@/components/install-button";
 import { Segmented } from "@/components/segmented";
 import { Button } from "@/components/ui/button";
@@ -72,71 +72,24 @@ import {
   sourceInfo,
 } from "@/lib/discover";
 import { loaderLabel } from "@/lib/format";
-import { needsCurseforgeKey } from "@/lib/modpacks";
+import { curseforgeProblem, needsCurseforgeKey } from "@/lib/modpacks";
 import { useEntrance } from "@/lib/motion";
 import { queries } from "@/lib/queries";
 import { loadSelected } from "@/lib/selected";
 import { settingsLink } from "@/lib/settings-link";
 import type { Instance } from "@/lib/swoop";
 import { compareVersions } from "@/lib/versions";
+import type { ModsSearch } from "@/routes/search";
 
-export interface ModsSearch {
-  /** The site browsed; Modrinth when absent. */
-  source?: Source;
-  type?: Kind;
-  /** The search words. */
-  q?: string;
-  /** Minecraft version filter (when not adding to an instance). */
-  game?: string;
-  loader?: string;
-  /** One category id. */
-  cat?: string;
-  sort?: Sort;
-  /** Only show what runs on this instance; "*" for every instance. */
-  for?: string;
-  /** The open project. */
-  project?: string;
-  /** The open project's tab. */
-  tab?: ProjectTab;
-}
-
-const KINDS: Kind[] = ["modpack", "mod", "resourcepack", "shader"];
 const KIND_ICON: Record<Kind, ReactNode> = {
   mod: <Package />,
   resourcepack: <Paintbrush />,
   shader: <Sparkles />,
   modpack: <Layers />,
 };
-const SORTS: Sort[] = ["relevance", "downloads", "follows", "newest", "updated"];
 
 /** `for` value meaning "every instance": results aren't filtered. */
 const ALL = "*";
-
-const text = (v: unknown, max: number, re?: RegExp): string | undefined =>
-  typeof v === "string" && v.length > 0 && v.length <= max && (!re || re.test(v)) ? v : undefined;
-
-export function validateModsSearch(s: Record<string, unknown>): ModsSearch {
-  const out: ModsSearch = {};
-  if (SOURCES.some((x) => x.id === s.source)) out.source = s.source as Source;
-  if (typeof s.type === "string" && KINDS.includes(s.type as Kind)) out.type = s.type as Kind;
-  const q = text(s.q, 100);
-  if (q) out.q = q;
-  const game = text(s.game, 32, /^[\w.+-]+$/);
-  if (game) out.game = game;
-  if (typeof s.loader === "string" && (LOADERS as readonly string[]).includes(s.loader))
-    out.loader = s.loader;
-  const cat = text(s.cat, 48, /^[\w-]+$/);
-  if (cat) out.cat = cat;
-  if (typeof s.sort === "string" && SORTS.includes(s.sort as Sort)) out.sort = s.sort as Sort;
-  const f = text(s.for, 64);
-  if (f) out.for = f;
-  // Ids: Modrinth's, CurseForge's and FTB's numbers, Technic's slugs.
-  const project = text(s.project, 128, /^[A-Za-z0-9_.+-]+$/);
-  if (project) out.project = project;
-  if (typeof s.tab === "string" && (PROJECT_TABS as readonly string[]).includes(s.tab))
-    out.tab = s.tab as ProjectTab;
-  return out;
-}
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value);
@@ -436,7 +389,7 @@ export function ModsScreen() {
               `${compactCount(total)}${total >= 10_000 && source === "curseforge" ? "+" : ""} ${total === 1 ? kindNoun[kind] : kindLabel[kind].toLowerCase()} on ${info.label}${scope ? ` for ${scope.name}` : ""}`}
           </p>
           {keyMissing ? (
-            <CurseforgeUnreachable onRetry={() => void results.refetch()} />
+            <CurseforgeUnreachable error={results.error} onRetry={() => void results.refetch()} />
           ) : results.isPending ? (
             <ResultSkeletons count={8} />
           ) : results.isError ? (
@@ -876,21 +829,22 @@ function ResultSkeletons({ count }: { count: number }) {
 }
 
 /** Every route to CurseForge failed: Swoop's proxy, and any key to fall back on. */
-function CurseforgeUnreachable({ onRetry }: { onRetry: () => void }) {
+function CurseforgeUnreachable({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const navigate = useNavigate();
+  const problem = curseforgeProblem(error);
   return (
     <Empty
       icon={<CloudOff />}
-      title="CurseForge can't be reached right now"
+      title={problem.title}
       body={
         <>
-          Try again in a few minutes. Modrinth, FTB, ATLauncher and Technic still work. If you have
-          a CurseForge API key of your own, you can use it instead (an advanced option in Settings).
+          {problem.body} If you have a CurseForge API key of your own, you can use it instead (an
+          advanced option in Settings).
         </>
       }
       action={
         <div className="flex flex-wrap justify-center gap-2">
-          <Button onClick={onRetry}>Try again</Button>
+          {problem.retry && <Button onClick={onRetry}>Try again</Button>}
           <Button variant="secondary" onClick={() => void navigate(settingsLink("curseforge-key"))}>
             <KeyRound /> Use your own key
           </Button>

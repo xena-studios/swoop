@@ -177,12 +177,14 @@ export async function stopHosting(): Promise<void> {
   await host.exitEngine();
 }
 
-/** The fake engine, loaded only when needed (it's big: every screen of Raptr's). */
+/** The fake engine, loaded only when needed (it's big: every screen of Raptr's) and left out
+ *  of release builds (vite.config.ts). */
 function lazyFake() {
   let engine: Promise<import("@raptr/protocol/fake").FakeEngine> | null = null;
   const get = () => {
-    engine ??= import("@raptr/protocol/fake").then((m) => new m.FakeEngine());
-    return engine;
+    if (import.meta.env.VITE_FAKES)
+      engine ??= import("@raptr/protocol/fake").then((m) => new m.FakeEngine());
+    return engine ?? Promise.reject(new Error("This build of Swoop only runs in the desktop app"));
   };
   return {
     call: async (method: string, params: object) => (await get()).call(method, params),

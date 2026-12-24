@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateStoreSearch } from "@/routes/store";
+import { validateStoreSearch } from "@/routes/search";
 import {
   artUrl,
   bundleWorth,
@@ -11,7 +11,7 @@ import {
   packTotal,
   slotOf,
 } from "./cosmetics";
-import { createCosmeticsFake, FIXTURE_CATALOG, sampleOwned } from "./cosmetics-fake";
+import { createCosmeticsFake, FIXTURE_CATALOG, sampleOwned } from "./fake/cosmetics";
 
 describe("cosmetics helpers", () => {
   it("maps categories to slots", () => {
@@ -127,7 +127,7 @@ describe("fake store", () => {
 
 describe("the real catalog on the fake backend", () => {
   it("loads, with bundle-less items defaulted", async () => {
-    const { withDefaults, createCosmeticsFake } = await import("./cosmetics-fake");
+    const { withDefaults, createCosmeticsFake } = await import("./fake/cosmetics");
     const real = Object.values(
       import.meta.glob("../../../../../assets/cosmetics/catalog.json", {
         eager: true,

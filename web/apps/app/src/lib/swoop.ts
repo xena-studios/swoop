@@ -1,6 +1,6 @@
 // The app's one door to Rust: typed wrappers over the desktop app's Tauri commands
 // (crates/swoop-desktop/src/main.rs) and its events. In a plain browser (`pnpm app`)
-// they run against a small fake (lib/fake.ts), so every screen can be built without Rust.
+// they run against a small fake (lib/fake/app.ts), so every screen can be built without Rust.
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Catalog, LockerView, Slot } from "@/lib/cosmetics";
@@ -14,11 +14,14 @@ import type {
   ZipInfo,
 } from "@/lib/modpacks";
 import type { UpdateChannel, UpdateStatus } from "@/lib/updates";
-import { fake } from "./fake-lazy";
+import { fake } from "./fake/lazy";
 
-/** `?fake` runs on the fake backend even inside the desktop app (screenshots, demos). */
+/** `?fake` runs on the fake backend even inside the desktop app (screenshots), when
+ *  the build has it (vite.config.ts). */
 const forceFake =
-  typeof location !== "undefined" && new URLSearchParams(location.search).has("fake");
+  Boolean(import.meta.env.VITE_FAKES) &&
+  typeof location !== "undefined" &&
+  new URLSearchParams(location.search).has("fake");
 export const inDesktop =
   !forceFake && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const appVersion: string = import.meta.env.VITE_SWOOP_VERSION ?? "dev";
@@ -358,61 +361,8 @@ export async function call<C extends Command>(
     }
     return await invoke<Commands[C][1]>(command, a);
   } catch (e) {
-    const error = e instanceof Error ? e : new Error(String(e));
-    // An instance with its own commands (wrapper, before/after) asks the player once
-    // (components/power-overlays.tsx shows them, then plays or joins on "Allow").
-    if (error.message.startsWith("CONFIRM_COMMANDS")) {
-      const detail = confirmDetail(command, a, error.message);
-      if (detail) {
-        window.dispatchEvent(new CustomEvent(CONFIRM_COMMANDS_EVENT, { detail }));
-        throw new Error(COMMANDS_PENDING);
-      }
-    }
-    throw error;
+    throw e instanceof Error ? e : new Error(String(e));
   }
-}
-
-/** Raised when an instance's commands need the player's OK (components/power-overlays.tsx). */
-export const CONFIRM_COMMANDS_EVENT = "swoop:confirm-commands";
-
-/** What the approval dialog needs to carry on after "Allow": the instance, and the play or
- *  join that asked (with its server, so the game still joins it). */
-export interface ConfirmCommands {
-  name: string;
-  server: string | null;
-  join: {
-    address: string;
-    pack: string | null;
-    confirmedPack: string | null;
-    fromLink: boolean;
-  } | null;
-}
-
-/** Exported for tests. */
-export function confirmDetail(
-  command: string,
-  a: Record<string, unknown>,
-  message: string,
-): ConfirmCommands | null {
-  const str = (v: unknown) => (typeof v === "string" ? v : null);
-  if (command === "play") return { name: str(a.name) ?? "", server: str(a.server), join: null };
-  if (command === "join_server") {
-    // join_server names the instance it picked only in its message.
-    const name = /^CONFIRM_COMMANDS: (.+?) runs commands of its own/.exec(message)?.[1];
-    if (!name) return null;
-    const address = str(a.address) ?? "";
-    return {
-      name,
-      server: address,
-      join: {
-        address,
-        pack: str(a.pack),
-        confirmedPack: str(a.confirmedPack),
-        fromLink: a.fromLink === true,
-      },
-    };
-  }
-  return null;
 }
 
 /** Sends `bytes` as the raw request body, the other arguments as URI-encoded JSON in a
@@ -480,5 +430,5 @@ export async function on<E extends keyof Events>(
   return listen<Events[E]>(event, (e) => handler(e.payload));
 }
 
-/** The play error when the approval dialog has taken over; nothing else to report. */
-export const COMMANDS_PENDING = "Check the commands it runs first.";
+/** Whether a command failed only because the player cancelled it: nothing to report. */
+export const wasCancelled = (e: Error) => e.message.startsWith("You cancelled ");

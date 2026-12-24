@@ -2,14 +2,14 @@
 // commands are in crates/swoop-desktop/src/friends.rs (tokens never reach the web view);
 // the API is web/apps/api (docs/swoop-api.md, "Friends"). Live news (presence, messages,
 // invites) arrives as the desktop's `friends` event and lands in the query cache and the
-// small store below. In a plain browser everything runs on lib/friends-fake.ts.
+// small store below. In a plain browser everything runs on lib/fake/friends.ts.
 
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { type CloudError, isCloudError } from "./cloud";
-import { friendsFake } from "./fake-lazy";
+import { friendsFake } from "./fake/lazy";
 import { loaderLabel } from "./format";
 import { inDesktop } from "./swoop";
 

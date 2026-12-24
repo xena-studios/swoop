@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { AccountPopover } from "@/components/account-skin";
 import { Backdrop } from "@/components/backdrop";
 import { Wordmark } from "@/components/brand";
+import { useStop } from "@/components/cancel-install";
 import { Card } from "@/components/card";
 import { NewsContextMenu, RecentServerContextMenu, useForgetServer } from "@/components/home-menus";
 import { InputAction } from "@/components/input-action";
@@ -13,13 +14,16 @@ import { InstanceContextMenu } from "@/components/instance-actions";
 import { useJoin } from "@/components/join";
 import { InstanceIcon, PlayerHead } from "@/components/pixel";
 import { PlayButton } from "@/components/play-button";
+import { PlayProblem } from "@/components/play-problem";
 import { FirstRunChooser } from "@/components/start-chooser";
 import { StateLabel } from "@/components/state";
 import { cn } from "@/lib/cn";
 import { loaderLabel, percent } from "@/lib/format";
+import { openPage } from "@/lib/help";
 import { useLive } from "@/lib/live";
 import { useEntrance } from "@/lib/motion";
 import { newsDate, newsQuery } from "@/lib/news";
+import { signInLink, usePlayer } from "@/lib/player";
 import { playFailed } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { loadSelected, saveSelected } from "@/lib/selected";
@@ -94,24 +98,14 @@ export function Home() {
 }
 
 function AccountChip() {
-  const accounts = useQuery(queries.accounts());
-  const active = accounts.data?.accounts.find(
-    (a) => a.name.toLowerCase() === accounts.data?.active_account?.toLowerCase(),
-  );
-  const name = active?.name ?? accounts.data?.offline_name ?? "Player";
+  const { player } = usePlayer();
   return (
     <AccountPopover hint=", your player">
       <span className="flex items-center gap-3 rounded-lg bg-raised/90 py-2 pr-4 pl-2 shadow-[0_4px_0_var(--color-edge)] backdrop-blur transition-transform duration-100 active:translate-y-[4px] active:shadow-none">
-        <PlayerHead uuid={active?.uuid} className="size-9" />
+        <PlayerHead uuid={player?.uuid} className="size-9" />
         <span className="flex flex-col">
-          <span className="text-sm font-extrabold">{name}</span>
-          <span className="pixel-label text-[0.6875rem]">
-            {active
-              ? "Microsoft"
-              : accounts.data?.can_play_offline === false
-                ? "Not signed in"
-                : "Offline"}
-          </span>
+          <span className="text-sm font-extrabold">{player?.name ?? "Player"}</span>
+          <span className="pixel-label text-[0.6875rem]">{player?.label ?? "…"}</span>
         </span>
       </span>
     </AccountPopover>
@@ -133,9 +127,10 @@ function PlayPanel({
   const live = useLive(current?.name ?? "");
   const play = useMutation({
     mutationFn: (name: string) => call("play", { name, server: null }),
-    onError: (e) => playFailed(e),
+    onError: (e, name) => playFailed(e, name),
   });
-  const stop = useMutation({ mutationFn: (name: string) => call("stop", { name }) });
+  const stop = useStop(current?.name ?? "");
+  const { needsSignIn } = usePlayer();
   const pct = percent(live.done, live.total);
 
   if (loading)
@@ -200,8 +195,9 @@ function PlayPanel({
           state={live.state}
           pct={pct}
           starting={play.isPending}
-          onPlay={() => play.mutate(current.name)}
-          onStop={() => stop.mutate(current.name)}
+          playLabel={needsSignIn ? "Sign in to play" : "Play"}
+          onPlay={() => (needsSignIn ? void navigate(signInLink) : play.mutate(current.name))}
+          onStop={() => stop.mutate()}
         />
         {live.state !== "stopped" && (
           <span className="animate-in fade-in slide-in-from-left-1 duration-200">
@@ -223,19 +219,28 @@ function PlayPanel({
           <span className="font-mono text-muted-foreground tabular-nums">{pct}%</span>
         )}
       </p>
-      {live.error && live.state === "stopped" && (
-        <p role="alert" className="max-w-md text-sm text-danger-text">
-          {live.error}
-        </p>
-      )}
+      <PlayProblem instance={current.name} className="max-w-md" />
     </div>
   );
+}
+
+/** Joining from Play. While nobody can play yet, it leads to signing in instead of installing
+ *  a server's setup first. */
+function useHomeJoin() {
+  const join = useJoin();
+  const navigate = useNavigate();
+  const { needsSignIn } = usePlayer();
+  return {
+    ...join,
+    start: (address: string) => (needsSignIn ? void navigate(signInLink) : join.start(address)),
+    action: needsSignIn ? "Sign in" : "Join",
+  };
 }
 
 function JoinCard() {
   const [address, setAddress] = useState("");
   const recent = useQuery(queries.recentServers());
-  const join = useJoin();
+  const join = useHomeJoin();
   return (
     <Card
       title="Join a server"
@@ -248,7 +253,7 @@ function JoinCard() {
         onChange={setAddress}
         onSubmit={() => join.start(address)}
         placeholder="play.example.net"
-        action="Join"
+        action={join.action}
         busy={join.busy}
         mono
       />
@@ -268,7 +273,7 @@ function JoinCard() {
 /** The join field alone, for windows too narrow for the side column. */
 function JoinField() {
   const [address, setAddress] = useState("");
-  const join = useJoin();
+  const join = useHomeJoin();
   return (
     <div className="flex flex-col gap-2">
       <p className="pixel-label">Join a server</p>
@@ -278,7 +283,7 @@ function JoinField() {
         onChange={setAddress}
         onSubmit={() => join.start(address)}
         placeholder="play.example.net"
-        action="Join"
+        action={join.action}
         busy={join.busy}
         mono
         className="bg-raised/80 backdrop-blur"
@@ -361,7 +366,6 @@ function NewsCard() {
   const news = useQuery(newsQuery());
   const items = news.data.items.slice(0, 4);
   const entering = useEntrance();
-  const open = (url: string) => void call("open_url", { url }).catch(() => {});
   const fit = useNewsFit(items.length);
 
   return (
@@ -378,7 +382,7 @@ function NewsCard() {
           actions={
             <button
               type="button"
-              onClick={() => open(news.data.home)}
+              onClick={() => openPage(news.data.home)}
               className="group pixel-label flex items-center gap-1 rounded-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               All news
@@ -404,7 +408,7 @@ function NewsCard() {
                   render={
                     <button
                       type="button"
-                      onClick={() => open(n.url)}
+                      onClick={() => openPage(n.url)}
                       // Posts past what fits stay laid out (to measure) but can't be seen or reached.
                       inert={i >= fit.count || undefined}
                       style={{ "--i": i } as CSSProperties}

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Compass, House, LayoutGrid, Server, Settings, ShoppingBag } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -7,7 +6,7 @@ import { Logo, PixelArt, PlayerHead } from "@/components/pixel";
 import { cn } from "@/lib/cn";
 import { WARDROBE_ICON } from "@/lib/icons";
 import { isMac } from "@/lib/platform";
-import { queries } from "@/lib/queries";
+import { usePlayer } from "@/lib/player";
 import { settingsLink } from "@/lib/settings-link";
 
 const item =
@@ -109,10 +108,7 @@ export function Rail() {
   // a view transition, which holds painting for a moment, and the slide would lose its start.
   const [pressed, setPressed] = useState<{ index: number; from: number } | null>(null);
   const index = pressed && pressed.from === routeIndex ? pressed.index : routeIndex;
-  const accounts = useQuery(queries.accounts());
-  const active = accounts.data?.accounts.find(
-    (a) => a.name.toLowerCase() === accounts.data?.active_account?.toLowerCase(),
-  );
+  const { player } = usePlayer();
   return (
     <nav
       aria-label="Swoop"
@@ -191,8 +187,8 @@ export function Rail() {
         <Settings className="size-5" />
       </RailLink>
       <Link {...settingsLink("account")} aria-label="Account" className={cn(item, "mt-1")}>
-        <PlayerHead uuid={active?.uuid} className="size-9 shadow-[0_3px_0_var(--color-edge)]" />
-        <Tip>{active?.name ?? accounts.data?.offline_name ?? "Player"}</Tip>
+        <PlayerHead uuid={player?.uuid} className="size-9 shadow-[0_3px_0_var(--color-edge)]" />
+        <Tip>{player?.name ?? "Account"}</Tip>
       </Link>
     </nav>
   );

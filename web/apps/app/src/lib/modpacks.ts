@@ -123,6 +123,23 @@ export function needsCurseforgeKey(error: unknown): boolean {
   return error instanceof Error && error.message.startsWith("CURSEFORGE_KEY");
 }
 
+/** What to say when CurseForge can't be used, for Discover and New instance alike. When Swoop's
+ *  own server has no CurseForge access yet, trying again soon won't help, so it isn't offered. */
+export function curseforgeProblem(error: unknown): { title: string; body: string; retry: boolean } {
+  const notSetUp = error instanceof Error && /isn't available in Swoop yet/.test(error.message);
+  return notSetUp
+    ? {
+        title: "CurseForge isn't available in Swoop yet",
+        body: "Modrinth, FTB, ATLauncher and Technic work now.",
+        retry: false,
+      }
+    : {
+        title: "CurseForge can't be reached right now",
+        body: "Try again in a few minutes. Modrinth, FTB, ATLauncher and Technic still work.",
+        retry: true,
+      };
+}
+
 /** A site's loader name in Swoop's ids, when it's one Swoop installs. */
 export function loaderOf(
   name: string | null | undefined,

@@ -36,9 +36,11 @@ Each choice makes an **instance**: one Minecraft setup with its own version, mod
 
 Swoop picks the mod loader, downloads the game and the right Java, and checks every file. The first launch of a version downloads about 100 to 300 MB. Later launches start straight away, and instances of the same version share their game files.
 
+You can look around, browse mods and set up instances before signing in. Playing needs an account, so **Play** takes you to signing in first.
+
 ## Play
 
-Press **Play**. The launcher hides while you play and comes back when the game closes (you can keep it open in **Settings → While you play**).
+Press **Play**. While the game downloads, the same button cancels it. The launcher hides while you play and comes back when the game closes (you can keep it open in **Settings → While you play**).
 
 In game, press **Right Shift** to open Swoop: move your HUD, turn modules on and off, and save [profiles](/docs/profiles/).
 
@@ -65,7 +67,7 @@ pnpm install
 pnpm desktop
 ```
 
-The launcher also has a small command line for testing, which works without the app:
+Swoop also has a small command line, which works without the launcher:
 
 ```sh
 cargo run -p swoop-cli -- launch 1.8.9

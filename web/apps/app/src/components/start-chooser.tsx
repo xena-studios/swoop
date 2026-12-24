@@ -3,8 +3,8 @@
 // make a Swoop instance straight away and start installing it; everything else opens the
 // step for that source.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, LogIn } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import atlauncher from "@/assets/brands/atlauncher.png";
 import curseforge from "@/assets/brands/curseforge.svg";
@@ -15,19 +15,24 @@ import modrinth from "@/assets/brands/modrinth.svg";
 import neoforge from "@/assets/brands/neoforge.png";
 import quilt from "@/assets/brands/quilt.png";
 import technic from "@/assets/brands/technic.png";
+import { CancelInstall } from "@/components/cancel-install";
 import { ImportDialog } from "@/components/import-dialog";
 import { PixelArt } from "@/components/pixel";
+import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { ExplainedError } from "@/lib/errors";
 import { percent } from "@/lib/format";
 import { ICONS } from "@/lib/icons";
 import { useLive } from "@/lib/live";
 import { installSwoop } from "@/lib/pack";
+import { signInLink, usePlayer } from "@/lib/player";
 import { playFailed } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
-import { call, type Instance, type LoaderId } from "@/lib/swoop";
+import { settingsLink } from "@/lib/settings-link";
+import { call, type Instance, type LoaderId, wasCancelled } from "@/lib/swoop";
 import { recommendedMemory } from "@/lib/versions";
 
 export type SourceKind = "swoop" | "modrinth" | "vanilla" | "import" | "custom";
@@ -44,11 +49,13 @@ export function freeName(base: string, taken: Instance[]): string {
   }
 }
 
-/** Make a Swoop instance for a version, select it on Play and start installing it. */
+/** Make a Swoop instance for a version, select it on Play and start installing it. While
+ *  nobody can play yet, it leads to signing in instead of installing something first. */
 export function useQuickPlay() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const instances = useQuery(queries.instances());
+  const { needsSignIn } = usePlayer();
   const mutation = useMutation({
     mutationFn: async ({ name, game, icon }: { name: string; game: string; icon: string }) => {
       const inst = await installSwoop({
@@ -64,16 +71,20 @@ export function useQuickPlay() {
     onSuccess: (inst) => {
       void navigate({ to: "/" });
       // Play installs first when it needs to: the panel on Play shows the progress.
-      call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e));
+      call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e, inst.name));
     },
     onError: (e) =>
+      !wasCancelled(e) &&
       toast.error("Couldn't make that instance", <ExplainedError message={e.message} />),
   });
   return {
     ...mutation,
+    needsSignIn,
     /** Start a quick pick: the name is chosen now, so its install can be followed. */
-    start: (game: string, label: string, icon: string) =>
-      mutation.mutate({ name: freeName(label, instances.data ?? []), game, icon }),
+    start: (game: string, label: string, icon: string) => {
+      if (needsSignIn) return void navigate(signInLink);
+      mutation.mutate({ name: freeName(label, instances.data ?? []), game, icon });
+    },
   };
 }
 
@@ -84,7 +95,11 @@ interface Pick {
   icon: ReactNode;
   onPick: () => void;
   busy?: boolean;
-  /** Shown instead of "Choose" while busy (the install's progress). */
+  /** Shown instead of "Choose". */
+  action?: string;
+  /** The instance it's making, while busy: its install can be cancelled. */
+  installs?: string;
+  /** Shown while busy (the install's progress). */
   settingUp?: ReactNode;
   accent?: boolean;
 }
@@ -103,26 +118,30 @@ export function SettingUp({ name }: { name: string }) {
 
 function ChoiceCard({ pick, index }: { pick: Pick; index: number }) {
   return (
-    <button
-      type="button"
-      onClick={pick.onPick}
-      disabled={pick.busy}
-      style={{ "--i": index } as CSSProperties}
-      className={cn(
-        "chunky group flex flex-col items-start gap-3 p-5 text-left outline-none transition-[translate,box-shadow,background-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-100 disabled:opacity-60",
-        pick.accent && "ring-2 ring-brand",
+    <div style={{ "--i": index } as CSSProperties} className="relative grid">
+      <button
+        type="button"
+        onClick={pick.onPick}
+        disabled={pick.busy}
+        className={cn(
+          "chunky group flex flex-col items-start gap-3 p-5 text-left outline-none transition-[translate,box-shadow,background-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-100 disabled:opacity-60",
+          pick.accent && "ring-2 ring-brand",
+        )}
+      >
+        <span className="grid size-16 place-items-center rounded-lg bg-sunken shadow-[0_4px_0_var(--color-edge)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-rotate-3 group-hover:scale-110 motion-reduce:transition-none">
+          {pick.icon}
+        </span>
+        <span className="display text-xl">{pick.title}</span>
+        <span className="text-sm text-muted-foreground">{pick.body}</span>
+        <span className="mt-auto flex items-center gap-1 text-sm font-extrabold text-brand">
+          {pick.busy ? (pick.settingUp ?? "Setting up…") : (pick.action ?? "Choose")}
+          <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1" />
+        </span>
+      </button>
+      {pick.busy && pick.installs && (
+        <CancelInstall name={pick.installs} className="absolute top-5 right-5" />
       )}
-    >
-      <span className="grid size-16 place-items-center rounded-lg bg-sunken shadow-[0_4px_0_var(--color-edge)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-rotate-3 group-hover:scale-110 motion-reduce:transition-none">
-        {pick.icon}
-      </span>
-      <span className="display text-xl">{pick.title}</span>
-      <span className="text-sm text-muted-foreground">{pick.body}</span>
-      <span className="mt-auto flex items-center gap-1 text-sm font-extrabold text-brand">
-        {pick.busy ? (pick.settingUp ?? "Setting up…") : "Choose"}
-        <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1" />
-      </span>
-    </button>
+    </div>
   );
 }
 
@@ -136,14 +155,17 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
   const versions = useQuery(queries.versions());
   const latest = versions.data?.find((v) => v.kind === "release")?.id;
   const [importing, setImporting] = useState(false);
+  const signIn = quick.needsSignIn ? "Sign in to play" : undefined;
   const picks: Pick[] = [
     {
       id: "pvp",
       title: "PvP 1.8.9",
-      body: "1.8.9 with Swoop's HUD, PvP settings and its own speed boost.",
+      body: "1.8.9 with Swoop's HUD, PvP settings and performance mods.",
       icon: <PixelArt art={art("sword")} className="size-11" />,
       busy: quick.isPending && quick.variables?.game === "1.8.9",
+      installs: quick.variables?.name,
       settingUp: quick.variables && <SettingUp name={quick.variables.name} />,
+      action: signIn,
       accent: true,
       onPick: () => quick.start("1.8.9", "PvP 1.8.9", "sword"),
     },
@@ -152,11 +174,22 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
       title: "Latest",
       body: latest
         ? `Minecraft ${latest} with Swoop and performance mods.`
-        : "The newest Minecraft with Swoop and performance mods.",
+        : versions.isError
+          ? "Swoop couldn't load the list of versions. Check your connection and try again."
+          : "The newest Minecraft with Swoop and performance mods.",
       icon: <PixelArt art={art("grass")} className="size-11" />,
-      busy: quick.isPending && quick.variables?.game === latest,
-      settingUp: quick.variables && <SettingUp name={quick.variables.name} />,
-      onPick: () => latest && quick.start(latest, `Minecraft ${latest}`, "grass"),
+      busy: latest
+        ? quick.isPending && quick.variables?.game === latest
+        : versions.isFetching && !quick.needsSignIn,
+      installs: quick.variables?.name,
+      settingUp: latest
+        ? quick.variables && <SettingUp name={quick.variables.name} />
+        : "Loading versions…",
+      action: signIn ?? (latest ? undefined : "Try again"),
+      onPick: () => {
+        if (latest || quick.needsSignIn) quick.start(latest ?? "", `Minecraft ${latest}`, "grass");
+        else void versions.refetch();
+      },
     },
     {
       id: "modpack",
@@ -189,6 +222,17 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
         <p className="mt-2 text-muted-foreground">
           Pick one and Swoop sets it up. You can change anything later.
         </p>
+        {quick.needsSignIn && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-raised/90 p-4">
+            <p className="min-w-60 flex-1 text-sm">
+              Sign in with the Microsoft account that owns Minecraft to play. You can look around
+              and set up instances first.
+            </p>
+            <Link {...signInLink} className={buttonVariants({})}>
+              <LogIn /> Sign in
+            </Link>
+          </div>
+        )}
       </div>
       <div
         data-enter={entering || undefined}
@@ -210,7 +254,6 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
   );
 }
 
-/** "New instance": where it comes from. Custom only with advanced options on. */
 /** Modpack sites the modpack step can browse (`?provider=`). */
 export type PackProvider = "modrinth" | "curseforge" | "ftb" | "atlauncher" | "technic";
 
@@ -305,6 +348,8 @@ interface Group {
   options: Option[];
 }
 
+/** "New instance": where it comes from. Four plain choices; with advanced options on, every
+ *  modpack site, every mod loader and copying an instance too. */
 export function SourceChooser({
   onPick,
   entering,
@@ -313,10 +358,42 @@ export function SourceChooser({
   entering: boolean;
 }) {
   const navigate = useNavigate();
+  const advanced = useAdvanced();
   const quick = useQuickPlay();
   const versions = useQuery(queries.versions());
   const latest = versions.data?.find((v) => v.kind === "release")?.id;
   const [importing, setImporting] = useState(false);
+  const picks: Pick[] = [
+    {
+      id: "swoop",
+      title: "Swoop",
+      body: "The Swoop modpack, for any version from 1.7.",
+      icon: <PixelArt art={art("fire")} className="size-11" />,
+      accent: true,
+      onPick: () => onPick("swoop"),
+    },
+    {
+      id: "modpack",
+      title: "A modpack",
+      body: "From Modrinth, CurseForge, FTB, ATLauncher or Technic.",
+      icon: <PixelArt art={art("potion")} className="size-11" />,
+      onPick: () => onPick("modrinth"),
+    },
+    {
+      id: "vanilla",
+      title: "Vanilla",
+      body: "Plain Minecraft, no mods.",
+      icon: <PixelArt art={art("grass")} className="size-11" />,
+      onPick: () => onPick("vanilla"),
+    },
+    {
+      id: "import",
+      title: "Import",
+      body: "From another launcher or a file.",
+      icon: <PixelArt art={art("gem")} className="size-11" />,
+      onPick: () => setImporting(true),
+    },
+  ];
   const pixel = (id: string) => <PixelArt art={art(id)} className="size-7" />;
   const groups: Group[] = [
     {
@@ -326,7 +403,7 @@ export function SourceChooser({
         {
           id: "swoop",
           title: "Swoop",
-          body: "Swoop's own modpack, any version",
+          body: "The Swoop modpack, any version",
           icon: pixel("fire"),
           accent: true,
           onPick: () => onPick("swoop"),
@@ -371,7 +448,7 @@ export function SourceChooser({
   return (
     <div className="@container flex flex-col gap-7">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="pixel-label">Quick start</span>
+        <span className="pixel-label">{quick.needsSignIn ? "Sign in to play" : "Quick start"}</span>
         <QuickChip
           label="PvP 1.8.9"
           busy={quick.isPending && quick.variables?.game === "1.8.9"}
@@ -384,7 +461,41 @@ export function SourceChooser({
             onClick={() => quick.start(latest, `Minecraft ${latest}`, "grass")}
           />
         )}
+        {quick.isPending && quick.variables && <CancelInstall name={quick.variables.name} />}
       </div>
+      {!advanced ? (
+        <>
+          <div
+            data-enter={entering || undefined}
+            className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-5"
+          >
+            {picks.map((p, i) => (
+              <ChoiceCard key={p.id} pick={p} index={i} />
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            To pick a mod loader yourself, turn on{" "}
+            <Link
+              {...settingsLink("show-advanced")}
+              className="rounded-sm font-bold text-brand outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/45"
+            >
+              Show advanced options
+            </Link>
+            .
+          </p>
+        </>
+      ) : (
+        <SourceGroups groups={groups} entering={entering} />
+      )}
+      <ImportDialog open={importing} onOpenChange={setImporting} />
+    </div>
+  );
+}
+
+/** The advanced start screen: every source, site and loader as a row. */
+function SourceGroups({ groups, entering }: { groups: Group[]; entering: boolean }) {
+  return (
+    <>
       <div
         data-enter={entering || undefined}
         className="grid items-start gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3"
@@ -420,8 +531,7 @@ export function SourceChooser({
         Fabric, Quilt, NeoForge, Forge, Modrinth, CurseForge, FTB, ATLauncher and Technic names and
         logos belong to their owners. Swoop isn't affiliated with them.
       </p>
-      <ImportDialog open={importing} onOpenChange={setImporting} />
-    </div>
+    </>
   );
 }
 

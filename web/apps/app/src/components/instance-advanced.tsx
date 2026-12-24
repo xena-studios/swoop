@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, RotateCcw, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { DefaultLine } from "@/components/default-line";
 import { IconPicker } from "@/components/icon-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +14,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
+import { checkJvmArgs, formatJvmArgs, parseJvmArgs } from "@/lib/jvm-args";
 import { useLive } from "@/lib/live";
-import { isLinux, isMac, isWindows } from "@/lib/platform";
+import { isLinux } from "@/lib/platform";
 import {
+  effectiveJvmArgs,
   formatEnv,
   type JavaInfo,
   type LaunchOverrides,
@@ -29,9 +33,8 @@ import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
 
 /** Edit instance: name, icon, group, notes, the account it plays as, its window, what the
- *  launcher does while it runs, and Advanced (performance, Java, commands…). One form, one
- *  Save. Memory and Java arguments stay on the instance's Settings card, which shows whether
- *  they follow Settings → Game. */
+ *  launcher does while it runs, and Advanced (Java, its arguments, commands…), the instance's
+ *  one Advanced section. One form, one Save. Memory stays on the instance's Settings card. */
 export function EditInstanceDialog({
   inst,
   open,
@@ -75,12 +78,30 @@ function EditForm({
   const [account, setAccount] = useState(inst.account ?? "");
   const [o, setO] = useState<LaunchOverrides>(inst.launch ?? {});
   const [env, setEnv] = useState(formatEnv(inst.launch?.env));
+  // Java arguments: this instance's own, or the ones from Settings while it follows them.
+  const defaultArgs = prefs.data?.default_jvm_args ?? [];
+  const [typedArgs, setTypedArgs] = useState<string | null>(null);
+  const [argsDefault, setArgsDefault] = useState(Boolean(inst.launch?.default_jvm_args));
+  const argsText =
+    typedArgs ??
+    formatJvmArgs(
+      effectiveJvmArgs({ ...inst, launch: { default_jvm_args: argsDefault } }, prefs.data),
+    );
+  const args = parseJvmArgs(argsText);
+  const argsCheck = checkJvmArgs(args);
+  const followDefaultArgs = () => {
+    setTypedArgs(null);
+    setArgsDefault(true);
+  };
+  const advanced = useAdvanced();
   const [open, setOpen] = useState<boolean | null>(null);
-  const expanded = open ?? prefs.data?.show_advanced ?? false;
+  const expanded = open ?? advanced;
 
   useEffect(() => {
     setO(inst.launch ?? {});
     setEnv(formatEnv(inst.launch?.env));
+    setTypedArgs(null);
+    setArgsDefault(Boolean(inst.launch?.default_jvm_args));
   }, [inst]);
 
   const groups = [
@@ -99,7 +120,8 @@ function EditForm({
     group: group.trim() || null,
     notes: notes.trim() || null,
     account: account || null,
-    launch: clean({ ...o, env: envParsed.env }),
+    jvm_args: argsDefault ? inst.jvm_args : args,
+    launch: clean({ ...o, env: envParsed.env, default_jvm_args: argsDefault }),
   };
   const newName = name.trim();
   const dirty =
@@ -108,6 +130,7 @@ function EditForm({
     (inst.group ?? "") !== (next.group ?? "") ||
     (inst.notes ?? "") !== (next.notes ?? "") ||
     (inst.account ?? "") !== (next.account ?? "") ||
+    JSON.stringify(inst.jvm_args ?? []) !== JSON.stringify(next.jvm_args ?? []) ||
     JSON.stringify(clean(inst.launch ?? {})) !== JSON.stringify(next.launch);
   const commandsChanged =
     (inst.launch?.wrapper ?? "") !== (o.wrapper ?? "") ||
@@ -117,7 +140,8 @@ function EditForm({
   const save = useMutation({
     mutationFn: async () => {
       await call("update_instance", { instance: next });
-      // Commands the player typed here are theirs: no extra prompt for these.
+      // Changed commands need the player's OK: Swoop asks now, in a system dialog, rather than
+      // at the next Play.
       if (commandsChanged && (o.wrapper || o.pre_launch || o.post_exit)) {
         await power("approve_commands", { name: inst.name });
       }
@@ -155,7 +179,7 @@ function EditForm({
       <DialogHeader className="border-b p-6 pr-14">
         <DialogTitle>Edit {inst.name}</DialogTitle>
         <DialogDescription>
-          Changes apply the next time it starts. Memory and Java arguments are on its Settings card.
+          Changes apply the next time it starts. Memory is on its Settings card.
         </DialogDescription>
       </DialogHeader>
 
@@ -176,35 +200,38 @@ function EditForm({
           <Field label="Icon">
             <IconPicker icon={icon} onIcon={setIcon} size="sm" />
           </Field>
-          <Field label="Group" hint="Groups keep the library tidy. Leave it empty for none.">
-            <Input
-              aria-label="Group"
-              placeholder="No group"
-              value={group}
-              onChange={(e) => setGroup(e.target.value)}
-              maxLength={40}
-            />
-            {groups.length > 0 && (
-              <div className="mt-1 flex flex-wrap gap-2">
-                {groups.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={g === group.trim()}
-                    onClick={() => setGroup(g === group.trim() ? "" : g)}
-                    className={cn(
-                      "rounded-sm px-2.5 py-1 text-xs font-bold transition-colors",
-                      g === group.trim()
-                        ? "bg-brand text-primary-foreground"
-                        : "bg-muted hover:bg-sunken",
-                    )}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            )}
-          </Field>
+          {/* Groups show in the library with advanced options on; one already set stays editable. */}
+          {(advanced || inst.group) && (
+            <Field label="Group" hint="Groups keep the library tidy. Leave it empty for none.">
+              <Input
+                aria-label="Group"
+                placeholder="No group"
+                value={group}
+                onChange={(e) => setGroup(e.target.value)}
+                maxLength={40}
+              />
+              {groups.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {groups.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      aria-pressed={g === group.trim()}
+                      onClick={() => setGroup(g === group.trim() ? "" : g)}
+                      className={cn(
+                        "rounded-sm px-2.5 py-1 text-xs font-bold transition-colors",
+                        g === group.trim()
+                          ? "bg-brand text-primary-foreground"
+                          : "bg-muted hover:bg-sunken",
+                      )}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Field>
+          )}
           <Field label="Notes">
             <textarea
               aria-label="Notes"
@@ -292,12 +319,14 @@ function EditForm({
               <option value="open">Keep it open</option>
             </select>
           </Field>
-          <Check
-            label="Show the console when it starts"
-            hint="Opens its Console tab with what the game prints. Keeps the launcher open unless set to close."
-            on={o.show_console ?? false}
-            onChange={(v) => set("show_console", v)}
-          />
+          {(advanced || inst.launch?.show_console) && (
+            <Check
+              label="Show the console when it starts"
+              hint="Opens its Console tab with what the game prints. Keeps the launcher open unless set to close."
+              on={o.show_console ?? false}
+              onChange={(v) => set("show_console", v)}
+            />
+          )}
         </Section>
 
         <button
@@ -317,12 +346,44 @@ function EditForm({
 
         {expanded && (
           <div className="-mt-2 flex animate-[popover-in_180ms_var(--ease-out)_both] flex-col gap-7 motion-reduce:animate-none">
-            <PerformanceSection o={o} set={set} />
+            {isLinux && <PerformanceSection o={o} set={set} />}
 
             <Section title="Java and launch">
               <JavaField o={o} set={set} />
 
-              <Field label="Minimum memory" hint="-Xms. Most players leave this empty.">
+              <Field
+                label="Java arguments"
+                hint={[
+                  ...argsCheck.warnings,
+                  "Added after Swoop's own. Most people never need these.",
+                ].join(" ")}
+                error={argsCheck.errors.length ? argsCheck.errors.join(" ") : null}
+              >
+                <textarea
+                  aria-label="Java arguments"
+                  value={argsText}
+                  onChange={(e) => {
+                    setTypedArgs(e.target.value);
+                    setArgsDefault(false);
+                  }}
+                  rows={2}
+                  spellCheck={false}
+                  placeholder="-Xss2M -Dsome.option=true"
+                  className="w-full resize-y rounded-md bg-sunken px-3.5 py-2.5 font-mono text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/35"
+                />
+                {(defaultArgs.length > 0 || argsDefault) && (
+                  <DefaultLine
+                    setting="default-jvm-args"
+                    usesDefault={argsDefault}
+                    onReset={followDefaultArgs}
+                  />
+                )}
+              </Field>
+
+              <Field
+                label="Minimum memory"
+                hint="-Xms: what the game takes at the start. The most it can use is on the Settings card."
+              >
                 <Input
                   aria-label="Minimum memory"
                   inputMode="numeric"
@@ -338,15 +399,21 @@ function EditForm({
                 onChange={(v) => set("world", v || null)}
               />
 
-              <Field label="Offline name" hint="Used when this instance plays offline.">
-                <Input
-                  aria-label="Offline name"
-                  maxLength={16}
-                  placeholder="The launcher's offline name"
-                  value={o.offline_name ?? ""}
-                  onChange={(e) => set("offline_name", e.target.value || null)}
-                />
-              </Field>
+              {/* "Play as" picks the name now. One set before still wins, so it stays visible
+                  until it's emptied. */}
+              {inst.launch?.offline_name && (
+                <Field
+                  label="Offline name"
+                  hint="Set earlier, and used instead of the offline name in Play as. Empty it to use Play as."
+                >
+                  <Input
+                    aria-label="Offline name"
+                    maxLength={16}
+                    value={o.offline_name ?? ""}
+                    onChange={(e) => set("offline_name", e.target.value || null)}
+                  />
+                </Field>
+              )}
 
               <Field
                 label="Game folder"
@@ -419,7 +486,7 @@ function EditForm({
               size="sm"
               className="self-start"
               onClick={() => {
-                // Keeps the choices that aren't Advanced, and the memory defaults.
+                // Keeps the choices that aren't Advanced, and whether memory follows the default.
                 setO((p) =>
                   clean({
                     window_width: p.window_width,
@@ -429,10 +496,14 @@ function EditForm({
                     keep_launcher_open: p.keep_launcher_open,
                     show_console: p.show_console,
                     default_memory: p.default_memory,
-                    default_jvm_args: p.default_jvm_args,
                   }),
                 );
                 setEnv("");
+                if (defaultArgs.length > 0) followDefaultArgs();
+                else {
+                  setTypedArgs("");
+                  setArgsDefault(false);
+                }
               }}
             >
               <RotateCcw /> Reset Advanced to Swoop's defaults
@@ -457,7 +528,8 @@ function EditForm({
             !newName ||
             save.isPending ||
             Boolean(wrapperError) ||
-            envParsed.bad.length > 0
+            envParsed.bad.length > 0 ||
+            argsCheck.errors.length > 0
           }
         >
           Save
@@ -467,8 +539,8 @@ function EditForm({
   );
 }
 
-/** Linux: GameMode, MangoHud, the discrete GPU and the system's libraries (swoop-core
- *  native.rs). Elsewhere, why they aren't here. */
+/** Linux only: GameMode, MangoHud, the discrete GPU and the system's libraries (swoop-core
+ *  native.rs). */
 function PerformanceSection({
   o,
   set,
@@ -476,21 +548,6 @@ function PerformanceSection({
   o: LaunchOverrides;
   set: <K extends keyof LaunchOverrides>(k: K, v: LaunchOverrides[K]) => void;
 }) {
-  if (!isLinux) {
-    return (
-      <Section title="Performance">
-        <p className="text-xs text-muted-foreground">
-          GameMode, MangoHud, the discrete GPU switch and the system's GLFW and OpenAL are Linux
-          features.{" "}
-          {isWindows
-            ? "On Windows, pick the GPU for Java in Settings → System → Display → Graphics."
-            : isMac
-              ? "macOS picks the GPU by itself."
-              : ""}
-        </p>
-      </Section>
-    );
-  }
   return (
     <Section title="Performance">
       <Check

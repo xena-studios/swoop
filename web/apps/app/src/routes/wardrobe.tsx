@@ -2,7 +2,7 @@
 // cosmetics. Skins worn on a Microsoft account go to Minecraft Services;
 // offline, the chosen skin is shown on your own player by the Swoop mod (only you see it).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   Camera,
   Check,
@@ -36,6 +36,8 @@ import { cn } from "@/lib/cn";
 import { cosmeticQueries } from "@/lib/cosmetics";
 import { claimDrops } from "@/lib/drop-target";
 import { useEntrance } from "@/lib/motion";
+import { usePlayer } from "@/lib/player";
+import { settingsLink } from "@/lib/settings-link";
 import {
   type AccountSkin,
   checkSkinFile,
@@ -48,40 +50,27 @@ import {
   type Variant,
 } from "@/lib/skins";
 import { inDesktop } from "@/lib/swoop";
+import { WARDROBE_TABS, type WardrobeTab } from "@/routes/search";
 import { CommunityTab } from "@/routes/wardrobe-community";
 import { CosmeticsTab } from "@/routes/wardrobe-cosmetics";
 
-const TABS = ["skins", "community", "capes", "cosmetics"] as const;
-type Tab = (typeof TABS)[number];
-export interface WardrobeSearch {
-  tab?: Tab;
-  /** On the Cosmetics tab: the item to show (the Store's "Show in Wardrobe"). */
-  item?: string;
-}
-export function validateWardrobeSearch(s: Record<string, unknown>): WardrobeSearch {
-  const out: WardrobeSearch = {};
-  if (typeof s.tab === "string" && (TABS as readonly string[]).includes(s.tab))
-    out.tab = s.tab as Tab;
-  if (typeof s.item === "string" && /^[a-z0-9-]{1,64}$/.test(s.item)) out.item = s.item;
-  return out;
-}
-
 /** The tab used last, so the Wardrobe opens where you left it. */
 const TAB_KEY = "swoop.wardrobe.tab";
-function lastTab(): Tab {
+function lastTab(): WardrobeTab {
   try {
     const t = localStorage.getItem(TAB_KEY);
-    return t && (TABS as readonly string[]).includes(t) ? (t as Tab) : "skins";
+    return t && (WARDROBE_TABS as readonly string[]).includes(t) ? (t as WardrobeTab) : "skins";
   } catch {
     return "skins";
   }
 }
 
-export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
+export function WardrobeScreen() {
+  const search = useSearch({ from: "/wardrobe" });
   const account = useQuery(skinQueries.account());
   const library = useQuery(skinQueries.library());
-  const [tab, pickTab] = useState<Tab>(() => search.tab ?? lastTab());
-  const setTab = (t: Tab) => {
+  const [tab, pickTab] = useState<WardrobeTab>(() => search.tab ?? lastTab());
+  const setTab = (t: WardrobeTab) => {
     pickTab(t);
     try {
       localStorage.setItem(TAB_KEY, t);
@@ -200,7 +189,7 @@ export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <Segmented<Tab>
+          <Segmented<WardrobeTab>
             label="Wardrobe section"
             value={tab}
             onChange={setTab}
@@ -237,13 +226,14 @@ export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
 }
 
 function AccountBadge({ account }: { account: AccountSkin | undefined }) {
+  const { player, needsSignIn } = usePlayer();
   if (!account) return null;
   return (
     <div className="absolute top-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-md bg-sunken/85 px-3 py-1.5 text-sm backdrop-blur">
       <UserRound className="size-4 shrink-0 text-muted-foreground" />
-      <span className="truncate font-extrabold">{account.name}</span>
+      <span className="truncate font-extrabold">{needsSignIn ? player?.name : account.name}</span>
       <span className="pixel-label shrink-0 text-[0.6875rem]">
-        {account.kind === "msa" ? "Microsoft" : "Offline"}
+        {needsSignIn ? player?.label : account.kind === "msa" ? "Microsoft" : "Offline"}
       </span>
     </div>
   );
@@ -722,7 +712,7 @@ function PickedSkin({
         <p className="text-sm text-muted-foreground">
           Offline skins are only visible to you.{" "}
           <Link
-            to="/settings"
+            {...settingsLink("account")}
             className="font-bold text-primary underline-offset-4 hover:underline"
           >
             Sign in with Microsoft
@@ -772,7 +762,10 @@ function CapesTab({
     return (
       <Empty title="Capes come with your Microsoft account">
         Sign in with Microsoft to see the capes you own and pick one to wear.{" "}
-        <Link to="/settings" className="font-bold text-primary underline-offset-4 hover:underline">
+        <Link
+          {...settingsLink("account")}
+          className="font-bold text-primary underline-offset-4 hover:underline"
+        >
           Go to Settings
         </Link>
       </Empty>

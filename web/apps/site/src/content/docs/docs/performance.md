@@ -87,4 +87,4 @@ Pixel checks against vanilla from eight angles: 0.000% of pixels differ. Measure
 
 ## Java and memory
 
-Swoop downloads the Java version each Minecraft version needs and suggests a memory amount for each instance. You can change memory and Java arguments on the instance's page.
+Swoop downloads the Java version each Minecraft version needs and suggests a memory amount for each instance. You can change the memory on the instance's page, and the Java arguments under **Advanced** there with **Settings → Show advanced options** on.

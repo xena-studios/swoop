@@ -3,7 +3,6 @@
 // does through Swoop's proxy; `?cfdown` pretends it can't be reached (the proxy down and no
 // key), until a key is entered in Settings. `?cfkey` pretends the player entered their own.
 
-import { fakeIcon } from "./fake-gallery";
 import type {
   CurseforgeKey,
   ManualFile,
@@ -11,13 +10,15 @@ import type {
   PackProvider,
   ProviderHit,
   ProviderVersion,
-} from "./modpacks";
+} from "../modpacks";
+import { fakeIcon } from "./gallery";
 
 const flags = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
 /** The player entered their own key. */
 let ownKey = flags.has("cfkey");
-/** Swoop's proxy can't be reached (a test flag). */
-const cfDown = flags.has("cfdown");
+/** Swoop's proxy can't be reached, or has no CurseForge access (test flags). */
+const cfMissing = flags.has("cfmissing");
+const cfDown = flags.has("cfdown") || cfMissing;
 const cfAvailable = () => ownKey || !cfDown;
 const keyStatus = (): CurseforgeKey => ({
   available: cfAvailable(),
@@ -119,7 +120,9 @@ function versions(provider: PackProvider, pack: string): ProviderVersion[] {
   return [v("3", "1.11.8-beta", false), v("2", "1.11.7", true), v("1", "1.11.6", true)];
 }
 
-const NO_KEY = "CURSEFORGE_KEY: CurseForge can't be reached right now";
+export const NO_KEY = cfMissing
+  ? "CURSEFORGE_KEY: CurseForge isn't available in Swoop yet"
+  : "CURSEFORGE_KEY: CurseForge can't be reached right now";
 
 export const modpacksFake = {
   handles(command: string): boolean {

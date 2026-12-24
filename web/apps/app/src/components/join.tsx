@@ -41,11 +41,7 @@ export function useJoin({ alwaysConfirm = false }: { alwaysConfirm?: boolean } =
       await client.invalidateQueries({ queryKey: queries.recentServers().queryKey });
       void navigate({ to: "/instances/$name", params: { name: instance } });
     },
-    onError: (e) => {
-      // The approval dialog asks about the instance's commands, then joins again.
-      if (e.message.startsWith("CONFIRM_COMMANDS")) return;
-      toast.error("Couldn't join", <ExplainedError message={e.message} />);
-    },
+    onError: (e) => toast.error("Couldn't join", <ExplainedError message={e.message} />),
   });
   const check = useMutation({
     mutationFn: (from: Source & { address: string }) => call("plan_join", from),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { skinsFake } from "./fake/skins";
 import { isValidUsername, nameFromFile } from "./skins";
-import { skinsFake } from "./skins-fake";
 
 describe("skins helpers", () => {
   it("names skins from file names", () => {

@@ -1,4 +1,4 @@
-import { Play, Square } from "lucide-react";
+import { Play, Square, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useTween } from "@/lib/motion";
@@ -7,8 +7,8 @@ import type { GameState } from "@/lib/swoop";
 type Phase = "ready" | "starting" | "installing" | "running";
 
 /** One button for the whole life of a game: Play → Starting → Installing (the button fills
- *  as the download goes) → Stop. Every label sits in the same cell and cross-fades, so the
- *  button never changes width; colours and the fill are transitions, so a state that
+ *  as the download goes, and cancels it) → Stop. Every label sits in the same cell and
+ *  cross-fades, so the button never changes width; colours and the fill are transitions, so a state that
  *  changes mid-way just turns around. */
 export function PlayButton({
   state,
@@ -26,6 +26,7 @@ export function PlayButton({
   /** The play request is on its way (before the game reports installing/running). */
   starting: boolean;
   onPlay: () => void;
+  /** Stops the game, or cancels the install. */
   onStop: () => void;
   size?: "play" | "lg";
   playLabel?: string;
@@ -41,21 +42,33 @@ export function PlayButton({
           : "ready";
   const shown = useTween(phase === "installing" ? (pct ?? 0) : null);
   const fill = phase === "installing" ? (shown ?? 0) : phase === "running" ? 0 : 100;
-  const inert = phase === "installing" || phase === "starting";
+  const inert = phase === "starting";
   const big = size === "play";
   const pctText = pct === null ? "" : ` ${Math.round(shown ?? pct)}%`;
+  const installing = (
+    <>
+      Installing{big ? "" : pctText} <X className={big ? "size-7" : "size-4"} />
+    </>
+  );
 
   return (
     <button
       type="button"
       data-phase={phase}
       aria-disabled={inert || undefined}
-      aria-busy={inert || undefined}
+      aria-busy={inert || phase === "installing" || undefined}
       aria-label={
-        phase === "running" ? "Stop" : phase === "installing" ? `Installing${pctText}` : undefined
+        phase === "running"
+          ? "Stop"
+          : phase === "installing"
+            ? `Installing${pctText}, cancel`
+            : undefined
       }
-      onClick={() => {
-        if (phase === "running") onStop();
+      title={phase === "installing" ? "Cancel" : undefined}
+      onClick={(e) => {
+        // A double-click is one press: its second click would land on Cancel.
+        if (e.detail > 1) return;
+        if (phase === "running" || phase === "installing") onStop();
         else if (phase === "ready") onPlay();
       }}
       className={cn(
@@ -106,7 +119,7 @@ export function PlayButton({
         Starting
       </Label>
       <Label on={phase === "installing"} big={big}>
-        Installing{big ? "" : pctText}
+        {installing}
       </Label>
       {/* The same label in dark, over the whole button and clipped exactly like the fill,
           so the part of the text the fill has reached turns dark with it. */}
@@ -118,7 +131,7 @@ export function PlayButton({
         )}
         style={{ clipPath: `inset(0 ${100 - fill}% 0 0)` }}
       >
-        <span className="inline-flex items-center">Installing{big ? "" : pctText}</span>
+        <span className={cn("inline-flex items-center gap-2", big && "gap-3")}>{installing}</span>
       </span>
       <Label on={phase === "running"} big={big}>
         <span className="size-2.5 animate-[breathe_2s_ease-in-out_infinite] rounded-full bg-ok" />

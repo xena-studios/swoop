@@ -86,15 +86,23 @@ Events the desktop app emits: `progress` (an install's stage and counts), `game-
 over, once), `app-update`, `friends` and `friends-self`, and
 `raptr-closed`. Menu items that need a screen reach the page as a `swoop:menu` DOM event.
 
+### Loading screens
+
+Only Play is in the first file the window loads. `router.tsx` loads every other screen's code
+when it's opened, and keeps the current screen (or the splash) up until it's there; once the
+app has started, `preloadScreens` fetches them all in the background. What a screen's address
+may carry is checked in `routes/search.ts`, apart from the screen itself.
+
 ### The fake backend
 
 Outside Tauri (`pnpm app`), or with `?fake` in the URL, `call` and `on` go to fakes instead:
-`lib/fake.ts` (a few instances, a pretend install and game log, servers, modpacks) and one
-fake per feature (`power-fake.ts`, `content-fake.ts`, `carry-fake.ts`, `discover-fake.ts`,
-`friends-fake.ts`, `modpacks-fake.ts`, `skins-fake.ts`, `cosmetics-fake.ts`;
-`fake-gallery.ts` has their pictures). `lib/fake-lazy.ts` loads them on first use, so they
-never ship in the desktop bundle's main chunk. Every screen can be built and tested without
-Rust; a new command needs an answer in the matching fake.
+`lib/fake/app.ts` (a few instances, a pretend install and game log, servers, modpacks) and one
+fake per feature beside it, named after the module it answers for (`lib/fake/power.ts` for
+`lib/power.ts`); `lib/fake/gallery.ts` has their pictures. `lib/fake/lazy.ts` loads them on
+first use. The desktop app's build leaves them out, and `?fake` does nothing there:
+`VITE_FAKES` (vite.config.ts) is on in the dev server, in the tests, and in builds made with
+`SWOOP_DEMO=1`, as the site's demo is. Every screen can be built and tested without Rust; a new
+command needs an answer in the matching fake.
 
 ## Installing and launching
 

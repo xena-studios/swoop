@@ -1,6 +1,6 @@
 // Cosmetics: the Store and the Wardrobe's Cosmetics tab (docs/cosmetics.md). Types match the catalog contract and
 // crates/swoop-core cosmetics.rs; the commands are in crates/swoop-desktop/src/cosmetics.rs,
-// and in a plain browser lib/cosmetics-fake.ts answers them. Nothing is for sale yet.
+// and in a plain browser lib/fake/cosmetics.ts answers them. Nothing is for sale yet.
 import { queryOptions } from "@tanstack/react-query";
 import { call } from "./swoop";
 

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronRight, Download, LayoutGrid, Play, Plus, Rows3, Settings2 } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { CancelInstall, useStop } from "@/components/cancel-install";
 import { ScreenTitle } from "@/components/card";
 import { InstanceCover, PosterCard, UpdateNotes } from "@/components/cover";
 import { ImportDialog, ImportOffer } from "@/components/import-dialog";
@@ -11,6 +12,7 @@ import {
   useInstanceMenu,
 } from "@/components/instance-actions";
 import { PlayButton } from "@/components/play-button";
+import { PlayProblem } from "@/components/play-problem";
 import { StateLabel } from "@/components/state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePageShortcuts } from "@/components/ui/menu";
@@ -20,6 +22,7 @@ import { TRADEMARK_NOTICE, updateName } from "@/lib/covers";
 import { loaderLabel, memory, percent } from "@/lib/format";
 import { useLive } from "@/lib/live";
 import { coverTransitionName, useEntrance } from "@/lib/motion";
+import { signInLink, usePlayer } from "@/lib/player";
 import {
   ago,
   groupInstances,
@@ -433,12 +436,15 @@ function LibraryRow({
         )}
       </button>
       {live.state !== "stopped" ? (
-        <StateLabel state={live.state} />
+        <>
+          <StateLabel state={live.state} />
+          <CancelInstall name={inst.name} />
+        </>
       ) : (
         <Button
           size="sm"
           aria-label={`Play ${inst.name}`}
-          onClick={() => play.mutate()}
+          onClick={(e) => e.detail < 2 && play.mutate()}
           className="opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"
         >
           <Play /> Play
@@ -462,6 +468,7 @@ function LibraryPoster({
   onSelect: () => void;
 }) {
   const live = useLive(inst.name);
+  const stop = useStop(inst.name);
   const play = usePlay(inst);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a drag handle for grouping; the card inside is the control
@@ -484,6 +491,7 @@ function LibraryPoster({
           selected={selected}
           onSelect={onSelect}
           onPlay={live.state === "stopped" ? () => play.mutate() : undefined}
+          onCancel={live.state === "installing" ? () => stop.mutate() : undefined}
           cover={<InstanceCover inst={inst} className="size-full" />}
           badge={
             live.state !== "stopped" ? (
@@ -501,7 +509,7 @@ function LibraryPoster({
 function usePlay(inst: Instance) {
   return useMutation({
     mutationFn: () => call("play", { name: inst.name, server: null }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
 }
 
@@ -517,7 +525,9 @@ function InstanceDetail({
   const live = useLive(inst.name);
   const pct = percent(live.done, live.total);
   const play = usePlay(inst);
-  const stop = useMutation({ mutationFn: () => call("stop", { name: inst.name }) });
+  const stop = useStop(inst.name);
+  const { needsSignIn } = usePlayer();
+  const navigate = useNavigate();
   // The chosen instance is the library's selection: ⌘↩ plays it and ⌘⌫ deletes it.
   const menu = useInstanceMenu(inst, { onRenamed });
   usePageShortcuts(menu.entries);
@@ -560,11 +570,7 @@ function InstanceDetail({
         >
           {live.stage ?? "Preparing"}
         </p>
-        {live.error && live.state === "stopped" && (
-          <p role="alert" className="line-clamp-3 text-xs text-danger-text">
-            {live.error}
-          </p>
-        )}
+        <PlayProblem instance={inst.name} className="p-3 text-xs" />
         <div className="flex gap-2">
           <Link
             to="/instances/$name"
@@ -581,8 +587,8 @@ function InstanceDetail({
             state={live.state}
             pct={pct}
             starting={play.isPending}
-            playLabel="Launch"
-            onPlay={() => play.mutate()}
+            playLabel={needsSignIn ? "Sign in to play" : "Play"}
+            onPlay={() => (needsSignIn ? void navigate(signInLink) : play.mutate())}
             onStop={() => stop.mutate()}
           />
         </div>
