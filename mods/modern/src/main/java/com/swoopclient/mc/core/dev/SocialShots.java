@@ -198,7 +198,7 @@ public final class SocialShots {
 				log("friend for toasts: {}", f);
 				Social.holdWhilePlaying.set(true); // the toasts wait while playing
 				if (f != null) {
-					social.reply(f.uuid(), "walk:toasts", (ok, error) -> log("reply walk:toasts ok={} {}", ok, error));
+					social.reply(f.uuid(), f.name(), "walk:toasts");
 				}
 				next(60);
 				break;

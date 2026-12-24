@@ -6,7 +6,6 @@ import com.swoopclient.common.Module;
 import com.swoopclient.common.Modules;
 import com.swoopclient.common.cosmetics.RemoteCosmetics;
 import com.swoopclient.common.settings.BoolSetting;
-import com.swoopclient.common.social.BridgeClient;
 import com.swoopclient.common.social.Friend;
 import com.swoopclient.common.social.FriendToasts;
 import com.swoopclient.common.social.JoinHandler;
@@ -72,11 +71,6 @@ public final class Social {
 	/** Set on the bridge thread, handled on the client thread. */
 	private static volatile String joinTo;
 	private static volatile String joinFailed;
-	/** The server the game is on (as typed), or null. */
-	private static String server;
-	/** What the last reply or invite from the Friends page did, for the page to show. */
-	private static volatile String status;
-	private static volatile long statusAt;
 	/** Players in the world by name (1.7.10's tab list has names only). */
 	private static final Map<String, UUID> UUID_BY_NAME = new HashMap<String, UUID>();
 
@@ -154,7 +148,6 @@ public final class Social {
 	/** Joined a server ({@code address} as typed), or opened a world ({@code null}). */
 	public static void joined(String address) {
 		invite = null; // joining clears the toast corner, the invite's toast with it
-		server = address;
 		if (social != null) {
 			social.reportServer(address);
 		}
@@ -163,7 +156,6 @@ public final class Social {
 	/** Left the server or world. */
 	public static void left() {
 		invite = null;
-		server = null;
 		if (social != null) {
 			social.reportServer(null);
 		}
@@ -352,50 +344,26 @@ public final class Social {
 
 	/** The server the game is on (as typed), or null in singleplayer and the menus. */
 	public static String server() {
-		return server;
+		return social == null ? null : social.server();
 	}
 
-	/** What the last reply or invite did ("Sent.", or why not), or null. */
+	/** What the last reply or invite did ("Sent to Rook.", or why not), or null. */
 	public static String status() {
-		return status != null && System.currentTimeMillis() - statusAt < 15000 ? status : null;
+		return social == null ? null : social.status();
 	}
 
 	/** Sends {@code text} to a friend through the launcher. */
-	public static void reply(final String friendUuid, final String name, String text) {
-		SwoopSocial s = social;
-		final String t = text == null ? "" : text.trim();
-		if (s == null || t.isEmpty()) {
-			return;
+	public static void reply(String friendUuid, String name, String text) {
+		if (social != null) {
+			social.reply(friendUuid, name, text);
 		}
-		status = "Sending...";
-		statusAt = System.currentTimeMillis();
-		s.reply(friendUuid, t, new BridgeClient.Result() {
-			@Override
-			public void done(boolean ok, String error) {
-				status = ok ? "Sent to " + name + "." : error;
-				statusAt = System.currentTimeMillis();
-				SwoopCore.LOGGER.info("Swoop: reply to {}: {}", name, ok ? "sent" : error);
-			}
-		});
 	}
 
 	/** Invites a friend to the server the game is on. */
-	public static void invite(String friendUuid, final String name) {
-		SwoopSocial s = social;
-		final String where = server;
-		if (s == null || where == null) {
-			return;
+	public static void invite(String friendUuid, String name) {
+		if (social != null) {
+			social.invite(friendUuid, name);
 		}
-		status = "Inviting " + name + "...";
-		statusAt = System.currentTimeMillis();
-		s.invite(friendUuid, new BridgeClient.Result() {
-			@Override
-			public void done(boolean ok, String error) {
-				status = ok ? "Invited " + name + " to " + where + "." : error;
-				statusAt = System.currentTimeMillis();
-				SwoopCore.LOGGER.info("Swoop: invite to {}: {}", name, ok ? "sent" : error);
-			}
-		});
 	}
 
 	/** Answers the prompt on screen (the dev walk's "click"). */

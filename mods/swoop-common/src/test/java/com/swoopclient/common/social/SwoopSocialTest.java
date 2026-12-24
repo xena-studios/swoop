@@ -119,4 +119,19 @@ class SwoopSocialTest {
 		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, "ftp://x"));
 		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, null));
 	}
+
+	@Test
+	void repliesAndInvitesSayHowTheyWent() {
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null, ME);
+		assertNull(s.status());
+		s.reply(ROOK, "Rook", "  ");
+		s.invite(ROOK, "Rook"); // not on a server
+		assertNull(s.status());
+		s.reply(ROOK, "Rook", "hi");
+		assertEquals(BridgeClient.NO_LAUNCHER, s.status());
+		s.reportServer("play.example.net");
+		assertEquals("play.example.net", s.server());
+		s.reportServer(null);
+		assertNull(s.server());
+	}
 }
