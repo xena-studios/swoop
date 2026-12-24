@@ -169,7 +169,7 @@ export function CommunityTab({ account }: { account: AccountSkin | undefined }) 
       ) : (
         <Grid>
           {skins.map((s, i) => (
-            <SkinCard key={s.id} skin={s} index={i} onOpen={() => setOpen(s)} />
+            <GalleryCard key={s.id} skin={s} index={i} onOpen={() => setOpen(s)} />
           ))}
           {list.isFetchingNextPage &&
             Array.from({ length: 4 }, (_, i) => (
@@ -203,7 +203,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-function SkinCard({
+function GalleryCard({
   skin,
   index,
   onOpen,
