@@ -19,13 +19,14 @@ from same_content import same
 
 
 def entries(path):
+    """Every file's bytes. A zip's own checksums and sizes are only what it says about itself."""
     with zipfile.ZipFile(path) as z:
-        return {i.filename: (i.CRC, i.file_size) for i in z.infolist() if not i.is_dir()}
-
-
-def differs(path_a, path_b, names):
-    with zipfile.ZipFile(path_a) as a, zipfile.ZipFile(path_b) as b:
-        return [n for n in names if not same(n, a.read(n), b.read(n))]
+        files = [i for i in z.infolist() if not i.is_dir()]
+        names = [i.filename for i in files]
+        twice = sorted({n for n in names if names.count(n) > 1})
+        if twice:
+            raise ValueError(f"has more than one {', '.join(twice[:3])}")
+        return {i.filename: z.read(i) for i in files}
 
 
 def jars(folder):
@@ -41,9 +42,12 @@ def compare(old_dir, new_dir):
         problems.append(f"{new_dir}/{name}: built, but not checked in")
     for name in sorted(old & new):
         old_jar, new_jar = os.path.join(old_dir, name), os.path.join(new_dir, name)
-        a, b = entries(old_jar), entries(new_jar)
-        changed = sorted(e for e in a.keys() & b.keys() if a[e] != b[e])
-        changed = differs(old_jar, new_jar, changed)
+        try:
+            a, b = entries(old_jar), entries(new_jar)
+        except (ValueError, zipfile.BadZipFile) as e:
+            problems.append(f"{name}: {e}")
+            continue
+        changed = sorted(e for e in a.keys() & b.keys() if not same(e, a[e], b[e]))
         gone = sorted(a.keys() - b.keys())
         added = sorted(b.keys() - a.keys())
         if changed or gone or added:
