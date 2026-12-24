@@ -458,7 +458,9 @@ function MicrosoftSignIn() {
         <div role="alert" className="rounded-lg bg-danger-wash p-4 text-sm">
           <p className="font-bold text-danger-text">{problem.title}</p>
           <p className="mt-1">{problem.hint}</p>
-          <p className="mt-1 text-xs text-muted-foreground selectable">{error}</p>
+          {!problem.waiting && (
+            <p className="mt-1 text-xs text-muted-foreground selectable">{error}</p>
+          )}
         </div>
       )}
     </div>

@@ -41,12 +41,18 @@ export function explain(message: string): Explained {
 }
 
 /** Why a Microsoft sign-in failed (crates/swoop-core msa.rs), as a heading and what to do. */
-export function signInProblem(message: string): { title: string; hint: string } {
+export function signInProblem(message: string): {
+  title: string;
+  hint: string;
+  /** Swoop itself isn't allowed to sign anyone in yet: nothing the player does changes it. */
+  waiting?: boolean;
+} {
   const m = message.toLowerCase();
   if (/isn't configured|isn't approved|app review/.test(m))
     return {
       title: "Microsoft sign-in isn't available yet",
-      hint: "Swoop is waiting for Mojang to approve it.",
+      hint: "Swoop is waiting for Mojang to approve it, so there's nothing to fix on your side. You can still look around and set up instances.",
+      waiting: true,
     };
   if (/expired/.test(m))
     return { title: "The code expired", hint: "Sign in again to get a new code." };

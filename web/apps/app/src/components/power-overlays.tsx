@@ -174,7 +174,9 @@ function CommandPalette() {
         icon: <Play />,
         group: "Instances",
         run: () =>
-          void call("play", { name: i.name, server: null }).catch((e: Error) => playFailed(e)),
+          void call("play", { name: i.name, server: null }).catch((e: Error) =>
+            playFailed(e, i.name),
+          ),
       },
       {
         id: `open:${i.name}`,
@@ -357,7 +359,7 @@ function CommandsCheck() {
       void navigate({ to: "/instances/$name", params: { name: joined } });
     },
     onSuccess: () => setAsked(null),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, asked?.name),
   });
   const o = inst?.launch ?? {};
   const rows = [

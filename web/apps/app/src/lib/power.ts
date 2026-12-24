@@ -9,6 +9,7 @@ import { createElement } from "react";
 import { toast } from "@/components/ui/toast";
 import { ExplainedError } from "@/lib/errors";
 import { powerFake } from "./fake-lazy";
+import { liveOf } from "./live";
 import { COMMANDS_PENDING, type Instance, inDesktop } from "./swoop";
 
 /** Instance settings → Advanced (crates/swoop-core profile.rs `LaunchOverrides`). */
@@ -408,10 +409,22 @@ export function needsCommandApproval(e: unknown): boolean {
   return e instanceof Error && e.message.startsWith(CONFIRM_COMMANDS);
 }
 
-/** Toast for a failed Play, except when the commands dialog is already asking. */
-export function playFailed(e: Error) {
-  if (e.message !== COMMANDS_PENDING)
-    toast.error("Couldn't start the game", createElement(ExplainedError, { message: e.message }));
+/** A failed Play is said once: by the commands dialog when it's already asking, by the
+ *  instance's own message where one is on screen (components/play-problem.tsx), else by a
+ *  toast. */
+export function playFailed(e: Error, instance?: string) {
+  if (e.message === COMMANDS_PENDING) return;
+  // The failure also arrives as an event, in either order, and its message takes a render.
+  setTimeout(() => {
+    const said =
+      instance !== undefined &&
+      liveOf(instance).error === e.message &&
+      [...document.querySelectorAll<HTMLElement>("[data-play-problem]")].some(
+        (el) => el.dataset.playProblem === instance && el.checkVisibility(),
+      );
+    if (!said)
+      toast.error("Couldn't start the game", createElement(ExplainedError, { message: e.message }));
+  }, 200);
 }
 
 /** 7384 -> "2h 3m", 95 -> "1m", 20 -> "Under a minute", 0 -> "Not yet". */

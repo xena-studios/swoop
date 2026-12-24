@@ -27,6 +27,7 @@ import { EditInstanceDialog } from "@/components/instance-advanced";
 import { LogsTab, ScreenshotsTab, WorldsTab } from "@/components/instance-files";
 import { InstanceOverview } from "@/components/instance-overview";
 import { PlayButton } from "@/components/play-button";
+import { PlayProblem } from "@/components/play-problem";
 import { Segmented } from "@/components/segmented";
 import { ServersTab } from "@/components/servers-tab";
 import { StateLabel } from "@/components/state";
@@ -40,6 +41,7 @@ import { loaderLabel, memory, percent } from "@/lib/format";
 import { checkJvmArgs, formatJvmArgs, parseJvmArgs } from "@/lib/jvm-args";
 import { useLive } from "@/lib/live";
 import { coverTransitionName } from "@/lib/motion";
+import { signInLink, usePlayer } from "@/lib/player";
 import { effectiveJvmArgs, effectiveMemory, playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
@@ -103,6 +105,7 @@ function InstanceView({ inst }: { inst: Instance }) {
     // Drop ?tab so coming back starts on Overview again.
     if (search.tab) void navigate({ to: ".", search: {}, replace: true });
   };
+  const { needsSignIn } = usePlayer();
   const busy = live.state !== "stopped";
   const pct = percent(live.done, live.total);
   // One menu for the header's right-click, its "…" button and the page's shortcuts.
@@ -114,7 +117,7 @@ function InstanceView({ inst }: { inst: Instance }) {
 
   const play = useMutation({
     mutationFn: (address: string | null) => call("play", { name: inst.name, server: address }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
   const stop = useMutation({
     mutationFn: () => call("stop", { name: inst.name }),
@@ -177,7 +180,9 @@ function InstanceView({ inst }: { inst: Instance }) {
             state={live.state}
             pct={pct}
             starting={play.isPending}
-            onPlay={() => play.mutate(null)}
+            {...(needsSignIn
+              ? { playLabel: "Sign in to play", onPlay: () => void navigate(signInLink) }
+              : { onPlay: () => play.mutate(null) })}
             onStop={() => stop.mutate()}
           />
         </div>
@@ -186,15 +191,10 @@ function InstanceView({ inst }: { inst: Instance }) {
 
       <div className="grid gap-6 px-8 pb-10 xl:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          {live.error && live.state === "stopped" && (
-            <div
-              role="alert"
-              className="rounded-xl bg-danger-wash p-5 text-sm shadow-[0_6px_0_var(--color-edge)]"
-            >
-              <p className="font-bold text-danger-text">The game stopped</p>
-              <p className="mt-1 text-muted-foreground selectable">{live.error}</p>
-            </div>
-          )}
+          <PlayProblem
+            instance={inst.name}
+            className="rounded-xl p-5 shadow-[0_6px_0_var(--color-edge)]"
+          />
           <Segmented
             label="Instance view"
             value={tab}

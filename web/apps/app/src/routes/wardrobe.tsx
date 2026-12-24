@@ -36,6 +36,8 @@ import { cn } from "@/lib/cn";
 import { cosmeticQueries } from "@/lib/cosmetics";
 import { claimDrops } from "@/lib/drop-target";
 import { useEntrance } from "@/lib/motion";
+import { usePlayer } from "@/lib/player";
+import { settingsLink } from "@/lib/settings-link";
 import {
   type AccountSkin,
   checkSkinFile,
@@ -237,13 +239,14 @@ export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
 }
 
 function AccountBadge({ account }: { account: AccountSkin | undefined }) {
+  const { player, needsSignIn } = usePlayer();
   if (!account) return null;
   return (
     <div className="absolute top-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-md bg-sunken/85 px-3 py-1.5 text-sm backdrop-blur">
       <UserRound className="size-4 shrink-0 text-muted-foreground" />
-      <span className="truncate font-extrabold">{account.name}</span>
+      <span className="truncate font-extrabold">{needsSignIn ? player?.name : account.name}</span>
       <span className="pixel-label shrink-0 text-[0.6875rem]">
-        {account.kind === "msa" ? "Microsoft" : "Offline"}
+        {needsSignIn ? player?.label : account.kind === "msa" ? "Microsoft" : "Offline"}
       </span>
     </div>
   );
@@ -722,7 +725,7 @@ function PickedSkin({
         <p className="text-sm text-muted-foreground">
           Offline skins are only visible to you.{" "}
           <Link
-            to="/settings"
+            {...settingsLink("account")}
             className="font-bold text-primary underline-offset-4 hover:underline"
           >
             Sign in with Microsoft
@@ -772,7 +775,10 @@ function CapesTab({
     return (
       <Empty title="Capes come with your Microsoft account">
         Sign in with Microsoft to see the capes you own and pick one to wear.{" "}
-        <Link to="/settings" className="font-bold text-primary underline-offset-4 hover:underline">
+        <Link
+          {...settingsLink("account")}
+          className="font-bold text-primary underline-offset-4 hover:underline"
+        >
           Go to Settings
         </Link>
       </Empty>

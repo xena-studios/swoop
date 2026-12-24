@@ -11,6 +11,7 @@ import {
   useInstanceMenu,
 } from "@/components/instance-actions";
 import { PlayButton } from "@/components/play-button";
+import { PlayProblem } from "@/components/play-problem";
 import { StateLabel } from "@/components/state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePageShortcuts } from "@/components/ui/menu";
@@ -20,6 +21,7 @@ import { TRADEMARK_NOTICE, updateName } from "@/lib/covers";
 import { loaderLabel, memory, percent } from "@/lib/format";
 import { useLive } from "@/lib/live";
 import { coverTransitionName, useEntrance } from "@/lib/motion";
+import { signInLink, usePlayer } from "@/lib/player";
 import {
   ago,
   groupInstances,
@@ -501,7 +503,7 @@ function LibraryPoster({
 function usePlay(inst: Instance) {
   return useMutation({
     mutationFn: () => call("play", { name: inst.name, server: null }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
 }
 
@@ -517,7 +519,12 @@ function InstanceDetail({
   const live = useLive(inst.name);
   const pct = percent(live.done, live.total);
   const play = usePlay(inst);
-  const stop = useMutation({ mutationFn: () => call("stop", { name: inst.name }) });
+  const stop = useMutation({
+    mutationFn: () => call("stop", { name: inst.name }),
+    onError: (e) => toast.error("Couldn't stop the game", e.message),
+  });
+  const { needsSignIn } = usePlayer();
+  const navigate = useNavigate();
   // The chosen instance is the library's selection: ⌘↩ plays it and ⌘⌫ deletes it.
   const menu = useInstanceMenu(inst, { onRenamed });
   usePageShortcuts(menu.entries);
@@ -560,11 +567,7 @@ function InstanceDetail({
         >
           {live.stage ?? "Preparing"}
         </p>
-        {live.error && live.state === "stopped" && (
-          <p role="alert" className="line-clamp-3 text-xs text-danger-text">
-            {live.error}
-          </p>
-        )}
+        <PlayProblem instance={inst.name} className="p-3 text-xs" />
         <div className="flex gap-2">
           <Link
             to="/instances/$name"
@@ -581,8 +584,8 @@ function InstanceDetail({
             state={live.state}
             pct={pct}
             starting={play.isPending}
-            playLabel="Launch"
-            onPlay={() => play.mutate()}
+            playLabel={needsSignIn ? "Sign in to play" : "Play"}
+            onPlay={() => (needsSignIn ? void navigate(signInLink) : play.mutate())}
             onStop={() => stop.mutate()}
           />
         </div>

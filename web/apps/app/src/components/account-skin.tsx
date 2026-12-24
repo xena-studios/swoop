@@ -1,67 +1,14 @@
-// The player in 3D outside the Wardrobe: a card in Settings, and the popover on Home's
-// account chip.
+// The player in 3D outside the Wardrobe: the popover on Home's account chip.
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Shirt } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AccountSwitch } from "@/components/account-switch";
-import { Card } from "@/components/card";
 import { SkinViewer } from "@/components/skin-viewer";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { queries } from "@/lib/queries";
+import { usePlayer } from "@/lib/player";
 import { settingsLink } from "@/lib/settings-link";
 import { skinQueries } from "@/lib/skins";
-
-/** Settings → Your skin. */
-export function SkinCard() {
-  const account = useQuery(skinQueries.account());
-  const a = account.data;
-  return (
-    <Card
-      title="Your skin"
-      subtitle={
-        a?.kind === "msa"
-          ? "The skin on your Microsoft account."
-          : "Offline skins are only visible to you."
-      }
-      actions={
-        <Link to="/wardrobe" className={buttonVariants({ variant: "secondary" })}>
-          <Shirt /> Open Wardrobe
-        </Link>
-      }
-      bodyClassName="p-0"
-    >
-      <div className="grid sm:grid-cols-[14rem_1fr]">
-        <SkinViewer
-          skin={a?.skin ?? null}
-          variant={a?.variant}
-          cape={a?.capes.find((c) => c.active)?.image ?? null}
-          className="aspect-[4/5] w-full bg-[radial-gradient(60%_50%_at_50%_45%,var(--color-muted),transparent)]"
-          zoom={0.85}
-        />
-        <dl className="grid content-center gap-4 p-6 text-sm">
-          <div>
-            <dt className="pixel-label text-xs">Player</dt>
-            <dd className="mt-1 font-extrabold">{a?.name ?? "…"}</dd>
-          </div>
-          <div>
-            <dt className="pixel-label text-xs">Model</dt>
-            <dd className="mt-1 font-extrabold">
-              {a?.variant === "slim" ? "Slim arms" : "Classic arms"}
-            </dd>
-          </div>
-          {a?.error && (
-            <div>
-              <dt className="pixel-label text-xs">Couldn't load your skin</dt>
-              <dd className="mt-1 text-muted-foreground">{a.error}</dd>
-            </div>
-          )}
-        </dl>
-      </div>
-    </Card>
-  );
-}
 
 /** Wraps the Home account chip: click it for your player in 3D and quick links. The button is
  * named by what the chip shows, plus `hint` for screen readers (so the spoken name starts with
@@ -71,7 +18,7 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const account = useQuery({ ...skinQueries.account(), enabled: open });
-  const accounts = useQuery(queries.accounts());
+  const { needsSignIn } = usePlayer();
   const a = account.data;
 
   useEffect(() => {
@@ -132,7 +79,7 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
             <p className="text-sm text-muted-foreground">
               {a?.kind === "msa"
                 ? "Signed in with Microsoft."
-                : accounts.data?.can_play_offline === false
+                : needsSignIn
                   ? "Sign in with the Microsoft account that owns Minecraft to play."
                   : "Playing offline: only you see your skin."}
             </p>
@@ -149,7 +96,7 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
                 onClick={() => setOpen(false)}
                 className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "flex-1")}
               >
-                Account
+                {needsSignIn ? "Sign in" : "Account"}
               </Link>
             </div>
           </div>

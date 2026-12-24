@@ -75,7 +75,7 @@ export function ServersTab({ inst, running }: { inst: Instance; running: boolean
   });
   const play = useMutation({
     mutationFn: (address: string) => call("play", { name: inst.name, server: address }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
 
   const list = servers.data ?? [];

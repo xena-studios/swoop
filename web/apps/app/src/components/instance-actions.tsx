@@ -62,7 +62,7 @@ export function useInstanceMenu(
   const busy = live.state !== "stopped";
   const play = useMutation({
     mutationFn: () => call("play", { name: inst.name, server: null }),
-    onError: (e) => playFailed(e),
+    onError: (e) => playFailed(e, inst.name),
   });
   const stop = useMutation({
     mutationFn: () => call("stop", { name: inst.name }),

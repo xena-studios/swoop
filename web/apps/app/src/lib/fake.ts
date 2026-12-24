@@ -152,6 +152,9 @@ if (worst) {
 // ?signed-out: a release build before anyone has signed in, where offline play is refused.
 const signedOut =
   typeof location !== "undefined" && new URLSearchParams(location.search).has("signed-out");
+// ?playfail: starting a game fails before it comes up.
+const playFails =
+  typeof location !== "undefined" && new URLSearchParams(location.search).has("playfail");
 let accounts: AccountsView = {
   offline_name: "Steve_Builds",
   active_account: null,
@@ -257,6 +260,7 @@ async function fakeInstall(name: string, thenRun: boolean) {
   for (let done = 0; done <= 400; done += 40) {
     emit("progress", { instance: name, stage: null, done, total: 400 });
     await sleep(150);
+    if (!running.has(name)) return; // cancelled: "stop" already said so
   }
   if (!thenRun) {
     running.delete(name);
@@ -454,6 +458,14 @@ export const fake = {
             `CONFIRM_COMMANDS: ${args.name} runs commands of its own when it starts or stops. Check them in its settings before playing.`,
           );
         }
+        if (playFails) {
+          // As the desktop app does: the failure is both an event and the answer.
+          const error = "error sending request for url (https://piston-meta.mojang.com/mc/game)";
+          emit("game-state", { instance: args.name, state: "installing", code: null, error: null });
+          await sleep(200);
+          emit("game-state", { instance: args.name, state: "stopped", code: null, error });
+          throw new Error(error);
+        }
         void fakeInstall(String(args.name), true);
         return null;
       }
@@ -468,7 +480,7 @@ export const fake = {
       }
       case "stop":
         running.delete(String(args.name));
-        emit("game-state", { instance: args.name, state: "stopped", code: 0, error: null });
+        emit("game-state", { instance: args.name, state: "stopped", code: null, error: null });
         return null;
       case "recent_servers":
         return recent;

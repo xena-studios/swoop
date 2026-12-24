@@ -3,8 +3,8 @@
 // make a Swoop instance straight away and start installing it; everything else opens the
 // step for that source.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, LogIn } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import atlauncher from "@/assets/brands/atlauncher.png";
 import curseforge from "@/assets/brands/curseforge.svg";
@@ -17,6 +17,7 @@ import quilt from "@/assets/brands/quilt.png";
 import technic from "@/assets/brands/technic.png";
 import { ImportDialog } from "@/components/import-dialog";
 import { PixelArt } from "@/components/pixel";
+import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { ExplainedError } from "@/lib/errors";
@@ -24,6 +25,7 @@ import { percent } from "@/lib/format";
 import { ICONS } from "@/lib/icons";
 import { useLive } from "@/lib/live";
 import { installSwoop } from "@/lib/pack";
+import { signInLink, usePlayer } from "@/lib/player";
 import { playFailed } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
@@ -44,11 +46,13 @@ export function freeName(base: string, taken: Instance[]): string {
   }
 }
 
-/** Make a Swoop instance for a version, select it on Play and start installing it. */
+/** Make a Swoop instance for a version, select it on Play and start installing it. While
+ *  nobody can play yet, it leads to signing in instead of installing something first. */
 export function useQuickPlay() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const instances = useQuery(queries.instances());
+  const { needsSignIn } = usePlayer();
   const mutation = useMutation({
     mutationFn: async ({ name, game, icon }: { name: string; game: string; icon: string }) => {
       const inst = await installSwoop({
@@ -64,16 +68,19 @@ export function useQuickPlay() {
     onSuccess: (inst) => {
       void navigate({ to: "/" });
       // Play installs first when it needs to: the panel on Play shows the progress.
-      call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e));
+      call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e, inst.name));
     },
     onError: (e) =>
       toast.error("Couldn't make that instance", <ExplainedError message={e.message} />),
   });
   return {
     ...mutation,
+    needsSignIn,
     /** Start a quick pick: the name is chosen now, so its install can be followed. */
-    start: (game: string, label: string, icon: string) =>
-      mutation.mutate({ name: freeName(label, instances.data ?? []), game, icon }),
+    start: (game: string, label: string, icon: string) => {
+      if (needsSignIn) return void navigate(signInLink);
+      mutation.mutate({ name: freeName(label, instances.data ?? []), game, icon });
+    },
   };
 }
 
@@ -84,7 +91,9 @@ interface Pick {
   icon: ReactNode;
   onPick: () => void;
   busy?: boolean;
-  /** Shown instead of "Choose" while busy (the install's progress). */
+  /** Shown instead of "Choose". */
+  action?: string;
+  /** Shown while busy (the install's progress). */
   settingUp?: ReactNode;
   accent?: boolean;
 }
@@ -119,7 +128,7 @@ function ChoiceCard({ pick, index }: { pick: Pick; index: number }) {
       <span className="display text-xl">{pick.title}</span>
       <span className="text-sm text-muted-foreground">{pick.body}</span>
       <span className="mt-auto flex items-center gap-1 text-sm font-extrabold text-brand">
-        {pick.busy ? (pick.settingUp ?? "Setting up…") : "Choose"}
+        {pick.busy ? (pick.settingUp ?? "Setting up…") : (pick.action ?? "Choose")}
         <ArrowRight className="size-4 transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1" />
       </span>
     </button>
@@ -136,6 +145,7 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
   const versions = useQuery(queries.versions());
   const latest = versions.data?.find((v) => v.kind === "release")?.id;
   const [importing, setImporting] = useState(false);
+  const signIn = quick.needsSignIn ? "Sign in to play" : undefined;
   const picks: Pick[] = [
     {
       id: "pvp",
@@ -144,6 +154,7 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
       icon: <PixelArt art={art("sword")} className="size-11" />,
       busy: quick.isPending && quick.variables?.game === "1.8.9",
       settingUp: quick.variables && <SettingUp name={quick.variables.name} />,
+      action: signIn,
       accent: true,
       onPick: () => quick.start("1.8.9", "PvP 1.8.9", "sword"),
     },
@@ -152,11 +163,21 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
       title: "Latest",
       body: latest
         ? `Minecraft ${latest} with Swoop and performance mods.`
-        : "The newest Minecraft with Swoop and performance mods.",
+        : versions.isError
+          ? "Swoop couldn't load the list of versions. Check your connection and try again."
+          : "The newest Minecraft with Swoop and performance mods.",
       icon: <PixelArt art={art("grass")} className="size-11" />,
-      busy: quick.isPending && quick.variables?.game === latest,
-      settingUp: quick.variables && <SettingUp name={quick.variables.name} />,
-      onPick: () => latest && quick.start(latest, `Minecraft ${latest}`, "grass"),
+      busy: latest
+        ? quick.isPending && quick.variables?.game === latest
+        : versions.isFetching && !quick.needsSignIn,
+      settingUp: latest
+        ? quick.variables && <SettingUp name={quick.variables.name} />
+        : "Loading versions…",
+      action: signIn ?? (latest ? undefined : "Try again"),
+      onPick: () => {
+        if (latest || quick.needsSignIn) quick.start(latest ?? "", `Minecraft ${latest}`, "grass");
+        else void versions.refetch();
+      },
     },
     {
       id: "modpack",
@@ -189,6 +210,17 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
         <p className="mt-2 text-muted-foreground">
           Pick one and Swoop sets it up. You can change anything later.
         </p>
+        {quick.needsSignIn && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-raised/90 p-4">
+            <p className="min-w-60 flex-1 text-sm">
+              Sign in with the Microsoft account that owns Minecraft to play. You can look around
+              and set up instances first.
+            </p>
+            <Link {...signInLink} className={buttonVariants({})}>
+              <LogIn /> Sign in
+            </Link>
+          </div>
+        )}
       </div>
       <div
         data-enter={entering || undefined}
@@ -371,7 +403,7 @@ export function SourceChooser({
   return (
     <div className="@container flex flex-col gap-7">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="pixel-label">Quick start</span>
+        <span className="pixel-label">{quick.needsSignIn ? "Sign in to play" : "Quick start"}</span>
         <QuickChip
           label="PvP 1.8.9"
           busy={quick.isPending && quick.variables?.game === "1.8.9"}

@@ -51,6 +51,7 @@ import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { coverFor, familyOf, TRADEMARK_NOTICE, updateName } from "@/lib/covers";
 import { clearPackHandoff, readPackHandoff } from "@/lib/discover";
+import { ExplainedError } from "@/lib/errors";
 import { loaderLabel, memory } from "@/lib/format";
 import {
   curseforgeProblem,
@@ -66,6 +67,7 @@ import {
 } from "@/lib/modpacks";
 import { useEntrance } from "@/lib/motion";
 import { installSwoop, packQueries, setSwoopCore, swoopMissingNote } from "@/lib/pack";
+import { usePlayer } from "@/lib/player";
 import { playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
@@ -294,6 +296,7 @@ export function Creator() {
   );
 
   const client = useQueryClient();
+  const { needsSignIn } = usePlayer();
   const create = useMutation({
     mutationFn: async () => {
       if (c.kind === "swoop")
@@ -328,10 +331,14 @@ export function Creator() {
       void navigate({ to: "/" });
       // Play installs first when it needs to; the panel on Play shows the progress.
       // A CurseForge zip may leave files to download by hand first (the instance shows them).
-      if (c.pack?.source.kind !== "curseforge")
-        call("play", { name: inst.name, server: null }).catch((e: Error) => playFailed(e));
+      // While nobody can play yet, Play there leads to signing in.
+      if (c.pack?.source.kind !== "curseforge" && !needsSignIn)
+        call("play", { name: inst.name, server: null }).catch((e: Error) =>
+          playFailed(e, inst.name),
+        );
     },
-    onError: (e) => toast.error("Couldn't make the instance", e.message),
+    onError: (e) =>
+      toast.error("Couldn't make the instance", <ExplainedError message={e.message} />),
   });
 
   const stepAfterKind: Record<Kind, CreatorStep> = {
@@ -483,6 +490,7 @@ export function Creator() {
                 onCore={(core) => set({ core })}
                 onCreate={() => create.mutate()}
                 creating={create.isPending}
+                needsSignIn={needsSignIn}
               />
             )}
           </div>
@@ -491,7 +499,7 @@ export function Creator() {
         {step !== "start" && step !== "version" && (
           <aside className="sticky top-0 flex w-72 shrink-0 flex-col gap-4 self-start px-8 pt-12 pb-10 pl-0 max-lg:hidden">
             <p className="pixel-label">Preview</p>
-            <InstanceCard inst={preview} preview />
+            <InstanceCard inst={preview} />
             <p className="text-sm text-muted-foreground">
               <span className="font-bold text-foreground">{loaderLabel[loader]}</span>:{" "}
               {loaderWhy[loader]}
@@ -1620,6 +1628,7 @@ function SummaryStep({
   onCore,
   onCreate,
   creating,
+  needsSignIn,
 }: {
   kind: Kind;
   advanced: boolean;
@@ -1642,6 +1651,7 @@ function SummaryStep({
   onCore: (on: boolean) => void;
   onCreate: () => void;
   creating: boolean;
+  needsSignIn: boolean;
 }) {
   const [changing, setChanging] = useState(false);
   const toggle = (id: string) =>
@@ -1734,7 +1744,14 @@ function SummaryStep({
 
       <div className="flex flex-wrap items-center gap-4">
         <Button size="play" onClick={onCreate} disabled={creating || !name.trim()}>
-          <Sparkles /> {creating ? <SettingUp name={name.trim()} /> : "Create and play"}
+          <Sparkles />{" "}
+          {creating ? (
+            <SettingUp name={name.trim()} />
+          ) : needsSignIn ? (
+            "Create instance"
+          ) : (
+            "Create and play"
+          )}
         </Button>
         <button
           type="button"
@@ -1750,6 +1767,12 @@ function SummaryStep({
             )}
           />
         </button>
+        {needsSignIn && (
+          <p className="w-full text-sm text-muted-foreground">
+            You can set it up now. To play it, sign in with the Microsoft account that owns
+            Minecraft.
+          </p>
+        )}
       </div>
 
       {changing && (
