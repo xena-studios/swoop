@@ -211,9 +211,7 @@ async fn run() -> Result<()> {
                 code.verification_uri, code.user_code
             );
             let login = msa::finish_device_code(&net, &code).await?;
-            let mut store = AccountStore::load(&dirs)?;
-            store.upsert(login.saved());
-            store.save(&dirs)?;
+            msa::save_login(&dirs, &login)?;
             println!("Logged in as {}", login.account.name);
         }
         Cmd::Accounts {
@@ -229,11 +227,9 @@ async fn run() -> Result<()> {
             }
         }
         Cmd::Logout { account } => {
-            let mut store = AccountStore::load(&dirs)?;
-            if !store.remove(&account) {
+            if !AccountStore::update(&dirs, |store| store.remove(&account))? {
                 anyhow::bail!("no saved account named {account}");
             }
-            store.save(&dirs)?;
             println!("Removed {account}");
         }
         Cmd::Loaders { version, loader } => {
@@ -295,7 +291,7 @@ async fn run() -> Result<()> {
             let account = match &account {
                 // A dry run shows the command without signing in.
                 Some(a) if dry_run => msa::saved_for_preview(&dirs, a)?,
-                Some(a) => msa::login_saved(&net, &dirs, a).await?,
+                Some(a) => msa::account_to_play(&net, &dirs, a).await?,
                 None => {
                     // Offline: the Wardrobe's skin, as the app does (see start_game).
                     jvm_args.extend(offline_skin_args(&dirs, skin.as_deref(), slim)?);

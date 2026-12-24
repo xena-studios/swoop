@@ -384,7 +384,7 @@ async fn start_game(
     // The instance's own account wins over the launcher's active one.
     let chosen = power::instance_account(inst, &settings.active_account);
     let account = match &chosen {
-        Some(acc) => msa::login_saved(&state.net, &state.dirs, acc)
+        Some(acc) => msa::account_to_play(&state.net, &state.dirs, acc)
             .await
             .map_err(err)?,
         None => Account::offline_to_play(
@@ -846,9 +846,7 @@ async fn msa_finish(state: State<'_, AppState>) -> Res<AccountInfo> {
     let login = msa::finish_device_code(&state.net, &code)
         .await
         .map_err(err)?;
-    let mut store = AccountStore::load(&state.dirs).map_err(err)?;
-    store.upsert(login.saved());
-    store.save(&state.dirs).map_err(err)?;
+    msa::save_login(&state.dirs, &login).map_err(err)?;
     let mut settings = load_settings(&state.dirs);
     settings.active_account = Some(login.account.name.clone());
     let _ = save_settings(&state.dirs, &settings);
@@ -860,9 +858,7 @@ async fn msa_finish(state: State<'_, AppState>) -> Res<AccountInfo> {
 
 #[tauri::command]
 fn remove_account(state: State<'_, AppState>, name: String) -> Res<()> {
-    let mut store = AccountStore::load(&state.dirs).map_err(err)?;
-    store.remove(&name);
-    store.save(&state.dirs).map_err(err)?;
+    AccountStore::update(&state.dirs, |store| store.remove(&name)).map_err(err)?;
     let mut settings = load_settings(&state.dirs);
     if settings
         .active_account

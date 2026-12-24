@@ -740,7 +740,7 @@ async fn play(
         Some(a) if a.starts_with("offline:") => offline(&a["offline:".len()..])?,
         // A dry run shows the command without signing in.
         Some(a) if dry_run => msa::saved_for_preview(dirs, a)?,
-        Some(a) => msa::login_saved(net, dirs, a).await?,
+        Some(a) => msa::account_to_play(net, dirs, a).await?,
         None => offline(&hooks::offline_name(inst, "Player"))?,
     };
     // Seen by the app too, so it won't delete or rename the instance under the game.

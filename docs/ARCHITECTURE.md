@@ -114,7 +114,7 @@ CLI) never extract over each other; `NativesGuard` removes it when the game exit
 hours. Old versions with virtual or `map_to_resources` assets get them copied out.
 
 The desktop's `start_game` (`main.rs`) does the rest: signs the account in
-(`msa::login_saved`, or offline), installs, adds the instance's memory and JVM arguments
+(`msa::account_to_play`, or offline), installs, adds the instance's memory and JVM arguments
 (`profile::memory_mb`, `profile::jvm_args`) and its Swoop layer, applies the overrides
 (`power::prepare_launch`), spawns Java, streams its output as `game-log`, and on exit runs
 the post-exit command, the crash safety net and the startup watchdog's verdict.
@@ -275,8 +275,15 @@ logs/                  the launcher's logs, diagnostics.txt, raptr-guest.log
 **Secrets** (`secrets.rs`). Microsoft refresh tokens and Swoop API session tokens live in
 the OS keychain (services `com.swoopclient.accounts` and `com.swoopclient.cloud`, keyed by
 UUID). Without one (Linux with no Secret Service), or with `SWOOP_SECRETS_FILE` set, they go
-in the owner-only `secrets.json`. Minecraft access tokens are fetched at each launch and
-never stored.
+in the owner-only `secrets.json`. So does each account's Minecraft access token, with the time
+it runs out (`com.swoopclient.minecraft`): a launch uses it while 12 of its 24 hours are left,
+and otherwise refreshes the sign-in. Removing an account deletes its tokens, and so does a
+refresh Microsoft turns down.
+
+**Playing without a connection** (`msa::account_to_play`). When a refresh gets no answer at
+all, a saved account still starts the game, under its own name and UUID and with no token, so
+only singleplayer and offline-mode servers work. A refused sign-in or an error from the
+service doesn't start the game.
 
 ### Versions and migrations
 
