@@ -32,7 +32,7 @@ that nothing escapes the folders it was meant for.
 | 12 | Info | Swoop API sign-in | Reviewed: single-use, expiring challenges (stored hashed); usernames validated; parameters URL-encoded; session tokens hashed at rest. A Minecraft server can't replay a player's join into a Swoop sign-in, because the client mixes its own secret into the server hash. | No change. |
 | 13 | Info | Tauri | Capabilities are `core:default` plus window drag/minimise/maximise/close; CSP has no `unsafe-eval`, `connect-src` limited to IPC, Mojang's feed and swoopclient.com; `open_url` is https-only; folder/reveal commands resolve inside instance or data folders; `SWOOP_DEV_*` hooks and the updater's endpoint/key overrides are `#[cfg(debug_assertions)]`; updates are signature-checked. | No change. `style-src 'unsafe-inline'` accepted (styles only). |
 | 14 | Info | Secrets | Microsoft refresh tokens and the Swoop session token are in the OS keychain (0600 file fallback); the Minecraft token only goes to Mojang/Microsoft endpoints and the game process (on its command line, as every launcher does). Diagnostics strip usernames. | No change. |
-| 15 | Info | CI/release | Workflows default to `contents: read`; only the release draft job gets `contents: write`; triggers are `pull_request` (not `_target`), so forks get no secrets; third-party actions are pinned by SHA, first-party `actions/*` by major tag (same policy as Raptr). | No change. |
+| 15 | Info | CI/release | Workflows default to `contents: read`; only the release draft and updater jobs get `contents: write`; triggers are `pull_request` (not `_target`), so forks get no secrets; every action is pinned by SHA. | No change. |
 
 ## Out of scope / noted
 

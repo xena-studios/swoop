@@ -14,10 +14,8 @@
 // jar's own small tweaker) starts Mixin and registers its configs.
 
 def mc = project.minecraft_version
-// 0.7.11 was only published as a snapshot, and its one build (0.7.11-20180703.121122-1, from
-// 2018) is what resolves. That exact name would pin it, but Gradle can't use it offline; set it
-// once with network access.
-def forgeMixinVersion = project.findProperty("forge_mixin") ?: "0.7.11-SNAPSHOT"
+// 0.7.11 was only published as a snapshot; this is its one build, from 2018.
+def forgeMixinVersion = project.findProperty("forge_mixin") ?: "0.7.11-20180703.121122-1"
 // Mixin 0.7 bundles a relocated ASM and reads configs with "minVersion" up to 0.7.x.
 def mixin07 = forgeMixinVersion.startsWith("0.7")
 def isShared = project.path == ":swoop-1.8.9"
