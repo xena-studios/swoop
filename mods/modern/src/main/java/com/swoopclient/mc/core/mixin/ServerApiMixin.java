@@ -12,6 +12,7 @@ import com.swoopclient.mc.platform.Payloads;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 //?} else {
 /*import com.swoopclient.mc.platform.Payloads;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 *///?}
@@ -39,7 +40,19 @@ public abstract class ServerApiMixin {
 			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V",
 			shift = At.Shift.AFTER), cancellable = true)
 	private void swoop$payload(ClientboundCustomPayloadPacket packet, CallbackInfo ci) {
-		if (ServerApiClient.onPayload(packet.getIdentifier().toString(), Payloads.bytes(packet.getData()))) {
+		String channel = packet.getIdentifier().toString();
+		if (!Payloads.handles(channel)) {
+			return;
+		}
+		// getData() hands out a new copy each time: vanilla releases the one it reads, this one is ours.
+		FriendlyByteBuf data = packet.getData();
+		byte[] bytes;
+		try {
+			bytes = Payloads.bytes(data);
+		} finally {
+			data.release();
+		}
+		if (ServerApiClient.onPayload(channel, bytes)) {
 			ci.cancel();
 		}
 	}
