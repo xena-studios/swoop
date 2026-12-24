@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
-import { transitionKind } from "@/lib/motion";
+import { prefersCalm, transitionKind } from "@/lib/motion";
 import { validateSettingsSearch } from "@/lib/settings-link";
 import type { CreatorSearch, CreatorStep } from "@/routes/creator";
 import { Home } from "@/routes/home";
@@ -274,7 +274,10 @@ export const router = createRouter({
   history: hashHistory(),
   defaultPreload: false,
   defaultViewTransition: {
+    // With reduced motion there's nothing to show, and the browser would still picture the whole
+    // window twice first, which takes seconds without a graphics card.
     types: ({ fromLocation, toLocation }) =>
+      !prefersCalm() &&
       transitionKind(
         fromLocation?.pathname,
         toLocation.pathname,

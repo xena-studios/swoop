@@ -65,23 +65,24 @@ test("first run: cancelling a pick leaves nothing behind", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play PvP 1.8.9" })).toHaveCount(0);
 });
 
-test("Create and play: starts once the install is over, or not at all when cancelled", async ({
-  page,
-}) => {
-  const create = async (url: string) => {
-    await page.goto(url);
-    await settle(page);
-    await page.getByRole("button", { name: /^Vanilla/ }).click();
-    await page.getByRole("button", { name: /^Next/ }).click();
-    await page.getByRole("button", { name: "Create and play" }).click();
-    await expect(page.locator(button)).toHaveAttribute("data-phase", "installing");
-  };
-  await create("/#/instances/new");
-  await expect(page.locator(button)).toHaveAttribute("data-phase", "running", { timeout: 15_000 });
-  await quiet(page);
-  await page.locator(button).click();
+/** New instance, Vanilla, "Create and play", up to its install. */
+async function createAndPlay(page: Page, url: string) {
+  await page.goto(url);
+  await settle(page);
+  await page.getByRole("button", { name: /^Vanilla/ }).click();
+  await page.getByRole("button", { name: /^Next/ }).click();
+  await page.getByRole("button", { name: "Create and play" }).click();
+}
 
-  await create("/?slow#/instances/new");
+test("Create and play: starts once the install is over", async ({ page }) => {
+  await createAndPlay(page, "/#/instances/new");
+  await expect(page.locator(button)).toHaveAttribute("data-phase", "running", { timeout: 20_000 });
+  await quiet(page);
+});
+
+test("Create and play: doesn't start when the install is cancelled", async ({ page }) => {
+  await createAndPlay(page, "/?slow#/instances/new");
+  await expect(page.locator(button)).toHaveAttribute("data-phase", "installing");
   await page.locator(button).click();
   // Gone, and the instance chosen before it is back.
   await expect(page.locator(button)).toHaveAttribute("data-phase", "ready");
@@ -91,11 +92,7 @@ test("Create and play: starts once the install is over, or not at all when cance
 });
 
 test("cancelling a new instance from its own page goes back to the Library", async ({ page }) => {
-  await page.goto("/?slow#/instances/new");
-  await settle(page);
-  await page.getByRole("button", { name: /^Vanilla/ }).click();
-  await page.getByRole("button", { name: /^Next/ }).click();
-  await page.getByRole("button", { name: "Create and play" }).click();
+  await createAndPlay(page, "/?slow#/instances/new");
   await expect(page.locator(button)).toHaveAttribute("data-phase", "installing");
   await page.evaluate(() => {
     const name = document.querySelector("main .text-xl.font-extrabold")?.textContent ?? "";

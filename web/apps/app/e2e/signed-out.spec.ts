@@ -66,7 +66,8 @@ test("an instance can still be set up, without trying to start it", async ({ pag
   await settle(page);
   await expect(page.getByText(/To play it, sign in with the Microsoft account/)).toBeVisible();
   await page.getByRole("button", { name: "Create instance" }).click();
-  await expect(page.locator("button[data-phase]")).toBeVisible();
+  // Play comes back once the install is over.
+  await expect(page.locator("button[data-phase]")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('button[data-phase="running"]')).toHaveCount(0);
   await expect(page.locator('button[data-phase="ready"]')).toContainText("Sign in to play", {
     timeout: 10_000,

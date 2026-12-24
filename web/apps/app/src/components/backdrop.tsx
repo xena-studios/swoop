@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { type Background, rotation } from "@/lib/art";
 import { cn } from "@/lib/cn";
+import { prefersCalm } from "@/lib/motion";
 
 const HOLD_MS = 12000;
-
-const prefersCalm = () =>
-  typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const currentMode = (): "dark" | "light" =>
   typeof document !== "undefined" && document.documentElement.dataset.theme === "light"
