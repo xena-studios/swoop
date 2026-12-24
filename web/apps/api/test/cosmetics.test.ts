@@ -198,10 +198,10 @@ describe("cosmetics: the public lookup", () => {
     await ada.post("/v1/me/cosmetics/equip", { item: cape });
     await grantTo(quiet.uuid, [cape]);
     await quiet.post("/v1/me/cosmetics/equip", { item: cape });
-    // Opting out of the badge keeps the cosmetics visible.
-    expect((await quiet.get("/v1/me/settings")).body).toEqual({ showBadge: true });
-    expect((await quiet.post("/v1/me/settings", { showBadge: false })).body).toEqual({
-      showBadge: false,
+    // The badge is off until the player turns it on; what they wear shows either way.
+    expect((await quiet.get("/v1/me/settings")).body).toEqual({ showBadge: false });
+    expect((await ada.post("/v1/me/settings", { showBadge: true })).body).toEqual({
+      showBadge: true,
     });
     expect((await quiet.post("/v1/me/settings", { showBadge: "no" })).status).toBe(400);
     const nobody = strangerUuid();
@@ -225,12 +225,26 @@ describe("cosmetics: the public lookup", () => {
     );
     expect(again.headers.get("etag")).toBe(res.headers.get("etag"));
 
-    // A player who has signed in but wears nothing still gets a badge.
+    // The badge alone is enough to be listed.
     const plain = await signIn();
+    await plain.post("/v1/me/settings", { showBadge: true });
     const one = await new Api().get(`/v1/players/${dashed(plain.uuid)}/cosmetics`);
     expect(one.body).toEqual({ uuid: plain.uuid, badge: true, equipped: {}, items: {} });
-    const unknown = await new Api().get(`/v1/players/${nobody}/cosmetics`);
-    expect(unknown.body).toEqual({ uuid: nobody, badge: false, equipped: {}, items: {} });
+  });
+
+  it("answers the same for a player who shows nothing as for one who isn't on Swoop", async () => {
+    const never = await signIn();
+    const optedOut = await signIn();
+    await optedOut.post("/v1/me/settings", { showBadge: true });
+    await optedOut.post("/v1/me/settings", { showBadge: false });
+    const nobody = strangerUuid();
+    const all = [never.uuid, optedOut.uuid, nobody];
+    const batch = await new Api().get(`/v1/players/cosmetics?uuids=${all.join(",")}`);
+    expect(batch.body).toEqual({ players: {}, items: {} });
+    for (const uuid of all) {
+      const one = await new Api().get(`/v1/players/${uuid}/cosmetics`);
+      expect(one.body).toEqual({ uuid, badge: false, equipped: {}, items: {} });
+    }
   });
 
   it("leaves out items no longer owned", async () => {
@@ -241,7 +255,7 @@ describe("cosmetics: the public lookup", () => {
     // Owned rows removed behind the API's back: the lookup checks ownership anyway.
     await env.DB.prepare("DELETE FROM cosmetic_ownership WHERE uuid = ?").bind(player.uuid).run();
     const res = await new Api().get(`/v1/players/cosmetics?uuids=${player.uuid}`);
-    expect(res.body.players[player.uuid]).toEqual({ badge: true, equipped: {} });
+    expect(res.body.players).toEqual({});
     expect(res.body.items).toEqual({});
   });
 

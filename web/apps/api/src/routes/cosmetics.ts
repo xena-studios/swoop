@@ -10,18 +10,20 @@ import { decodePng, encodePng, PngError } from "../png.ts";
 import {
   ApiError,
   auditStatement,
-  b64url,
-  clientIp,
+  cachedJson,
+  decodeBase64,
   hex,
-  ipBucket,
   isConstraintError,
   LIMITS,
+  limitAddress,
+  normUuid,
   now,
   rateLimit,
   readBody,
   reqStr,
   sha256,
   str,
+  visibleText,
 } from "../util.ts";
 
 export const cosmeticRoutes = new Hono<AppEnv>();
@@ -51,13 +53,6 @@ const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validId(id: string): boolean {
   return id.length <= 64 && ID_RE.test(id);
-}
-
-/** A Minecraft UUID as the API keeps it: 32 lowercase hex characters, or null. */
-export function normUuid(s: unknown): string | null {
-  if (typeof s !== "string") return null;
-  const u = s.replace(/-/g, "").toLowerCase();
-  return /^[0-9a-f]{32}$/.test(u) ? u : null;
 }
 
 export function assetUrl(env: Env, hash: string): string {
@@ -138,7 +133,9 @@ async function rowsFor(env: Env, ids: string[]): Promise<CosmeticRow[]> {
 }
 
 /** Gives `uuid` the items (a bundle's items too). Owning one already keeps the first grant's
- *  source and ref. Returns every id the player now owns from this grant. */
+ *  source and ref. A payment that was refunded (even one whose refund arrived first) grants
+ *  nothing: checked inside the insert, so a refund handled at the same moment can't slip past.
+ *  Returns every id the player now owns from this grant. */
 export async function grant(
   c: Context<AppEnv>,
   uuid: string,
@@ -154,7 +151,9 @@ export async function grant(
     ...ids.map((id) =>
       c.env.DB.prepare(
         `INSERT INTO cosmetic_ownership (uuid, cosmetic_id, source, ref, granted_at)
-         VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+         SELECT ?1, ?2, ?3, ?4, ?5
+         WHERE NOT (?3 = 'tebex' AND EXISTS (SELECT 1 FROM refunded_payments WHERE ref = ?4))
+         ON CONFLICT DO NOTHING`,
       ).bind(uuid, id, source, ref, t),
     ),
     auditStatement(c, {
@@ -207,8 +206,15 @@ export async function revoke(
   return removed;
 }
 
-/** Takes back everything one payment gave (a refund or a lost dispute). */
-export async function revokeRef(c: Context<AppEnv>, source: string, ref: string): Promise<number> {
+/** Takes back everything one Tebex payment gave (a refund or a lost dispute), and remembers
+ *  the payment so a `payment.completed` that arrives later grants nothing. */
+export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
+  const source = "tebex";
+  await c.env.DB.prepare(
+    "INSERT INTO refunded_payments (ref, at) VALUES (?, ?) ON CONFLICT DO NOTHING",
+  )
+    .bind(ref, now())
+    .run();
   const rows = await c.env.DB.prepare(
     "SELECT uuid, cosmetic_id FROM cosmetic_ownership WHERE source = ? AND ref = ?",
   )
@@ -240,6 +246,7 @@ export async function revokeRef(c: Context<AppEnv>, source: string, ref: string)
 // --- The public catalog and textures -------------------------------------------------------
 
 cosmeticRoutes.get("/cosmetics", async (c) => {
+  await limitAddress(c, c.env.GALLERY_LIMIT);
   const rows = await c.env.DB.prepare("SELECT * FROM cosmetics ORDER BY id").all<CosmeticRow>();
   c.header("Cache-Control", `public, max-age=${CATALOG_TTL}`);
   return c.json({ items: await present(c.env, rows.results) });
@@ -250,6 +257,7 @@ cosmeticRoutes.get("/cosmetics", async (c) => {
 cosmeticRoutes.get("/cosmetics/assets/:file", async (c) => {
   const file = c.req.param("file");
   if (!/^[0-9a-f]{64}\.png$/.test(file)) throw new ApiError(404, "not_found", "No such texture.");
+  await limitAddress(c, c.env.TEXTURE_LIMIT);
   const hash = file.slice(0, 64);
   // Checked before the cache, so a texture no item uses any more isn't served from it.
   const used = await c.env.DB.prepare("SELECT 1 AS x FROM cosmetics WHERE asset_hash = ? LIMIT 1")
@@ -349,10 +357,10 @@ cosmeticRoutes.post("/me/cosmetics/unequip", requireAuth, async (c) => {
 });
 
 async function settingsOf(env: Env, uuid: string): Promise<{ showBadge: boolean }> {
-  const row = await env.DB.prepare("SELECT show_badge FROM players WHERE uuid = ?")
+  const row = await env.DB.prepare("SELECT badge FROM players WHERE uuid = ?")
     .bind(uuid)
-    .first<{ show_badge: number }>();
-  return { showBadge: (row?.show_badge ?? 1) !== 0 };
+    .first<{ badge: number }>();
+  return { showBadge: row?.badge === 1 };
 }
 
 cosmeticRoutes.get("/me/settings", requireAuth, async (c) => {
@@ -367,7 +375,7 @@ cosmeticRoutes.post("/me/settings", requireAuth, async (c) => {
       throw new ApiError(400, "bad_request", '"showBadge" must be true or false.');
     }
     await rateLimit(c.env, LIMITS.cosmetics, p.uuid);
-    await c.env.DB.prepare("UPDATE players SET show_badge = ? WHERE uuid = ?")
+    await c.env.DB.prepare("UPDATE players SET badge = ? WHERE uuid = ?")
       .bind(body.showBadge ? 1 : 0, p.uuid)
       .run();
     await forgetPlayer(c, p.uuid);
@@ -387,11 +395,15 @@ interface Lookup {
   items: Record<string, { kind: Kind; texture: string | null }>;
 }
 
-/** Badges and what each player wears (only items they still own), for sorted UUIDs. */
+/** What each player wears (only items they still own) and who shows the badge, for sorted
+ *  UUIDs. Anyone may ask, so a player who shows neither isn't listed: the answer is the same as
+ *  for someone who has never used Swoop. */
 async function lookup(env: Env, uuids: string[]): Promise<Lookup> {
   const marks = uuids.map(() => "?").join(", ");
   const [players, worn] = await env.DB.batch<Record<string, unknown>>([
-    env.DB.prepare(`SELECT uuid, show_badge FROM players WHERE uuid IN (${marks})`).bind(...uuids),
+    env.DB.prepare(`SELECT uuid FROM players WHERE badge = 1 AND uuid IN (${marks})`).bind(
+      ...uuids,
+    ),
     env.DB.prepare(
       `SELECT e.uuid, e.slot, e.cosmetic_id, c.kind, c.asset_hash FROM cosmetic_equipped e
        JOIN cosmetics c ON c.id = e.cosmetic_id
@@ -399,10 +411,7 @@ async function lookup(env: Env, uuids: string[]): Promise<Lookup> {
        WHERE e.uuid IN (${marks}) ORDER BY e.uuid, e.slot`,
     ).bind(...uuids),
   ]);
-  const badge = new Map<string, boolean>();
-  for (const r of (players?.results ?? []) as { uuid: string; show_badge: number }[]) {
-    badge.set(r.uuid, r.show_badge !== 0);
-  }
+  const badges = new Set((players?.results ?? []).map((r) => r.uuid as string));
   const out: Lookup = { players: {}, items: {} };
   const wornRows = (worn?.results ?? []) as {
     uuid: string;
@@ -413,9 +422,9 @@ async function lookup(env: Env, uuids: string[]): Promise<Lookup> {
   }[];
   for (const uuid of uuids) {
     const mine = wornRows.filter((r) => r.uuid === uuid);
-    if (!badge.has(uuid) && mine.length === 0) continue;
+    if (!badges.has(uuid) && mine.length === 0) continue;
     out.players[uuid] = {
-      badge: badge.get(uuid) ?? false,
+      badge: badges.has(uuid),
       equipped: Object.fromEntries(mine.map((r) => [r.slot, r.cosmetic_id])),
     };
   }
@@ -428,17 +437,6 @@ async function lookup(env: Env, uuids: string[]): Promise<Lookup> {
   return out;
 }
 
-/** The PLAYERS_LIMIT binding, per address (cache hits included). */
-async function limitLookups(c: Context<AppEnv>): Promise<void> {
-  if (!c.env.PLAYERS_LIMIT) return;
-  const { success } = await c.env.PLAYERS_LIMIT.limit({ key: ipBucket(clientIp(c)) });
-  if (!success) {
-    throw new ApiError(429, "rate_limited", "Too many lookups. Wait a minute and try again.", {
-      "Retry-After": "60",
-    });
-  }
-}
-
 /** The Workers cache key for one player's lookup on this host. */
 function playerKey(origin: string, uuid: string): Request {
   return new Request(`${origin}/v1/players/${uuid}/cosmetics`);
@@ -446,57 +444,18 @@ function playerKey(origin: string, uuid: string): Request {
 
 /** Drops a player's single lookup from this data centre's cache after they change something.
  *  Batched lookups, and other data centres, catch up within LOOKUP_TTL. */
-async function forgetPlayer(c: Context<AppEnv>, uuid: string): Promise<void> {
+export async function forgetPlayer(c: Context<AppEnv>, uuid: string): Promise<void> {
   const origins = new Set([new URL(c.req.url).origin, new URL(c.env.API_URL).origin]);
   for (const origin of origins) {
     await caches.default.delete(playerKey(origin, uuid)).catch(() => false);
   }
 }
 
-/** Answers from the Workers cache (or makes and caches the body), with an ETag; a matching
- *  If-None-Match gets 304. */
-async function cachedJson(
-  c: Context<AppEnv>,
-  key: Request,
-  make: () => Promise<unknown>,
-): Promise<Response> {
-  const cache = caches.default;
-  let body: string;
-  let etag: string;
-  const hit = await cache.match(key);
-  if (hit) {
-    body = await hit.text();
-    etag = hit.headers.get("ETag") ?? "";
-  } else {
-    body = JSON.stringify(await make());
-    etag = `"${b64url(await sha256(body)).slice(0, 27)}"`;
-    c.executionCtx.waitUntil(
-      cache.put(
-        key,
-        new Response(body, {
-          headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": `public, max-age=${LOOKUP_TTL}`,
-            ETag: etag,
-          },
-        }),
-      ),
-    );
-  }
-  const headers = {
-    "Cache-Control": `public, max-age=${LOOKUP_TTL}`,
-    ETag: etag,
-    "Access-Control-Allow-Origin": "*",
-  };
-  const asked = c.req.header("if-none-match");
-  if (asked && etag && asked.split(",").some((t) => t.trim().replace(/^W\//, "") === etag)) {
-    return c.body(null, 304, headers);
-  }
-  return c.body(body, 200, { ...headers, "Content-Type": "application/json; charset=UTF-8" });
-}
+/** Any page may read these answers: no credentials are involved. */
+const PUBLIC = { "Access-Control-Allow-Origin": "*" };
 
 cosmeticRoutes.get("/players/cosmetics", async (c) => {
-  await limitLookups(c);
+  await limitAddress(c, c.env.PLAYERS_LIMIT);
   const raw = (c.req.query("uuids") ?? "").split(",").filter((s) => s.trim() !== "");
   if (raw.length === 0) throw new ApiError(400, "bad_request", '"uuids" is required.');
   const set = new Set<string>();
@@ -512,31 +471,22 @@ cosmeticRoutes.get("/players/cosmetics", async (c) => {
   const key = new Request(
     `${new URL(c.req.url).origin}/v1/players/cosmetics?uuids=${uuids.join(",")}`,
   );
-  return cachedJson(c, key, () => lookup(c.env, uuids));
+  return cachedJson(c, key, LOOKUP_TTL, () => lookup(c.env, uuids), PUBLIC);
 });
 
 cosmeticRoutes.get("/players/:uuid/cosmetics", async (c) => {
-  await limitLookups(c);
+  await limitAddress(c, c.env.PLAYERS_LIMIT);
   const uuid = normUuid(c.req.param("uuid"));
   if (!uuid) throw new ApiError(400, "bad_request", "That isn't a Minecraft UUID.");
-  return cachedJson(c, playerKey(new URL(c.req.url).origin, uuid), async () => {
+  const one = async () => {
     const found = await lookup(c.env, [uuid]);
     const player = found.players[uuid] ?? { badge: false, equipped: {} };
     return { uuid, ...player, items: found.items };
-  });
+  };
+  return cachedJson(c, playerKey(new URL(c.req.url).origin, uuid), LOOKUP_TTL, one, PUBLIC);
 });
 
 // --- Admins ---------------------------------------------------------------------------------
-
-function decodeBase64(s: string): Uint8Array {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) {
-    throw new ApiError(400, "bad_request", '"png" must be base64.');
-  }
-  const bin = atob(s);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
 
 /** Whether a texture is the right shape for the kind: capes and wings are 2:1 (64x32 up to
  *  1024x512, in steps of 64), anything else up to 256x256. */
@@ -602,9 +552,8 @@ cosmeticAdminRoutes.post("/", async (c) => {
     throw new ApiError(400, "bad_request", "An item's kind can't change.");
   }
   const kind = (existing?.kind ?? kindIn) as Kind;
-  const name = str(body, "name", { max: 60, optional: !!existing })
-    ?.replace(/\p{Cc}/gu, "")
-    .trim();
+  const rawName = str(body, "name", { max: 60, optional: !!existing });
+  const name = rawName === undefined ? undefined : visibleText(rawName);
   if (name !== undefined && name === "") throw new ApiError(400, "bad_request", '"name" is empty.');
 
   let tebexPackage: number | null | undefined;

@@ -12,8 +12,8 @@ Shared pieces are in src/styles/site.css and src/components.
   (warm white, ink text). There is no brand colour: `accent` is warm white in dark and
   ink in light. Colour comes only from our own in-game captures. The launcher lets players pick
   an accent theme; the site stays monotone.
-- **Type:** Epilogue (`--swoop-font-display`, weight 800, tracking -0.05em) for every headline;
-  a two-part headline sets its second half in the muted colour (`.soft`), same face. DM Sans
+- **Type:** Epilogue (`--swoop-font-display`, weight 800, tracking -0.05em) for every headline, in one
+  colour; `.soft` (muted) is only for a count or unit beside a name. DM Sans
   for everything you read and press. DM Mono for code and addresses. Pixelify Sans
   (`--swoop-font-pixel`) only for small labels, kickers and status chips (`.kicker`, `.chip`).
   No serif, no italics in headlines.
@@ -26,7 +26,7 @@ Shared pieces are in src/styles/site.css and src/components.
   `Bird.astro` is the large one, and can swoop in once on load. The XENA mark
   (`XenaMark.astro`) ends the footer, linking to xenastudios.co.
 - **Pictures:** our own in-game captures (`public/backgrounds`, `public/covers`, from
-  assets/brand). Product moments are the launcher itself (a screenshot, and the live demo at
+  assets/brand), 2560 wide with a `-1280` copy for phones and small places. Product moments are the launcher itself (a screenshot, and the live demo at
   /demo built from web/apps/app on its fake backend) or HTML mocks of its screens. Mock data
   is plainly made up (`*.example.*`). No Minecraft logos, nothing from other clients.
 

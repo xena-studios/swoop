@@ -1,6 +1,7 @@
 // The response headers in dist/_headers, checked two ways: the rules themselves, and the home
 // page with its live demo loaded under exactly the headers Cloudflare would send (the test
 // server sends none, so they're added here). A CSP that blanks the demo fails this.
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { builtRules, directives, headersFor } from "./headers";
 
@@ -26,6 +27,30 @@ test("_headers: the demo has one policy of its own, framable only by the site", 
   expect(demo.get("script-src")).toEqual(["'self'"]);
   // The other headers still apply under /demo/.
   expect(headersFor(builtRules(), "/demo/index.html").get("x-content-type-options")).toBe("nosniff");
+});
+
+test("_headers: hashed files are cached for good, the demo's too, and pages aren't", () => {
+  const rules = builtRules();
+  const cache = (path: string) => headersFor(rules, path).get("cache-control");
+  const assets = readdirSync("dist/demo/assets");
+  expect(assets.length).toBeGreaterThan(0);
+  // Every file there carries a content hash in its name.
+  for (const f of assets) expect(f).toMatch(/-[\w-]{8}\.\w+$/);
+  expect(cache(`/demo/assets/${assets[0]}`)).toBe("public, max-age=31536000, immutable");
+  expect(cache("/assets/x.css")).toBe("public, max-age=31536000, immutable");
+  expect(cache("/demo/index.html")).toBeUndefined();
+  expect(cache("/")).toBeUndefined();
+});
+
+test("pages preload the two faces their CSS uses", () => {
+  const html = readFileSync("dist/index.html", "utf8");
+  const fonts = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((m) => m[1]);
+  expect(fonts).toHaveLength(2);
+  const css = readdirSync("dist/assets")
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => readFileSync(`dist/assets/${f}`, "utf8"))
+    .join("");
+  for (const f of fonts) expect(css).toContain(f);
 });
 
 test("the home page's live demo runs under the production headers", async ({ page }) => {

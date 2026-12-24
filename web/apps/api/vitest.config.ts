@@ -24,8 +24,10 @@ export default defineConfig(async () => {
           ratelimits: {
             CURSEFORGE_LIMIT: { namespace_id: "1001", simple: { limit: 12, period: 60 } },
             CURSEFORGE_GLOBAL_LIMIT: { namespace_id: "1002", simple: { limit: 10000, period: 60 } },
-            // Out of the way too; the lookup's limit test passes a stand-in limiter.
+            // Out of the way too; the public routes' limit tests pass a stand-in limiter.
             PLAYERS_LIMIT: { namespace_id: "1003", simple: { limit: 10000, period: 60 } },
+            GALLERY_LIMIT: { namespace_id: "1004", simple: { limit: 10000, period: 60 } },
+            TEXTURE_LIMIT: { namespace_id: "1005", simple: { limit: 10000, period: 60 } },
           },
         },
       }),

@@ -63,7 +63,8 @@ textures it names next to it:
 Slots: `cape`, `wings`, `pet`, `body`, `hat`, `emote` (emotes are played, not worn). The mod
 reads the file at start and when the launcher touches it, renders what's equipped on the local
 player and leaves anything it doesn't know. Other players' cosmetics come from the service's
-public lookup (by UUID), with the same ids ([core-social.md](core-social.md)).
+public lookup (by UUID), with the same ids ([core-social.md](core-social.md)). What a player
+wears is public: anyone can ask for it by UUID.
 
 Where `equipped` comes from: a Microsoft account signed in to Swoop wears what the service
 says (synced before each launch, the last copy when offline); offline players and accounts not
@@ -76,13 +77,15 @@ Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and ch
 Mojang's session server, like the skin gallery ([swoop-api.md](swoop-api.md), "Cosmetics").
 Purchases are Tebex checkouts on the website; Tebex's webhook (`POST /v1/webhooks/tebex`)
 grants the items whose `tebexPackage` was bought, and takes them back on a refund or a lost
-dispute. Admins can grant items for events and plans. Nothing is bought inside the launcher.
+dispute, whichever order Tebex's calls arrive in. Admins can grant items for events and plans. Nothing is bought inside the launcher.
 
 - The launcher's `cosmetics/tebex.json` maps catalog ids to Tebex packages for checkout; the
   service's items carry the same mapping for the webhook. Keep them in step.
 - Coins aren't on the service yet; the Store's Coins are still sample Coins.
 - The launcher keeps the local sample "owned" list for offline players and accounts not signed
   in to Swoop.
+- Deleting a Swoop account deletes what it owns, bought items too ([swoop-api.md](swoop-api.md),
+  "Deleting an account").
 
 ## In game (the mod)
 

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import worker from "../src/index.ts";
 import { encodePng } from "../src/png.ts";
 import { LIMITS } from "../src/util.ts";
 import { ADMIN_UUID, Api, BASE, b64, signIn, skinPng, upload } from "./helpers/api.ts";
@@ -279,5 +280,97 @@ describe("browsing", () => {
     const res = await api.post("/v1/skins", { name: "Old", png: b64(await skinPng(32)) });
     expect(res.status).toBe(201);
     expect(res.body.height).toBe(32);
+  });
+});
+
+describe("the gallery's public reads", () => {
+  it("rate limits them per address, lists and textures apart", async () => {
+    const seen: string[] = [];
+    const limiter = (name: string, success: boolean) => ({
+      limit: async ({ key }: { key: string }) => {
+        seen.push(`${name} ${key}`);
+        return { success };
+      },
+    });
+    const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as never;
+    const call = (path: string, ok: boolean) =>
+      worker.fetch(
+        new Request(`${BASE}${path}`, { headers: { "cf-connecting-ip": "2001:db8:1:2:3:4:5:6" } }),
+        {
+          ...env,
+          GALLERY_LIMIT: limiter("gallery", ok),
+          TEXTURE_LIMIT: limiter("texture", ok),
+        } as never,
+        ctx,
+      );
+    const file = `${"0".repeat(64)}.png`;
+    for (const [path, name, status] of [
+      ["/v1/skins", "gallery", 200],
+      ["/v1/skins/skn_none", "gallery", 404],
+      ["/v1/cosmetics", "gallery", 200],
+      [`/v1/textures/${file}`, "texture", 404],
+      [`/v1/cosmetics/assets/${file}`, "texture", 404],
+    ] as const) {
+      expect((await call(path, true)).status, path).toBe(status);
+      const refused = await call(path, false);
+      expect(refused.status, path).toBe(429);
+      expect(refused.headers.get("retry-after")).toBe("60");
+      expect(seen.splice(0), path).toEqual(Array(2).fill(`${name} 2001:db8:1:2::/64`));
+    }
+  });
+
+  it("caches a guest's page under the query as understood, never a signed-in one", async () => {
+    const api = await signIn();
+    const tag = uniqueTag();
+    await upload(api, { tags: [tag], name: "First" });
+    const ids = async (who: Api, query: string) =>
+      (await who.get(`/v1/skins?${query}`)).body.skins.map((s: { name: string }) => s.name);
+    const guest = new Api();
+    const first = await guest.get(`/v1/skins?tag=${tag}&q=IR`);
+    expect(first.headers.get("cache-control")).toBe("public, max-age=30");
+    expect(first.headers.get("vary")).toContain("Authorization");
+    // Something the API doesn't do itself, to tell a cached answer from a fresh one.
+    await env.DB.prepare("UPDATE skins SET name = 'Birch' WHERE name = 'First'").run();
+    for (const same of [
+      `q=ir&tag=${tag.toUpperCase()}`,
+      `tag=${tag}&q=%20ir&sort=newest&limit=24&cachebust=1`,
+    ]) {
+      expect(await ids(guest, same), same).toEqual(["First"]);
+    }
+    expect(await ids(guest, `tag=${tag}&q=ir&limit=5`)).toEqual(["Birch"]);
+    expect(await ids(api, `tag=${tag}&q=IR`)).toEqual(["Birch"]);
+    const signedIn = await api.get(`/v1/skins?tag=${tag}`);
+    expect(signedIn.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("pages through ties without skipping or repeating, in every order", async () => {
+    const api = await signIn();
+    const tag = uniqueTag();
+    const all: string[] = [];
+    for (let i = 0; i < 5; i++) all.push((await upload(api, { tags: [tag] })).body.id);
+    await env.DB.prepare("UPDATE skins SET created_at = 1000 WHERE owner_uuid = ?")
+      .bind(api.uuid)
+      .run();
+    await api.post(`/v1/skins/${all[2]}/like`);
+    for (const sort of ["newest", "popular", "trending"]) {
+      const got: string[] = [];
+      let cursor = "";
+      do {
+        const page = (await new Api().get(`/v1/skins?tag=${tag}&sort=${sort}&limit=2${cursor}`))
+          .body;
+        got.push(...page.skins.map((s: { id: string }) => s.id));
+        cursor = page.next ? `&cursor=${page.next}` : "";
+      } while (cursor);
+      expect([...got].sort(), sort).toEqual([...all].sort());
+      if (sort !== "newest") expect(got[0], sort).toBe(all[2]);
+    }
+  });
+
+  it("answers 400 to broken base64, and drops invisible characters from names", async () => {
+    const api = await signIn();
+    const bad = await api.post("/v1/skins", { name: "x", png: "AAAAA" });
+    expect([bad.status, bad.body.error]).toEqual([400, "bad_request"]);
+    expect((await upload(api, { name: "\u202eKnight\u200b" })).body.name).toBe("Knight");
+    expect((await upload(api, { name: "\u200b\u3164" })).status).toBe(400);
   });
 });

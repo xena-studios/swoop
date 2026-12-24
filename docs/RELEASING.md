@@ -98,14 +98,15 @@ CI fails when they differ from `python3 packs/swoop/tools/build.py`
 6. Check the draft: download the installers, open each on its OS, launch 1.8.9 and the
    latest release once.
 7. Publish the draft. The `updater` job then points `stable.json` (releases) and
-   `beta.json` (everything) on the `updater` release at it.
+   `beta.json` (everything) on the `updater` release at it, unless they already point at a newer
+   version.
 
 A manual run of the workflow (Actions → Release → Run workflow) is a dry run, as in Raptr:
 it builds everything with a throwaway updater key and runs every check a release gets
 (the `check` job: each download, each updater signature, the update manifest, the
 checksums), with no environment and no release. Its builds are for checking, not for
 installing. Ticking **signed** uses the real keys instead (the `release` environment, so
-run it from a `v*` tag); it still drafts nothing.
+it only runs from a `v*` tag); it still drafts nothing.
 
 On macOS, with the notarisation secrets, the disk image is notarised and stapled too, and
 Gatekeeper checks it and the app before anything is attached.
@@ -117,8 +118,10 @@ to the `release` environment (Settings → Environments → `release`): required
 deployment tags limited to `v*`. Environment secrets are only given to jobs that use the
 environment, and the workflow uses it only for signed runs. A signed run needs the updater
 key (`TAURI_SIGNING_PRIVATE_KEY` and `SWOOP_UPDATER_PUBKEY`) and fails without it: an app
-that can't update itself would be stuck on its version. Every other secret is optional:
-without one, that step is skipped (unsigned on Windows, ad-hoc signed on macOS).
+that can't update itself would be stuck on its version. A full release also needs Apple and
+Windows signing, and fails without them. A version with a hyphen (`v0.1.0-beta.1`) may go out
+without: unsigned on Windows and ad-hoc signed on macOS, with a warning in the run. Setting only
+some of a platform's secrets always fails.
 
 ### Variables (not secret)
 
@@ -199,8 +202,11 @@ Raptr):
 - **Audits:** `cargo deny check` (`deny.toml`) and `pnpm audit --prod` fail CI; the full
   `pnpm audit` (development tools too) is reported only.
 - **Actions** from GitHub are pinned to commit SHAs (the version in a comment).
-  `actions/setup-java` and `actions/setup-python` are still on tags until Renovate's first
-  run pins them.
+- **Gradle:** each wrapper checks its download (`distributionSha256Sum`), CI checks the wrapper
+  jars against the ones Gradle published, and every plugin and library is an exact version (a
+  snapshot is named by its build).
+- **Provenance:** each file in a release is attested. Check one with
+  `gh attestation verify <file> --repo xena-studios/swoop`.
 - **Updates** come from Renovate (`renovate.json`, set up as in Raptr): Cargo, npm and
   GitHub Actions, plus the mods' JUnit and Gradle wrapper. A version opens a pull request
   only once it's 14 days old; security fixes come at once, labelled `security-fix`.

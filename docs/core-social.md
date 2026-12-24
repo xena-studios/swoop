@@ -14,7 +14,7 @@ draws and wires.
 |---|---|---|
 | Your own cosmetics | `<game dir>/swoop/cosmetics.json`, written by the launcher before launch ([cosmetics.md](cosmetics.md)) | The Cosmetics module is on and the server's policy allows `cosmetics`. |
 | Other players' cosmetics | The public lookup, `GET /v1/players/cosmetics` ([swoop-api.md](swoop-api.md), "Cosmetics") | Same as above. Only for players in view. |
-| The Swoop badge | The same lookup (`badge`), and your friends list | Next to the name in the tab list and above the head. Players who turned off "Show me as a Swoop user" in the launcher get none. |
+| The Swoop badge | The same lookup (`badge`), and your friends list | Next to the name in the tab list and above the head. Only for players who turned on "Show me as a Swoop user" in the launcher, and your friends. |
 | Friend toasts | The launcher, over the bridge below | A friend comes online, joins a server, sends a message, or invites you. Only with the launcher running and signed in. |
 | Accepting an invite | The game asks the launcher over the bridge; the launcher checks the invite | A click on the toast (or Join on the Friends page, or the accept key if the player set one) connects the game to the friend's server. |
 | The Friends page | The friends list and messages from the bridge | In Swoop's panel (Right Shift → Friends): who's online and where, Invite to this server, a reply to the last message. |
@@ -25,10 +25,11 @@ lookups fail quietly and nothing is drawn for other players.
 
 ### Settings
 
-Everything is on by default, with one plain switch each on the main path:
+Everything is on by default except being shown as a Swoop user, with one plain switch each on the
+main path:
 
-- **Launcher**, Settings → Friends and privacy: "Show me as a Swoop user" (the badge, kept on
-  Swoop's servers, shown when signed in) and "Discord presence". "Show server in Discord"
+- **Launcher**, Settings → Friends and privacy: "Show me as a Swoop user" (the badge, off until
+  the player turns it on, kept on Swoop's servers, shown when signed in) and "Discord presence". "Show server in Discord"
   sits under Advanced.
 - **In game**, in Swoop Core: the existing Cosmetics module ("Show my cosmetics", which also
   covers other players'), one "Swoop badges" switch and one "Friend toasts" switch. The Friend

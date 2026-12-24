@@ -67,7 +67,7 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/xena-studios/swoop/edit/main/web/apps/site/" },
       plugins: [
         starlightLinksValidator({
-          exclude: ["/", "/download", "/download/", "/download/#other-launchers", "/legal", "/legal/", "/legal/privacy", "/legal/privacy/", "/#features", "/#servers", "/news/*/"],
+          exclude: ["/", "/download", "/download/", "/download/#other-launchers", "/legal", "/legal/", "/legal/privacy", "/legal/privacy/", "/legal/rules/", "/#features", "/#servers", "/news/*/"],
         }),
       ],
       sidebar: [

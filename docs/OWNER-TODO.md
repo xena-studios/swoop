@@ -74,8 +74,33 @@ Waiting on Mojang's approval of the Azure app (https://aka.ms/mce-reviewappid). 
 - **api.swoopclient.com** serves the `swoop-api` Worker, with the `swoop-api` D1 database and the
   `swoop-skins` R2 bucket. To update it: apply new migrations, then deploy
   (`docs/swoop-api.md`, "Deploying").
-- Still to do: `ADMIN_UUIDS` in `web/apps/api/wrangler.jsonc` is empty, so nobody can review
-  reported skins. Add your moderators' Minecraft UUIDs and deploy before the launcher is out.
+
+Before the launcher is out, in this order, from the repo's root:
+
+1. `pnpm --dir web --filter @swoop/api exec wrangler d1 migrations apply swoop-api --remote`
+   (applies `0004_privacy_moderation.sql`; the API that's live keeps working).
+2. `pnpm --dir web --filter @swoop/api exec wrangler deploy`. This also drops the old, empty
+   `ADMIN_UUIDS` var, and from here nobody can share skins until step 3.
+3. `pnpm --dir web --filter @swoop/api exec wrangler secret put ADMIN_UUIDS`, and paste your
+   moderators' Minecraft UUIDs, separated by commas. It's a secret, so later deploys leave it
+   alone. Then sign in to Swoop as one of them and check that sharing a skin works.
+4. Build and deploy the site, as above: its privacy page and content rules describe the API as it
+   is after step 2.
+
+Then, by hand:
+
+- **Moderate.** Look at `GET /v1/admin/review` often (skins hidden by reports), and answer
+  support@swoopclient.com: removals, message abuse, account deletions. The calls are in
+  `docs/swoop-api.md`, "Limits and moderation"; there's no page for them yet.
+- **Have a lawyer read** `swoopclient.com/legal/privacy/` and `/legal/rules/`. They describe what
+  the code does and promise nothing beyond it. To settle: who the controller is and the address to
+  give; the legal basis for each kind of data; children (Minecraft players are often under 13 or
+  16: consent, age checks); the rights to name for the EU, UK and California and how fast to
+  answer; transfers outside the EU and the agreement with Cloudflare; how long to keep bans, the
+  audit log and Worker logs; duties for user content (reports, appeals, a contact under the EU's
+  Digital Services Act, copyright takedowns).
+- **Before the store opens:** decide with the lawyer what deleting an account does to bought
+  cosmetics (today they go too, without a refund), and add Tebex to the privacy page.
 
 ## 9. CurseForge API key
 
