@@ -53,6 +53,7 @@ import { coverFor, familyOf, TRADEMARK_NOTICE, updateName } from "@/lib/covers";
 import { clearPackHandoff, readPackHandoff } from "@/lib/discover";
 import { loaderLabel, memory } from "@/lib/format";
 import {
+  curseforgeProblem,
   defaultVersion,
   loaderOf,
   modpackQueries,
@@ -1289,21 +1290,23 @@ function ProviderPacks({
   const results = useQuery(modpackQueries.search(provider, deferred));
   const [pack, setPack] = useState<ProviderHit | null>(null);
   const noKey = provider === "curseforge" && needsCurseforgeKey(results.error);
+  const problem = curseforgeProblem(results.error);
 
   return (
     <>
       {noKey ? (
         <Card bodyClassName="flex flex-col gap-3 p-5" className="max-w-2xl">
-          <p className="font-extrabold">CurseForge can't be reached right now</p>
+          <p className="font-extrabold">{problem.title}</p>
           <p className="text-sm text-muted-foreground">
-            Try again in a few minutes, or install a CurseForge modpack you downloaded as a zip. If
-            you have a CurseForge API key of your own, you can use it instead (an advanced option in
-            Settings).
+            {problem.body} You can also install a CurseForge modpack you downloaded as a zip, or use
+            a CurseForge API key of your own (an advanced option in Settings).
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Button variant="secondary" size="sm" onClick={() => void results.refetch()}>
-              Try again
-            </Button>
+            {problem.retry && (
+              <Button variant="secondary" size="sm" onClick={() => void results.refetch()}>
+                Try again
+              </Button>
+            )}
             <Link
               {...settingsLink("curseforge-key")}
               className="w-fit rounded-sm text-sm font-bold text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/45"
@@ -1491,8 +1494,8 @@ function CurseforgeZip({
             </span>
             {!info.key && info.mods > 0 && (
               <span className="mt-1 block text-sm text-muted-foreground">
-                CurseForge can't be reached right now, so Swoop installs the pack's settings and
-                lists its {info.mods} mods for you to download.
+                Swoop can't download from CurseForge right now, so it installs the pack's settings
+                and lists its {info.mods} mods for you to download.
               </span>
             )}
           </span>

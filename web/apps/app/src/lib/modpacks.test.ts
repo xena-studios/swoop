@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  curseforgeProblem,
   defaultVersion,
   files,
   loaderOf,
@@ -34,6 +35,18 @@ describe("modpack sites", () => {
     expect(defaultVersion([v("3-beta", false), v("2", true), v("1", true)])?.id).toBe("2");
     expect(defaultVersion([v("b", false)])?.id).toBe("b");
     expect(defaultVersion([])).toBeUndefined();
+  });
+
+  it("only offers another try when it's an outage", () => {
+    const missing = new Error("CURSEFORGE_KEY: CurseForge isn't available in Swoop yet");
+    expect(needsCurseforgeKey(missing)).toBe(true);
+    expect(curseforgeProblem(missing)).toMatchObject({
+      title: "CurseForge isn't available in Swoop yet",
+      retry: false,
+    });
+    expect(
+      curseforgeProblem(new Error("CURSEFORGE_KEY: CurseForge can't be reached right now")),
+    ).toMatchObject({ title: "CurseForge can't be reached right now", retry: true });
   });
 
   it("knows the key error and loader names", () => {

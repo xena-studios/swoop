@@ -72,7 +72,7 @@ import {
   sourceInfo,
 } from "@/lib/discover";
 import { loaderLabel } from "@/lib/format";
-import { needsCurseforgeKey } from "@/lib/modpacks";
+import { curseforgeProblem, needsCurseforgeKey } from "@/lib/modpacks";
 import { useEntrance } from "@/lib/motion";
 import { queries } from "@/lib/queries";
 import { loadSelected } from "@/lib/selected";
@@ -436,7 +436,7 @@ export function ModsScreen() {
               `${compactCount(total)}${total >= 10_000 && source === "curseforge" ? "+" : ""} ${total === 1 ? kindNoun[kind] : kindLabel[kind].toLowerCase()} on ${info.label}${scope ? ` for ${scope.name}` : ""}`}
           </p>
           {keyMissing ? (
-            <CurseforgeUnreachable onRetry={() => void results.refetch()} />
+            <CurseforgeUnreachable error={results.error} onRetry={() => void results.refetch()} />
           ) : results.isPending ? (
             <ResultSkeletons count={8} />
           ) : results.isError ? (
@@ -876,21 +876,22 @@ function ResultSkeletons({ count }: { count: number }) {
 }
 
 /** Every route to CurseForge failed: Swoop's proxy, and any key to fall back on. */
-function CurseforgeUnreachable({ onRetry }: { onRetry: () => void }) {
+function CurseforgeUnreachable({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const navigate = useNavigate();
+  const problem = curseforgeProblem(error);
   return (
     <Empty
       icon={<CloudOff />}
-      title="CurseForge can't be reached right now"
+      title={problem.title}
       body={
         <>
-          Try again in a few minutes. Modrinth, FTB, ATLauncher and Technic still work. If you have
-          a CurseForge API key of your own, you can use it instead (an advanced option in Settings).
+          {problem.body} If you have a CurseForge API key of your own, you can use it instead (an
+          advanced option in Settings).
         </>
       }
       action={
         <div className="flex flex-wrap justify-center gap-2">
-          <Button onClick={onRetry}>Try again</Button>
+          {problem.retry && <Button onClick={onRetry}>Try again</Button>}
           <Button variant="secondary" onClick={() => void navigate(settingsLink("curseforge-key"))}>
             <KeyRound /> Use your own key
           </Button>

@@ -17,11 +17,10 @@ import type {
 } from "./discover";
 import { fake } from "./fake";
 import { fakeGallery, fakeIcon } from "./fake-gallery";
-import { modpacksFake } from "./modpacks-fake";
+import { modpacksFake, NO_KEY } from "./modpacks-fake";
 import type { Instance } from "./swoop";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const NO_KEY = "CURSEFORGE_KEY: CurseForge can't be reached right now";
 const NOW = Math.floor(Date.UTC(2026, 11, 18) / 1000);
 const DAY = 86_400;
 
