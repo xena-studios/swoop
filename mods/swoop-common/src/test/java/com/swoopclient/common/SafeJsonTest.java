@@ -1,8 +1,12 @@
 package com.swoopclient.common;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,5 +56,16 @@ class SafeJsonTest {
 	void rejectsGarbage() {
 		assertNull(SafeJson.parse("{\"a\":".getBytes(StandardCharsets.UTF_8)));
 		assertEquals(1, SafeJson.parse("1".getBytes(StandardCharsets.UTF_8)).getAsInt());
+	}
+
+	@Test
+	void readsFilesWithoutThrowing(@TempDir File dir) throws IOException {
+		File f = new File(dir, "config.json");
+		assertNull(SafeJson.read(f), "missing");
+		assertNull(SafeJson.read(dir), "a folder");
+		Files.write(f.toPath(), "{\"name\":\"\u00fc\"}".getBytes(StandardCharsets.UTF_8));
+		assertEquals("\u00fc", SafeJson.read(f).getAsJsonObject().get("name").getAsString());
+		Files.write(f.toPath(), repeat('[', 200000).getBytes(StandardCharsets.UTF_8));
+		assertNull(SafeJson.read(f), "too deep");
 	}
 }

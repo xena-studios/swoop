@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.swoopclient.common.SafeJson;
 import com.swoopclient.common.SwoopConfig;
 import com.swoopclient.common.Module;
 import com.swoopclient.common.Modules;
@@ -13,12 +13,9 @@ import com.swoopclient.common.UiTheme;
 import com.swoopclient.common.settings.Setting;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -183,7 +180,7 @@ public final class ProfileStore {
 	public Profile importJson(String json) {
 		try {
 			// Pasted from someone else: bounded like a server payload (a profile is a few KB).
-			JsonElement e = com.swoopclient.common.SafeJson.parse(json, 1024 * 1024);
+			JsonElement e = SafeJson.parse(json, 1024 * 1024);
 			if (e == null || !e.isJsonObject()) {
 				return null;
 			}
@@ -315,13 +312,11 @@ public final class ProfileStore {
 			savedActive = null;
 			return;
 		}
-		Reader in = null;
+		JsonElement e = SafeJson.read(file);
+		if (e == null || !e.isJsonObject()) {
+			return;
+		}
 		try {
-			in = new InputStreamReader(new FileInputStream(file), UTF_8);
-			JsonElement e = new JsonParser().parse(in);
-			if (!e.isJsonObject()) {
-				return;
-			}
 			JsonObject root = e.getAsJsonObject();
 			JsonElement list = root.get("profiles");
 			if (list != null && list.isJsonArray()) {
@@ -346,13 +341,6 @@ public final class ProfileStore {
 		} catch (Exception ex) {
 			// A broken file must never stop the game; profiles just aren't there.
 			profiles.clear();
-		} finally {
-			if (in != null) {
-				try {
-					in.close();
-				} catch (IOException ignored) {
-				}
-			}
 		}
 	}
 
