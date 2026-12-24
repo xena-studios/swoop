@@ -100,6 +100,16 @@ jobs:
             crates/swoop-desktop/assets/*.jar
           if-no-files-found: ignore
           retention-days: 3
+      # A cosmetic hook that doesn't fit only logs a line in the game, so it has to fail here.
+      - name: The modern mods' hooks fit every Fabric version
+        run: |
+          failed=""
+          for node in mods/modern/versions/*-fabric; do
+            node="${node##*/}"
+            echo "== $node"
+            JAVA="$JAVA_HOME_25_X64/bin/java" scripts/modern-mixincheck.sh "$node" || failed="$failed $node"
+          done
+          [ -z "$failed" ] || { echo "::error::Hooks that don't fit:$failed"; exit 1; }
       - name: Every dev hook is one we know about
         run: scripts/check-dev-hooks.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
