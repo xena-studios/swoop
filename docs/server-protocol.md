@@ -204,6 +204,12 @@ them: the modules will follow its policy if they're ever added.
 Swoop shows blocked modules as "Disabled by server" in its
 settings, and a toast on join lists what the server turned off.
 
+### Hidden coordinates
+
+Where the server sets the `reducedDebugInfo` game rule, Swoop hides the same things
+vanilla's F3 does (1.8 and later): the Coordinates element, distances on waypoints, and
+the coordinates in the waypoint screens. The waypoints themselves still show.
+
 ## Compatibility with Badlion and Lunar
 
 Servers that already run Badlion's or Lunar's server plugins don't need to

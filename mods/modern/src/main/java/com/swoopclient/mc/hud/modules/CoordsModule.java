@@ -41,7 +41,7 @@ public final class CoordsModule extends HudModule {
 	/** Rows of [label, value], rebuilt from cached text (nothing new while you stand still). */
 	private Rows rows(Minecraft client, boolean preview) {
 		rows.clear();
-		Entity p = client.getCameraEntity() != null ? client.getCameraEntity() : client.player;
+		Entity p = Mc.positionHidden() ? null : client.getCameraEntity() != null ? client.getCameraEntity() : client.player;
 		int x = 128, y = 64, z = -342;
 		Direction dir = Direction.NORTH;
 		String biomeText = "Plains";
@@ -98,7 +98,7 @@ public final class CoordsModule extends HudModule {
 
 	@Override
 	public boolean hasContent(Minecraft client) {
-		return client.player != null;
+		return client.player != null && !Mc.positionHidden();
 	}
 
 	private final int[] size = new int[2];

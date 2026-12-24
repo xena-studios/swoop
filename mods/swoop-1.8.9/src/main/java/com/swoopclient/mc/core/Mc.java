@@ -283,4 +283,16 @@ public final class Mc {
 		}
 		*///?}
 	}
+
+	/**
+	 * The server hides positions from this player (the reducedDebugInfo game rule, from 1.8): then
+	 * Swoop shows no coordinates, facing, biome or distances either, as vanilla's F3 doesn't.
+	 */
+	public static boolean positionHidden(MinecraftClient client) {
+		//? if <1.8 {
+		/*return false;
+		*///?} else {
+		return client.player != null && client.player.getReducedDebugInfo();
+		//?}
+	}
 }

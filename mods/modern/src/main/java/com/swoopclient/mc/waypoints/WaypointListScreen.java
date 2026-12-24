@@ -73,8 +73,8 @@ public class WaypointListScreen extends BaseScreen {
 				int tc = w.visible() ? Brand.TEXT : Brand.TEXT_MUTED;
 				UiText.text(w.name() + (w.kind() == Waypoint.Kind.SERVER ? "  Server" : w.kind() == Waypoint.Kind.DEATH ? "  Death" : ""),
 						panelX + 18, y + 2, tc, false);
-				String sub = w.x() + ", " + w.y() + ", " + w.z();
-				if (client.player != null) {
+				String sub = Mc.positionHidden() ? "" : w.x() + ", " + w.y() + ", " + w.z();
+				if (client.player != null && !Mc.positionHidden()) {
 					sub += "   " + WaypointFade.distanceLabel(w.distanceTo(Mc.x(client.player), Mc.y(client.player), Mc.z(client.player)));
 				}
 				UiText.text(sub, panelX + 18, y + 11, Brand.TEXT_MUTED, false);

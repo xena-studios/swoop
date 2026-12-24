@@ -11,6 +11,7 @@ import com.swoopclient.common.waypoints.Waypoint;
 import com.swoopclient.common.waypoints.WaypointColors;
 import com.swoopclient.common.waypoints.WaypointStore;
 import com.swoopclient.mc.SwoopMod;
+import com.swoopclient.mc.core.Mc;
 import com.swoopclient.mc.serverapi.ServerApiClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -85,7 +86,7 @@ public final class Waypoints {
 	}
 
 	static boolean showDistance() {
-		return distance == null || distance.isOn();
+		return (distance == null || distance.isOn()) && !Mc.positionHidden(MinecraftClient.getInstance());
 	}
 
 	public static synchronized WaypointStore store() {

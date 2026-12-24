@@ -167,6 +167,7 @@ public class WaypointListScreen extends Screen {
 		double px = client.player == null ? 0 : client.player.x;
 		double py = client.player == null ? 0 : client.player.y;
 		double pz = client.player == null ? 0 : client.player.z;
+		boolean hidden = com.swoopclient.mc.core.Mc.positionHidden(client);
 		for (Waypoint w : rows) {
 			if (swoop) {
 				Draw.rounded(panelX + PAD - 4, y, PANEL_W - PAD * 2 + 8, ROW - 2, Brand.SUNKEN);
@@ -178,6 +179,10 @@ public class WaypointListScreen extends Screen {
 			UiText.text(textRenderer, name, panelX + PAD + 10, y + 4, w.visible() ? titleColor : muted, false);
 			if (!tag.isEmpty()) {
 				UiText.text(textRenderer, tag, panelX + PAD + 10 + UiText.width(textRenderer, name), y + 4, swoop ? Brand.ACCENT : 0xFFAA00, false);
+			}
+			if (hidden) {
+				y += ROW;
+				continue;
 			}
 			String coords = w.x() + ", " + w.y() + ", " + w.z() + "  ·  " + WaypointFade.distanceLabel(w.distanceTo(px, py, pz));
 			UiText.text(textRenderer, coords, panelX + PAD + 10, y + 14, muted, false);

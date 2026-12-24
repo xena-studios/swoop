@@ -30,7 +30,9 @@ public class WaypointEditScreen extends BaseScreen {
 	private boolean visible;
 	private TextBox name;
 	private TextBox[] coords;
+	/** The boxes shown: only the name where the server hides positions. */
 	private TextBox[] all;
+	private boolean hidden;
 	private int panelX;
 	private int panelY;
 	private int panelH;
@@ -67,12 +69,14 @@ public class WaypointEditScreen extends BaseScreen {
 			coords[i] = new TextBox(left + i * (cw + 4) + 4, y, cw - 8, 18, 9);
 			coords[i].setText(keep[i]);
 		}
-		all = new TextBox[] {name, coords[0], coords[1], coords[2]};
+		hidden = Mc.positionHidden();
+		all = hidden ? new TextBox[] {name} : new TextBox[] {name, coords[0], coords[1], coords[2]};
 		y += 18 + 10;
 		int third = (inner - 8) / 3;
 		buttons.add(new SwoopButton(COLOR, left, y, third, "Colour", false));
 		buttons.add(new SwoopButton(VISIBLE, left + third + 4, y, third, visible ? "Shown" : "Hidden", false));
 		buttons.add(new SwoopButton(HERE, left + 2 * (third + 4), y, third, "Here", false));
+		buttons.get(2).active = !hidden;
 		y += 22 + 8;
 		int half = (inner - 4) / 2;
 		buttons.add(new SwoopButton(CANCEL, left, y, half, "Cancel", false));
@@ -87,7 +91,10 @@ public class WaypointEditScreen extends BaseScreen {
 		Draw.rect(panelX + PANEL_W - 22, panelY + 8, 12, 9, 0xFF000000 | color);
 		UiText.text("Name", panelX + 10, name.y - 11, Brand.TEXT_MUTED, false);
 		String[] axes = {"X", "Y", "Z"};
-		for (int i = 0; i < 3; i++) {
+		if (hidden) {
+			UiText.text("This server hides coordinates.", panelX + 10, coords[0].y + 5, Brand.TEXT_MUTED, false);
+		}
+		for (int i = 0; i < 3 && !hidden; i++) {
 			UiText.text(axes[i], coords[i].x - 4, coords[i].y - 11, Brand.TEXT_MUTED, false);
 		}
 		for (TextBox t : all) {
