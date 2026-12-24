@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
+import { MAX_FRIENDS } from "../src/routes/friends.ts";
 import { Api, type Json, signIn } from "./helpers/api.ts";
 import { mojangDown, outbound, profiles } from "./helpers/mojang.ts";
 import { befriend } from "./helpers/presence.ts";
@@ -335,5 +336,36 @@ describe("messages and invites", () => {
     ]) {
       expect((await a.post(`/v1/friends/${b.uuid}/invite`, bad)).status).toBe(400);
     }
+  });
+});
+
+describe("the friend cap", () => {
+  it("counts when accepting too, and lets go once there's room", async () => {
+    const full = await signIn();
+    const asker = await signIn();
+    const others = Array.from(
+      { length: MAX_FRIENDS },
+      (_, i) => `f${i.toString(16).padStart(31, "0")}`,
+    );
+    await env.DB.batch(
+      others.flatMap((uuid) => [
+        env.DB.prepare(
+          "INSERT INTO players (uuid, name, created_at, last_seen) VALUES (?, 'x', 0, 0)",
+        ).bind(uuid),
+        env.DB.prepare(
+          "INSERT INTO friendships (a_uuid, b_uuid, state, actor, since) VALUES (?, ?, 'accepted', ?, 0)",
+        ).bind(...[full.uuid, uuid].sort(), uuid),
+      ]),
+    );
+    expect((await asker.post("/v1/friends/requests", { name: full.name })).status).toBe(201);
+    const refused = await full.post(`/v1/friends/${asker.uuid}/accept`);
+    expect([refused.status, refused.body.error]).toEqual([403, "friend_limit"]);
+    // Asking back is accepting: the same cap.
+    const back = await full.post("/v1/friends/requests", { name: asker.name });
+    expect(back.body.error).toBe("friend_limit");
+    expect((await full.get("/v1/friends")).body.incoming).toHaveLength(1);
+
+    await env.DB.prepare("DELETE FROM players WHERE uuid = ?").bind(others[0]).run();
+    expect((await full.post(`/v1/friends/${asker.uuid}/accept`)).status).toBe(200);
   });
 });

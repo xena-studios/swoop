@@ -2,7 +2,7 @@
 // `pnpm --filter @swoop/site build && pnpm --filter @swoop/site test:a11y`.
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 5892;
+const port = Number(process.env.E2E_PORT ?? 5892);
 
 export default defineConfig({
   testDir: "e2e",

@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "../src/cleanup.ts";
-import { hashSecret } from "../src/util.ts";
+import { hashSecret, now } from "../src/util.ts";
 import { Api, signIn } from "./helpers/api.ts";
 import { join, mojangDown, outbound } from "./helpers/mojang.ts";
 
@@ -20,7 +20,7 @@ describe("signing in with Mojang's session handshake", () => {
     expect(v.status).toBe(200);
     expect(v.body.uuid).toBe("0123456789abcdef0123456789abcdef");
     expect(v.body.name).toBe("Notch");
-    expect(v.body.token).toMatch(/^amb_[A-Za-z0-9_-]{43}$/);
+    expect(v.body.token).toMatch(/^swp_[A-Za-z0-9_-]{43}$/);
     // Only the token's hash is stored.
     const stored = await env.DB.prepare("SELECT id FROM sessions WHERE uuid = ?")
       .bind(v.body.uuid)
@@ -102,6 +102,24 @@ describe("sessions", () => {
       authorization: `Bearer amb_${"A".repeat(43)}`,
     });
     expect(unknown.status).toBe(401);
+  });
+
+  it("still takes a token with the old prefix until it expires", async () => {
+    const api = await signIn();
+    const old = `amb_${"B".repeat(43)}`;
+    const add = (expires: number) =>
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO sessions (id, uuid, created_at, expires_at, last_seen) VALUES (?, ?, 1, ?, ?)",
+      )
+        .bind(hashedOld, api.uuid, expires, now())
+        .run();
+    const hashedOld = await hashSecret(old);
+    const guest = new Api();
+    guest.token = old;
+    await add(now() + 100);
+    expect((await guest.get("/v1/auth/me")).body.uuid).toBe(api.uuid);
+    await add(now() - 1);
+    expect((await guest.get("/v1/auth/me")).status).toBe(401);
   });
 
   it("signs out one session, or all of them", async () => {

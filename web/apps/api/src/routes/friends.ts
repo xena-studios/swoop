@@ -77,6 +77,23 @@ async function tell(what: string, run: () => Promise<unknown>): Promise<void> {
 
 const notFriends = () => new ApiError(404, "not_friends", "You aren't friends with that player.");
 
+/** A moderator can stop an account from sending requests, messages and invites. */
+async function notBanned(env: Env, uuid: string): Promise<void> {
+  const row = await env.DB.prepare("SELECT 1 AS ok FROM bans WHERE uuid = ? AND friends = 1")
+    .bind(uuid)
+    .first();
+  if (row) {
+    throw new ApiError(
+      403,
+      "friends_banned",
+      "Your account can't send friend requests, messages or invites.",
+    );
+  }
+}
+
+const friendLimit = () =>
+  new ApiError(403, "friend_limit", `You can have up to ${MAX_FRIENDS} friends.`);
+
 async function requireFriends(env: Env, p: Principal, other: string): Promise<void> {
   const row = await rowFor(env, p.uuid, other);
   if (row?.state !== "accepted") throw notFriends();
@@ -209,6 +226,7 @@ friendRoutes.post("/settings", async (c) => {
 friendRoutes.post("/requests", async (c) => {
   const p = me(c);
   await rateLimit(c.env, LIMITS.friendRequest, p.uuid);
+  await notBanned(c.env, p.uuid);
   const body = await readBody(c);
   let other: { uuid: string; name: string } | null;
   if (typeof body.uuid === "string") {
@@ -277,7 +295,7 @@ friendRoutes.post("/requests", async (c) => {
     .bind(p.uuid)
     .first<{ n: number }>();
   if ((count?.n ?? 0) >= MAX_FRIENDS) {
-    throw new ApiError(403, "friend_limit", `You can have up to ${MAX_FRIENDS} friends.`);
+    throw friendLimit();
   }
   const [a, b] = pair(p.uuid, other.uuid);
   try {
@@ -298,15 +316,23 @@ friendRoutes.post("/requests", async (c) => {
   return c.json({ uuid: other.uuid, name, state: "pending" }, 201);
 });
 
+/** Accepts `other`'s request, unless that takes `p` past MAX_FRIENDS (counted in the update, so
+ *  several accepts at once can't either). It already counts for the one who asked. */
 async function accept(c: Context<AppEnv>, p: Principal, other: string): Promise<void> {
   const [a, b] = pair(p.uuid, other);
   const res = await c.env.DB.prepare(
     `UPDATE friendships SET state = 'accepted', since = ? WHERE a_uuid = ? AND b_uuid = ?
-     AND state = 'pending' AND actor = ?`,
+     AND state = 'pending' AND actor = ?
+     AND (SELECT COUNT(*) FROM friendships WHERE (a_uuid = ? OR b_uuid = ?)
+          AND (state = 'accepted' OR (state = 'pending' AND actor = ?))) < ?`,
   )
-    .bind(now(), a, b, other)
+    .bind(now(), a, b, other, p.uuid, p.uuid, p.uuid, MAX_FRIENDS)
     .run();
-  if (!res.meta.changes) throw new ApiError(404, "no_request", "There's no request to accept.");
+  if (!res.meta.changes) {
+    const row = await rowFor(c.env, p.uuid, other);
+    if (row?.state === "pending" && row.actor === other) throw friendLimit();
+    throw new ApiError(404, "no_request", "There's no request to accept.");
+  }
   // Each object now fans out to the other, so both see each other's presence right away.
   await tell("accept", () => presenceOf(c.env, p.uuid).friendsChanged(p.uuid));
   await tell("accept", () => presenceOf(c.env, other).friendsChanged(other));
@@ -316,6 +342,7 @@ friendRoutes.post("/:uuid/accept", async (c) => {
   const p = me(c);
   const other = target(c);
   await rateLimit(c.env, LIMITS.friends, p.uuid);
+  await notBanned(c.env, p.uuid);
   await accept(c, p, other);
   return c.json({ ok: true });
 });
@@ -434,6 +461,7 @@ friendRoutes.post("/:uuid/messages", async (c) => {
   const p = me(c);
   const other = target(c);
   await rateLimit(c.env, LIMITS.message, p.uuid);
+  await notBanned(c.env, p.uuid);
   const body = await readBody(c);
   const text = cleanText(body.text);
   if (!text) {
@@ -457,6 +485,7 @@ friendRoutes.post("/:uuid/invite", async (c) => {
   const p = me(c);
   const other = target(c);
   await rateLimit(c.env, LIMITS.invite, p.uuid);
+  await notBanned(c.env, p.uuid);
   const body = await readBody(c);
   const server = body.server === undefined ? undefined : validServer(body.server);
   const link = body.link === undefined ? undefined : validJoinLink(body.link);

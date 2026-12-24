@@ -1,6 +1,7 @@
 ---
 // A news post as a picture card: our capture fills it, the tag and the title sit on a shade at
 // the top, the date at the bottom. The whole card is the link; the picture eases in on hover.
+import { captureSrcset } from "../data/pictures";
 import { type NewsPost, newsCover, newsDate, newsPath, tagLabel } from "../data/news";
 
 interface Props {
@@ -14,7 +15,11 @@ const tag = post.data.tags[0];
 ---
 
 <a href={newsPath(post)} class:list={["ncard theme-dark", large && "ncard-large", className]} data-tags={post.data.tags.join(" ")}>
-  <img src={newsCover(post)} alt="" width="1280" height="720" loading="lazy" decoding="async" class="ncard-img" />
+  <img
+    src={newsCover(post)}
+    srcset={captureSrcset(newsCover(post))}
+    sizes={large ? "(min-width: 80rem) 76rem, 94vw" : "(min-width: 64rem) 24rem, (min-width: 40rem) 46vw, 94vw"}
+    alt="" width="1280" height="720" loading="lazy" decoding="async" class="ncard-img" />
   <span class="ncard-top">
     {tag && <span class="kicker ncard-tag">{tagLabel[tag] ?? tag}</span>}
     <span class="ncard-title" style={`view-transition-name: news-${post.id}`}>{post.data.title}</span>

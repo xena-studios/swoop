@@ -120,8 +120,8 @@
     padding-block: clamp(4rem, 8vw, 6.5rem);
   }
 
-  /* Headlines: Epilogue, heavy and tight. The second half of a two-part headline is the same
-     face in the muted colour (`.soft`). */
+  /* Headlines: Epilogue, heavy and tight. A count or a unit beside a name is the same face in
+     the muted colour (`.soft`). */
   .h-display,
   .h-page,
   .h-section,

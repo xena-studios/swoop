@@ -20,13 +20,15 @@
     // http(s)://tauri.localhost) and swoopclient.com's, which always do. Empty in production;
     // `wrangler dev` adds http://localhost:4321 (the site) in .dev.vars.
     "APP_ORIGIN": "",
-    // Minecraft UUIDs (32 hex characters, no dashes), comma-separated, that may use
-    // /v1/admin: the review queue, restoring and removing skins, upload bans.
-    "ADMIN_UUIDS": "",
     // Reports from different players that hide a skin until an admin looks at it.
     "REPORT_HIDE_THRESHOLD": "3"
   },
-  // Secrets: set with `wrangler secret put <NAME>`, never written here.
+  // Secrets: set with `wrangler secret put <NAME>`, never written here. A deploy leaves them as
+  // they are.
+  //   ADMIN_UUIDS  Minecraft UUIDs, comma-separated, that may use /v1/admin: the review queue,
+  //                restoring and removing skins, bans, deleting an account. Until it's set,
+  //                nobody can share skins (503 uploads_closed); browsing works. Don't add it to
+  //                "vars": a deploy would put that value back over the real one.
   //   CURSEFORGE_API_KEY  Swoop's CurseForge API key, for /v1/curseforge. Optional: without
   //                       it that route answers 503 and the launcher uses its own fallbacks.
   //   TEBEX_WEBHOOK_SECRET  The secret from Tebex's webhook settings, for /v1/webhooks/tebex.
@@ -53,6 +55,18 @@
       "name": "PLAYERS_LIMIT",
       "namespace_id": "1003",
       "simple": { "limit": 300, "period": 60 }
+    },
+    // Reading the gallery and the cosmetics catalog, and their textures (a page of the gallery
+    // is up to 60 of them), per address, cache hits included.
+    {
+      "name": "GALLERY_LIMIT",
+      "namespace_id": "1004",
+      "simple": { "limit": 120, "period": 60 }
+    },
+    {
+      "name": "TEXTURE_LIMIT",
+      "namespace_id": "1005",
+      "simple": { "limit": 1200, "period": 60 }
     }
   ],
   "d1_databases": [
