@@ -3,7 +3,7 @@ package com.swoopclient.common.social;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.swoopclient.common.SafeJson;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -301,12 +301,7 @@ public final class BridgeClient {
 	}
 
 	private void handle(String line) {
-		JsonElement parsed;
-		try {
-			parsed = new JsonParser().parse(line);
-		} catch (RuntimeException e) {
-			return;
-		}
+		JsonElement parsed = SafeJson.parse(line, MAX_LINE);
 		if (parsed == null || !parsed.isJsonObject()) {
 			return;
 		}

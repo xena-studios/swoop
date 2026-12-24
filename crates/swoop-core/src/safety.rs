@@ -293,7 +293,12 @@ fn analyse(text: &str, enabled: &HashSet<String>) -> Analysis {
                 .rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
                 .next()
                 .unwrap_or("");
-            if config.starts_with("swoop") {
+            // Hooks that only change how things look aren't required: when one doesn't fit, Mixin
+            // logs its name and the game goes on, so its name alone says nothing about a crash.
+            let optional = ["swoop-cosmetics", "swoop-skins", "swoop-social"]
+                .iter()
+                .any(|c| config.starts_with(c));
+            if config.starts_with("swoop") && !optional {
                 let class: String = line[i + ".mixins.json:".len()..]
                     .chars()
                     .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
@@ -762,6 +767,12 @@ mod tests {
         let log = "[main/ERROR]: Mixin apply for mod swoop failed swoop-perf.mixins.json:ChunkBuilderMixin from mod swoop -> net.minecraft.client.render.chunk.ChunkBuilder: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure";
         let a = analyse(log, &on(&["perf.chunks", "perf.entityculling"]));
         assert_eq!(a.culprit.as_deref(), Some("perf.chunks"));
+    }
+
+    #[test]
+    fn a_skipped_cosmetic_hook_is_not_blamed_for_a_crash() {
+        let log = "[main/WARN]: Mixin apply for mod swoop_core failed swoop-cosmetics.mixins.json:CosmeticsRendererMixin from mod swoop_core -> net.minecraft.class_1: InvalidInjectionException\njava.lang.NullPointerException: boom\n\tat com.example.other.Mod.tick(Mod.java:3)\n";
+        assert!(!analyse(log, &on(&["fps"])).swoop_involved);
     }
 
     #[test]

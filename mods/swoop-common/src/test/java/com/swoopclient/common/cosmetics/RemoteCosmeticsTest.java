@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,6 +35,10 @@ class RemoteCosmeticsTest {
 
 	@TempDir
 	File tmp;
+
+	static UUID id(String text) {
+		return RemoteCosmetics.uuid(text);
+	}
 
 	/** Answers by URL; records every request. */
 	static final class FakeHttp implements Http {
@@ -89,16 +94,16 @@ class RemoteCosmeticsTest {
 		FakeHttp http = new FakeHttp();
 		http.lookup = json(answer(API + "/v1/cosmetics/assets/" + HASH + ".png"), "\"e1\"");
 		RemoteCosmetics rc = new RemoteCosmetics(API + "/", tmp, http);
-		rc.seen(Arrays.asList(B, A_DASHED, "not-a-uuid", A, null), 0);
-		assertNull(rc.get(A));
+		rc.seen(Arrays.asList(id(B), id(A_DASHED), id("not-a-uuid"), id(A), null), 0);
+		assertNull(rc.get(id(A)));
 		rc.pump(0);
 		assertEquals(Collections.singletonList(API + "/v1/players/cosmetics?uuids=" + A + "," + B), http.urls);
-		PlayerCosmetics a = rc.get(A_DASHED);
+		PlayerCosmetics a = rc.get(id(A_DASHED));
 		assertTrue(a.badge());
 		assertEquals("cape-alabaster", a.equipped("cape"));
 		assertEquals("cape", rc.kind("cape-alabaster"));
 		// B wasn't listed: known, with nothing to show.
-		assertSame(PlayerCosmetics.NONE, rc.get(B));
+		assertSame(PlayerCosmetics.NONE, rc.get(id(B)));
 		assertEquals(1, rc.generation());
 	}
 
@@ -107,9 +112,9 @@ class RemoteCosmeticsTest {
 		FakeHttp http = new FakeHttp();
 		http.lookup = json("{}", null);
 		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
-		List<String> many = new ArrayList<String>();
+		List<UUID> many = new ArrayList<UUID>();
 		for (int i = 0; i < 100; i++) {
-			many.add(String.format("%032x", i));
+			many.add(new UUID(0, i));
 		}
 		rc.seen(many, 0);
 		rc.pump(0);
@@ -132,15 +137,15 @@ class RemoteCosmeticsTest {
 		FakeHttp http = new FakeHttp();
 		http.lookup = json(answer(API + "/v1/cosmetics/assets/" + HASH + ".png"), "\"e1\"");
 		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
-		rc.seen(Arrays.asList(A), 0);
+		rc.seen(Arrays.asList(id(A)), 0);
 		rc.pump(0);
 		assertNull(http.headers.get(0).get("If-None-Match"));
 		http.lookup = new Http.Response(304, null, null);
 		long later = RemoteCosmetics.FRESH_MS + 10;
-		rc.seen(Arrays.asList(A), later);
+		rc.seen(Arrays.asList(id(A)), later);
 		rc.pump(later);
 		assertEquals("\"e1\"", http.headers.get(1).get("If-None-Match"));
-		assertTrue(rc.get(A).badge());
+		assertTrue(rc.get(id(A)).badge());
 		// The 304 made them fresh again.
 		rc.pump(later + 2000);
 		assertEquals(2, http.lookups());
@@ -151,12 +156,12 @@ class RemoteCosmeticsTest {
 		FakeHttp http = new FakeHttp();
 		http.offline = true;
 		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
-		rc.seen(Arrays.asList(A), 0);
+		rc.seen(Arrays.asList(id(A)), 0);
 		rc.pump(0);
 		rc.pump(2000);
 		rc.pump(59000);
 		assertEquals(1, http.lookups());
-		assertNull(rc.get(A));
+		assertNull(rc.get(id(A)));
 		http.offline = false;
 		http.lookup = new Http.Response(429, Collections.singletonMap("Retry-After", "120"), null);
 		rc.pump(60000);
@@ -177,7 +182,7 @@ class RemoteCosmeticsTest {
 		http.lookup = json(answer(url), null);
 		http.byUrl.put(url, new Http.Response(200, null, PNG));
 		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
-		rc.seen(Arrays.asList(A), 0);
+		rc.seen(Arrays.asList(id(A)), 0);
 		rc.pump(0);
 		assertNull(rc.texture("cape-alabaster"));
 		int gen = rc.generation();
@@ -195,7 +200,7 @@ class RemoteCosmeticsTest {
 		FakeHttp http2 = new FakeHttp();
 		http2.lookup = json(answer(url), null);
 		RemoteCosmetics again = new RemoteCosmetics(API, tmp, http2);
-		again.seen(Arrays.asList(A), 0);
+		again.seen(Arrays.asList(id(A)), 0);
 		again.pump(0);
 		again.texture("cape-alabaster");
 		again.pump(10);
@@ -213,7 +218,7 @@ class RemoteCosmeticsTest {
 
 		http.lookup = json(answer(wrong), null);
 		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
-		rc.seen(Arrays.asList(A), 0);
+		rc.seen(Arrays.asList(id(A)), 0);
 		rc.pump(0);
 		rc.texture("cape-alabaster");
 		rc.pump(10);
@@ -224,7 +229,7 @@ class RemoteCosmeticsTest {
 		http2.byUrl.putAll(http.byUrl);
 		http2.lookup = json(answer(elsewhere), null);
 		RemoteCosmetics rc2 = new RemoteCosmetics(API, tmp, http2);
-		rc2.seen(Arrays.asList(A), 0);
+		rc2.seen(Arrays.asList(id(A)), 0);
 		rc2.pump(0);
 		rc2.texture("cape-alabaster");
 		rc2.pump(10);
@@ -242,5 +247,87 @@ class RemoteCosmeticsTest {
 		assertNull(RemoteCosmetics.canonical("Notch"));
 		assertNull(RemoteCosmetics.canonical(null));
 		assertNull(RemoteCosmetics.canonical(A + "0"));
+		assertEquals(UUID.fromString(A_DASHED), RemoteCosmetics.uuid(A));
+		assertNull(RemoteCosmetics.uuid("Notch"));
+	}
+
+	@Test
+	void keepsAtMost512PlayersTheFirstOnesInTheList() {
+		FakeHttp http = new FakeHttp();
+		http.lookup = json("{}", null);
+		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
+		List<UUID> crowd = new ArrayList<UUID>();
+		for (int i = 0; i < 5000; i++) {
+			crowd.add(new UUID(0, i));
+		}
+		long now = 0;
+		for (int i = 0; i < 40; i++, now += 1000) {
+			rc.seen(crowd, now);
+			rc.pump(now);
+		}
+		assertEquals(512 / 64, http.lookups());
+		assertNotNull(rc.get(crowd.get(0)));
+		assertNotNull(rc.get(crowd.get(511)));
+		assertNull(rc.get(crowd.get(512)));
+		// Others came into view: they replace the ones seen longest ago.
+		rc.seen(crowd.subList(1000, 1064), now);
+		rc.pump(now);
+		assertNotNull(rc.get(crowd.get(1000)));
+		int known = 0;
+		for (UUID u : crowd) {
+			known += rc.get(u) == null ? 0 : 1;
+		}
+		assertEquals(512, known);
+	}
+
+	@Test
+	void asksAboutNobodyOncePlayersAreForgotten() {
+		FakeHttp http = new FakeHttp();
+		http.lookup = json(answer(API + "/v1/cosmetics/assets/" + HASH + ".png"), null);
+		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
+		rc.seen(Arrays.asList(id(A)), 0);
+		rc.forgetPlayers();
+		rc.pump(0);
+		assertEquals(0, http.lookups());
+		rc.seen(Arrays.asList(id(A)), 1000);
+		rc.pump(1000);
+		assertNotNull(rc.get(id(A)));
+		int generation = rc.generation();
+		rc.forgetPlayers();
+		assertNull(rc.get(id(A)));
+		assertTrue(rc.generation() > generation);
+		rc.pump(RemoteCosmetics.FRESH_MS * 2);
+		assertEquals(1, http.lookups());
+	}
+
+	@Test
+	void dropsAnAnswerForPlayersForgottenMeanwhile() {
+		final RemoteCosmetics[] rc = new RemoteCosmetics[1];
+		rc[0] = new RemoteCosmetics(API, tmp, new Http() {
+			@Override
+			public Response get(String url, Map<String, String> headers) {
+				rc[0].forgetPlayers();
+				return json(answer(API + "/v1/cosmetics/assets/" + HASH + ".png"), null);
+			}
+		});
+		rc[0].seen(Arrays.asList(id(A)), 0);
+		rc[0].pump(0);
+		assertNull(rc[0].get(id(A)));
+	}
+
+	@Test
+	void aDeeplyNestedAnswerIsAFailure() {
+		StringBuilder deep = new StringBuilder("{\"players\":");
+		for (int i = 0; i < 100000; i++) {
+			deep.append('[');
+		}
+		FakeHttp http = new FakeHttp();
+		http.lookup = json(deep.toString(), null);
+		RemoteCosmetics rc = new RemoteCosmetics(API, tmp, http);
+		rc.seen(Arrays.asList(id(A)), 0);
+		rc.pump(0);
+		rc.pump(2000);
+		assertEquals(1, http.lookups());
+		assertNull(rc.get(id(A)));
 	}
 }

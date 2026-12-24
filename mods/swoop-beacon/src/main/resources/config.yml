@@ -19,9 +19,9 @@ pack:
 
 modules:
   # Swoop modules your players can't use here, by id. Swoop shows them as
-  # "Disabled by server". Ids: zoom, freelook, fullbright, minimap, waypoints,
+  # "Disabled by server". Ids: zoom, fullbright, waypoints,
   # hitboxes, reach, combo, togglesprint, crosshair, nofog, particles, ...
-  # (full list in docs/server-protocol.md). Example: [zoom, freelook]
+  # (full list in docs/server-protocol.md). Example: [zoom, fullbright]
   disabled: []
 
 # A Swoop profile to suggest to players here, by name (for example "Bedwars").

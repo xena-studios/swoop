@@ -63,7 +63,7 @@ pack:
 
 modules:
   # Swoop modules your players can't use here, by id.
-  disabled: [zoom, freelook]
+  disabled: [zoom, fullbright]
 
 # An Swoop profile to suggest to players here, by name. Empty = none.
 profile: ""

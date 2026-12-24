@@ -5,15 +5,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.swoopclient.common.SafeJson;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -208,16 +205,11 @@ public final class WaypointStore {
 	/** Read the file. A missing or broken file leaves the store empty (never stops the game). */
 	public void load() {
 		saved.clear();
-		if (!file.isFile()) {
+		JsonElement root = SafeJson.read(file);
+		if (root == null || !root.isJsonObject()) {
 			return;
 		}
-		Reader in = null;
 		try {
-			in = new InputStreamReader(new FileInputStream(file), UTF_8);
-			JsonElement root = new JsonParser().parse(in);
-			if (!root.isJsonObject()) {
-				return;
-			}
 			JsonElement scopes = root.getAsJsonObject().get("scopes");
 			if (scopes == null || !scopes.isJsonObject()) {
 				return;
@@ -235,13 +227,6 @@ public final class WaypointStore {
 			}
 		} catch (Exception e) {
 			// Corrupt file: start empty rather than crash.
-		} finally {
-			if (in != null) {
-				try {
-					in.close();
-				} catch (IOException ignored) {
-				}
-			}
 		}
 	}
 

@@ -82,7 +82,7 @@ public final class Waypoints {
 	}
 
 	static boolean showDistance() {
-		return distance.isOn();
+		return distance.isOn() && !Mc.positionHidden();
 	}
 
 	public static synchronized WaypointStore store() {

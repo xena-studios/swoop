@@ -4,13 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -149,19 +146,8 @@ public final class SwoopConfig {
 
 	/** A JSON file's object, or null: a missing or corrupt config must never stop the game from starting. */
 	private static JsonObject read(File file) {
-		if (!file.isFile()) {
-			return null;
-		}
-		Reader in = null;
-		try {
-			in = new InputStreamReader(new java.io.FileInputStream(file), UTF_8);
-			JsonElement parsed = new JsonParser().parse(in);
-			return parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
-		} catch (Exception e) {
-			return null;
-		} finally {
-			closeQuietly(in);
-		}
+		JsonElement parsed = SafeJson.read(file);
+		return parsed != null && parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
 	}
 
 	/** Watch {@code modules} so ones registered later get their saved settings too. */
@@ -272,14 +258,5 @@ public final class SwoopConfig {
 	private static boolean bool(JsonObject o, String key, boolean fallback) {
 		JsonElement e = o.get(key);
 		return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean() ? e.getAsBoolean() : fallback;
-	}
-
-	private static void closeQuietly(Reader r) {
-		if (r != null) {
-			try {
-				r.close();
-			} catch (IOException ignored) {
-			}
-		}
 	}
 }

@@ -14,6 +14,9 @@ logoFile = "swoop.png"
 [[mixins]]
 config = "swoop.mixins.json"
 
+[[mixins]]
+config = "swoop_skins.mixins.json"
+
 [[dependencies.swoop]]
 modId = "minecraft"
 type = "required"

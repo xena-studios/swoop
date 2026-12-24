@@ -1,14 +1,17 @@
 package com.swoopclient.common.social;
 
+import com.swoopclient.common.cosmetics.RemoteCosmetics;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** The friends list as the bridge last described it. Not thread-safe: used from the client thread. */
 public final class Friends {
-	private final Map<String, Friend> friends = new LinkedHashMap<String, Friend>();
+	private final Map<UUID, Friend> friends = new LinkedHashMap<UUID, Friend>();
 	private Friend me;
 	private Message lastMessage;
 
@@ -52,13 +55,13 @@ public final class Friends {
 			break;
 		case PRESENCE:
 			Friend f = e.friend();
-			Friend old = friends.get(f.uuid());
+			Friend old = get(f.uuid());
 			String name = f.name() != null ? f.name() : old == null ? null : old.name();
-			friends.put(f.uuid(), new Friend(f.uuid(), name, f.state(), f.server()));
+			friends.put(RemoteCosmetics.uuid(f.uuid()), new Friend(f.uuid(), name, f.state(), f.server()));
 			break;
 		case MESSAGE:
 			if (e.from() != null) {
-				Friend sender = friends.get(e.from());
+				Friend sender = get(e.from());
 				String n = e.name() != null && !e.name().isEmpty() ? e.name() : sender != null && sender.name() != null ? sender.name() : "A friend";
 				lastMessage = new Message(e.from(), n, FriendToasts.truncate(e.text()));
 			}
@@ -76,7 +79,7 @@ public final class Friends {
 	private void replace(List<Friend> list) {
 		friends.clear();
 		for (Friend f : list) {
-			friends.put(f.uuid(), f);
+			friends.put(RemoteCosmetics.uuid(f.uuid()), f);
 		}
 	}
 
@@ -85,15 +88,13 @@ public final class Friends {
 		return me;
 	}
 
-	public boolean isFriend(String uuid) {
-		String u = SocialEvent.uuid(uuid);
-		return u != null && friends.containsKey(u);
+	public boolean isFriend(UUID uuid) {
+		return friends.containsKey(uuid);
 	}
 
 	/** A friend by UUID, or null. */
 	public Friend get(String uuid) {
-		String u = SocialEvent.uuid(uuid);
-		return u == null ? null : friends.get(u);
+		return friends.get(RemoteCosmetics.uuid(uuid));
 	}
 
 	/** The last message a friend sent while the game ran, or null. */

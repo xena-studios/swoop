@@ -1,0 +1,10 @@
+{
+  "required": false,
+  "package": "com.swoopclient.mc.core.mixin",
+  "compatibilityLevel": "JAVA_${mixinJava}",${refmap}
+  "plugin": "com.swoopclient.mc.core.OptionalMixins",
+  "client": [${cosmeticsMixins}],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -51,6 +51,9 @@ class BridgeTest {
 		assertNull(BridgeFile.parse(null));
 		assertNull(BridgeFile.parse("nope"));
 		assertNull(BridgeFile.parse("[]"));
+		char[] deep = new char[60000];
+		Arrays.fill(deep, '[');
+		assertNull(BridgeFile.parse(new String(deep)));
 		assertNull(BridgeFile.parse("{\"version\":1,\"port\":0,\"token\":\"" + TOKEN + "\"}"));
 		assertNull(BridgeFile.parse("{\"version\":1,\"port\":70000,\"token\":\"" + TOKEN + "\"}"));
 		assertNull(BridgeFile.parse("{\"version\":1,\"port\":5,\"token\":\"short\"}"));

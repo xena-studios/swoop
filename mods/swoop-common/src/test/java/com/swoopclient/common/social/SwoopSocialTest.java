@@ -13,6 +13,7 @@ import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,6 +27,10 @@ class SwoopSocialTest {
 
 	@TempDir
 	File tmp;
+
+	static UUID id(String text) {
+		return RemoteCosmetics.uuid(text);
+	}
 
 	static Http answering(final String json) {
 		return new Http() {
@@ -42,46 +47,46 @@ class SwoopSocialTest {
 				"{\"players\":{\"" + USER + "\":{\"badge\":true,\"equipped\":{}},\"" + OPTED_OUT
 						+ "\":{\"badge\":false,\"equipped\":{\"cape\":\"cape-alabaster\"}}}}"));
 		BridgeClient bridge = new BridgeClient(tmp, "test");
-		SwoopSocial s = new SwoopSocial(remote, bridge, ME);
+		SwoopSocial s = new SwoopSocial(remote, bridge);
 		bridge.offer(SocialEvent.welcome(new Friend(ME, "Ada", "online", null),
 				Arrays.asList(new Friend(ROOK, "Rook", "online", null), new Friend(OPTED_OUT, "Shy", "online", null))));
 		s.tick(0);
 
-		// Before the lookup answers: you and your friends.
-		assertTrue(s.badge(ME));
-		assertTrue(s.badge(ROOK));
-		assertTrue(s.badge(OPTED_OUT));
-		assertFalse(s.badge(USER));
-		assertFalse(s.badge("not a uuid"));
-		assertNull(s.cosmetics(USER));
+		// Before the lookup answers: your friends, and not you (yours may be off).
+		assertFalse(s.badge(id(ME)));
+		assertTrue(s.badge(id(ROOK)));
+		assertTrue(s.badge(id(OPTED_OUT)));
+		assertFalse(s.badge(id(USER)));
+		assertFalse(s.badge(null));
+		assertNull(s.cosmetics(id(USER)));
 
-		s.seen(Arrays.asList(ME, ROOK, OPTED_OUT, STRANGER, USER), 0);
+		s.seen(Arrays.asList(id(ME), id(ROOK), id(OPTED_OUT), id(STRANGER), id(USER)), 0);
 		remote.pump(0);
-		assertTrue(s.badge(USER));
+		assertTrue(s.badge(id(USER)));
 		// The lookup lists them without a badge: they turned it off, friend or not.
-		assertFalse(s.badge(OPTED_OUT));
-		assertEquals("cape-alabaster", s.cosmetics(OPTED_OUT).equipped("cape"));
-		// Not listed: friends and you keep it, strangers don't get one.
-		assertTrue(s.badge(ROOK));
-		assertTrue(s.badge(ME));
-		assertFalse(s.badge(STRANGER));
+		assertFalse(s.badge(id(OPTED_OUT)));
+		assertEquals("cape-alabaster", s.cosmetics(id(OPTED_OUT)).equipped("cape"));
+		// Not listed: friends keep it. You turned yours off, and strangers don't get one.
+		assertTrue(s.badge(id(ROOK)));
+		assertFalse(s.badge(id(ME)));
+		assertFalse(s.badge(id(STRANGER)));
 	}
 
 	@Test
 	void yourOwnBadgeFollowsTheLookup() {
 		RemoteCosmetics remote = new RemoteCosmetics("https://api.example.test", tmp,
-				answering("{\"players\":{\"" + ME + "\":{\"badge\":false,\"equipped\":{}}}}"));
-		SwoopSocial s = new SwoopSocial(remote, null, ME);
-		assertTrue(s.badge(ME));
-		s.seen(Collections.singletonList(ME), 0);
+				answering("{\"players\":{\"" + ME + "\":{\"badge\":true,\"equipped\":{}}}}"));
+		SwoopSocial s = new SwoopSocial(remote, null);
+		assertFalse(s.badge(id(ME)));
+		s.seen(Collections.singletonList(id(ME)), 0);
 		remote.pump(0);
-		assertFalse(s.badge(ME));
+		assertTrue(s.badge(id(ME)));
 	}
 
 	@Test
 	void friendToastsAndNoBridge() {
 		BridgeClient bridge = new BridgeClient(tmp, "test");
-		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge, null);
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge);
 		bridge.offer(SocialEvent.welcome(null, Collections.<Friend>emptyList()));
 		bridge.offer(SocialEvent.invite("inv_1", ROOK, "Rook", "pvp.example.net", 0));
 		s.tick(0);
@@ -92,7 +97,7 @@ class SwoopSocialTest {
 		assertFalse(s.bridged());
 
 		final String[] failed = new String[1];
-		new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null, null)
+		new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null)
 				.acceptInvite("inv_1", new JoinHandler() {
 					@Override
 					public void join(String server) {
@@ -113,5 +118,20 @@ class SwoopSocialTest {
 		assertEquals("https://other.example", SwoopSocial.apiBase(null, "https://other.example"));
 		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, "ftp://x"));
 		assertEquals(SwoopSocial.DEFAULT_API, SwoopSocial.apiBase(null, null));
+	}
+
+	@Test
+	void repliesAndInvitesSayHowTheyWent() {
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null);
+		assertNull(s.status());
+		s.reply(ROOK, "Rook", "  ");
+		s.invite(ROOK, "Rook"); // not on a server
+		assertNull(s.status());
+		s.reply(ROOK, "Rook", "hi");
+		assertEquals(BridgeClient.NO_LAUNCHER, s.status());
+		s.reportServer("play.example.net");
+		assertEquals("play.example.net", s.server());
+		s.reportServer(null);
+		assertNull(s.server());
 	}
 }

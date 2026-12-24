@@ -5,6 +5,7 @@ import com.swoopclient.common.Brand;
 import com.swoopclient.common.motion.Ease;
 import com.swoopclient.common.motion.Motion;
 import com.swoopclient.common.motion.Tween;
+import com.swoopclient.common.serverapi.NoticeQueue;
 import com.swoopclient.mc.gui.Draw;
 import com.swoopclient.mc.gui.Theme;
 import net.minecraft.client.MinecraftClient;
@@ -20,23 +21,12 @@ import java.util.List;
  * inventory): {@link #click}.
  */
 public final class Toasts {
-	private static final int MAX_VISIBLE = 3;
-	/** Most toasts waiting or showing; a server sending notices in a loop gets the rest dropped. */
-	private static final int MAX_QUEUED = 5;
-	/** Lines of text a toast shows; the rest is cut with "..". */
-	private static final int MAX_LINES = 4;
-	private static final int WIDTH_MIN = 120;
-	private static final int WIDTH_MAX = 200;
 	/** In: a soft, unhurried slide. Out: quicker, the way it came. */
 	private static final long SLIDE_MS = Motion.TOAST;
 	private static final long LEAVE_MS = 220;
-	/** Servers often send several policies at once (Swoop, Badlion, Apollo): wait for them to settle. */
-	private static final long POLICY_SETTLE_MS = 800;
-
+	private static final NoticeQueue QUEUE = new NoticeQueue();
+	/** On screen, top to bottom. */
 	private static final List<Toast> TOASTS = new ArrayList<Toast>();
-	private static List<String> pendingPolicy;
-	private static long pendingPolicyAt;
-	private static boolean anythingBlocked;
 
 	private Toasts() {
 	}
@@ -57,16 +47,18 @@ public final class Toasts {
 		final Tween top = new Tween(Float.NaN);
 		/** The text wrapped to {@link #w} in the font as it was then (kept between frames). */
 		List<String> lines;
+		/** The title, cut to that width. */
+		String heading;
 		/** The toast's width for that font (measured once, not every frame). */
 		int w = -1;
 		boolean wrapUnicode;
 
-		Toast(String title, String text, long duration, Runnable onClick) {
-			this.title = title;
-			this.text = text;
+		Toast(NoticeQueue.Notice n) {
+			this.title = n.title;
+			this.text = n.text;
 			this.start = Motion.nanos();
-			this.duration = duration;
-			this.onClick = onClick;
+			this.duration = n.millis;
+			this.onClick = n.onClick;
 		}
 
 		/** How long it shows: its duration, or until it was clicked. */
@@ -75,15 +67,13 @@ public final class Toasts {
 		}
 	}
 
-	public static synchronized void show(String title, String text, long durationMs) {
+	public static void show(String title, String text, long durationMs) {
 		show(title, text, durationMs, null);
 	}
 
 	/** A toast that does {@code onClick} (on the client thread) when it's clicked. */
-	public static synchronized void show(String title, String text, long durationMs, Runnable onClick) {
-		if (TOASTS.size() < MAX_QUEUED) {
-			TOASTS.add(new Toast(title, text, Math.max(1000, durationMs), onClick));
-		}
+	public static void show(String title, String text, long durationMs, Runnable onClick) {
+		QUEUE.add(title, text, durationMs, onClick);
 	}
 
 	/**
@@ -93,7 +83,7 @@ public final class Toasts {
 	public static boolean click(int x, int y) {
 		Runnable action = null;
 		synchronized (Toasts.class) {
-			for (int i = 0; i < Math.min(MAX_VISIBLE, TOASTS.size()); i++) {
+			for (int i = 0; i < TOASTS.size(); i++) {
 				Toast t = TOASTS.get(i);
 				int[] r = t.drawn;
 				if (t.onClick != null && t.ended == 0 && r[2] > 0 && x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]) {
@@ -112,7 +102,7 @@ public final class Toasts {
 
 	/** The middle of the clickable toast on screen with this title (x, y), or null. For the dev walks. */
 	public static synchronized int[] clickTarget(String title) {
-		for (int i = 0; i < Math.min(MAX_VISIBLE, TOASTS.size()); i++) {
+		for (int i = 0; i < TOASTS.size(); i++) {
 			Toast t = TOASTS.get(i);
 			if (t.onClick != null && t.ended == 0 && t.drawn[2] > 0 && t.title.equals(title)) {
 				return new int[] {t.drawn[0] + t.drawn[2] / 2, t.drawn[1] + t.drawn[3] / 2};
@@ -122,35 +112,24 @@ public final class Toasts {
 	}
 
 	/** The modules a server turned off changed; {@code names} are the ones now off. */
-	static synchronized void policy(List<String> names) {
-		pendingPolicy = new ArrayList<String>(names);
-		pendingPolicyAt = MinecraftClient.getTime() + POLICY_SETTLE_MS;
+	static void policy(List<String> names) {
+		QUEUE.policy(names, MinecraftClient.getTime());
 	}
 
 	static synchronized void clear() {
+		QUEUE.clear();
 		TOASTS.clear();
-		pendingPolicy = null;
-		anythingBlocked = false;
 	}
 
 	public static synchronized void render(MinecraftClient client) {
 		long now = MinecraftClient.getTime();
-		if (pendingPolicy != null && now >= pendingPolicyAt) {
-			if (TOASTS.size() >= MAX_QUEUED) {
-				TOASTS.remove(TOASTS.size() - 1); // what the server turned off matters more than its last notice
-			}
-			if (!pendingPolicy.isEmpty()) {
-				show("This server turned off", join(pendingPolicy), 6000);
-			} else if (anythingBlocked) {
-				show("Server rules changed", "All Swoop modules are allowed again", 4000);
-			}
-			anythingBlocked = !pendingPolicy.isEmpty();
-			pendingPolicy = null;
-		}
 		for (int i = TOASTS.size() - 1; i >= 0; i--) {
 			if (Motion.millisSince(TOASTS.get(i).start) > TOASTS.get(i).shownFor() + LEAVE_MS) {
 				TOASTS.remove(i);
 			}
+		}
+		for (NoticeQueue.Notice n; (n = QUEUE.next(TOASTS.size(), now)) != null; ) {
+			TOASTS.add(new Toast(n));
 		}
 		if (TOASTS.isEmpty()) {
 			return;
@@ -162,7 +141,7 @@ public final class Toasts {
 		*///?} else {
 		int y = achievementShowing(client) ? 36 : 4;
 		//?}
-		for (int i = 0; i < Math.min(MAX_VISIBLE, TOASTS.size()); i++) {
+		for (int i = 0; i < TOASTS.size(); i++) {
 			Toast t = TOASTS.get(i);
 			if (Float.isNaN(t.top.target())) {
 				t.top.snap(y);
@@ -176,13 +155,14 @@ public final class Toasts {
 	/** Draws one toast with its top at {@code y}; returns its height. */
 	private static int draw(TextRenderer font, Toast t, int screenW, int y, long now) {
 		if (t.lines == null || t.wrapUnicode != font.isUnicode()) {
-			int w = Math.max(WIDTH_MIN, Math.min(WIDTH_MAX, Math.max(UiText.width(font, t.title), UiText.width(font, t.text)) + 18));
+			int w = Math.max(NoticeQueue.WIDTH_MIN, Math.min(NoticeQueue.WIDTH_MAX, Math.max(UiText.width(font, t.title), UiText.width(font, t.text)) + 18));
 			List<String> lines = t.text.isEmpty() ? new ArrayList<String>() : new ArrayList<String>(font.wrapLines(t.text, w - 18));
-			if (lines.size() > MAX_LINES) {
-				String last = lines.get(MAX_LINES - 1) + " " + lines.get(MAX_LINES);
-				lines = new ArrayList<String>(lines.subList(0, MAX_LINES - 1));
+			if (lines.size() > NoticeQueue.MAX_LINES) {
+				String last = lines.get(NoticeQueue.MAX_LINES - 1) + " " + lines.get(NoticeQueue.MAX_LINES);
+				lines = new ArrayList<String>(lines.subList(0, NoticeQueue.MAX_LINES - 1));
 				lines.add(font.trimToWidth(last, w - 18 - UiText.width(font, "..")) + "..");
 			}
+			t.heading = UiText.width(font, t.title) > w - 16 ? font.trimToWidth(t.title, w - 16 - UiText.width(font, "..")) + ".." : t.title;
 			t.lines = lines;
 			t.w = w;
 			t.wrapUnicode = font.isUnicode();
@@ -228,7 +208,7 @@ public final class Toasts {
 		int tx = left + (swoop ? 10 : 6);
 		int ty = y + 5;
 		if (!t.title.isEmpty()) {
-			UiText.text(font, t.title, tx, ty, swoop ? Brand.ACCENT : 0xFFFFFF55, true);
+			UiText.text(font, t.heading, tx, ty, swoop ? Brand.ACCENT : 0xFFFFFF55, true);
 			ty += font.fontHeight + 2;
 		}
 		for (int i = 0; i < lines.size(); i++) {
@@ -253,13 +233,5 @@ public final class Toasts {
 		long age = MinecraftClient.getTime() - time;
 		return a.swoop$permanent() || (age >= 0 && age <= 3000);
 		//?}
-	}
-
-	private static String join(List<String> names) {
-		StringBuilder sb = new StringBuilder();
-		for (int i = 0; i < names.size(); i++) {
-			sb.append(i == 0 ? "" : ", ").append(names.get(i));
-		}
-		return sb.toString();
 	}
 }

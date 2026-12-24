@@ -3,11 +3,14 @@ package com.swoopclient.common;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 
+import java.io.File;
+import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 
 /**
  * Parses JSON that came from somewhere we don't control (a server's plugin message, a pasted
- * profile) without letting it crash the game.
+ * profile, a config file a modpack shipped) without letting it crash the game.
  *
  * <p>The Gson that Minecraft ships (2.2.4 on 1.7.10/1.8.9, 2.8.x on 1.14 to 1.19) parses nested
  * arrays and objects recursively, so a payload of a few hundred thousand {@code [} characters
@@ -32,6 +35,23 @@ public final class SafeJson {
 			return null;
 		}
 		return parse(new String(payload, UTF_8), MAX_BYTES);
+	}
+
+	/** Largest settings file read, in bytes. Real ones are well under 1 MB. */
+	private static final int MAX_FILE_BYTES = 8 * 1024 * 1024;
+
+	/** A UTF-8 file parsed, or null if it's missing, unreadable, too big, too deep or not JSON. Never throws. */
+	public static JsonElement read(File file) {
+		try {
+			if (!file.isFile() || file.length() > MAX_FILE_BYTES) {
+				return null;
+			}
+			return parse(new String(Files.readAllBytes(file.toPath()), UTF_8), MAX_FILE_BYTES);
+		} catch (IOException e) {
+			return null;
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** Text parsed, or null if it's longer than {@code maxChars}, too deep or not JSON. Never throws. */

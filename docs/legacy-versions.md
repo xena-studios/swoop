@@ -51,7 +51,7 @@ Core on every version in the table above, on both loaders, from the shared sourc
   list) cover every version. The name tag method is `method_5782` on 1.7.10, `method_10256` on
   1.8 to 1.8.9 and `method_12462` from 1.9. Forge 1.8.9 and later call vanilla's tab list;
   Forge 1.7.10 draws its own (`ForgeBadgeTabMixin`, in `swoop-1.7.10/src/forge`, listed in that
-  version's `swoop-core-forge.mixins.json`).
+  version's `swoop-social-forge.mixins.json`).
 - **1.7.10's tab list** has names, not UUIDs, so its badges come from the players in the world
   and the friends list. A Swoop player out of view who isn't a friend gets no badge there.
 - **Toasts** use the Server API's notice corner, so on 1.12 they sit below the game's own toasts.
