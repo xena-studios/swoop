@@ -19,6 +19,7 @@ use sha2::{Digest, Sha512};
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
 
 const API: &str = "https://api.modrinth.com/v2";
 /// Modrinth asks clients to identify themselves: project and version, plus where to find
@@ -347,6 +348,18 @@ pub trait Catalog {
     }
 }
 
+/// How long until Modrinth takes requests again, when it has had too many: it counts them by
+/// the minute, so never much longer than that. `None` when none are missing.
+fn limit_resets(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
+    let number = |name: &str| headers.get(name)?.to_str().ok()?.trim().parse::<u64>().ok();
+    if number("x-ratelimit-remaining").is_some_and(|left| left > 0) {
+        return None;
+    }
+    let secs = number("retry-after").or_else(|| number("x-ratelimit-reset"))?;
+    // It counts whole seconds: one more, so as not to ask just before it's over.
+    Some(Duration::from_secs(secs.min(60) + 1))
+}
+
 /// Modrinth over HTTP.
 pub struct Modrinth<'a> {
     net: &'a Net,
@@ -369,10 +382,10 @@ impl<'a> Modrinth<'a> {
 
     async fn send<T: DeserializeOwned>(&self, req: reqwest::RequestBuilder) -> Result<T> {
         let mut last = None;
-        for attempt in 0..3u64 {
-            if attempt > 0 {
-                tokio::time::sleep(std::time::Duration::from_millis(600 * attempt)).await;
-            }
+        let mut wait = Duration::ZERO;
+        for attempt in 1..=3 {
+            tokio::time::sleep(wait).await;
+            wait = Duration::from_millis(600 * attempt);
             let Some(req) = req.try_clone() else { break };
             match req
                 .header(reqwest::header::USER_AGENT, USER_AGENT)
@@ -384,6 +397,7 @@ impl<'a> Modrinth<'a> {
                 }
                 // Rate limited or a server hiccup: try again.
                 Ok(res) if res.status().as_u16() == 429 || res.status().is_server_error() => {
+                    wait = limit_resets(res.headers()).unwrap_or(wait);
                     last = Some(anyhow::anyhow!("Modrinth replied {}", res.status()));
                 }
                 Ok(res) if res.status().as_u16() == 404 => bail!("not found on Modrinth"),
@@ -1630,6 +1644,31 @@ pub async fn plan_project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn waits_as_long_as_modrinth_says() {
+        let wait = |pairs: &[(&'static str, &'static str)]| {
+            let mut h = reqwest::header::HeaderMap::new();
+            for (k, v) in pairs {
+                h.insert(*k, v.parse().unwrap());
+            }
+            limit_resets(&h).map(|d| d.as_secs())
+        };
+        let used_up = ("x-ratelimit-remaining", "0");
+        assert_eq!(wait(&[used_up, ("x-ratelimit-reset", "42")]), Some(43));
+        assert_eq!(wait(&[("retry-after", "5")]), Some(6));
+        assert_eq!(wait(&[("retry-after", "86400")]), Some(61));
+        // A server hiccup with requests left, or no word on it: the usual short wait.
+        assert_eq!(
+            wait(&[
+                ("x-ratelimit-remaining", "200"),
+                ("x-ratelimit-reset", "42")
+            ]),
+            None
+        );
+        assert_eq!(wait(&[]), None);
+        assert_eq!(wait(&[("retry-after", "soon")]), None);
+    }
 
     fn version(
         id: &str,
