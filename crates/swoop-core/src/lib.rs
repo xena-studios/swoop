@@ -46,6 +46,7 @@ pub mod roles;
 pub mod safety;
 pub mod secrets;
 pub mod servers;
+pub mod settings;
 pub mod skins;
 pub mod startup;
 pub mod swoop_pack;
