@@ -4,7 +4,8 @@
 //! modpacks (CurseForge, FTB, ATLauncher, Technic) are searched in modpacks.rs and installed
 //! here through swoop-core's `modpacks`.
 
-use crate::{AppState, ProgressPayload, Res, emit_state, err};
+use crate::runs::Work;
+use crate::{AppState, ProgressPayload, Res, discard_cancelled, err};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::sync::Arc;
@@ -12,6 +13,7 @@ use swoop_core::instance::{self, Instance};
 use swoop_core::mrpack::{self, Pack};
 use swoop_core::{Event, Loader, Net};
 use tauri::{AppHandle, Emitter, Manager, State};
+use tokio::task::block_in_place;
 
 const MODRINTH: &str = "https://api.modrinth.com/v2";
 
@@ -150,12 +152,14 @@ fn read_pack_file(path: &str) -> Res<Pack> {
     if !path.to_ascii_lowercase().ends_with(".mrpack") {
         return Err("only .mrpack files can be imported".into());
     }
-    let bytes = std::fs::read(path).map_err(|e| format!("couldn't read {path}: {e}"))?;
-    mrpack::read(bytes).map_err(err)
+    block_in_place(|| {
+        let bytes = std::fs::read(path).map_err(|e| format!("couldn't read {path}: {e}"))?;
+        mrpack::read(bytes).map_err(err)
+    })
 }
 
 /// What's inside a `.mrpack` the player dropped or picked.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_mrpack(path: String) -> Res<PackInfo> {
     read_pack_file(&path).map(|p| info(&p))
 }
@@ -163,20 +167,22 @@ pub fn read_mrpack(path: String) -> Res<PackInfo> {
 /// A .mrpack picked with the file picker (the web view has its bytes, not its path): kept
 /// under imports/ by its hash and read like a dropped file. Returns the stored path. The
 /// bytes come as the raw request body (raw.rs).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn stage_mrpack(state: State<'_, AppState>, request: tauri::ipc::Request<'_>) -> Res<String> {
     let (bytes, crate::raw::NoArgs {}) = crate::raw::file(&request)?;
     if bytes.len() > 512 * 1024 * 1024 {
         return Err("that file is too big to be a modpack".into());
     }
-    mrpack::read(bytes.to_vec()).map_err(err)?;
-    let path = state
-        .dirs
-        .root
-        .join("imports")
-        .join(format!("{}.mrpack", swoop_core::net::sha1_hex(bytes)));
-    swoop_core::net::write_atomic(&path, bytes).map_err(err)?;
-    Ok(path.to_string_lossy().into_owned())
+    block_in_place(|| {
+        mrpack::read(bytes.to_vec()).map_err(err)?;
+        let path = state
+            .dirs
+            .root
+            .join("imports")
+            .join(format!("{}.mrpack", swoop_core::net::sha1_hex(bytes)));
+        swoop_core::net::write_atomic(&path, bytes).map_err(err)?;
+        Ok(path.to_string_lossy().into_owned())
+    })
 }
 
 #[derive(Serialize)]
@@ -193,18 +199,69 @@ pub struct JoinInfo {
     pub swoop: bool,
 }
 
-/// Ping a server and work out what it needs (version, loader, the Beacon's pack).
+/// What a server from a link asks for, before anything is downloaded.
+#[derive(Serialize)]
+pub struct JoinPreview {
+    pub address: String,
+    /// When the server says; otherwise its pack decides.
+    pub game: Option<String>,
+    pub loader: Option<&'static str>,
+    /// Where its pack comes from: a web address, or `modrinth:<version id>`.
+    pub pack: Option<String>,
+    pub online: i64,
+    pub max: i64,
+    pub latency_ms: u64,
+}
+
+/// Ask a server from a `swoop://` link what it needs, once the player agreed to its address.
+/// Its pack isn't downloaded: they see where it comes from first.
 #[tauri::command]
+pub async fn inspect_join(
+    state: State<'_, AppState>,
+    address: String,
+    pack: Option<String>,
+) -> Res<JoinPreview> {
+    let seen = swoop_core::join::inspect(&state.dirs, &address, pack.as_deref())
+        .await
+        .map_err(err)?;
+    Ok(JoinPreview {
+        address: seen.address,
+        game: seen.game,
+        loader: seen.loader.map(instance::loader_slug),
+        pack: seen.pack,
+        online: seen.status.players_online,
+        max: seen.status.players_max,
+        latency_ms: seen.status.latency_ms,
+    })
+}
+
+/// The plan for a join. One that came from a link follows the stricter rules for links.
+pub(crate) async fn join_plan(
+    state: &AppState,
+    address: &str,
+    pack: Option<&str>,
+    from_link: bool,
+) -> Res<swoop_core::join::JoinPlan> {
+    use swoop_core::join::{plan_link, plan_with};
+    if from_link {
+        plan_link(&state.net, &state.dirs, address, pack).await
+    } else {
+        plan_with(&state.net, &state.dirs, address, pack).await
+    }
+    .map_err(err)
+}
+
+/// Ping a server and work out what it needs (version, loader, the Beacon's pack).
 /// `pack`: `modrinth:<version id>` from an invite link, used when the server advertises none.
+#[tauri::command]
 pub async fn plan_join(
     state: State<'_, AppState>,
     address: String,
     pack: Option<String>,
+    from_link: bool,
 ) -> Res<JoinInfo> {
     let address = address.trim().to_string();
-    let plan = swoop_core::join::plan_with(&state.net, &state.dirs, &address, pack.as_deref())
-        .await
-        .map_err(err)?;
+    let plan = join_plan(&state, &address, pack.as_deref(), from_link).await?;
     Ok(JoinInfo {
         address,
         game: plan.game.clone(),
@@ -239,11 +296,11 @@ fn read_zip_file(path: &str) -> Res<Vec<u8>> {
     if !path.to_ascii_lowercase().ends_with(".zip") {
         return Err("CurseForge modpacks are .zip files".into());
     }
-    std::fs::read(path).map_err(|e| format!("couldn't read {path}: {e}"))
+    block_in_place(|| std::fs::read(path)).map_err(|e| format!("couldn't read {path}: {e}"))
 }
 
 /// What's inside a CurseForge modpack zip the player picked.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_curseforge_zip(state: State<'_, AppState>, path: String) -> Res<ZipInfo> {
     let bytes = read_zip_file(&path)?;
     let (name, version, game, loader, mods) =
@@ -260,7 +317,7 @@ pub fn read_curseforge_zip(state: State<'_, AppState>, path: String) -> Res<ZipI
 
 /// A CurseForge zip picked with the file picker: kept under imports/ by its hash. Returns
 /// the stored path. The bytes come as the raw request body (raw.rs).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn stage_curseforge_zip(
     state: State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
@@ -269,16 +326,18 @@ pub fn stage_curseforge_zip(
     if bytes.len() > 1024 * 1024 * 1024 {
         return Err("that file is too big to be a modpack".into());
     }
-    if !swoop_core::modpacks::curseforge::is_pack_zip(bytes) {
-        return Err("that zip isn't a CurseForge modpack (no manifest.json)".into());
-    }
-    let path = state
-        .dirs
-        .root
-        .join("imports")
-        .join(format!("{}.zip", swoop_core::net::sha1_hex(bytes)));
-    swoop_core::net::write_atomic(&path, bytes).map_err(err)?;
-    Ok(path.to_string_lossy().into_owned())
+    block_in_place(|| {
+        if !swoop_core::modpacks::curseforge::is_pack_zip(bytes) {
+            return Err("that zip isn't a CurseForge modpack (no manifest.json)".into());
+        }
+        let path = state
+            .dirs
+            .root
+            .join("imports")
+            .join(format!("{}.zip", swoop_core::net::sha1_hex(bytes)));
+        swoop_core::net::write_atomic(&path, bytes).map_err(err)?;
+        Ok(path.to_string_lossy().into_owned())
+    })
 }
 
 // ---------- creating ----------
@@ -343,7 +402,8 @@ fn check_icon(icon: &Option<String>) -> Res<()> {
 }
 
 /// Creates the instance and returns at once; preparing it (downloads) runs on, reported as
-/// `progress` and `game-state` events, ending in "stopped" (ready) or an error.
+/// `progress` and `game-state` events, ending in "stopped" (ready) or an error. Cancelling it
+/// (`stop`) removes the instance again.
 #[tauri::command]
 pub async fn create_instance(
     app: AppHandle,
@@ -413,18 +473,16 @@ pub async fn create_instance(
     }
     instance::create(&state.dirs, &inst).map_err(err)?;
 
-    state
-        .running
-        .lock()
-        .unwrap()
-        .insert(inst.name.clone(), None);
-    emit_state(&app, &inst.name, "installing", None, None);
+    let mut work = Work::claim(&app, &inst.name)?;
+    work.show();
     let (app2, inst2) = (app.clone(), inst.clone());
     tauri::async_runtime::spawn(async move {
         let state = app2.state::<AppState>();
-        let result = prepare(&app2, &state.net, &state.dirs, &inst2, spec.pack, file_pack).await;
-        state.running.lock().unwrap().remove(&inst2.name);
-        emit_state(&app2, &inst2.name, "stopped", None, result.err());
+        let install = prepare(&app2, &state.net, &state.dirs, &inst2, spec.pack, file_pack);
+        if let Err(None) = work.run(install).await {
+            discard_cancelled(&state.dirs, &inst2.name);
+        }
+        work.finish();
     });
     Ok(inst)
 }

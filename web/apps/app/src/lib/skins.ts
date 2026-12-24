@@ -71,11 +71,9 @@ interface SkinCommands {
     SkinEntry,
   ];
   skins_delete: [{ id: string }, null];
-  skins_select: [{ id: string | null }, null];
   skins_account: [Record<string, never>, AccountSkin];
   /** "account" when uploaded to Microsoft, "offline" when selected for offline play. */
   skins_apply: [{ id: string }, "account" | "offline"];
-  skins_reset: [Record<string, never>, null];
   skins_set_cape: [{ cape: string | null }, null];
   /** Saves a PNG of the 3D view into Downloads; returns the path. */
   skins_save_picture: [{ bytes: SkinBytes; name?: string | null }, string];

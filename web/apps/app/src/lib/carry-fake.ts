@@ -320,12 +320,6 @@ export const carryFake = {
       }
       case "carry_link_info":
         return links.find((l) => l.instances.includes(String(a.name))) ?? null;
-      case "carry_link":
-        links.push({
-          instances: [String(a.a), String(a.b)],
-          sync: { keys: true, video: true, audio: true, swoop: true },
-        });
-        return null;
       case "carry_unlink":
         links = links
           .map((l) => ({ ...l, instances: l.instances.filter((i) => i !== a.name) }))

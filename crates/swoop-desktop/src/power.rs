@@ -15,6 +15,7 @@ use swoop_core::prefs::Prefs;
 use swoop_core::{Dirs, Event, Installed, LaunchCommand, Reporter, profile, servers};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
+use tokio::task::block_in_place;
 
 #[derive(Clone, Serialize)]
 struct LogLines {
@@ -35,8 +36,7 @@ pub(crate) fn log(app: &AppHandle, instance: &str, lines: Vec<String>) {
 
 fn running(state: &AppState, name: &str) -> bool {
     // Started here, or from the CLI.
-    state.running.lock().unwrap().contains_key(name)
-        || swoop_core::lock::is_running(&state.dirs, name)
+    state.runs.contains(name) || swoop_core::lock::is_running(&state.dirs, name)
 }
 
 fn not_running(state: &AppState, name: &str, what: &str) -> Res<()> {
@@ -86,61 +86,13 @@ pub fn offline_for(inst: &Instance) -> Option<&str> {
         .filter(|n| !n.is_empty())
 }
 
-#[derive(Default, Serialize, Deserialize)]
-struct Approvals {
-    /// instance name -> fingerprint of the commands the player approved.
-    #[serde(default)]
-    approved: std::collections::BTreeMap<String, String>,
-}
-
-fn approvals_path(dirs: &Dirs) -> PathBuf {
-    dirs.root.join(profile::APPROVED_COMMANDS)
-}
-
-fn fingerprint(inst: &Instance) -> String {
-    let o = &inst.profile.launch;
-    let text = format!(
-        "{}\u{0}{}\u{0}{}",
-        o.wrapper.as_deref().unwrap_or(""),
-        o.pre_launch.as_deref().unwrap_or(""),
-        o.post_exit.as_deref().unwrap_or("")
-    );
-    swoop_core::net::sha1_hex(text.as_bytes())
-}
-
-/// Commands an instance runs need the player's OK, once per set of commands. The error
-/// starts with `CONFIRM_COMMANDS` so the app can ask and call `approve_commands`.
-pub fn check_commands_approved(dirs: &Dirs, inst: &Instance) -> Res<()> {
-    if !inst.profile.launch.runs_commands() {
-        return Ok(());
-    }
-    let a: Approvals = std::fs::read(approvals_path(dirs))
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    if a.approved.get(&inst.name) == Some(&fingerprint(inst)) {
-        return Ok(());
-    }
-    Err(format!(
-        "CONFIRM_COMMANDS: {} runs commands of its own when it starts or stops. Check them in its settings before playing.",
-        inst.name
-    ))
-}
-
+/// The player changed an instance's own commands: ask now (the system's dialog) rather than
+/// at the next Play. "Don't Allow" isn't an error; Play asks again.
 #[tauri::command]
-pub fn approve_commands(state: State<'_, AppState>, name: String) -> Res<()> {
+pub async fn approve_commands(app: AppHandle, state: State<'_, AppState>, name: String) -> Res<()> {
     let inst = instance::get(&state.dirs, &name).map_err(err)?;
-    let path = approvals_path(&state.dirs);
-    let mut a: Approvals = std::fs::read(&path)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    a.approved.insert(name, fingerprint(&inst));
-    swoop_core::net::write_atomic(
-        &path,
-        &serde_json::to_vec_pretty(&a).map_err(|e| e.to_string())?,
-    )
-    .map_err(err)
+    crate::approval::allowed(&app, &state.dirs, &inst).await?;
+    Ok(())
 }
 
 /// Apply the instance's overrides to the prepared command and run its pre-launch command.
@@ -254,27 +206,28 @@ pub async fn game_finished(
 
 // ---------- instance management ----------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn instance_duplicate(
     state: State<'_, AppState>,
     name: String,
     new_name: String,
 ) -> Res<Instance> {
-    profile::duplicate(&state.dirs, &name, &new_name).map_err(err)
+    block_in_place(|| profile::duplicate(&state.dirs, &name, &new_name)).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn instance_rename(
     state: State<'_, AppState>,
     name: String,
     new_name: String,
 ) -> Res<Instance> {
+    let _saving = crate::one_at_a_time();
     not_running(&state, &name, "renaming this instance")?;
     profile::rename(&state.dirs, &name, &new_name).map_err(err)
 }
 
 /// A desktop shortcut that opens `swoop://launch/<name>`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn instance_shortcut(app: AppHandle, state: State<'_, AppState>, name: String) -> Res<String> {
     let inst = instance::get(&state.dirs, &name).map_err(err)?;
     let desktop = app.path().desktop_dir().map_err(|e| e.to_string())?;
@@ -316,11 +269,7 @@ pub fn instance_shortcut(app: AppHandle, state: State<'_, AppState>, name: Strin
         p
     } else {
         let p = desktop.join(format!("{safe}.desktop"));
-        std::fs::write(
-            &p,
-            format!("[Desktop Entry]\nType=Application\nName={}\nExec=xdg-open {url}\nIcon=swoop\nTerminal=false\n", inst.name),
-        )
-        .map_err(|e| e.to_string())?;
+        std::fs::write(&p, desktop_entry(&inst.name, &url)).map_err(|e| e.to_string())?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -329,6 +278,15 @@ pub fn instance_shortcut(app: AppHandle, state: State<'_, AppState>, name: Strin
         p
     };
     Ok(path.display().to_string())
+}
+
+/// A Linux shortcut that opens `url`. In `Exec`, `%` starts a field code (`%20` isn't one, so
+/// the launcher drops it or refuses the file); `%%` is a plain `%`.
+fn desktop_entry(name: &str, url: &str) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName={name}\nExec=xdg-open {}\nIcon=swoop\nTerminal=false\n",
+        url.replace('%', "%%")
+    )
 }
 
 fn percent(s: &str) -> String {
@@ -342,9 +300,9 @@ fn percent(s: &str) -> String {
 
 // ---------- import / export ----------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn import_sources() -> Vec<Install> {
-    exchange::detect()
+    block_in_place(exchange::detect)
 }
 
 async fn after_import(state: &AppState, imp: &Imported) {
@@ -383,7 +341,7 @@ pub async fn import_path(
     let imp = if p.is_file() {
         exchange::import_zip(&state.net, &state.dirs, &p, name.as_deref(), &report).await
     } else if p.join("instance.cfg").is_file() {
-        exchange::import_mmc(&state.dirs, &p, name.as_deref(), &report)
+        block_in_place(|| exchange::import_mmc(&state.dirs, &p, name.as_deref(), &report))
     } else if p.join("minecraftinstance.json").is_file() || p.join("instance.json").is_file() {
         let source = if p.join("minecraftinstance.json").is_file() {
             exchange::Source::Curseforge
@@ -409,7 +367,7 @@ pub async fn import_path(
     Ok(imp)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_items(state: State<'_, AppState>, name: String) -> Res<Vec<ExportItem>> {
     let inst = instance::get(&state.dirs, &name).map_err(err)?;
     Ok(exchange::export_items(&state.dirs, &inst))
@@ -456,7 +414,8 @@ pub async fn export_instance(
         }
         "prism" => {
             let path = free_file(&dir, &safe, "zip");
-            exchange::export_prism(&state.dirs, &inst, &include, &path).map_err(err)?;
+            block_in_place(|| exchange::export_prism(&state.dirs, &inst, &include, &path))
+                .map_err(err)?;
             (path, Vec::new())
         }
         _ => return Err("export as mrpack or prism".into()),
@@ -512,12 +471,12 @@ pub async fn java_install(app: AppHandle, state: State<'_, AppState>, major: u32
     Ok(info)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn java_remove(state: State<'_, AppState>, major: u32) -> Res<()> {
-    if !state.running.lock().unwrap().is_empty() {
+    if !state.runs.is_empty() {
         return Err("Stop running games before removing a Java".into());
     }
-    javas::remove_managed(&state.dirs, major).map_err(err)
+    block_in_place(|| javas::remove_managed(&state.dirs, major)).map_err(err)
 }
 
 /// Run a `java` and say what it is (for the custom Java field).
@@ -533,13 +492,16 @@ pub async fn java_set_default(
     major: u32,
     path: Option<String>,
 ) -> Res<()> {
+    if let Some(p) = &path {
+        let info = javas::inspect(Path::new(p)).await.map_err(err)?;
+        if info.major != major {
+            return Err(format!("That's Java {}, not Java {major}", info.major));
+        }
+    }
+    let _saving = crate::one_at_a_time();
     let mut prefs = Prefs::load(&state.dirs);
     match path {
         Some(p) => {
-            let info = javas::inspect(Path::new(&p)).await.map_err(err)?;
-            if info.major != major {
-                return Err(format!("That's Java {}, not Java {major}", info.major));
-            }
             prefs.java_defaults.insert(major.to_string(), p);
         }
         None => {
@@ -551,14 +513,15 @@ pub async fn java_set_default(
 
 // ---------- preferences and the data folder ----------
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn prefs_get(state: State<'_, AppState>) -> Prefs {
     Prefs::load(&state.dirs)
 }
 
 /// Saves preferences. Proxy and download changes apply the next time Swoop starts.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn prefs_set(state: State<'_, AppState>, prefs: Prefs) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let mut current = Prefs::load(&state.dirs);
     current.show_advanced = prefs.show_advanced;
     current.parallel_downloads = prefs.parallel_downloads;
@@ -574,7 +537,7 @@ pub struct DataFolder {
     fixed: bool,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn data_folder(state: State<'_, AppState>) -> Res<DataFolder> {
     Ok(DataFolder {
         current: state.dirs.root.display().to_string(),
@@ -589,7 +552,7 @@ pub async fn data_folder_move(app: AppHandle, state: State<'_, AppState>, to: St
     if std::env::var_os("SWOOP_HOME").is_some() {
         return Err("SWOOP_HOME is set, so Swoop's data folder is fixed".into());
     }
-    if !state.running.lock().unwrap().is_empty() {
+    if !state.runs.is_empty() {
         return Err("Stop running games before moving Swoop's data".into());
     }
     // Installs, imports, and games or installs from the CLI.
@@ -622,9 +585,10 @@ fn game_dir(state: &AppState, name: &str) -> Res<PathBuf> {
     Ok(hooks::game_dir(&inst, &state.dirs))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn worlds_list(state: State<'_, AppState>, name: String) -> Res<Vec<World>> {
-    Ok(gamefiles::worlds(&game_dir(&state, &name)?))
+    let dir = game_dir(&state, &name)?;
+    Ok(block_in_place(|| gamefiles::worlds(&dir)))
 }
 
 #[tauri::command]
@@ -661,14 +625,14 @@ pub async fn world_copy(
         .map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn world_delete(state: State<'_, AppState>, name: String, world: String) -> Res<()> {
     not_running(&state, &name, "deleting a world")?;
     let dir = gamefiles::world_dir(&game_dir(&state, &name)?, &world).map_err(err)?;
-    crate::trash::trash(&dir)
+    block_in_place(|| crate::trash::trash(&dir))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn datapacks_list(
     state: State<'_, AppState>,
     name: String,
@@ -677,7 +641,7 @@ pub fn datapacks_list(
     gamefiles::datapacks(&game_dir(&state, &name)?, &world).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn datapack_add(
     state: State<'_, AppState>,
     name: String,
@@ -694,7 +658,7 @@ pub fn datapack_add(
     gamefiles::add_datapack(&game_dir(&state, &name)?, &world, &file, &bytes).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn datapack_remove(
     state: State<'_, AppState>,
     name: String,
@@ -704,20 +668,20 @@ pub fn datapack_remove(
     gamefiles::remove_datapack(&game_dir(&state, &name)?, &world, &file).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn screenshots_list(state: State<'_, AppState>, name: String) -> Res<Vec<Screenshot>> {
     Ok(gamefiles::screenshots(&game_dir(&state, &name)?))
 }
 
 /// A screenshot as a data URL for the gallery.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn screenshot_data(state: State<'_, AppState>, name: String, file: String) -> Res<String> {
     let p = gamefiles::screenshot_path(&game_dir(&state, &name)?, &file).map_err(err)?;
     gamefiles::data_url(&p, 32 * 1024 * 1024)
         .ok_or_else(|| "couldn't read that screenshot".to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn screenshot_reveal(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -730,18 +694,18 @@ pub fn screenshot_reveal(
         .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn screenshot_delete(state: State<'_, AppState>, name: String, file: String) -> Res<()> {
     let p = gamefiles::screenshot_path(&game_dir(&state, &name)?, &file).map_err(err)?;
-    crate::trash::trash(&p)
+    block_in_place(|| crate::trash::trash(&p))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn logs_list(state: State<'_, AppState>, name: String) -> Res<Vec<LogFile>> {
     Ok(gamefiles::logs(&game_dir(&state, &name)?))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn log_read(state: State<'_, AppState>, name: String, file: String) -> Res<String> {
     gamefiles::read_log(&game_dir(&state, &name)?, &file, 4 * 1024 * 1024).map_err(err)
 }
@@ -756,7 +720,7 @@ pub async fn log_upload(state: State<'_, AppState>, name: String, file: String) 
         .map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_game_subfolder(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -775,7 +739,7 @@ pub fn open_game_subfolder(
 
 /// Mods already in the instance that do the same job as `title` (Sodium vs Embeddium…), to
 /// warn before adding it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn content_known_conflicts(
     state: State<'_, AppState>,
     instance: String,
@@ -790,7 +754,7 @@ pub fn content_known_conflicts(
 }
 
 /// Paths the instance's modpack installed, for "From <pack>" / "Added by you".
-#[tauri::command]
+#[tauri::command(async)]
 pub fn pack_files(state: State<'_, AppState>, instance: String) -> Res<Vec<String>> {
     let inst = instance::get(&state.dirs, &instance).map_err(err)?;
     Ok(swoop_core::mrpack::pack_files(&inst.dir(&state.dirs)))
@@ -809,7 +773,7 @@ fn offline_path(dirs: &Dirs) -> PathBuf {
 }
 
 /// Saved offline names (the active one is in the launcher settings).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn offline_profiles(state: State<'_, AppState>) -> Vec<String> {
     let mut p: OfflineProfiles = std::fs::read(offline_path(&state.dirs))
         .ok()
@@ -822,8 +786,9 @@ pub fn offline_profiles(state: State<'_, AppState>) -> Vec<String> {
     p.names
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn offline_profiles_set(state: State<'_, AppState>, names: Vec<String>) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let mut clean: Vec<String> = Vec::new();
     for n in names {
         let n = n.trim().to_string();
@@ -845,7 +810,7 @@ pub fn offline_profiles_set(state: State<'_, AppState>, names: Vec<String>) -> R
 // ---------- worlds: rename, import, export ----------
 
 /// Change the name a world shows in game. The game rewrites level.dat while it runs.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn world_rename(
     state: State<'_, AppState>,
     name: String,
@@ -921,7 +886,7 @@ pub async fn world_import_bytes(
         .unwrap_or("world.zip")
         .to_string();
     let zip = dir.join(stem);
-    swoop_core::net::write_atomic(&zip, bytes).map_err(err)?;
+    block_in_place(|| swoop_core::net::write_atomic(&zip, bytes)).map_err(err)?;
     let result = tauri::async_runtime::spawn_blocking(move || gamefiles::import_world(&gd, &zip))
         .await
         .map_err(|e| e.to_string())?
@@ -955,12 +920,12 @@ fn servers_editable(state: &AppState, name: &str) -> Res<PathBuf> {
     game_dir(state, name)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn servers_list(state: State<'_, AppState>, name: String) -> Res<Vec<servers::Server>> {
     servers::list(&game_dir(&state, &name)?).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn server_add(
     state: State<'_, AppState>,
     name: String,
@@ -968,12 +933,13 @@ pub fn server_add(
     address: String,
     accept_textures: Option<bool>,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let gd = servers_editable(&state, &name)?;
     servers::add(&gd, &server_name, &address, accept_textures).map_err(err)
 }
 
 /// `index` and `address` say which server was edited: the list it was shown in.
-#[tauri::command]
+#[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn server_edit(
     state: State<'_, AppState>,
@@ -984,6 +950,7 @@ pub fn server_edit(
     new_address: String,
     accept_textures: Option<bool>,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let gd = servers_editable(&state, &name)?;
     servers::edit(
         &gd,
@@ -996,18 +963,19 @@ pub fn server_edit(
     .map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn server_remove(
     state: State<'_, AppState>,
     name: String,
     index: usize,
     address: String,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let gd = servers_editable(&state, &name)?;
     servers::remove(&gd, index, &address).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn server_move(
     state: State<'_, AppState>,
     name: String,
@@ -1015,6 +983,7 @@ pub fn server_move(
     address: String,
     to: usize,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     let gd = servers_editable(&state, &name)?;
     servers::reorder(&gd, index, &address, to).map_err(err)
 }
@@ -1022,7 +991,7 @@ pub fn server_move(
 // ---------- crash reports ----------
 
 /// A crash report (or JVM crash log, or log) with what Swoop makes of it.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn crash_read(
     state: State<'_, AppState>,
     name: String,
@@ -1032,7 +1001,7 @@ pub fn crash_read(
 }
 
 /// Show a log or crash report in the file manager.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn log_reveal(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -1067,28 +1036,13 @@ mod tests {
     }
 
     #[test]
-    fn commands_need_approval_once_per_change() {
-        let root = std::env::temp_dir().join(format!("swoop-approve-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let dirs = Dirs { root: root.clone() };
-        let mut inst = Instance::new("A", "26.4", Loader::Fabric);
-        assert!(
-            check_commands_approved(&dirs, &inst).is_ok(),
-            "nothing to approve"
-        );
-        inst.profile.launch.pre_launch = Some("echo hi".into());
-        let e = check_commands_approved(&dirs, &inst).unwrap_err();
-        assert!(e.starts_with("CONFIRM_COMMANDS"));
-        let mut a = Approvals::default();
-        a.approved.insert("A".into(), fingerprint(&inst));
-        std::fs::create_dir_all(&root).unwrap();
-        std::fs::write(approvals_path(&dirs), serde_json::to_vec(&a).unwrap()).unwrap();
-        assert!(check_commands_approved(&dirs, &inst).is_ok());
-        inst.profile.launch.pre_launch = Some("rm -rf ~".into());
-        assert!(
-            check_commands_approved(&dirs, &inst).is_err(),
-            "a changed command asks again"
-        );
-        let _ = std::fs::remove_dir_all(&root);
+    fn linux_shortcuts_keep_names_with_spaces() {
+        let url = format!("swoop://launch/{}?key=abc", percent("PvP 1.8.9"));
+        let entry = desktop_entry("PvP 1.8.9", &url);
+        assert!(entry.contains("\nExec=xdg-open swoop://launch/PvP%%201.8.9?key=abc\n"));
+        assert!(entry.contains("\nName=PvP 1.8.9\n"));
+        let exec = entry.lines().find(|l| l.starts_with("Exec=")).unwrap();
+        // As a desktop reads it back.
+        assert!(exec.replace("%%", "%").ends_with(&url));
     }
 }

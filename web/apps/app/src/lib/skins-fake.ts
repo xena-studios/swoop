@@ -216,18 +216,12 @@ export async function skinsFake(command: string, args: Record<string, unknown>):
       l.skins = l.skins.filter((s) => s.id !== args.id);
       if (l.selected === args.id) l.selected = null;
       return null;
-    case "skins_select":
-      l.selected = (args.id as string | null) ?? null;
-      return null;
     case "skins_account":
       return account();
     case "skins_apply":
       if (msa()) return "account";
       l.selected = String(args.id);
       return "offline";
-    case "skins_reset":
-      l.selected = null;
-      return null;
     case "skins_set_cape":
       if (!msa()) throw new Error("Sign in with Microsoft to wear a cape");
       for (const c of accountCapes()) c.active = c.id === args.cape;

@@ -28,6 +28,8 @@ export interface UpdateStatus {
   ready: boolean;
   /** Restart now was pressed while playing: Swoop restarts when the game closes. */
   restartPending: boolean;
+  /** Found while playing: it downloads when the game closes. */
+  waitingForGame: boolean;
   error: string | null;
   releases: string;
 }
@@ -63,6 +65,8 @@ export function statusLine(s: UpdateStatus): string {
   if (s.restartPending && s.available)
     return `Swoop ${s.available.version} installs when you close the game.`;
   if (s.ready && s.available) return `Swoop ${s.available.version} is ready to install.`;
+  if (s.available && s.waitingForGame)
+    return `Swoop ${s.available.version} downloads when you close the game.`;
   if (s.available) return `Downloading Swoop ${s.available.version}…`;
   if (s.checking) return "Checking for updates…";
   if (s.error) return s.error;

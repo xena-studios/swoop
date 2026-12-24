@@ -25,6 +25,9 @@ tokio.workspace = true
 tauri = { version = "2", features = ["image-png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-deep-link = "2"
+# The system's own dialog, asked before an instance runs commands of its own (approval.rs).
+# Not tauri-plugin-dialog: it replaces the page's window.confirm with one that doesn't wait.
+rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-controls-v6"] }
 tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
 semver = "1"
@@ -35,6 +38,13 @@ tauri-build = { version = "2", features = [] }
 # Windows and Linux open swoop:// links in a second process; this hands them to the first.
 [target.'cfg(any(windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+
+# Stopping a game with everything it started (process.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
 
 # The Dock menu's recent instances (menu.rs): Tauri has no Dock menu of its own.
 [target.'cfg(target_os = "macos")'.dependencies]

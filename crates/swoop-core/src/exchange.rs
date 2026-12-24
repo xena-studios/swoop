@@ -19,7 +19,7 @@ use crate::content;
 use crate::instance::{self, Instance};
 use crate::profile::{self, ModpackLink};
 use crate::{Dirs, Event, Loader, Net, Reporter};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
@@ -467,7 +467,7 @@ pub fn import_mmc(
     let target = inst.dir(dirs);
     if let Some(src) = game_dir {
         report(Event::Stage(format!("Copying {}", inst.name)));
-        let copied = profile::copy_tree(&src, &target, &|rel| keep_game_file(rel));
+        let copied = profile::copy_tree(&src, &target, &keep_game_file);
         or_remove(dirs, &inst, copied)?;
     }
     // Remember which files the managed pack installed, so updating it later cleans up.
@@ -490,20 +490,10 @@ fn keep_game_file(rel: &Path) -> bool {
         first.as_deref(),
         // Fabric's remapped-jar cache (rebuilt on start), logs and crash reports (old).
         Some(".fabric" | ".cache" | "logs" | "crash-reports" | "debug")
-    ) && !rel
-        .file_name()
-        .and_then(|n| n.to_str())
-        // Any case: on macOS and Windows `INSTANCE.JSON` is the same file as Swoop's own.
-        .is_some_and(|n| {
-            [
-                "instance.json",
-                "swoop-content.json",
-                ".swoop-pack.json",
-                "session.lock",
-            ]
-            .iter()
-            .any(|own| n.eq_ignore_ascii_case(own))
-        })
+    ) && !crate::mrpack::is_swoop_file(rel)
+        && rel
+            .file_name()
+            .is_none_or(|n| !n.eq_ignore_ascii_case("session.lock"))
 }
 
 fn adopt_pack_files(target: &Path, index_json: &[u8]) {
@@ -519,15 +509,19 @@ fn adopt_pack_files(target: &Path, index_json: &[u8]) {
         downloads: Vec<String>,
     }
     if let Ok(index) = serde_json::from_slice::<Index>(index_json) {
-        let ids: BTreeMap<String, String> = index
+        let ours: Vec<IndexFile> = index
             .files
+            .into_iter()
+            .filter(|f| crate::mrpack::pack_path(&f.path).is_ok())
+            .collect();
+        let ids: BTreeMap<String, String> = ours
             .iter()
             .map(|f| {
                 let url = f.downloads.first().map(String::as_str).unwrap_or("");
                 (f.path.clone(), crate::mrpack::identity(&f.path, url))
             })
             .collect();
-        let files: Vec<String> = index.files.into_iter().map(|f| f.path).collect();
+        let files: Vec<String> = ours.into_iter().map(|f| f.path).collect();
         let state = serde_json::json!({ "sha1": "", "files": files, "ids": ids });
         let _ = crate::net::write_atomic(
             &target.join(".swoop-pack.json"),
@@ -667,7 +661,9 @@ async fn import_official(
     let copied = wanted.into_iter().try_for_each(|item| {
         let from = game_dir.join(item);
         if from.is_dir() {
-            profile::copy_tree(&from, &target.join(item), &|rel| keep_game_file(rel))?;
+            profile::copy_tree(&from, &target.join(item), &|rel| {
+                keep_game_file(&Path::new(item).join(rel))
+            })?;
         } else if from.is_file() {
             std::fs::copy(&from, target.join(item))?;
         }
@@ -708,6 +704,7 @@ pub fn export_items(dirs: &Dirs, inst: &Instance) -> Vec<ExportItem> {
         "instance.json",
         "swoop-content.json",
         ".swoop-pack.json",
+        crate::mrpack::STAGE,
         "logs",
         "crash-reports",
         "backups",
@@ -1602,33 +1599,23 @@ fn find_dir_with(root: &Path, file: &str) -> Option<PathBuf> {
 const UNZIP_LIMIT: u64 = 8 * 1024 * 1024 * 1024;
 
 fn unzip_safe(zip: &Path, to: &Path) -> Result<()> {
-    use std::io::Read;
     let mut archive = zip::ZipArchive::new(
         std::fs::File::open(zip).with_context(|| format!("opening {}", zip.display()))?,
     )?;
     let mut total: u64 = 0;
     for i in 0..archive.len() {
         let mut f = archive.by_index(i)?;
-        let Some(rel) = f.enclosed_name() else {
+        let name = f.name()?.replace('\\', "/");
+        let Ok(rel) = crate::mrpack::safe_path(name.trim_start_matches("./")) else {
             continue;
         };
         let out = to.join(rel);
-        if f.is_dir() {
+        if f.is_dir() || name.ends_with('/') {
             std::fs::create_dir_all(&out)?;
             continue;
         }
-        if let Some(p) = out.parent() {
-            std::fs::create_dir_all(p)?;
-        }
-        let mut w = std::fs::File::create(&out)?;
-        // Count what's really unpacked: a zip's own size fields can lie.
-        let left = UNZIP_LIMIT.saturating_sub(total);
-        total += std::io::copy(&mut (&mut f).take(left + 1), &mut w)?;
-        if total > UNZIP_LIMIT {
-            drop(w);
-            let _ = std::fs::remove_file(&out);
-            bail!("this zip unpacks to more than 8 GB");
-        }
+        total += crate::mrpack::write_capped(&mut f, &out, UNZIP_LIMIT - total)
+            .context("unpacking the zip")?;
     }
     Ok(())
 }
@@ -1698,6 +1685,8 @@ mod tests {
         std::fs::write(inst.join("minecraft/.fabric/remappedJars/x.jar"), b"cache").unwrap();
         std::fs::write(inst.join("minecraft/saves/World/level.dat"), b"x").unwrap();
         std::fs::write(inst.join("minecraft/options.txt"), "fov:0.5\n").unwrap();
+        std::fs::create_dir_all(inst.join("minecraft/components")).unwrap();
+        std::fs::write(inst.join("minecraft/components/components.json"), "{}").unwrap();
         std::fs::write(
             inst.join("instance.cfg"),
             "[General]\nConfigVersion=1.3\nInstanceType=OneSix\nJavaPath=/no/such/java\nManagedPack=true\nManagedPackID=1KVo5zza\nManagedPackName=Fabulously Optimized\nManagedPackType=modrinth\nManagedPackVersionID=E3pH7c0V\nManagedPackVersionName=16.0.0-alpha.2 for 26.4\nOverrideJavaLocation=true\nOverrideMemory=true\nMaxMemAlloc=6144\nMinMemAlloc=1024\nOverrideJavaArgs=true\nJvmArgs=-XX:+UseZGC \"-Dfoo=a b\"\niconKey=dirt_legacy\nlastLaunchTime=1797126842848\nname=26.4\nnotes=line one\\nline two\ntotalTimePlayed=174\n",
@@ -1710,7 +1699,7 @@ mod tests {
         .unwrap();
         std::fs::write(
             inst.join("mrpack/modrinth.index.json"),
-            r#"{"formatVersion":1,"game":"minecraft","versionId":"16","name":"FO","files":[{"path":"mods/sodium.jar","hashes":{"sha1":"x"},"downloads":["https://cdn.modrinth.com/data/AANobbMI/versions/v1/sodium.jar"]}],"dependencies":{"minecraft":"26.4"}}"#,
+            r#"{"formatVersion":1,"game":"minecraft","versionId":"16","name":"FO","files":[{"path":"instance.json","hashes":{}},{"path":"../other/a","hashes":{}},{"path":"mods/sodium.jar","hashes":{"sha1":"x"},"downloads":["https://cdn.modrinth.com/data/AANobbMI/versions/v1/sodium.jar"]}],"dependencies":{"minecraft":"26.4"}}"#,
         )
         .unwrap();
         std::fs::write(
@@ -1772,6 +1761,11 @@ mod tests {
         assert!(!dir.join(".fabric").exists(), "caches aren't copied");
         let state = std::fs::read_to_string(dir.join(".swoop-pack.json")).unwrap();
         assert!(state.contains("mods/sodium.jar"));
+        assert!(!state.contains("instance.json") && !state.contains("other"));
+        assert!(
+            !dir.join("components").exists(),
+            "only the player adds these"
+        );
         // Saved and reloadable.
         assert_eq!(&instance::get(&dirs, "26.4").unwrap(), i);
         // A second import gets a free name.
@@ -2099,7 +2093,10 @@ mod tests {
 
         assert!(!keep_game_file(Path::new("INSTANCE.JSON")));
         assert!(!keep_game_file(Path::new("Swoop-Content.json")));
+        assert!(!keep_game_file(Path::new("components")));
+        assert!(!keep_game_file(Path::new("saves/World/session.lock")));
         assert!(keep_game_file(Path::new("config/a.toml")));
+        assert!(keep_game_file(Path::new("config/components/a.toml")));
         let _ = std::fs::remove_dir_all(&root);
     }
 

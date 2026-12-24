@@ -39,7 +39,7 @@ pub(crate) fn launch_recent(app: &AppHandle, name: &str) {
     let name = name.to_string();
     tauri::async_runtime::spawn(async move {
         let state = app.state::<AppState>();
-        if state.running.lock().unwrap().contains_key(&name) {
+        if state.runs.contains(&name) {
             crate::runtime::show_launcher(&app);
             return;
         }
@@ -410,7 +410,7 @@ pub(crate) fn menu_pending() -> Option<String> {
 }
 
 /// Settings → Help → Show logs folder (Help → Show Logs Folder on macOS).
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn show_logs_folder(app: AppHandle) {
     open_logs(&app);
 }
@@ -439,7 +439,7 @@ pub(crate) fn about() -> About {
 
 /// What a problem report needs: versions, platform, Java runtimes and instances. Paths are
 /// shown relative to the home folder, so the report carries no user name.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn diagnostics(app: AppHandle) -> String {
     diagnostics_text(&app)
 }
@@ -485,7 +485,7 @@ fn diagnostics_text(app: &AppHandle) -> String {
             java.join(", ")
         }
     ));
-    let running: Vec<String> = state.running.lock().unwrap().keys().cloned().collect();
+    let running: Vec<String> = state.runs.all().into_iter().map(|(name, _)| name).collect();
     out.push_str("Instances:\n");
     for inst in swoop_core::instance::list(dirs).unwrap_or_default() {
         let live = if running.contains(&inst.name) {

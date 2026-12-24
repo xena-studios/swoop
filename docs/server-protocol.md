@@ -51,7 +51,9 @@ the field is invisible to everyone else.
 4. **Install the pack**, if there is one. Swoop shows what the pack contains and
    asks the player first, because a pack can contain code. Files are verified by
    hash. Files the previous version of the pack installed are removed on update;
-   the player's own files are left alone.
+   the player's own files are left alone. The pack and its files must be on `https`
+   addresses; plain `http` works only on the local network, for an address the player
+   typed (not a `swoop://join` link).
 5. **Launch and join** the server.
 
 Each server gets its own instance, named after its address, so worlds, settings

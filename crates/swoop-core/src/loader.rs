@@ -246,6 +246,20 @@ pub fn compare_versions(a: &str, b: &str) -> Ordering {
     })
 }
 
+/// A loader version goes into file names and URLs, and packs name them: letters, digits and
+/// a few separators only.
+pub fn check_version(version: &str) -> Result<()> {
+    let ok = version.len() <= 128
+        && version
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-+".contains(c))
+        && crate::paths::plain_name(version);
+    if !ok {
+        bail!("\"{version}\" isn't a loader version");
+    }
+    Ok(())
+}
+
 /// The loader's launch profile for `game` (Fabric-style loaders only), using the newest
 /// stable loader or `loader_version` if given. `None` for vanilla, Forge and NeoForge.
 pub async fn profile(
@@ -262,6 +276,10 @@ pub async fn profile(
         Some(v) => v.to_string(),
         None => default_build(net, loader, game).await?,
     };
+    check_version(&version)?;
+    if !crate::paths::plain_name(game) {
+        bail!("\"{game}\" isn't a Minecraft version");
+    }
     let url = format!("{meta}/versions/loader/{game}/{version}/profile/json");
     let cache = dirs
         .meta()
@@ -318,6 +336,22 @@ mod tests {
         assert_eq!(pick_default(&list).as_deref(), Some("0.24.0"));
         let only_betas = vec![b("1.0-beta", false)];
         assert_eq!(pick_default(&only_betas).as_deref(), Some("1.0-beta"));
+    }
+
+    #[test]
+    fn versions_are_plain() {
+        for ok in [
+            "0.20.0-beta.9",
+            "1.8.9-11.15.1.2318-1.8.9",
+            "1.7.10_pre4-10.12.2.1149-prerelease",
+            "0.25w14craftmine.3-beta",
+            "0.16.0+build.1",
+        ] {
+            assert!(check_version(ok).is_ok(), "{ok}");
+        }
+        for bad in ["", "..", "../x", "a/b", "a\\b", "1.0?x", "1.0 ", "C:x"] {
+            assert!(check_version(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

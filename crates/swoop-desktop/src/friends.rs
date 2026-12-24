@@ -281,7 +281,7 @@ pub(crate) enum FriendsMe {
     Offline,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn friends_me(state: State<'_, AppState>) -> CloudRes<FriendsMe> {
     let settings = load_settings(&state.dirs);
     let Some(active) = settings.active_account else {

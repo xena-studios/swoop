@@ -31,7 +31,7 @@ describe("fake wardrobe", () => {
       name: string;
     };
     expect(renamed.name).toBe("New");
-    await skinsFake("skins_select", { id: added.id });
+    await skinsFake("skins_apply", { id: added.id });
     const lib1 = (await skinsFake("skins_list", {})) as { skins: unknown[]; selected: string };
     expect(lib1.skins).toHaveLength(lib0.skins.length + 1);
     expect(lib1.selected).toBe(added.id);

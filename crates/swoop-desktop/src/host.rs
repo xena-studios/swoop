@@ -239,7 +239,7 @@ pub fn beacon_fabric_mod(version: String) -> Res<tauri::ipc::Response> {
 
 /// Open the Raptr app (it takes the servers over from Swoop's engine). "launched", or
 /// "not_installed" when it isn't on this computer (the web view then offers the download).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_raptr_app() -> Res<&'static str> {
     let Some(app) = raptr_app() else {
         return Ok("not_installed");

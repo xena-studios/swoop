@@ -127,6 +127,7 @@ impl Net {
     pub fn with_prefs(prefs: &crate::prefs::Prefs) -> Result<Self> {
         let mut builder = reqwest::Client::builder()
             .user_agent(concat!("Swoop/", env!("CARGO_PKG_VERSION")))
+            .redirect(crate::mrpack::redirect_policy())
             .connect_timeout(Duration::from_secs(15))
             .read_timeout(STALL)
             .timeout(TOTAL)
