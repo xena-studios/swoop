@@ -60,7 +60,7 @@ it("contacts a link's server only after the player says yes", async () => {
   expect(new Set(rust.calls)).toEqual(new Set(["take_join_link"]));
 
   await act(async () => button("Join")?.click());
-  expect(rust.start).toHaveBeenCalledExactlyOnceWith(link.address, link.pack);
+  expect(rust.start).toHaveBeenCalledExactlyOnceWith(link.address, link.pack, true);
 });
 
 it("drops the link on Cancel, and asks for one that arrives later", async () => {

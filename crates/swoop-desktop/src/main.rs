@@ -546,11 +546,10 @@ async fn join_server(
     address: String,
     pack: Option<String>,
     confirmed_pack: Option<String>,
+    from_link: bool,
 ) -> Res<String> {
     let address = address.trim().to_string();
-    let plan = swoop_core::join::plan_with(&state.net, &state.dirs, &address, pack.as_deref())
-        .await
-        .map_err(err)?;
+    let plan = create::join_plan(&state, &address, pack.as_deref(), from_link).await?;
     // The server is asked again here; it must not slip in a pack (code) the player didn't
     // see. Same pack as confirmed, or one this instance already has, is fine.
     if let Some(p) = &plan.pack {
@@ -566,7 +565,7 @@ async fn join_server(
     // Claimed before anything is written: a running game's instance isn't changed under it.
     let name = plan.instance.clone();
     let mut work = Work::claim(&app, &name)?;
-    // Only an instance made by joining this server is reused (`plan_with` picked a free name
+    // Only an instance made by joining this server is reused (`join_plan` picked a free name
     // otherwise); the player's own instances are never changed.
     let mut inst = match instance::get(&state.dirs, &name) {
         Ok(i) if swoop_core::join::made_by_join(&i, &address) => i,
@@ -1102,6 +1101,7 @@ fn main() {
             discover::discover_fit,
             discover::discover_plan,
             discover::discover_install,
+            create::inspect_join,
             create::plan_join,
             join_server,
             update_instance,

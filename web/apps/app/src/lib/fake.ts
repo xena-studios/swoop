@@ -486,6 +486,11 @@ export const fake = {
           motd: "",
           swoop: true,
         };
+      case "inspect_join": {
+        const { address, game, loader, online, max, latency_ms } = plan(String(args.address));
+        const pack = "https://play.example.net/example-smp-3.1.mrpack";
+        return { address, game, loader, online, max, latency_ms, pack };
+      }
       case "plan_join":
         return plan(String(args.address));
       case "join_server": {

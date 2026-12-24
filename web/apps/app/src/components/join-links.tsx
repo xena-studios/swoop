@@ -12,8 +12,8 @@ import {
 import { call, type JoinLink, on } from "@/lib/swoop";
 
 /** `swoop://join/…` links (friends' invites). Any web page can open one, so the player sees
- *  the address and says yes before Swoop contacts the server at all; from there it's the
- *  same as typing the address. */
+ *  the address and says yes before Swoop contacts the server at all, and sees where its pack
+ *  comes from before that is downloaded (useJoin). */
 export function JoinLinks() {
   const join = useJoin();
   const [link, setLink] = useState<JoinLink | null>(null);
@@ -58,7 +58,7 @@ export function JoinLinks() {
             </Button>
             <Button
               onClick={() => {
-                if (link) join.start(link.address, link.pack);
+                if (link) join.start(link.address, link.pack, true);
                 setLink(null);
               }}
             >

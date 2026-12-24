@@ -166,7 +166,9 @@ every newer field is optional, so older instances still load.
 - **Join by address** (`join.rs`, `ping.rs`): ping, pick version and loader from the
   server's `swoop` field or its protocol number, make a per-server instance, install the
   server's pack after the player confirms it, and launch. `join_server` checks the pack's
-  SHA-1 against the one the player saw.
+  SHA-1 against the one the player saw. For a `swoop://join` link the player first agrees to
+  the address, then `inspect_join` asks the server and shows where its pack comes from, and
+  only then is the pack downloaded (`plan_link`, which takes only `https`).
 - **The Swoop modpack** (`swoop_pack.rs`): one pack per game version and loader, built
   from `roles.json` and Swoop's jars, installed like any managed `.mrpack`.
 

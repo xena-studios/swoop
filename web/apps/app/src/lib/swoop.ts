@@ -156,6 +156,19 @@ export interface JoinInfo {
   swoop: boolean;
 }
 
+/** What a server from a `swoop://` link asks for, before anything is downloaded. */
+export interface JoinPreview {
+  address: string;
+  /** When the server says; otherwise its pack decides. */
+  game: string | null;
+  loader: LoaderId | null;
+  /** Where its pack comes from: a web address, or `modrinth:<version id>`. */
+  pack: string | null;
+  online: number;
+  max: number;
+  latency_ms: number;
+}
+
 export type PackSource =
   | {
       kind: "modrinth";
@@ -266,8 +279,13 @@ interface Commands {
   stage_curseforge_zip: [{ bytes: Uint8Array }, string];
   stage_mrpack: [{ bytes: Uint8Array }, string];
   /** `pack`: an invite link's `modrinth:<version id>`, used when the server has none. */
-  plan_join: [{ address: string; pack?: string | null }, JoinInfo];
-  join_server: [{ address: string; pack?: string | null; confirmedPack?: string | null }, string];
+  inspect_join: [{ address: string; pack: string | null }, JoinPreview];
+  /** `fromLink`: the address came from a `swoop://` link, which has stricter rules. */
+  plan_join: [{ address: string; pack?: string | null; fromLink: boolean }, JoinInfo];
+  join_server: [
+    { address: string; pack?: string | null; confirmedPack?: string | null; fromLink: boolean },
+    string,
+  ];
   open_raptr_app: [Record<string, never>, "launched" | "not_installed"];
   take_join_link: [Record<string, never>, JoinLink | null];
   ping_server: [{ address: string }, ServerStatus];
@@ -362,7 +380,12 @@ export const CONFIRM_COMMANDS_EVENT = "swoop:confirm-commands";
 export interface ConfirmCommands {
   name: string;
   server: string | null;
-  join: { address: string; pack: string | null; confirmedPack: string | null } | null;
+  join: {
+    address: string;
+    pack: string | null;
+    confirmedPack: string | null;
+    fromLink: boolean;
+  } | null;
 }
 
 /** Exported for tests. */
@@ -381,7 +404,12 @@ export function confirmDetail(
     return {
       name,
       server: address,
-      join: { address, pack: str(a.pack), confirmedPack: str(a.confirmedPack) },
+      join: {
+        address,
+        pack: str(a.pack),
+        confirmedPack: str(a.confirmedPack),
+        fromLink: a.fromLink === true,
+      },
     };
   }
   return null;

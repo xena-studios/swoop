@@ -199,18 +199,69 @@ pub struct JoinInfo {
     pub swoop: bool,
 }
 
-/// Ping a server and work out what it needs (version, loader, the Beacon's pack).
+/// What a server from a link asks for, before anything is downloaded.
+#[derive(Serialize)]
+pub struct JoinPreview {
+    pub address: String,
+    /// When the server says; otherwise its pack decides.
+    pub game: Option<String>,
+    pub loader: Option<&'static str>,
+    /// Where its pack comes from: a web address, or `modrinth:<version id>`.
+    pub pack: Option<String>,
+    pub online: i64,
+    pub max: i64,
+    pub latency_ms: u64,
+}
+
+/// Ask a server from a `swoop://` link what it needs, once the player agreed to its address.
+/// Its pack isn't downloaded: they see where it comes from first.
 #[tauri::command]
+pub async fn inspect_join(
+    state: State<'_, AppState>,
+    address: String,
+    pack: Option<String>,
+) -> Res<JoinPreview> {
+    let seen = swoop_core::join::inspect(&state.dirs, &address, pack.as_deref())
+        .await
+        .map_err(err)?;
+    Ok(JoinPreview {
+        address: seen.address,
+        game: seen.game,
+        loader: seen.loader.map(instance::loader_slug),
+        pack: seen.pack,
+        online: seen.status.players_online,
+        max: seen.status.players_max,
+        latency_ms: seen.status.latency_ms,
+    })
+}
+
+/// The plan for a join. One that came from a link follows the stricter rules for links.
+pub(crate) async fn join_plan(
+    state: &AppState,
+    address: &str,
+    pack: Option<&str>,
+    from_link: bool,
+) -> Res<swoop_core::join::JoinPlan> {
+    use swoop_core::join::{plan_link, plan_with};
+    if from_link {
+        plan_link(&state.net, &state.dirs, address, pack).await
+    } else {
+        plan_with(&state.net, &state.dirs, address, pack).await
+    }
+    .map_err(err)
+}
+
+/// Ping a server and work out what it needs (version, loader, the Beacon's pack).
 /// `pack`: `modrinth:<version id>` from an invite link, used when the server advertises none.
+#[tauri::command]
 pub async fn plan_join(
     state: State<'_, AppState>,
     address: String,
     pack: Option<String>,
+    from_link: bool,
 ) -> Res<JoinInfo> {
     let address = address.trim().to_string();
-    let plan = swoop_core::join::plan_with(&state.net, &state.dirs, &address, pack.as_deref())
-        .await
-        .map_err(err)?;
+    let plan = join_plan(&state, &address, pack.as_deref(), from_link).await?;
     Ok(JoinInfo {
         address,
         game: plan.game.clone(),
