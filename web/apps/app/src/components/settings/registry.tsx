@@ -265,7 +265,6 @@ export const SETTINGS: SettingDef[] = [
     description: "Swoop's settings, server features and skins. Doesn't change gameplay.",
     keywords: ["modrinth", "mod"],
     control: c.CoreDefaultControl,
-    useShown: c.useCoreDefaultSupported,
   },
   {
     id: "import",

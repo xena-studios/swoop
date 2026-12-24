@@ -319,7 +319,7 @@ export function Creator() {
         },
       });
       // A modpack with Swoop Core switched off on the summary.
-      if (c.kind === "modrinth" && !c.core) return (await setSwoopCore(inst, false)) ?? inst;
+      if (c.kind === "modrinth" && !c.core) return setSwoopCore(inst, false);
       return inst;
     },
     onSuccess: async (inst) => {

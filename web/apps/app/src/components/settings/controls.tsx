@@ -982,24 +982,20 @@ export function JavaControl() {
 
 // ---------- Modpacks ----------
 
-/** "Add Swoop Core to new modpacks": hidden until this build can store it. */
-export const useCoreDefaultSupported = () => {
-  const value = useQuery(packQueries.coreDefault());
-  return value.data !== null && value.data !== undefined;
-};
-
+/** "Add Swoop Core to new modpacks". */
 export function CoreDefaultControl(props: ControlProps) {
   const client = useQueryClient();
   const value = useQuery(packQueries.coreDefault());
   const save = useMutation({
     mutationFn: (on: boolean) => setCoreDefault(on),
     onSuccess: () => client.invalidateQueries({ queryKey: packQueries.coreDefault().queryKey }),
+    onError: (e) => toast.error("Couldn't change that", e.message),
   });
   return (
     <Switch
       {...props}
       on={value.data ?? false}
-      disabled={save.isPending}
+      disabled={save.isPending || !value.isSuccess}
       onChange={(on) => save.mutate(on)}
     />
   );

@@ -1,8 +1,7 @@
 // Instance sources and the Swoop modpack (docs/instances.md, "Commands"): installing a Swoop
 // instance from the pack, its status and updates, the Swoop Core switch, and "Add performance
-// mods". The commands live in crates/swoop-desktop/src/swoop_pack.rs; in a plain browser, and
-// in a desktop build that doesn't have them yet, this falls back to what the app already had
-// (create_instance with Swoop's extras), so every screen works either way.
+// mods". The commands live in crates/swoop-desktop/src/swoop_pack.rs; in a plain browser they're
+// stood in for here (an install is create_instance with Swoop's extras).
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { fake } from "./fake-lazy";
@@ -83,18 +82,12 @@ export function swoopMissingNote(
   );
 }
 
-/** A Tauri command that may not exist yet in this desktop build (it's being written). */
-function missing(e: unknown): boolean {
-  const m = e instanceof Error ? e.message : String(e);
-  return /not found|unknown command|no such command/i.test(m);
-}
-
-async function tryInvoke<T>(command: string, args: Record<string, unknown>): Promise<T | null> {
-  if (!inDesktop) return null;
+/** One of the desktop app's pack commands. Its errors reach the caller as they are: a pack that
+ *  can't be found must never turn into another kind of instance. */
+async function desktop<T>(command: string, args: Record<string, unknown>): Promise<T> {
   try {
     return await invoke<T>(command, args);
   } catch (e) {
-    if (missing(e)) return null;
     throw e instanceof Error ? e : new Error(String(e));
   }
 }
@@ -107,16 +100,15 @@ export async function installSwoop(spec: {
   icon: string;
   memory_mb: number;
 }): Promise<Instance> {
-  const made = await tryInvoke<Instance>("swoop_pack_install", {
-    name: spec.name,
-    game: spec.game,
-    // Swoop's own loader family unless one was picked (Fabric 1.14+, Legacy Fabric before).
-    loader: spec.loader ?? loaderFor(spec.game),
-    icon: spec.icon,
-    memoryMb: spec.memory_mb,
-  });
-  if (made) return made;
-  // Until the pack commands land: the same instance the app always made for Swoop.
+  if (inDesktop)
+    return desktop<Instance>("swoop_pack_install", {
+      name: spec.name,
+      game: spec.game,
+      // Swoop's own loader family unless one was picked (Fabric 1.14+, Legacy Fabric before).
+      loader: spec.loader ?? loaderFor(spec.game),
+      icon: spec.icon,
+      memoryMb: spec.memory_mb,
+    });
   const inst = await call("create_instance", {
     spec: {
       name: spec.name,
@@ -135,61 +127,61 @@ export async function installSwoop(spec: {
     },
   });
   const tagged: Instance = { ...inst, source: "swoop", swoop: "full" };
-  if (!inDesktop) await fake.call("update_instance", { instance: tagged });
+  await fake.call("update_instance", { instance: tagged });
   return tagged;
 }
 
-export async function packStatus(instance: string): Promise<PackStatus | null> {
+export async function packStatus(instance: string): Promise<PackStatus> {
   if (!inDesktop) return fakeStatus(instance);
-  return tryInvoke<PackStatus>("swoop_pack_status", { instance });
+  return desktop<PackStatus>("swoop_pack_status", { instance });
 }
 
 export async function packUpdate(instance: string): Promise<{ problems: string[] }> {
-  const r = await tryInvoke<{ problems: string[] }>("swoop_pack_update", { instance });
-  if (!inDesktop) fakeUpdated.add(instance);
-  return r ?? { problems: [] };
+  if (inDesktop) return desktop("swoop_pack_update", { instance });
+  fakeUpdated.add(instance);
+  return { problems: [] };
 }
 
-/** Switch Swoop Core on or off; null when this build can't do it yet. */
-export async function setSwoopCore(inst: Instance, on: boolean): Promise<Instance | null> {
+/** Switch Swoop Core on or off. */
+export async function setSwoopCore(inst: Instance, on: boolean): Promise<Instance> {
   if (!inDesktop) {
     const next: Instance = { ...inst, swoop: on ? "core" : "off" };
     await fake.call("update_instance", { instance: next });
     return next;
   }
-  return tryInvoke<Instance>("swoop_core_set", { instance: inst.name, on });
+  return desktop<Instance>("swoop_core_set", { instance: inst.name, on });
 }
 
 export async function addPerformanceMods(
   instance: string,
-): Promise<{ added: string[]; problems: string[] } | null> {
+): Promise<{ added: string[]; problems: string[] }> {
   if (!inDesktop) return { added: ["Sodium", "Lithium", "FerriteCore"], problems: [] };
-  return tryInvoke("performance_mods_add", { instance });
+  return desktop("performance_mods_add", { instance });
 }
 
 let fakeCoreDefault = true;
 
-/** Settings → "Add Swoop Core to new modpacks"; null when this build can't do it yet. */
-export async function coreDefault(): Promise<boolean | null> {
+/** Settings → "Add Swoop Core to new modpacks". */
+export async function coreDefault(): Promise<boolean> {
   if (!inDesktop) return fakeCoreDefault;
-  return tryInvoke<boolean>("swoop_core_default", {});
+  return desktop<boolean>("swoop_core_default", {});
 }
 
-export async function setCoreDefault(on: boolean): Promise<boolean | null> {
+export async function setCoreDefault(on: boolean): Promise<boolean> {
   if (!inDesktop) {
     fakeCoreDefault = on;
     return on;
   }
-  return tryInvoke<boolean>("set_swoop_core_default", { on });
+  return desktop<boolean>("set_swoop_core_default", { on });
 }
 
-/** Whether Swoop and Swoop Core exist for `game` on `loader`; null when this build can't say. */
+/** Whether Swoop and Swoop Core exist for `game` on `loader`. */
 export async function swoopAvailability(
   game: string,
   loader: LoaderId,
-): Promise<SwoopAvailability | null> {
+): Promise<SwoopAvailability> {
   if (!inDesktop) return fakeAvailability(game, loader);
-  return tryInvoke<SwoopAvailability>("swoop_availability", { game, loader });
+  return desktop<SwoopAvailability>("swoop_availability", { game, loader });
 }
 
 export const packQueries = {
@@ -210,7 +202,8 @@ export const packQueries = {
   plan: (game: string, loader: LoaderId | null) =>
     queryOptions({
       queryKey: ["swoop-pack-plan", game, loader],
-      queryFn: () => tryInvoke<SwoopPackPlan>("swoop_pack_plan", { game, loader }),
+      queryFn: async () =>
+        inDesktop ? desktop<SwoopPackPlan>("swoop_pack_plan", { game, loader }) : null,
       staleTime: 10 * 60_000,
     }),
 };

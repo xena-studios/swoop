@@ -188,22 +188,12 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
   });
   const core = useMutation({
     mutationFn: (on: boolean) => setSwoopCore(inst, on),
-    onSuccess: async (next) => {
-      if (!next) {
-        toast.error("Not in this build yet", "Update Swoop to switch Swoop Core here.");
-        return;
-      }
-      await refresh();
-    },
+    onSuccess: refresh,
     onError: (e) => toast.error("Couldn't change Swoop Core", e.message),
   });
   const perf = useMutation({
     mutationFn: () => addPerformanceMods(inst.name),
     onSuccess: async (r) => {
-      if (!r) {
-        toast.error("Not in this build yet", "Update Swoop to add performance mods here.");
-        return;
-      }
       await client.invalidateQueries({ queryKey: ["content", inst.name] });
       if (r.added.length) toast.success("Added", r.added.join(", "));
       else toast.success("Nothing to add", "This instance already has them.");
