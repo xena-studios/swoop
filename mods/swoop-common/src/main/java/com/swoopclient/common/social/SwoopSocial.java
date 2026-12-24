@@ -6,6 +6,7 @@ import com.swoopclient.common.net.UrlHttp;
 
 import java.io.File;
 import java.util.Collection;
+import java.util.UUID;
 
 /**
  * The one object a version's mod holds for Swoop Core's social side (docs/core-social.md):
@@ -20,14 +21,14 @@ public final class SwoopSocial {
 
 	private final RemoteCosmetics remote;
 	private final BridgeClient bridge;
-	private final String player;
+	private final UUID player;
 	private final Friends friends = new Friends();
 	private final FriendToasts toasts = new FriendToasts();
 
 	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge, String player) {
 		this.remote = remote;
 		this.bridge = bridge;
-		this.player = RemoteCosmetics.canonical(player);
+		this.player = RemoteCosmetics.uuid(player);
 	}
 
 	/**
@@ -72,13 +73,21 @@ public final class SwoopSocial {
 		}
 	}
 
-	/** The UUIDs of the players in view; unknown or stale ones are looked up in batches. */
-	public void seen(Collection<String> uuids, long nowMs) {
+	/**
+	 * The players in view, those in the world before the tab list's; unknown or stale ones are
+	 * looked up in batches.
+	 */
+	public void seen(Collection<UUID> uuids, long nowMs) {
 		remote.seen(uuids, nowMs);
 	}
 
+	/** Cosmetics and badges are both off (by the player or the server): nobody is looked up. */
+	public void seeNobody() {
+		remote.forgetPlayers();
+	}
+
 	/** What this player wears, or null while it isn't known yet. */
-	public PlayerCosmetics cosmetics(String uuid) {
+	public PlayerCosmetics cosmetics(UUID uuid) {
 		return remote.get(uuid);
 	}
 
@@ -92,8 +101,7 @@ public final class SwoopSocial {
 	 * "Show me as a Swoop user" off is listed without one, friends and you included). Friends and
 	 * the local player get the badge before the lookup has answered, or when it doesn't list them.
 	 */
-	public boolean badge(String uuid) {
-		String u = RemoteCosmetics.canonical(uuid);
+	public boolean badge(UUID u) {
 		if (u == null) {
 			return false;
 		}
@@ -102,8 +110,7 @@ public final class SwoopSocial {
 		if (p != null && p != PlayerCosmetics.NONE) {
 			return p.badge();
 		}
-		Friend me = friends.me();
-		return u.equals(player) || (me != null && u.equals(me.uuid())) || friends.isFriend(u);
+		return u.equals(player) || friends.isMe(u) || friends.isFriend(u);
 	}
 
 	/** The next toast to show, or null. */

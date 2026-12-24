@@ -11,6 +11,7 @@ import com.swoopclient.common.social.JoinHandler;
 import com.swoopclient.common.social.SwoopSocial;
 import com.swoopclient.common.social.Toast;
 import com.swoopclient.mc.core.SwoopCore;
+import com.swoopclient.mc.cosmetics.Cosmetics;
 import com.swoopclient.mc.gui.SwoopSettingsScreen;
 import com.swoopclient.mc.platform.Mc;
 import com.swoopclient.mc.serverapi.Toasts;
@@ -118,9 +119,10 @@ public final class Social {
 		social.tick(now);
 		if (now >= nextSeen) {
 			nextSeen = now + 1000;
-			List<String> seen = seenPlayers(client);
-			if (!seen.isEmpty()) {
-				social.seen(seen, now);
+			if (Cosmetics.on() || badges.isActive()) {
+				social.seen(seenPlayers(client), now);
+			} else {
+				social.seeNobody();
 			}
 		}
 		Badges.ensureTexture();
@@ -135,13 +137,13 @@ public final class Social {
 		}
 	}
 
-	/** The players in the world and in the tab list. */
-	private static List<String> seenPlayers(Minecraft client) {
-		List<String> out = new ArrayList<String>();
+	/** The players in the world, then the tab list's. */
+	private static List<UUID> seenPlayers(Minecraft client) {
+		List<UUID> out = new ArrayList<UUID>();
 		if (client.level != null) {
 			for (net.minecraft.world.entity.Entity e : Mc.players()) {
 				if (e instanceof net.minecraft.world.entity.player.Player) {
-					out.add(e.getUUID().toString());
+					out.add(e.getUUID());
 				}
 			}
 		}
@@ -149,7 +151,7 @@ public final class Social {
 			for (net.minecraft.client.multiplayer.PlayerInfo info : client.getConnection().getOnlinePlayers()) {
 				UUID id = profileId(info);
 				if (id != null) {
-					out.add(id.toString());
+					out.add(id);
 				}
 			}
 		}
@@ -367,6 +369,6 @@ public final class Social {
 
 	/** Whether to draw the badge for this player (module on, and the lookup or friends list says so). */
 	public static boolean badge(UUID player) {
-		return player != null && social != null && badges != null && badges.isActive() && social.badge(player.toString());
+		return player != null && social != null && badges != null && badges.isActive() && social.badge(player);
 	}
 }

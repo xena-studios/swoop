@@ -4,6 +4,7 @@ import com.swoopclient.common.Brand;
 import com.swoopclient.common.Category;
 import com.swoopclient.common.Module;
 import com.swoopclient.common.Modules;
+import com.swoopclient.common.cosmetics.RemoteCosmetics;
 import com.swoopclient.common.settings.BoolSetting;
 import com.swoopclient.common.social.BridgeClient;
 import com.swoopclient.common.social.Friend;
@@ -14,6 +15,7 @@ import com.swoopclient.common.social.Toast;
 import com.swoopclient.mc.core.Mc;
 import com.swoopclient.mc.core.SwoopCore;
 import com.swoopclient.mc.core.Platform;
+import com.swoopclient.mc.cosmetics.Cosmetics;
 import com.swoopclient.mc.gui.SwoopSettingsScreen;
 import com.swoopclient.mc.serverapi.Toasts;
 import net.minecraft.client.MinecraftClient;
@@ -76,7 +78,7 @@ public final class Social {
 	private static volatile String status;
 	private static volatile long statusAt;
 	/** Players in the world by name (1.7.10's tab list has names only). */
-	private static final Map<String, String> UUID_BY_NAME = new HashMap<String, String>();
+	private static final Map<String, UUID> UUID_BY_NAME = new HashMap<String, UUID>();
 
 	private Social() {
 	}
@@ -169,13 +171,18 @@ public final class Social {
 
 	// ------------------------------------------------------------ who's in view (hook 2)
 
+	/** The players in the world, then the tab list's; nobody while cosmetics and badges are both off here. */
 	private static void seen(MinecraftClient client, SwoopSocial s, long now) {
-		List<String> uuids = new ArrayList<String>();
 		UUID_BY_NAME.clear();
+		if (!Cosmetics.on() && !badges.isActive()) {
+			s.seeNobody();
+			return;
+		}
+		List<UUID> uuids = new ArrayList<UUID>();
 		if (client.world != null) {
 			for (Object o : client.world.playerEntities) {
 				PlayerEntity p = (PlayerEntity) o;
-				String u = uuid(p);
+				UUID u = uuid(p);
 				if (u != null) {
 					uuids.add(u);
 					UUID_BY_NAME.put(p.getGameProfile().getName(), u);
@@ -187,7 +194,7 @@ public final class Social {
 			for (Object o : client.getNetworkHandler().getPlayerList()) { // a raw collection on 1.8
 				net.minecraft.client.network.PlayerListEntry e = (net.minecraft.client.network.PlayerListEntry) o;
 				if (e.getProfile() != null && e.getProfile().getId() != null) {
-					uuids.add(e.getProfile().getId().toString());
+					uuids.add(e.getProfile().getId());
 				}
 			}
 		}
@@ -195,20 +202,19 @@ public final class Social {
 		s.seen(uuids, now);
 	}
 
-	/** A player's UUID as text, or null. */
-	public static String uuid(Object player) {
+	/** A player's UUID, or null. */
+	public static UUID uuid(Object player) {
 		if (!(player instanceof PlayerEntity)) {
 			return null;
 		}
 		com.mojang.authlib.GameProfile profile = ((PlayerEntity) player).getGameProfile();
-		UUID id = profile == null ? null : profile.getId();
-		return id == null ? null : id.toString();
+		return profile == null ? null : profile.getId();
 	}
 
 	// ------------------------------------------------------------ the badge (hook 4)
 
 	/** Whether to draw the Swoop badge for this player (the module, the lookup and their choice). */
-	public static boolean badge(String uuid) {
+	public static boolean badge(UUID uuid) {
 		SwoopSocial s = social;
 		return s != null && uuid != null && badges != null && badges.isActive() && s.badge(uuid);
 	}
@@ -218,11 +224,11 @@ public final class Social {
 		if (social == null || name == null) {
 			return false;
 		}
-		String u = UUID_BY_NAME.get(name);
+		UUID u = UUID_BY_NAME.get(name);
 		if (u == null) {
 			for (Friend f : social.friends().all()) {
 				if (name.equalsIgnoreCase(f.name())) {
-					u = f.uuid();
+					u = RemoteCosmetics.uuid(f.uuid());
 					break;
 				}
 			}

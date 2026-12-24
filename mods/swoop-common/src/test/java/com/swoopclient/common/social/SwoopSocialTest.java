@@ -13,6 +13,7 @@ import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,6 +27,10 @@ class SwoopSocialTest {
 
 	@TempDir
 	File tmp;
+
+	static UUID id(String text) {
+		return RemoteCosmetics.uuid(text);
+	}
 
 	static Http answering(final String json) {
 		return new Http() {
@@ -48,23 +53,23 @@ class SwoopSocialTest {
 		s.tick(0);
 
 		// Before the lookup answers: you and your friends.
-		assertTrue(s.badge(ME));
-		assertTrue(s.badge(ROOK));
-		assertTrue(s.badge(OPTED_OUT));
-		assertFalse(s.badge(USER));
-		assertFalse(s.badge("not a uuid"));
-		assertNull(s.cosmetics(USER));
+		assertTrue(s.badge(id(ME)));
+		assertTrue(s.badge(id(ROOK)));
+		assertTrue(s.badge(id(OPTED_OUT)));
+		assertFalse(s.badge(id(USER)));
+		assertFalse(s.badge(null));
+		assertNull(s.cosmetics(id(USER)));
 
-		s.seen(Arrays.asList(ME, ROOK, OPTED_OUT, STRANGER, USER), 0);
+		s.seen(Arrays.asList(id(ME), id(ROOK), id(OPTED_OUT), id(STRANGER), id(USER)), 0);
 		remote.pump(0);
-		assertTrue(s.badge(USER));
+		assertTrue(s.badge(id(USER)));
 		// The lookup lists them without a badge: they turned it off, friend or not.
-		assertFalse(s.badge(OPTED_OUT));
-		assertEquals("cape-alabaster", s.cosmetics(OPTED_OUT).equipped("cape"));
+		assertFalse(s.badge(id(OPTED_OUT)));
+		assertEquals("cape-alabaster", s.cosmetics(id(OPTED_OUT)).equipped("cape"));
 		// Not listed: friends and you keep it, strangers don't get one.
-		assertTrue(s.badge(ROOK));
-		assertTrue(s.badge(ME));
-		assertFalse(s.badge(STRANGER));
+		assertTrue(s.badge(id(ROOK)));
+		assertTrue(s.badge(id(ME)));
+		assertFalse(s.badge(id(STRANGER)));
 	}
 
 	@Test
@@ -72,10 +77,10 @@ class SwoopSocialTest {
 		RemoteCosmetics remote = new RemoteCosmetics("https://api.example.test", tmp,
 				answering("{\"players\":{\"" + ME + "\":{\"badge\":false,\"equipped\":{}}}}"));
 		SwoopSocial s = new SwoopSocial(remote, null, ME);
-		assertTrue(s.badge(ME));
-		s.seen(Collections.singletonList(ME), 0);
+		assertTrue(s.badge(id(ME)));
+		s.seen(Collections.singletonList(id(ME)), 0);
 		remote.pump(0);
-		assertFalse(s.badge(ME));
+		assertFalse(s.badge(id(ME)));
 	}
 
 	@Test
