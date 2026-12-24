@@ -19,7 +19,16 @@ export default defineConfig({
     viewport,
   },
   projects: [
-    { name: "webkit", use: { ...devices["Desktop Safari"], viewport } },
+    {
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+        viewport,
+        // Without a graphics card (CI) one screen transition takes WebKit seconds. Chromium
+        // runs with motion on.
+        contextOptions: { reducedMotion: "reduce" },
+      },
+    },
     { name: "chromium", use: { ...devices["Desktop Chrome"], viewport } },
   ],
   webServer: {
