@@ -20,7 +20,9 @@ legacyForge {
 mixin {
     add(sourceSets.main.get(), "swoop.refmap.json")
     config("swoop_core.mixins.json")
+    config("swoop_cosmetics.mixins.json")
     config("swoop.mixins.json")
+    config("swoop_skins.mixins.json")
 }
 
 dependencies {

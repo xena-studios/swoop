@@ -24,6 +24,7 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
@@ -45,8 +46,9 @@ public final class Cosmetics {
 	private static Identifier cape;
 	private static Wings wings;
 
-	/** Other players' textures, by slot and item id, loaded once per file. */
-	private static final Map<String, Remote> REMOTE = new HashMap<String, Remote>();
+	/** Other players' textures by item id, loaded once per file. */
+	private static final Map<String, Remote> REMOTE_CAPES = new HashMap<String, Remote>();
+	private static final Map<String, Remote> REMOTE_WINGS = new HashMap<String, Remote>();
 	/** Other players' wing beats: one per player drawn. */
 	private static final Map<Object, WingFlap> FLAPS = new WeakHashMap<Object, WingFlap>();
 	private static int remoteGeneration = -1;
@@ -112,7 +114,8 @@ public final class Cosmetics {
 		tickRemote(client);
 	}
 
-	private static boolean on() {
+	/** Whether cosmetics are drawn: the module (and the server's policy) and "Show my cosmetics". */
+	public static boolean on() {
 		return module != null && module.isActive() && show.isOn();
 	}
 
@@ -162,7 +165,7 @@ public final class Cosmetics {
 	/** Another player's item in {@code slot}, loaded, or null (none, unknown yet, or downloading). */
 	private static Remote remote(Object player, String slot) {
 		SwoopSocial s = Social.get();
-		String uuid = Social.uuid(player);
+		UUID uuid = Social.uuid(player);
 		if (s == null || uuid == null) {
 			return null;
 		}
@@ -171,15 +174,15 @@ public final class Cosmetics {
 		if (item == null) {
 			return null;
 		}
-		String key = slot + ":" + item;
-		Remote r = REMOTE.get(key);
+		Map<String, Remote> loaded = CosmeticsFile.CAPE.equals(slot) ? REMOTE_CAPES : REMOTE_WINGS;
+		Remote r = loaded.get(item);
 		if (r == null) {
 			File f = s.texture(item);
 			if (f == null) {
 				return null; // still downloading
 			}
 			r = load(slot, item, f);
-			REMOTE.put(key, r);
+			loaded.put(item, r);
 		}
 		r.used = System.currentTimeMillis();
 		return r.texture() == null ? null : r;
@@ -208,7 +211,7 @@ public final class Cosmetics {
 	 */
 	private static void tickRemote(MinecraftClient client) {
 		SwoopSocial s = Social.get();
-		if (s == null || REMOTE.isEmpty()) {
+		if (s == null || (REMOTE_CAPES.isEmpty() && REMOTE_WINGS.isEmpty())) {
 			remoteGeneration = s == null ? -1 : s.generation();
 			return;
 		}
@@ -222,11 +225,15 @@ public final class Cosmetics {
 		if (sweep) {
 			remoteSweep = now;
 		}
-		for (Iterator<Map.Entry<String, Remote>> it = REMOTE.entrySet().iterator(); it.hasNext();) {
+		sweep(client, s, REMOTE_CAPES, changed, now);
+		sweep(client, s, REMOTE_WINGS, changed, now);
+	}
+
+	private static void sweep(MinecraftClient client, SwoopSocial s, Map<String, Remote> loaded, boolean changed, long now) {
+		for (Iterator<Map.Entry<String, Remote>> it = loaded.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<String, Remote> e = it.next();
 			Remote r = e.getValue();
-			String item = e.getKey().substring(e.getKey().indexOf(':') + 1);
-			boolean stale = changed && !r.file.equals(s.texture(item));
+			boolean stale = changed && !r.file.equals(s.texture(e.getKey()));
 			if (client.world == null || stale || now - r.used > REMOTE_IDLE_MS) {
 				free(client, r.texture());
 				it.remove();

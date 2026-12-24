@@ -4,12 +4,14 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.swoopclient.common.social.BadgeIcon;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.image.BufferedImage;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Draws the Swoop badge (docs/core-social.md, hook 4) before Swoop players' names in the tab
@@ -37,9 +39,9 @@ public final class Badges {
 
 	// ------------------------------------------------------------ arming (the renderer hooks)
 
-	/** A player's name tag is about to be drawn (with {@code label} as its text). */
-	public static void nameTagStart(Object player, String label) {
-		nameTag = label != null && Social.badge(Social.uuid(player)) ? label : null;
+	/** A player's name tag is about to be drawn. */
+	public static void nameTagStart(PlayerEntity player) {
+		nameTag = Social.badge(Social.uuid(player)) ? player.getName().asFormattedString() : null;
 	}
 
 	public static void nameTagEnd() {
@@ -57,7 +59,7 @@ public final class Badges {
 	}
 
 	/** The tab list made a player's name: badge it if they're a Swoop player. */
-	public static void tabName(String uuid, String text) {
+	public static void tabName(UUID uuid, String text) {
 		if (inTab && text != null && Social.badge(uuid)) {
 			TAB.add(text);
 		}
@@ -72,7 +74,10 @@ public final class Badges {
 
 	/** Whether this text gets a badge where it's drawn now. */
 	public static boolean armed(String text) {
-		return !drawing && text != null && (text.equals(nameTag) || (!TAB.isEmpty() && TAB.contains(text)));
+		if (nameTag == null && !inTab) {
+			return false; // nearly every text: asked for each one drawn or measured
+		}
+		return !drawing && text != null && (text.equals(nameTag) || TAB.contains(text));
 	}
 
 	// ------------------------------------------------------------ the font hooks

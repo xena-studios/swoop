@@ -14,6 +14,8 @@ public abstract class CosmeticsRendererMixin {
 	@SuppressWarnings("unchecked")
 	@Inject(method = "<init>(Lnet/minecraft/client/render/entity/EntityRenderDispatcher;Z)V", at = @At("RETURN"))
 	private void swoop$wings(EntityRenderDispatcher dispatcher, boolean slim, CallbackInfo ci) {
-		((CosmeticsFeaturesAccessor) this).swoop$features().add(new WingsFeatureRenderer((PlayerEntityRenderer) (Object) this));
+		if (this instanceof CosmeticsFeaturesAccessor) { // not where another mod kept the accessor out
+			((CosmeticsFeaturesAccessor) this).swoop$features().add(new WingsFeatureRenderer((PlayerEntityRenderer) (Object) this));
+		}
 	}
 }

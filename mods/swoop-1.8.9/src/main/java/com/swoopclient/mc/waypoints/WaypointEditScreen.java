@@ -50,7 +50,9 @@ public class WaypointEditScreen extends Screen {
 	private TextFieldWidget x;
 	private TextFieldWidget y;
 	private TextFieldWidget z;
+	/** The fields shown: only the name where the server hides positions. */
 	private List<TextFieldWidget> fields;
+	private boolean hidden;
 	private ButtonWidget save;
 	private int panelX;
 	private int panelY;
@@ -102,9 +104,10 @@ public class WaypointEditScreen extends Screen {
 		x.setText(keepX);
 		y.setText(keepY);
 		z.setText(keepZ);
-		fields = Arrays.asList(name, x, y, z);
+		hidden = Mc.positionHidden(client);
+		fields = hidden ? Arrays.asList(name) : Arrays.asList(name, x, y, z);
 		ButtonWidget here = Theme.button(HERE, left + inner - 70, fy - (bh - FIELD_H) / 2, 70, "My spot", false);
-		here.active = client.player != null;
+		here.active = client.player != null && !hidden;
 		buttons.add(here);
 
 		int by = fy + FIELD_H + 10;
@@ -276,9 +279,13 @@ public class WaypointEditScreen extends Screen {
 		int labelY = panelY + HEADER + PAD;
 		UiText.text(textRenderer, "Name", left, labelY, muted, false);
 		int coordLabelY = Mc.fieldY(name) + (swoop ? -5 : 0) + FIELD_H + 8;
-		UiText.text(textRenderer, "X", left, coordLabelY, muted, false);
-		UiText.text(textRenderer, "Y", Mc.fieldX(y) - (swoop ? 5 : 0), coordLabelY, muted, false);
-		UiText.text(textRenderer, "Z", Mc.fieldX(z) - (swoop ? 5 : 0), coordLabelY, muted, false);
+		if (hidden) {
+			UiText.text(textRenderer, "This server hides coordinates.", left, coordLabelY + 17, muted, false);
+		} else {
+			UiText.text(textRenderer, "X", left, coordLabelY, muted, false);
+			UiText.text(textRenderer, "Y", Mc.fieldX(y) - (swoop ? 5 : 0), coordLabelY, muted, false);
+			UiText.text(textRenderer, "Z", Mc.fieldX(z) - (swoop ? 5 : 0), coordLabelY, muted, false);
+		}
 
 		for (TextFieldWidget f : fields) {
 			f.render();

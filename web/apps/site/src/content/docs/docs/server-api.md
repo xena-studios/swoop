@@ -58,11 +58,13 @@ Everything a server sets is forgotten when the player leaves.
 
 | Group | Ids |
 | --- | --- |
-| HUD | `fps`, `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `clock`, `combo`, `reach` |
-| PvP and visual | `togglesprint`, `zoom`, `freelook`, `crosshair`, `oldanimations`, `hitcolor`, `lowfire`, `particles`, `clearwater`, `nofog`, `fullbright`, `hitboxes`, `itemmodel` |
-| Other | `waypoints`, `minimap` |
+| HUD | `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `combo`, `reach` |
+| PvP and visual | `togglesprint`, `zoom`, `crosshair`, `hitcolor`, `lowfire`, `particles`, `clearwater`, `nofog`, `fullbright`, `hitboxes`, `itemmodel` |
+| Other | `waypoints`, `cosmetics`, `badges`, `friendtoasts` |
 
-Servers can't turn off the performance modules (`perf.*`) or some cosmetic ones such as `oldanimations`; a policy naming them has no effect. Ids a client doesn't have are ignored.
+Servers can't turn off `fps`, `clock`, `oldanimations` or the performance modules (`perf.*`); a policy naming them has no effect. Ids a client doesn't have are ignored. `freelook` and `minimap` are reserved: Swoop doesn't have these modules, but would follow your policy if they were added.
+
+Where a server sets the `reducedDebugInfo` game rule, Swoop hides coordinates and waypoint distances too.
 
 ## Other clients' server plugins
 

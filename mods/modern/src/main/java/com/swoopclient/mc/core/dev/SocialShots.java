@@ -173,7 +173,7 @@ public final class SocialShots {
 				Player peer = findPeer(client);
 				log("peer {} badge={} cape={} wings={} cosmetics={}", PEER_NAME, peer != null && Social.badge(peer.getUUID()),
 						peer != null && Cosmetics.capeFor(peer) != null, peer != null && Cosmetics.wingsFor(peer.getId()) != null,
-						peer == null ? null : social.cosmetics(peer.getUUID().toString()));
+						peer == null ? null : social.cosmetics(peer.getUUID()));
 				log("me badge={}", Social.badge(client.player.getUUID()));
 				shot("social-front", 10);
 				break;
@@ -198,7 +198,7 @@ public final class SocialShots {
 				log("friend for toasts: {}", f);
 				Social.holdWhilePlaying.set(true); // the toasts wait while playing
 				if (f != null) {
-					social.reply(f.uuid(), "walk:toasts", (ok, error) -> log("reply walk:toasts ok={} {}", ok, error));
+					social.reply(f.uuid(), f.name(), "walk:toasts");
 				}
 				next(60);
 				break;

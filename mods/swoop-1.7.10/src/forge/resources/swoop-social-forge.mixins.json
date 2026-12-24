@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.7.10",
+  "package": "com.swoopclient.mc.core.forge.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "plugin": "com.swoopclient.mc.core.OptionalMixins",
+  "client": ["ForgeBadgeTabMixin"],
+  "injectors": {"defaultRequire": 0}
+}

@@ -219,6 +219,14 @@ Swoop's own additions, 26.4 and up only: `LateDepthClear`, `MobsOutOfView`, F3 t
 didn't change (`KeptDebugLines`, `KeptDebugGroups`) and `BakedVertices`. What each gains:
 [bench-modern.md](bench-modern.md), "OneClient".
 
+Hooks that only change how things look are in mixin configs of their own that aren't required:
+`swoop_cosmetics.mixins.json` (Core: cape, wings, offline skin, badges, clickable toasts) and
+`swoop_skins.mixins.json` (Swoop: 3D skins); on the legacy versions `swoop-cosmetics`,
+`swoop-social` and `swoop-skins`. When one doesn't fit because another mod changed the same code,
+the game starts without it and the log gets one line (`core.OptionalMixins`). Dev builds stop
+instead, and `scripts/modern-mixincheck.sh` checks these like every other mixin. Everything else,
+the Server API above all, stays required.
+
 1.14.x and 1.15.2 have none of that set, so Swoop Core on the 1.14.4 and 1.15.2 nodes (Fabric and
 Forge) also has the performance modules (entity culling and perf.chunks), from `src/perf`.
 `swoop.gradle.kts` adds them on every node that needs them (`perfNode`), with their own mixin

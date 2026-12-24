@@ -69,12 +69,12 @@ if (perfNode) {
         // perf.chunks' neighbour cache: 1.17's visibility search only.
         if (!(mcAtLeast("1.17") && !mcAtLeast("1.18"))) java.exclude("com/swoopclient/mc/perf/mixin/LevelRendererNeighboursMixin.java", "com/swoopclient/mc/perf/mixin/ViewAreaInvoker.java")
     }
-    if (loader == "forge") {
-        // Its mixin config plugin names ASM's ClassNode; Forge's own jars on the compile classpath
-        // don't bring ASM (Forge 1.14.4 and 1.15.2 run ASM 7.x).
-        repositories { mavenCentral() }
-        dependencies { "compileOnly"("org.ow2.asm:asm-tree:7.2") }
-    }
+}
+if (loader != "fabric") {
+    // The mixin config plugins (OptionalMixins, and the performance modules' own) name ASM's
+    // ClassNode. The loaders run ASM, but not all of them bring it to the compile classpath.
+    repositories { mavenCentral() }
+    dependencies { "compileOnly"("org.ow2.asm:asm-tree:7.2") }
 }
 // The dev-only benchmark mod (docs/bench-modern.md): its own tiny jar, swoop-bench, built only by
 // dev builds of the 26.4.1 Fabric node and never shipped. It uses no Swoop classes, so the same jar
@@ -114,6 +114,12 @@ val coreMixins = when (loader) {
     // The join fix for the auto-read race in Connection.sendPacket. Forge 1.14 to 1.19.4 has the same
     // fix in its own patch (the switch is queued on the event loop), so there's nothing to hook there.
     (if (loader == "forge" && mcAtLeast("1.14") && !mcAtLeast("1.20")) emptyList() else listOf("ConnectionAutoReadMixin")) +
+    // Forge from 1.20.5 decodes payloads on channels it doesn't know with vanilla's codec, as on
+    // Fabric: Swoop keeps its own the same way (1.20.2-1.20.4: Forge event channels instead).
+    (if (loader == "forge" && mcAtLeast("1.20.5")) listOf("PayloadCodecMixin", "PayloadEncodeMixin") else emptyList())
+// Core's hooks that only change how things look, in a config of their own that isn't required: one
+// that doesn't fit next to another mod is left out instead of stopping the game (OptionalMixins).
+val cosmeticsMixins =
     // A click on a friend's toast with a screen open (docs/core-social.md, hook 6).
     listOf("ToastClickMixin") +
     // The Wardrobe's offline skin and the Swoop cape (one hook on the player's skin).
@@ -121,17 +127,16 @@ val coreMixins = when (loader) {
     // Swoop wings: a player render layer, on the nodes that draw cosmetics.
     (if (cosmetics) listOf("CosmeticsLayerMixin", "LivingEntityRendererInvoker") else emptyList()) +
     // The Swoop badge in the tab list and on name tags (docs/core-social.md, hook 4).
-    listOf("TabBadgeMixin", "NameTagMarkMixin", "NameTagDrawMixin") +
-    // Forge from 1.20.5 decodes payloads on channels it doesn't know with vanilla's codec, as on
-    // Fabric: Swoop keeps its own the same way (1.20.2-1.20.4: Forge event channels instead).
-    (if (loader == "forge" && mcAtLeast("1.20.5")) listOf("PayloadCodecMixin", "PayloadEncodeMixin") else emptyList())
+    listOf("TabBadgeMixin", "NameTagMarkMixin", "NameTagDrawMixin")
+// The same for the full mod's 3D skins.
+val skinsMixins = listOf("PlayerModelMixin", "Skins3DMixin", "SkinManagerAccessor")
 // Menus (title, pause, loading overlay) are restyled in place on every loader.
 val menuMixins = listOf("AbstractButtonMixin", "AbstractSliderButtonMixin", "SliderAccessor", "LoadingOverlayMixin", "LogoRendererMixin", "PanoramaMixin",
     "PauseScreenMixin", "ScreenInvoker", "ScreenMixin", "SplashRendererMixin", "TitleScreenMixin", "WidgetAccessor", "WindowMixin") +
     // Tweaks (mc.tweaks): zoom, crosshair, hit colour, low fire, particles, water and fog, fullbright, hitboxes, held item.
     listOf("OptionInstanceAccessor", "OverlayTextureMixin", "TweaksAttackMixin", "TweaksCrosshairMixin", "TweaksFogMixin",
         "TweaksFovMixin", "GameRendererInvoker", "BetterF3Mixin", "DebugEntriesMixin", "DebugCollectorAccessor", "LateDepthClearMixin", "MobsOutOfViewMixin", "FrustumAccessor",
-        "PlayerModelMixin", "Skins3DMixin", "HitColourGlMixin", "KeyHoldMixin", "SkinManagerAccessor", "TweaksHandMixin", "TweaksHitboxMixin", "TweaksLightMixin", "TweaksParticlesMixin", "TweaksScreenEffectMixin")
+        "HitColourGlMixin", "KeyHoldMixin", "TweaksHandMixin", "TweaksHitboxMixin", "TweaksLightMixin", "TweaksParticlesMixin", "TweaksScreenEffectMixin")
 val fullMixins = when (loader) {
     "fabric" -> listOf("HudMixin", "MouseHandlerMixin", "WindowTitleMixin")
     else -> listOf("MouseHandlerMixin", "WindowTitleMixin")
@@ -194,6 +199,8 @@ val metaProps = mapOf(
     "modmenuEntry" to "com.swoopclient.mc.core.loader." + (if (legacyModMenu) "LegacyModMenuEntry" else "ModMenuEntry"),
     "refmap" to (refmap?.let { "\n  \"refmap\": \"$it\"," } ?: ""),
     "coreMixins" to forThisVersion(coreMixins).joinToString(", ") { "\"$it\"" },
+    "cosmeticsMixins" to forThisVersion(cosmeticsMixins).joinToString(", ") { "\"$it\"" },
+    "skinsMixins" to forThisVersion(skinsMixins).joinToString(", ") { "\"$it\"" },
     "fullMixins" to forThisVersion(fullMixins).joinToString(", ") { "\"$it\"" },
     // Core's extra mixin config on the nodes with the performance modules (fabric.mod.json).
     "perfConfig" to (if (perfNode) ", \"swoop-perf.mixins.json\"" else ""),
@@ -268,7 +275,7 @@ val fullOnly = listOf(
     "com/swoopclient/mc/mixin/**",
     "com/swoopclient/mc/loader/**",
     "com/swoopclient/mc/dev/**",
-    "swoop.mixins.json",
+    "swoop.mixins.json", "swoop_skins.mixins.json",
     "swoop/packs/**",
 )
 val loaderMetadata = listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml", "META-INF/MANIFEST.MF")
@@ -316,7 +323,7 @@ val coreJar = tasks.register<Jar>("coreJar") {
         exclude("META-INF/LICENSE-swoop.txt") // every jar adds its own (below)
     }
     from(coreMetadata)
-    mixinManifest("swoop_core.mixins.json" + (if (perfNode) ",swoop-perf.mixins.json" else ""))
+    mixinManifest("swoop_core.mixins.json,swoop_cosmetics.mixins.json" + (if (perfNode) ",swoop-perf.mixins.json" else ""))
 }
 
 val fullJar = tasks.register<Jar>("fullJar") {
@@ -332,7 +339,7 @@ val fullJar = tasks.register<Jar>("fullJar") {
     }
     from(rootProject.file("src/main/resources/assets/swoop/icon.png")) { rename { "swoop.png" } }
     from(fullMetadata)
-    mixinManifest("swoop.mixins.json")
+    mixinManifest("swoop.mixins.json,swoop_skins.mixins.json")
 }
 
 if (benchNode) {

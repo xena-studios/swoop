@@ -3,11 +3,11 @@ package com.swoopclient.common.social;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.swoopclient.common.cosmetics.RemoteCosmetics;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Something the launcher sent over the bridge (docs/core-social.md, "Protocol"): the
@@ -136,11 +136,7 @@ public final class SocialEvent {
 	}
 
 	static String uuid(String s) {
-		if (s == null) {
-			return null;
-		}
-		String u = s.replace("-", "").toLowerCase(Locale.ROOT);
-		return u.matches("[0-9a-f]{32}") ? u : null;
+		return RemoteCosmetics.canonical(s);
 	}
 
 	static String str(JsonElement e) {

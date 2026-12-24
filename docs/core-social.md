@@ -131,17 +131,20 @@ block.
     (`"swoop-core 0.1.0 (1.8.9)"`).
   - `tick(long nowMs)`: once a client tick. Applies what arrived from the bridge (friends,
     presence, messages, invites) and turns it into toasts.
-  - `seen(Collection<String> uuids, long nowMs)`: the UUIDs of the players in view (the
-    world's players, the tab list). Unknown or stale ones are looked up in batches.
-  - `cosmetics(String uuid)`: a `PlayerCosmetics` (`badge()`, `equipped(slot)`), null while
+  - `seen(Collection<UUID> uuids, long nowMs)`: the players in view (the world's players
+    first, then the tab list). Unknown or stale ones are looked up in batches. At most 512
+    players are kept; past that, the ones seen longest ago are forgotten.
+  - `seeNobody()`: cosmetics and badges are both off (by the player or the server), so nobody
+    is looked up and what's known is forgotten.
+  - `cosmetics(UUID uuid)`: a `PlayerCosmetics` (`badge()`, `equipped(slot)`), null while
     the lookup hasn't answered, or `PlayerCosmetics.NONE` once it answered without listing the
     player.
   - `texture(String itemId)`: the texture file on disk (`<game dir>/swoop/cache/cosmetics/
     <sha256>.png`, checked against its hash), or null while it downloads.
-  - `badge(String uuid)`: whether to draw the Swoop badge for this player. If the lookup
-    lists the player, its `badge` decides (so an opt-out holds for friends and for you too).
-    Otherwise you (`bridge.json`'s `player`, or `welcome.me`) and your friends get it, and
-    nobody else does.
+  - `badge(UUID uuid)`: whether to draw the Swoop badge for this player. If the lookup
+    lists the player, its `badge` decides (so an opt-out holds for friends too).
+    Otherwise your friends get it and nobody else does. That includes you: the badge is off
+    until you turn it on.
   - `nextToast()`: the next `Toast` to show, or null. A `Toast` has `kind()` (`ONLINE`,
     `JOINED`, `MESSAGE`, `INVITE`, or `NOTICE` for the mod's own messages), `title()`,
     `body()`, `friendUuid()`, `inviteId()` and `durationMs()`.
@@ -186,7 +189,8 @@ don't have a hook yet simply don't show that part.
    version> (<mc version>)")`. On shutdown: `social.stop()`.
 2. **Tick.** Every client tick: `social.tick(System.currentTimeMillis())`, then
    `social.seen(uuids, now)` with the UUIDs of the players in the world and in the tab list
-   (not every tick is needed; once a second is plenty).
+   (not every tick is needed; once a second is plenty). While cosmetics and badges are both
+   off, call `social.seeNobody()` instead.
 3. **Other players' cosmetics.** In the cape and wings layers (where your own cosmetics are
    drawn today), for players other than you: `social.cosmetics(uuid)`; for each slot the mod
    draws, `social.texture(itemId)`, loaded into a texture once per file and released when
@@ -240,15 +244,15 @@ which the log doesn't show.
 ### Modern: 1.13.2 to 26.4.1 (Fabric and Quilt, NeoForge, Forge)
 
 All seven hooks are in Swoop Core on every node of `mods/modern` (`com.swoopclient.mc.social`,
-three mixins in `swoop_core.mixins.json`), from one source tree with version comments:
+its mixins in `swoop_cosmetics.mixins.json`), from one source tree with version comments:
 
 | Hook | Where |
 |---|---|
 | 1. Start and stop | `Social` starts `SwoopSocial` on the first client tick (`"swoop-core 0.1 (<version>)"`); `MinecraftMixin` stops it on exit. |
-| 2. Tick | `Social.tick`: `social.tick` every tick, `seen` once a second with the world's players and the tab list. |
+| 2. Tick | `Social.tick`: `social.tick` every tick, `seen` once a second with the world's players and the tab list, or `seeNobody` while cosmetics and badges are both off. |
 | 3. Other players' cosmetics | `Cosmetics.capeFor` and `wingsFor` answer for other players from the lookup, through the same cape hook (`LocalSkinMixin`) and `WingsLayer` as your own. Each texture file is loaded once (`swoop:dynamic/swoop_<slot>_<hash>`) and freed when the lookup's data moves on and nobody in view wears it; each player gets their own wing beat. |
 | 4. The badge | While the tab list draws, and on Swoop players' name tags, the drawn name gets a 9-pixel space in front (a bold space and a space, so the game's own layout makes room) and the badge is drawn in it where the game draws the text (`Badges`, `TabBadgeMixin`, `NameTagMarkMixin`, `NameTagDrawMixin`). The name itself isn't changed; a scoreboard line under the name gets no badge. Five drawing eras: 26.x's and 1.21.9's submitted name tags (custom geometry with the name tag's transform), 1.15 to 1.21.8's buffers, 1.13 and 1.14's GL. |
-| 5. Friend toasts | Core's notices (`serverapi.Toasts`): the game's toast list through `VanillaToast`, with its slot rules (one line under the title before 1.19.4). Held while the HUD is hidden (F1), and while playing with "Hide friend toasts while playing" on. |
+| 5. Friend toasts | Core's notices (`serverapi.Toasts`): up to three at once in the game's toast list through `VanillaToast`, with its slot rules (one line under the title before 1.19.4). Held while the HUD is hidden (F1), and while playing with "Hide friend toasts while playing" on. |
 | 6. Accepting an invite | While an invite toast is up (30 seconds), a click on it with a screen open (`ToastClickMixin` on the mouse handler; `VanillaToast` records where the game drew each Swoop toast from the transform in use, `Gfx.origin()`), Join on the Friends page, or the accept key (none by default) opens the game's yes/no screen ("Join Rook on pvp.example.net?", Join / Not now). Join asks the launcher; on `join` the game leaves the world (`Mc.leaveWorld`) and opens its connect screen (`Mc.connect`); a failure becomes a "Couldn't join" toast. |
 | 7. Reporting the server | `ServerApiClient.onJoin` reports the address as typed (null in singleplayer); leaving is seen on the tick the world goes away, since the game doesn't always tell the connection's listener when the player quits. |
 
@@ -317,7 +321,7 @@ plus a Forge 1.7.10 mixin in `mods/swoop-1.7.10/src/forge`):
 | Hook | Where |
 |---|---|
 | 1. Start and stop | `SwoopCore.init` starts `Social` (`SwoopSocial.start(gameDir, "swoop-core 0.1 (<version>)")`); a shutdown hook stops it. |
-| 2. Tick | `SwoopCore.tick`: `social.tick` every tick, `seen` once a second with the world's players and the tab list (1.7.10: the world's players; its tab list has names only). |
+| 2. Tick | `SwoopCore.tick`: `social.tick` every tick, `seen` once a second with the world's players and the tab list, or `seeNobody` while cosmetics and badges are both off (1.7.10: the world's players; its tab list has names only). |
 | 3. Other players' cosmetics | `Cosmetics.capeFor` and `wingsFor` answer for other players from the lookup, through the same cape getter and wings layer as your own. Each texture file is loaded once and released when its file changes or nobody wore it for a minute; each player gets their own wing beat. |
 | 4. The badge | While the tab list or a badged player's name tag is drawn, that exact name text is measured 9 pixels wider and drawn 9 pixels to the right, with the badge in front (`Badges`, `SocialFontMixin` on the font, `SocialNameTagMixin`, `SocialTabMixin`). The text itself isn't changed, and a scoreboard line drawn with the name gets no badge. Forge 1.7.10 draws its own tab list (`ForgeBadgeTabMixin`). |
 | 5. Friend toasts | `Toasts.show`, the Server API's notice corner: up to three at once, top right, below 1.12's own toasts. Drawn with the HUD, so hidden with it (F1), and over any open screen. Held while playing with "Hide friend toasts while playing" on. |

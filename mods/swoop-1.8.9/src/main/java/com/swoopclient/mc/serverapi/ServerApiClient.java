@@ -3,7 +3,6 @@ package com.swoopclient.mc.serverapi;
 import com.swoopclient.common.Module;
 import com.swoopclient.common.serverapi.SwoopProtocol;
 import com.swoopclient.common.serverapi.Notification;
-import com.swoopclient.common.serverapi.PolicySource;
 import com.swoopclient.common.serverapi.ServerApi;
 import com.swoopclient.common.serverapi.ServerWaypoints;
 import com.swoopclient.mc.core.SwoopCore;
@@ -59,25 +58,9 @@ public final class ServerApiClient {
 		return API.waypoints();
 	}
 
-	/** Why the server turned this module off, e.g. "Disabled by server (Lunar Apollo)", or null if it didn't. */
-	/** Who turned a module off on this server, by id (also for modules this build doesn't have). */
-	public static java.util.List<com.swoopclient.common.serverapi.PolicySource> blockedBy(String moduleId) {
-		return API.blockedBy(moduleId);
-	}
-
+	/** Why the server turned this module off, e.g. "Disabled by server (Lunar Apollo)", or null. */
 	public static String blockedReason(Module module) {
-		if (!module.isBlockedByServer()) {
-			return null;
-		}
-		List<PolicySource> sources = API.blockedBy(module.id());
-		if (sources.isEmpty()) {
-			return "Disabled by server";
-		}
-		StringBuilder sb = new StringBuilder("Disabled by server (");
-		for (int i = 0; i < sources.size(); i++) {
-			sb.append(i == 0 ? "" : ", ").append(sources.get(i).label());
-		}
-		return sb.append(')').toString();
+		return API.blockedReason(module);
 	}
 
 	/** Joined a server (or switched servers behind a proxy). */
@@ -89,7 +72,9 @@ public final class ServerApiClient {
 		send(handler, SwoopProtocol.CHANNEL, hello);
 		String address = address(handler);
 		com.swoopclient.mc.core.Profiles.onJoin(address);
-		com.swoopclient.mc.social.Social.joined(address); // the launcher's friends and Discord see it
+		if (!"unknown".equals(address)) {
+			com.swoopclient.mc.social.Social.joined(address); // the launcher's friends and Discord see it
+		}
 	}
 
 	/** The server's address as the player typed it, or null in singleplayer. */

@@ -61,7 +61,7 @@ public abstract class SocialTabMixin {
 	@Inject(method = "getPlayerName", at = @At("RETURN"))
 	private void swoop$tabName(PlayerListEntry entry, CallbackInfoReturnable<String> cir) {
 		if (entry.getProfile() != null && entry.getProfile().getId() != null) {
-			Badges.tabName(entry.getProfile().getId().toString(), cir.getReturnValue());
+			Badges.tabName(entry.getProfile().getId(), cir.getReturnValue());
 		}
 	}
 	//?}
