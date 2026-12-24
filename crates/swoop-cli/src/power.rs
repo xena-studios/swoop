@@ -9,6 +9,7 @@ use swoop_core::hooks;
 use swoop_core::instance::{self, Instance};
 use swoop_core::javas;
 use swoop_core::prefs::Prefs;
+use swoop_core::process::Tree;
 use swoop_core::{Account, Dirs, LaunchOptions, Loader, Net, Reporter, msa, profile, settings};
 
 #[derive(Subcommand)]
@@ -818,7 +819,7 @@ async fn play(
     }
     if let Some(pre) = &prep.pre_launch {
         println!("Running before launch: {pre}");
-        let (code, out) = hooks::run_command(pre, &prep.env, &prep.cwd).await?;
+        let (code, out) = run_own(pre, &prep).await?;
         print!("{out}");
         if code != 0 {
             bail!("the pre-launch command failed (exit code {code})");
@@ -827,14 +828,16 @@ async fn play(
     println!("\nLaunching {} as {}", inst.name, opts.account.name);
     let watch = swoop_core::safety::watch(&opts.game_dir);
     let started = profile::now_secs();
-    let mut child = tokio::process::Command::new(&prep.program)
+    let mut command = tokio::process::Command::new(&prep.program);
+    command
         .args(&prep.args)
         .envs(prep.env.iter().map(|(k, v)| (k, v)))
         .current_dir(&prep.cwd)
-        .spawn()
+        .stdin(std::process::Stdio::null());
+    let (mut child, tree) = Tree::spawn(&mut command)
         .with_context(|| format!("starting {}", prep.program.display()))?;
     let limits = Prefs::load(dirs).startup_limits();
-    let waited = swoop_core::startup::wait(&mut child, &opts.game_dir, limits).await;
+    let waited = swoop_core::startup::wait(&mut child, &tree, &opts.game_dir, limits).await;
     swoop_core::launch::finished(&natives);
     let (code, hung) = waited?;
     let after = profile::record_session(dirs, &inst.name, started, profile::now_secs())?;
@@ -845,7 +848,7 @@ async fn play(
     );
     if let Some(post) = &prep.post_exit {
         println!("Running after exit: {post}");
-        let (_, out) = hooks::run_command(post, &prep.env, &prep.cwd).await?;
+        let (_, out) = run_own(post, &prep).await?;
         print!("{out}");
     }
     let crash = match &hung {
@@ -856,6 +859,17 @@ async fn play(
         eprintln!("\nThe game crashed: {}", crash.summary);
     }
     std::process::exit(if hung.is_some() { 1 } else { code.unwrap_or(1) });
+}
+
+/// One of the instance's own commands. Ctrl-C stops it, with everything it started.
+async fn run_own(command: &str, prep: &hooks::Prepared) -> Result<(i32, String)> {
+    tokio::select! {
+        done = hooks::run_command(command, &prep.env, &prep.cwd) => done,
+        stopped = swoop_core::process::interrupted() => {
+            stopped?;
+            bail!("stopped")
+        }
+    }
 }
 
 pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Result<()> {

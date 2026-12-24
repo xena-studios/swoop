@@ -11,6 +11,7 @@
 //! watchdog is off once the game shows signs of a working window (sound engine, texture
 //! atlases). Versions without `latest.log` (before 1.7) aren't watched for stalls.
 
+use crate::process::Tree;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -226,19 +227,20 @@ fn read_new(log: &Path, since: SystemTime, offset: &mut u64) -> String {
     String::from_utf8_lossy(&buf).into_owned()
 }
 
-/// Wait for a game, stopping it if it hangs at startup. Returns its exit code and, when the
+/// Wait for a game started from the command line, stopping it, with everything it started, if it
+/// hangs at startup. Returns its exit code and, when the
 /// watchdog stopped it, why.
 pub async fn wait(
     child: &mut tokio::process::Child,
+    tree: &Tree,
     game_dir: &Path,
     limits: Limits,
 ) -> std::io::Result<(Option<i32>, Option<String>)> {
     tokio::select! {
-        status = child.wait() => Ok((status?.code(), None)),
+        status = tree.wait(child) => Ok((status?.code(), None)),
         why = watch(game_dir.to_path_buf(), limits) => {
-            let _ = child.kill().await;
-            let status = child.wait().await?;
-            Ok((status.code(), Some(why)))
+            let status = tree.kill(child).await;
+            Ok((status.and_then(|s| s.code()), Some(why)))
         }
     }
 }

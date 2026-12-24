@@ -21,7 +21,6 @@ mod logs;
 mod menu;
 mod modpacks;
 mod power;
-mod process;
 mod raw;
 mod runs;
 mod runtime;
@@ -426,7 +425,7 @@ async fn start_game(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    let (mut child, tree) = process::Tree::spawn(&mut command)
+    let (mut child, tree) = swoop_core::process::Tree::spawn(&mut command)
         .map_err(|e| format!("couldn't start {}: {e}", prep.program.display()))?;
 
     for stream in [

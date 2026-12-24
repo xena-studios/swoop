@@ -369,7 +369,8 @@ async fn run() -> Result<()> {
             let watch = swoop_core::safety::watch(&opts.game_dir);
             let mut run = swoop_core::launch(&dirs, &inst, &opts)?;
             let limits = swoop_core::prefs::Prefs::load(&dirs).startup_limits();
-            let waited = swoop_core::startup::wait(&mut run.child, &opts.game_dir, limits).await;
+            let waited =
+                swoop_core::startup::wait(&mut run.child, &run.tree, &opts.game_dir, limits).await;
             swoop_core::launch::finished(&run.cmd.natives);
             let (code, hung) = waited?;
             if let Some(name) = instance.as_deref() {
@@ -459,7 +460,7 @@ async fn run() -> Result<()> {
                 "\nLaunching and joining {}:{}",
                 plan.status.host, plan.status.port
             );
-            let status = run.child.wait().await;
+            let status = run.tree.wait(&mut run.child).await;
             swoop_core::launch::finished(&run.cmd.natives);
             let status = status?;
             std::process::exit(status.code().unwrap_or(1));

@@ -1,15 +1,17 @@
-//! A game and everything it started, as one thing to stop. A wrapper command (a script, a
-//! profiler, GameMode) runs Java as a process of its own, which outlives the wrapper when
-//! only the wrapper is killed. On Unix the game gets a process group; on Windows, a Job
-//! Object. Neither ties the game to Swoop: if Swoop goes away, the game keeps running.
+//! A game, or a command of the player's, and everything it started, as one thing to stop. A
+//! wrapper command (a script, a profiler, GameMode) runs Java as a process of its own, which
+//! outlives the wrapper when only the wrapper is killed. On Unix the game gets a process
+//! group; on Windows, a Job Object. Neither ties the game to Swoop: if Swoop goes away, the
+//! game keeps running.
 
+use std::process::ExitStatus;
 use tokio::process::{Child, Command};
 
-pub(crate) struct Tree(imp::Tree);
+pub struct Tree(imp::Tree);
 
 impl Tree {
     /// Start `command` with its own tree.
-    pub(crate) fn spawn(command: &mut Command) -> std::io::Result<(Child, Self)> {
+    pub fn spawn(command: &mut Command) -> std::io::Result<(Child, Self)> {
         imp::prepare(command);
         let child = command.spawn()?;
         let tree = imp::Tree::of(&child);
@@ -17,7 +19,7 @@ impl Tree {
     }
 
     /// Stop everything in the tree, then wait for `child`, its first process.
-    pub(crate) async fn kill(&self, child: &mut Child) -> Option<std::process::ExitStatus> {
+    pub async fn kill(&self, child: &mut Child) -> Option<ExitStatus> {
         // Only while `child` hasn't been waited for: its number can't belong to anyone else.
         if child.id().is_some() {
             self.0.kill();
@@ -25,13 +27,87 @@ impl Tree {
         let _ = child.kill().await;
         child.wait().await.ok()
     }
+
+    /// Wait for `child` in a terminal: Ctrl-C there, closing it, and a request to quit are
+    /// passed on, since the terminal itself doesn't reach the tree. The game gets to save and
+    /// exit; asked a second time, it's stopped.
+    pub async fn wait(&self, child: &mut Child) -> std::io::Result<ExitStatus> {
+        let mut signals = imp::Signals::listen()?;
+        let mut asked = false;
+        loop {
+            tokio::select! {
+                status = child.wait() => return status,
+                signal = signals.next() => {
+                    // `child` hasn't been waited for, as in `kill`.
+                    if asked {
+                        self.0.kill();
+                    } else {
+                        self.0.pass_on(signal);
+                    }
+                    asked = true;
+                }
+            }
+        }
+    }
+
+    /// Stop everything in the tree when the result is dropped, unless it was
+    /// [`StopOnDrop::finished`]. Drop it before the child.
+    pub(crate) fn stop_on_drop(self) -> StopOnDrop {
+        StopOnDrop(Some(self))
+    }
+}
+
+pub(crate) struct StopOnDrop(Option<Tree>);
+
+impl StopOnDrop {
+    /// It ended by itself: there's nothing left to stop.
+    pub(crate) fn finished(mut self) {
+        self.0 = None;
+    }
+}
+
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        if let Some(tree) = &self.0 {
+            tree.0.kill();
+        }
+    }
+}
+
+/// Ends when Ctrl-C is pressed, the terminal closes or the system asks this process to quit.
+pub async fn interrupted() -> std::io::Result<()> {
+    imp::Signals::listen()?.next().await;
+    Ok(())
 }
 
 #[cfg(unix)]
 mod imp {
     use tokio::process::{Child, Command};
+    use tokio::signal::unix::{Signal, SignalKind, signal};
 
     pub(super) struct Tree(Option<libc::pid_t>);
+
+    pub(super) struct Signals([Signal; 3]);
+
+    impl Signals {
+        pub(super) fn listen() -> std::io::Result<Self> {
+            Ok(Self([
+                signal(SignalKind::interrupt())?,
+                signal(SignalKind::terminate())?,
+                signal(SignalKind::hangup())?,
+            ]))
+        }
+
+        /// The next one's number.
+        pub(super) async fn next(&mut self) -> libc::c_int {
+            let [interrupt, terminate, hangup] = &mut self.0;
+            tokio::select! {
+                _ = interrupt.recv() => libc::SIGINT,
+                _ = terminate.recv() => libc::SIGTERM,
+                _ = hangup.recv() => libc::SIGHUP,
+            }
+        }
+    }
 
     pub(super) fn prepare(command: &mut Command) {
         // A new group, with the child's own process id as its number.
@@ -44,9 +120,13 @@ mod imp {
         }
 
         pub(super) fn kill(&self) {
+            self.pass_on(libc::SIGKILL);
+        }
+
+        pub(super) fn pass_on(&self, signal: libc::c_int) {
             if let Some(group) = self.0.filter(|g| *g > 1) {
                 // SAFETY: a plain system call, with no pointers.
-                unsafe { libc::killpg(group, libc::SIGKILL) };
+                unsafe { libc::killpg(group, signal) };
             }
         }
     }
@@ -59,6 +139,18 @@ mod imp {
     use windows_sys::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, TerminateJobObject,
     };
+
+    pub(super) struct Signals(tokio::signal::windows::CtrlC);
+
+    impl Signals {
+        pub(super) fn listen() -> std::io::Result<Self> {
+            tokio::signal::windows::ctrl_c().map(Self)
+        }
+
+        pub(super) async fn next(&mut self) {
+            self.0.recv().await;
+        }
+    }
 
     /// `None` when Windows wouldn't make the job; then only the child itself is stopped.
     pub(super) struct Tree(Option<OwnedHandle>);
@@ -83,6 +175,9 @@ mod imp {
             Self((added != 0).then_some(job))
         }
 
+        /// Windows tells everything in the console about Ctrl-C itself.
+        pub(super) fn pass_on(&self, _signal: ()) {}
+
         pub(super) fn kill(&self) {
             if let Some(job) = &self.0 {
                 // SAFETY: an open job handle, owned by `self`.
@@ -93,34 +188,73 @@ mod imp {
 }
 
 #[cfg(all(test, unix))]
-mod tests {
+pub(crate) mod tests {
     use super::Tree;
     use std::process::Stdio;
     use std::time::Duration;
     use tokio::io::{AsyncBufReadExt, BufReader};
-    use tokio::process::Command;
+    use tokio::process::{Child, Command};
 
-    /// A wrapper script that runs the game as a child of its own.
-    #[tokio::test]
-    async fn stopping_a_wrapper_stops_what_it_runs() {
+    pub(crate) fn runs(pid: libc::pid_t) -> bool {
+        // SAFETY: signal 0 only asks whether the process is there.
+        unsafe { libc::kill(pid, 0) == 0 }
+    }
+
+    /// Whether it's gone; whoever inherits it (init) takes a moment to clear it away.
+    pub(crate) async fn gone(pid: libc::pid_t) -> bool {
+        for _ in 0..100 {
+            if !runs(pid) {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        false
+    }
+
+    /// A wrapper script that runs the game as a child of its own, and the game's number.
+    async fn wrapped() -> (Child, Tree, libc::pid_t) {
         let mut command = Command::new("sh");
         command
             .args(["-c", "sleep 300 & echo $!; wait"])
             .stdout(Stdio::piped());
         let (mut child, tree) = Tree::spawn(&mut command).unwrap();
         let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
-        let game: libc::pid_t = lines.next_line().await.unwrap().unwrap().parse().unwrap();
-        // SAFETY: signal 0 only asks whether the process is there.
-        let runs = || unsafe { libc::kill(game, 0) } == 0;
-        assert!(runs());
+        let game = lines.next_line().await.unwrap().unwrap().parse().unwrap();
+        assert!(runs(game));
+        (child, tree, game)
+    }
+
+    #[tokio::test]
+    async fn stopping_a_wrapper_stops_what_it_runs() {
+        let (mut child, tree, game) = wrapped().await;
         assert!(tree.kill(&mut child).await.is_some());
-        // Whoever inherits it (init) takes a moment to clear it away.
-        for _ in 0..100 {
-            if !runs() {
-                return;
-            }
-            tokio::time::sleep(Duration::from_millis(50)).await;
-        }
-        panic!("the game outlived its wrapper");
+        assert!(gone(game).await, "the game outlived its wrapper");
+    }
+
+    /// The startup watchdog gives up on a hung game: the game goes, not only its wrapper.
+    #[tokio::test]
+    async fn a_hung_start_is_stopped_whole() {
+        let (mut child, tree, game) = wrapped().await;
+        let limits = crate::startup::Limits {
+            stall: Duration::from_secs(1),
+            fatal_grace: Duration::from_secs(1),
+        };
+        // Its log starts, then says nothing more.
+        let dir = crate::net::tests::temp("process-hung");
+        crate::net::write_atomic(&dir.join("logs/latest.log"), b"starting\n").unwrap();
+        let (_, why) = crate::startup::wait(&mut child, &tree, &dir, limits)
+            .await
+            .unwrap();
+        assert!(why.is_some());
+        assert!(gone(game).await, "the game outlived its wrapper");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn a_signal_reaches_the_whole_tree() {
+        let (mut child, tree, game) = wrapped().await;
+        tree.0.pass_on(libc::SIGTERM);
+        assert!(!child.wait().await.unwrap().success());
+        assert!(gone(game).await);
     }
 }
