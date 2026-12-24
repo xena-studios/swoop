@@ -155,12 +155,6 @@ pub fn skins_delete(state: State<'_, AppState>, id: String) -> Res<()> {
     skins::delete(&state.dirs, &id).map_err(err)
 }
 
-/// The skin worn offline (only you see it); `None` for the default.
-#[tauri::command]
-pub fn skins_select(state: State<'_, AppState>, id: Option<String>) -> Res<()> {
-    skins::select(&state.dirs, id.as_deref()).map_err(err)
-}
-
 #[derive(Serialize)]
 pub struct CapeView {
     id: String,
@@ -332,18 +326,6 @@ pub async fn skins_apply(state: State<'_, AppState>, id: String) -> Res<&'static
             skins::select(&state.dirs, Some(&id)).map_err(err)?;
             Ok("offline")
         }
-    }
-}
-
-/// Back to the default skin (Microsoft: resets the account's skin; offline: clears the selection).
-#[tauri::command]
-pub async fn skins_reset(state: State<'_, AppState>) -> Res<()> {
-    match msa_account(&state).await? {
-        Some(acc) => skins::send(&state.net, &acc.access_token, skins::reset_skin_request())
-            .await
-            .map(|_| ())
-            .map_err(err),
-        None => skins::select(&state.dirs, None).map_err(err),
     }
 }
 

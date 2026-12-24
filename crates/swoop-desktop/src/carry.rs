@@ -6,7 +6,7 @@
 use crate::{AppState, ProgressPayload, Res, emit_state, err};
 use serde::Serialize;
 use std::sync::Arc;
-use swoop_core::carryover::{self, Link, Outcome, Plan, Sync};
+use swoop_core::carryover::{self, Link, Outcome, Plan};
 use swoop_core::content::Target;
 use swoop_core::essentials;
 use swoop_core::instance;
@@ -102,14 +102,6 @@ pub(crate) fn reporter(app: &AppHandle, name: &str) -> swoop_core::Reporter {
 #[tauri::command]
 pub fn carry_link_info(state: State<'_, AppState>, name: String) -> Option<Link> {
     carryover::link_of(&state.dirs, &name)
-}
-
-#[tauri::command]
-pub fn carry_link(state: State<'_, AppState>, a: String, b: String, sync: Option<Sync>) -> Res<()> {
-    for n in [&a, &b] {
-        instance::get(&state.dirs, n).map_err(err)?;
-    }
-    carryover::link_instances(&state.dirs, &a, &b, &sync.unwrap_or_default()).map_err(err)
 }
 
 #[tauri::command]

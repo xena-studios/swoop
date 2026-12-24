@@ -99,7 +99,6 @@ interface Commands {
   carry_plan: [{ source: string; game: string; loader?: string | null }, CarryPlan];
   carry_apply: [{ plan: CarryPlan; name: string; link: boolean }, string];
   carry_link_info: [{ name: string }, CarryLink | null];
-  carry_link: [{ a: string; b: string; sync?: SyncChoice }, null];
   carry_unlink: [{ name: string }, null];
   essentials_summary: [{ game: string; loader: string }, EssentialsSummary];
   essentials_status: [{ name: string }, EssentialsPlan];

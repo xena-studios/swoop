@@ -295,30 +295,6 @@ pub(crate) fn take_crash_notices(runtime: tauri::State<'_, Runtime>) -> Vec<Cras
     std::mem::take(&mut *runtime.notices.lock().unwrap())
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct DisabledModule {
-    module: String,
-    /// Unix seconds.
-    at: u64,
-    reason: String,
-}
-
-/// Modules Swoop turned off in this instance after crashes.
-#[tauri::command]
-pub(crate) fn crash_disabled_modules(
-    state: tauri::State<'_, AppState>,
-    name: String,
-) -> Res<Vec<DisabledModule>> {
-    let inst = instance::get(&state.dirs, &name).map_err(err)?;
-    Ok(
-        swoop_core::safety::disabled_after_crash(&inst.dir(&state.dirs))
-            .into_iter()
-            .map(|(module, at, reason)| DisabledModule { module, at, reason })
-            .collect(),
-    )
-}
-
 /// Turn a module Swoop turned off after a crash back on.
 #[tauri::command]
 pub(crate) fn reenable_module(

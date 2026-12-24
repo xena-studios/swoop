@@ -321,8 +321,6 @@ interface Commands {
   cosmetics_unequip: [{ slot: Slot }, LockerView];
   /** A cape's or wings' texture as a data: URL; null when it has none. */
   cosmetics_texture: [{ item: string }, string | null];
-  /** Fails with "The store isn't set up yet." until there's a Tebex token. */
-  cosmetics_checkout: [{ item: string }, string];
 }
 
 export type Command = keyof Commands;
