@@ -439,7 +439,8 @@ export interface Events {
   "game-crash": CrashNotice;
   "game-log": LogEvent;
   "game-state": StateEvent;
-  "join-link": JoinLink;
+  /** A join link is waiting: `take_join_link` hands it over. */
+  "join-link": null;
   "app-update": UpdateStatus;
 }
 

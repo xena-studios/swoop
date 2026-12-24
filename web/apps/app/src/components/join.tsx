@@ -20,7 +20,7 @@ import { call, type JoinInfo } from "@/lib/swoop";
 /** Joining by address: ask the server what it needs (plan_join), have the player confirm a
  *  pack's files (mods are code), then install and launch (join_server). `pack` is an
  *  invite link's `modrinth:<version id>`, for servers that don't advertise their own.
- *  `alwaysConfirm` asks even with nothing to install (a link opened from elsewhere). */
+ *  `alwaysConfirm` asks even with nothing to install (a friend's invite). */
 export function useJoin({ alwaysConfirm = false }: { alwaysConfirm?: boolean } = {}) {
   const client = useQueryClient();
   const navigate = useNavigate();
