@@ -91,6 +91,19 @@ describe("Tebex webhook", () => {
     expect((await player.get("/v1/me/cosmetics")).body.owned).toEqual([]);
   });
 
+  it("grants nothing for a payment whose refund arrived first", async () => {
+    const player = await signIn();
+    const pkg = freshPackage();
+    await addItem({ tebexPackage: pkg });
+    const t = txn();
+    expect((await tebex(payment("payment.refunded", t, player.uuid, [pkg]))).status).toBe(200);
+    expect((await tebex(payment("payment.completed", t, player.uuid, [pkg]))).status).toBe(200);
+    expect((await player.get("/v1/me/cosmetics")).body.owned).toEqual([]);
+    // Another payment for the same thing is fine.
+    await tebex(payment("payment.completed", txn(), player.uuid, [pkg]));
+    expect((await player.get("/v1/me/cosmetics")).body.owned).toHaveLength(1);
+  });
+
   it("grants to a buyer who hasn't signed in to Swoop yet", async () => {
     const pkg = freshPackage();
     const cape = await addItem({ tebexPackage: pkg });
@@ -117,5 +130,24 @@ describe("Tebex webhook", () => {
     expect(off.status).toBe(503);
     const big = await tebex({ id: hookId(), type: "x", pad: "a".repeat(70 * 1024) });
     expect(big.status).toBe(413);
+  });
+
+  it("stops reading a body without a length once it's too big", async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent++;
+        if (sent > 100) controller.close();
+        else controller.enqueue(new Uint8Array(16 * 1024));
+      },
+    });
+    const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as never;
+    const res = await worker.fetch(
+      new Request(`${BASE}/v1/webhooks/tebex`, { method: "POST", body }),
+      env as never,
+      ctx,
+    );
+    expect(res.status).toBe(413);
+    expect(sent).toBeLessThan(10);
   });
 });

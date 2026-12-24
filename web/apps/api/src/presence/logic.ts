@@ -11,6 +11,8 @@
 //     delivered once a launcher of ours has seen it;
 //   - `invites`: party invites waiting for us, ten minutes each.
 
+import { visibleText } from "../util.ts";
+
 export type PresenceState = "offline" | "online" | "in_game";
 export type AllowRequests = "everyone" | "friends_of_friends" | "none";
 
@@ -129,12 +131,11 @@ export function parseStatus(raw: unknown): Status | null {
   return out;
 }
 
-/** A message's text: trimmed, not empty, at most MESSAGE_MAX characters, no control
- *  characters but newlines. */
+/** A message's text: trimmed, not empty, at most MESSAGE_MAX characters, no control or
+ *  invisible characters but newlines. */
 export function cleanText(s: unknown): string | null {
   if (typeof s !== "string") return null;
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point
-  const t = s.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim();
+  const t = visibleText(s, true);
   if (!t || [...t].length > MESSAGE_MAX) return null;
   return t;
 }
@@ -297,6 +298,8 @@ export class PresenceCore {
   /** A launcher went away; with none left, we're offline. */
   async disconnected(socket: unknown): Promise<void> {
     if (this.sockets.count(socket) > 0) return;
+    // The account was deleted (its object is empty): nothing to record or tell anyone.
+    if (!(await this.me())) return;
     await this.store.delete("status");
     await this.store.put("since", this.now());
     await this.broadcast();
@@ -407,6 +410,12 @@ export class PresenceCore {
       await this.store.put("sent", sent);
     }
     this.sockets.send({ type: "friends" });
+  }
+
+  /** Everyone there's a conversation with, friends or not. */
+  async peers(): Promise<string[]> {
+    const lists = await this.store.list<Message[]>("msg:");
+    return [...lists.keys()].map((key) => key.slice("msg:".length));
   }
 
   /** The friends list changed (a request, an accept): launchers refresh it, and new friends

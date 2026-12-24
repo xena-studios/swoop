@@ -22,12 +22,35 @@ export const now = (): number => Math.floor(Date.now() / 1000);
  *  anything over 64 KiB is refused. */
 const MAX_BODY = 64 * 1024;
 
+/** The request's body, read as it arrives and given up on past `max` bytes: Content-Length is
+ *  only what the caller says, and may be missing. */
+export async function readBytes(c: Context<AppEnv>, max: number): Promise<Uint8Array> {
+  const tooBig = () => new ApiError(413, "payload_too_large", "That request is too big.");
+  if (Number(c.req.header("content-length") ?? "0") > max) throw tooBig();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = (c.req.raw.body as ReadableStream<Uint8Array> | null)?.getReader();
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      throw tooBig();
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return out;
+}
+
 export async function readBody(c: Context<AppEnv>): Promise<Record<string, unknown>> {
-  const length = Number(c.req.header("content-length") ?? "0");
-  if (length > MAX_BODY) throw new ApiError(413, "payload_too_large", "That request is too big.");
-  const text = await c.req.text();
-  if (text.length > MAX_BODY)
-    throw new ApiError(413, "payload_too_large", "That request is too big.");
+  const text = new TextDecoder().decode(await readBytes(c, MAX_BODY));
   if (text.trim() === "") return {};
   let body: unknown;
   try {
@@ -58,6 +81,36 @@ export function str(
 
 export function reqStr(body: Record<string, unknown>, key: string, max?: number): string {
   return str(body, key, { max }) as string;
+}
+
+/** Text without characters nobody can see: control characters, the formatting ones (zero-width
+ *  spaces, direction overrides, tags), line and paragraph separators, and letters that draw
+ *  nothing. Joiners stay between letters or emoji, where Persian, Indic scripts and combined
+ *  emoji need them. `newlines` keeps line breaks (messages). */
+export function visibleText(s: string, newlines = false): string {
+  return s
+    .replace(newlines ? /(?!\n)\p{Cc}/gu : /\p{Cc}/gu, "")
+    .replace(
+      /(?![\u200c\u200d])[\p{Cf}\p{Cs}\p{Zl}\p{Zp}\u115f\u1160\u2800\u3164\uffa0]|\u034f/gu,
+      "",
+    )
+    .replace(/(?<![\p{L}\p{M}\p{Emoji_Modifier}\p{Extended_Pictographic}])[\u200c\u200d]/gu, "")
+    .replace(/[\u200c\u200d](?![\p{L}\p{Extended_Pictographic}])/gu, "")
+    .trim();
+}
+
+/** A PNG sent as base64 in a JSON body. */
+export function decodeBase64(s: string): Uint8Array {
+  let bin: string;
+  try {
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error("not base64");
+    bin = atob(s);
+  } catch {
+    throw new ApiError(400, "bad_request", '"png" must be base64.');
+  }
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 export function randomBytes(n: number): Uint8Array {
@@ -213,6 +266,61 @@ export async function withinLimit(env: Env, limit: Limit, who: string): Promise<
   return (await hit(env, limit, who)).count <= limit.max;
 }
 
+/** A Workers rate-limiting binding, per address: the public routes, where a D1 row per request
+ *  would cost more than the answer. Without the binding (tests, self-hosting) there's no limit. */
+export async function limitAddress(c: Context<AppEnv>, limit: RateLimit | undefined) {
+  if (!limit) return;
+  const { success } = await limit.limit({ key: ipBucket(clientIp(c)) });
+  if (!success) {
+    throw new ApiError(429, "rate_limited", "Too many requests. Wait a minute and try again.", {
+      "Retry-After": "60",
+    });
+  }
+}
+
+// --- Edge cache -----------------------------------------------------------------------------
+
+/** Answers from the Workers cache (or makes the body and caches it for `ttl` seconds), with an
+ *  ETag; a matching If-None-Match gets 304. Only for answers that are the same for everyone. */
+export async function cachedJson(
+  c: Context<AppEnv>,
+  key: Request,
+  ttl: number,
+  make: () => Promise<unknown>,
+  extra: Record<string, string> = {},
+): Promise<Response> {
+  const cache = caches.default;
+  const cacheControl = `public, max-age=${ttl}`;
+  let body: string;
+  let etag: string;
+  const hit = await cache.match(key);
+  if (hit) {
+    body = await hit.text();
+    etag = hit.headers.get("ETag") ?? "";
+  } else {
+    body = JSON.stringify(await make());
+    etag = `"${b64url(await sha256(body)).slice(0, 27)}"`;
+    c.executionCtx.waitUntil(
+      cache.put(
+        key,
+        new Response(body, {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": cacheControl,
+            ETag: etag,
+          },
+        }),
+      ),
+    );
+  }
+  const headers = { "Cache-Control": cacheControl, ETag: etag, ...extra };
+  const asked = c.req.header("if-none-match");
+  if (asked && etag && asked.split(",").some((t) => t.trim().replace(/^W\//, "") === etag)) {
+    return c.body(null, 304, headers);
+  }
+  return c.body(body, 200, { ...headers, "Content-Type": "application/json; charset=UTF-8" });
+}
+
 /** A D1 write that lost a race to an equal one: a UNIQUE or PRIMARY KEY constraint failed. */
 export function isConstraintError(e: unknown): boolean {
   return /UNIQUE constraint failed|PRIMARY KEY constraint failed|SQLITE_CONSTRAINT/i.test(
@@ -271,9 +379,25 @@ export function allowedOrigins(env: Env): string[] {
   return [...BUILT_IN_ORIGINS, ...extra];
 }
 
-export function isAdmin(env: Env, uuid: string): boolean {
+/** A Minecraft UUID as the API keeps it: 32 lowercase hex characters, or null. */
+export function normUuid(s: unknown): string | null {
+  if (typeof s !== "string") return null;
+  const u = s.trim().replace(/-/g, "").toLowerCase();
+  return /^[0-9a-f]{32}$/.test(u) ? u : null;
+}
+
+function admins(env: Env): string[] {
   return (env.ADMIN_UUIDS ?? "")
     .split(",")
-    .map((s) => s.trim().toLowerCase().replace(/-/g, ""))
-    .includes(uuid);
+    .map(normUuid)
+    .filter((u) => u !== null);
+}
+
+export function isAdmin(env: Env, uuid: string): boolean {
+  return admins(env).includes(uuid);
+}
+
+/** Whether anyone can moderate. Sharing skins is off until someone can. */
+export function hasAdmins(env: Env): boolean {
+  return admins(env).length > 0;
 }
