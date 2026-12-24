@@ -137,6 +137,7 @@ pub fn list(dirs: &Dirs) -> Result<Vec<Instance>> {
 }
 
 pub fn get(dirs: &Dirs, name: &str) -> Result<Instance> {
+    validate_name(name)?;
     let path = dirs.instance(name).join(FILE);
     let bytes = std::fs::read(&path).with_context(|| format!("no instance named {name}"))?;
     Ok(named_after(serde_json::from_slice(&bytes)?, name))
@@ -216,6 +217,18 @@ mod tests {
 
         delete(&dirs, "PvP 1.8.9").unwrap();
         assert!(list(&dirs).unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn get_stays_in_the_instances_folder() {
+        let root = std::env::temp_dir().join(format!("swoop-inst-get-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dirs = Dirs { root: root.clone() };
+        let outside = Instance::new("x", "1.8.9", Loader::Vanilla);
+        crate::net::write_atomic(&root.join(FILE), &serde_json::to_vec(&outside).unwrap()).unwrap();
+        std::fs::create_dir_all(root.join("instances")).unwrap();
+        assert!(get(&dirs, "..").is_err());
         let _ = std::fs::remove_dir_all(&root);
     }
 

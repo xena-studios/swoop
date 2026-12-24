@@ -36,6 +36,7 @@ impl Net {
     pub fn with_prefs(prefs: &crate::prefs::Prefs) -> Result<Self> {
         let mut builder = reqwest::Client::builder()
             .user_agent(concat!("Swoop/", env!("CARGO_PKG_VERSION")))
+            .redirect(crate::mrpack::redirect_policy())
             .connect_timeout(std::time::Duration::from_secs(15))
             .timeout(std::time::Duration::from_secs(300));
         if let Some(proxy) = prefs

@@ -25,8 +25,7 @@ use crate::profile::ModpackLink;
 use crate::{Dirs, Event, Loader, Net, Reporter};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use std::io::Read;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -219,6 +218,9 @@ pub async fn resolve(
 /// Install a resolved pack into an existing instance: its game version and loader follow the
 /// pack, the files go in (the player's own changes kept), the link is saved for updates and
 /// what needs downloading by hand is remembered. Returns the saved instance.
+///
+/// The instance is saved last: an update that fails leaves it on the version it was, so the
+/// update is still offered.
 pub async fn install_into(
     net: &Net,
     dirs: &Dirs,
@@ -226,7 +228,44 @@ pub async fn install_into(
     resolved: &Resolved,
     report: &Reporter,
 ) -> Result<Instance> {
-    let mut inst = inst.clone();
+    for m in &resolved.manual {
+        mrpack::pack_path(&m.path)?;
+    }
+    let mut next = inst.clone();
+    follow_pack(&mut next, resolved);
+    crate::install_version(
+        net,
+        dirs,
+        &next.game_version,
+        next.loader(),
+        next.loader_version.as_deref(),
+        report,
+    )
+    .await?;
+    let dir = inst.dir(dirs);
+    mrpack::install(net, &resolved.pack, &dir, report).await?;
+    // What the player still has to fetch: the files not already in place.
+    let present = mrpack::present_ids(&dir);
+    let missing: Vec<ManualFile> = resolved
+        .manual
+        .iter()
+        .filter(|m| {
+            !present.contains(&m.id)
+                && !dir.join(&m.path).exists()
+                && !dir.join(format!("{}.disabled", m.path)).exists()
+        })
+        .cloned()
+        .collect();
+    mrpack::set_manual_files(&dir, missing)?;
+    // Read again: the player may have changed its settings during a long download.
+    let mut inst = instance::get(dirs, &inst.name)?;
+    follow_pack(&mut inst, resolved);
+    instance::save(dirs, &inst)?;
+    Ok(inst)
+}
+
+/// What an instance takes from its pack: the game version, loader, link and memory.
+fn follow_pack(inst: &mut Instance, resolved: &Resolved) {
     let pack = &resolved.pack;
     if let Some(game) = &pack.game {
         inst.game_version = game.clone();
@@ -270,33 +309,6 @@ pub async fn install_into(
         .max_safe;
         inst.memory_mb = want.min(max.max(inst.memory_mb));
     }
-    instance::save(dirs, &inst)?;
-
-    crate::install_version(
-        net,
-        dirs,
-        &inst.game_version,
-        inst.loader(),
-        inst.loader_version.as_deref(),
-        report,
-    )
-    .await?;
-    let dir = inst.dir(dirs);
-    mrpack::install(net, pack, &dir, report).await?;
-    // What the player still has to fetch: the files not already in place.
-    let present = mrpack::present_ids(&dir);
-    let missing: Vec<ManualFile> = resolved
-        .manual
-        .iter()
-        .filter(|m| {
-            !present.contains(&m.id)
-                && !dir.join(&m.path).exists()
-                && !dir.join(format!("{}.disabled", m.path)).exists()
-        })
-        .cloned()
-        .collect();
-    mrpack::set_manual_files(&dir, missing)?;
-    Ok(inst)
 }
 
 /// Install a resolved pack as a new instance named `name` (the pack's name when `None`;
@@ -435,8 +447,12 @@ pub fn add_manual(dirs: &Dirs, inst: &Instance, paths: &[PathBuf]) -> Result<(us
     let plan = match_manual(&waiting, &candidates, picked_files, |p| {
         std::fs::read(p).ok()
     });
-    for p in &plan {
-        let dest = dir.join(&p.path);
+    let targets = plan
+        .iter()
+        .map(|p| mrpack::pack_path(&p.path))
+        .collect::<Result<Vec<_>>>()?;
+    for (p, rel) in plan.iter().zip(targets) {
+        let dest = dir.join(rel);
         if let Some(parent) = dest.parent() {
             std::fs::create_dir_all(parent)?;
         }
@@ -593,6 +609,7 @@ async fn cached_download(
     }
     let key = sha1
         .or(md5)
+        .filter(|h| !h.is_empty() && h.bytes().all(|b| b.is_ascii_hexdigit()))
         .map(str::to_string)
         .unwrap_or_else(|| crate::net::sha1_hex(url.as_bytes()));
     let path = dirs
@@ -633,17 +650,9 @@ fn unpack(bytes: &[u8], to: &Path) -> Result<Vec<String>> {
         if entry.is_dir() || name.ends_with('/') {
             continue;
         }
-        let rel = Path::new(&name);
-        if !rel.components().all(|c| matches!(c, Component::Normal(_))) {
-            bail!("the archive has an unsafe path: {name}");
-        }
-        let mut buf = Vec::new();
-        (&mut entry).take(MAX_UNPACKED + 1).read_to_end(&mut buf)?;
-        total += buf.len() as u64;
-        if total > MAX_UNPACKED {
-            bail!("the archive is too big");
-        }
-        crate::net::write_atomic(&to.join(rel), &buf)?;
+        let rel = mrpack::safe_path(&name)?;
+        total += mrpack::write_capped(&mut entry, &to.join(rel), MAX_UNPACKED - total)
+            .context("unpacking the archive")?;
         out.push(name);
     }
     Ok(out)
@@ -662,11 +671,10 @@ fn staged_files(root: &Path, rels: &[String], prefix: &str) -> Result<Vec<mrpack
     rels.iter()
         .map(|rel| {
             let src = root.join(rel);
-            let bytes = std::fs::read(&src)?;
             Ok(mrpack::PackFile {
                 path: format!("{prefix}{rel}"),
-                sha1: Some(crate::net::sha1_hex(&bytes)),
-                size: Some(bytes.len() as u64),
+                sha1: Some(mrpack::hash_file::<sha1::Sha1>(&src)?),
+                size: Some(src.metadata()?.len()),
                 staged: Some(src),
                 ..Default::default()
             })
@@ -838,6 +846,32 @@ mod tests {
     }
 
     #[test]
+    fn hand_picked_files_stay_in_the_instance() {
+        let root = std::env::temp_dir().join(format!("swoop-manual-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dirs = Dirs {
+            root: root.join("swoop"),
+        };
+        let inst = Instance::new("A", "1.20.1", Loader::Forge);
+        instance::create(&dirs, &inst).unwrap();
+        let picked = root.join("a.jar");
+        std::fs::write(&picked, b"a").unwrap();
+        for bad in ["../B/a.jar", "instance.json", "components/libraries/a.jar"] {
+            let mut m = manual(Some("a.jar"), None);
+            m.path = bad.into();
+            let before = std::fs::read(inst.dir(&dirs).join("instance.json")).unwrap();
+            mrpack::set_manual_files(&inst.dir(&dirs), vec![m]).unwrap();
+            assert!(add_manual(&dirs, &inst, std::slice::from_ref(&picked)).is_err());
+            assert!(!dirs.instance("B").exists(), "nothing is copied first");
+            assert_eq!(
+                std::fs::read(inst.dir(&dirs).join("instance.json")).unwrap(),
+                before
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn update_targets() {
         let v = |id: &str, stable: bool| Version {
             id: id.into(),
@@ -913,7 +947,14 @@ mod tests {
         };
         let files = unpack(&zip(&["mods/a.jar", "config/b.cfg"]), &dir).unwrap();
         assert_eq!(files, ["mods/a.jar", "config/b.cfg"]);
-        assert!(unpack(&zip(&["../evil.jar"]), &dir).is_err());
+        for bad in [
+            "../evil.jar",
+            "..\\evil.jar",
+            "/evil.jar",
+            "mods/a.jar::$DATA",
+        ] {
+            assert!(unpack(&zip(&[bad]), &dir).is_err(), "{bad}");
+        }
         let staged = staged_files(&dir, &files, "").unwrap();
         assert_eq!(
             staged[0].sha1.as_deref(),

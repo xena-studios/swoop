@@ -2,6 +2,7 @@
 //! OS rules, and merging a loader profile onto its parent version.
 
 use crate::os;
+use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -279,8 +280,14 @@ impl Library {
         }
     }
 
-    /// Returns `None` when the library isn't for this OS.
+    /// Returns `None` when the library isn't for this OS, or its name or path isn't one that
+    /// stays in the libraries folder.
     pub fn resolve(&self) -> Option<ResolvedLibrary> {
+        self.resolve_any()
+            .filter(|l| crate::paths::normal_rel(&l.path).is_some())
+    }
+
+    fn resolve_any(&self) -> Option<ResolvedLibrary> {
         if !rules_allow(self.rules.as_deref(), &Features::default()) {
             return None;
         }
@@ -298,17 +305,17 @@ impl Library {
                 .and_then(|c| c.get(&classifier));
             return Some(match from_downloads {
                 Some(a) => ResolvedLibrary {
-                    path: a
-                        .path
-                        .clone()
-                        .unwrap_or_else(|| maven_path(&self.name, Some(&classifier))),
+                    path: match &a.path {
+                        Some(p) => p.clone(),
+                        None => maven_path(&self.name, Some(&classifier)).ok()?,
+                    },
                     url: a.url.clone(),
                     sha1: a.sha1.clone(),
                     size: a.size,
                     native_excludes: Some(excludes),
                 },
                 None => {
-                    let path = maven_path(&self.name, Some(&classifier));
+                    let path = maven_path(&self.name, Some(&classifier)).ok()?;
                     ResolvedLibrary {
                         url: format!("{}{path}", self.repo()),
                         path,
@@ -322,10 +329,10 @@ impl Library {
 
         if let Some(a) = self.downloads.as_ref().and_then(|d| d.artifact.as_ref()) {
             return Some(ResolvedLibrary {
-                path: a
-                    .path
-                    .clone()
-                    .unwrap_or_else(|| maven_path(&self.name, None)),
+                path: match &a.path {
+                    Some(p) => p.clone(),
+                    None => maven_path(&self.name, None).ok()?,
+                },
                 url: a.url.clone(),
                 sha1: a.sha1.clone(),
                 size: a.size,
@@ -338,7 +345,7 @@ impl Library {
             return None;
         }
 
-        let path = maven_path(&self.name, None);
+        let path = maven_path(&self.name, None).ok()?;
         Some(ResolvedLibrary {
             url: format!("{}{path}", self.repo()),
             path,
@@ -360,17 +367,23 @@ impl Library {
     }
 }
 
-/// `group:artifact:version[:classifier][@ext]` -> `group/path/artifact/version/artifact-version[-classifier].ext`
-pub fn maven_path(name: &str, classifier: Option<&str>) -> String {
+/// `group:artifact:version[:classifier][@ext]` -> `group/path/artifact/version/artifact-version[-classifier].ext`,
+/// always a path that stays in the folder it's joined to.
+pub fn maven_path(name: &str, classifier: Option<&str>) -> Result<String> {
     let (coords, ext) = name.split_once('@').unwrap_or((name, "jar"));
     let parts: Vec<&str> = coords.split(':').collect();
-    let (group, artifact, version) = (parts[0], parts[1], parts.get(2).copied().unwrap_or(""));
+    let [group, artifact, version, ..] = parts[..] else {
+        anyhow::bail!("\"{name}\" isn't Maven coordinates (group:artifact:version)");
+    };
     let classifier = classifier.or(parts.get(3).copied());
     let file = match classifier {
         Some(c) => format!("{artifact}-{version}-{c}.{ext}"),
         None => format!("{artifact}-{version}.{ext}"),
     };
-    format!("{}/{artifact}/{version}/{file}", group.replace('.', "/"))
+    let path = format!("{}/{artifact}/{version}/{file}", group.replace('.', "/"));
+    crate::paths::normal_rel(&path)
+        .with_context(|| format!("\"{name}\" isn't a usable library name"))?;
+    Ok(path)
 }
 
 // ---------- merging ----------
@@ -572,6 +585,27 @@ mod tests {
     }
 
     #[test]
+    fn bad_library_names_are_left_out() {
+        for bad in [
+            "nocolons",
+            "a:b",
+            "../..:x:1",
+            "a:..:1",
+            "a:b:../../1",
+            "a:b:1@/../x",
+        ] {
+            assert!(maven_path(bad, None).is_err(), "{bad}");
+            assert!(lib(bad).resolve().is_none(), "{bad}");
+        }
+        let escaping: Library = serde_json::from_value(serde_json::json!({
+            "name": "a:b:1",
+            "downloads": { "artifact": { "path": "../../x.jar", "url": "https://x/y" } }
+        }))
+        .unwrap();
+        assert!(escaping.resolve().is_none());
+    }
+
+    #[test]
     fn versions_compare() {
         assert!(version_lt("3.2.1", "3.3.1"));
         assert!(version_lt("4.4.0", "5.12.1"));
@@ -676,15 +710,15 @@ mod tests {
     #[test]
     fn maven_paths() {
         assert_eq!(
-            maven_path("net.fabricmc:fabric-loader:0.20.1", None),
+            maven_path("net.fabricmc:fabric-loader:0.20.1", None).unwrap(),
             "net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar"
         );
         assert_eq!(
-            maven_path("org.lwjgl:lwjgl:3.3.3:natives-macos-arm64", None),
+            maven_path("org.lwjgl:lwjgl:3.3.3:natives-macos-arm64", None).unwrap(),
             "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar"
         );
         assert_eq!(
-            maven_path("a.b:c:1.0", Some("natives-osx")),
+            maven_path("a.b:c:1.0", Some("natives-osx")).unwrap(),
             "a/b/c/1.0/c-1.0-natives-osx.jar"
         );
     }
