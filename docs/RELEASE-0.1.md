@@ -41,6 +41,11 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 - Join by address, `swoop://join` invite links, recent servers.
 - Host tab powered by Raptr: create, share, console, files, players, backups, client features.
 - Wardrobe: skin library, skin editor, Microsoft skin and cape changes, 3D viewer.
+- Wardrobe cosmetics, and the community gallery for sharing skins (moderated: `ADMIN_UUIDS` must
+  be set before uploads open).
+- Store: the cosmetics catalogue. It says "Preview" until Tebex is set up and something is
+  really for sale.
+- Friends: requests, who's online, messages and party invites.
 - News, Discord presence, crash notice with safety net, in-app updates, macOS menus and About.
 
 **Swoop mod**
@@ -62,6 +67,8 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 - 26.4 and 1.20.1: settings, HUD and editor, Better F3, Server API, menus, waypoints, the tweaks
   that apply, 3D skin layers, the modern Swoop pack. Works alongside Fabulously Optimized.
 
+- Cosmetics, the Swoop badge, and friends in game (docs/cosmetics.md, docs/core-social.md).
+
 **Servers**
 - Swoop Beacon for Paper/Spigot (1.8.8 to latest), Velocity, BungeeCord/Waterfall, and Fabric
   (26.1 to 26.4, 1.21.11 and 1.20.1, plus the other `mods/beacon-fabric` builds). The release
@@ -73,13 +80,11 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 
 ### Stretch for 0.1 (ships if ready, otherwise 0.1.x)
 
-- Community skin gallery (needs the Swoop API deployed and a moderation plan in place).
 - Publishing the Swoop modpack on Modrinth (the pack itself is in 0.1: it's what Swoop profiles install).
 - Published benchmark against Prism + Fabulously Optimized and other clients.
 
 ### Not in 0.1
 
-- Cosmetics and the cosmetics in the Wardrobe, friends and parties.
 - The renderer on versions other than 1.8.9.
 - Windows on ARM and Linux on ARM builds.
 
@@ -118,7 +123,8 @@ The steps for each are in `docs/OWNER-TODO.md` (same order).
 | Updater signing key, generated outside the repo (`~/.tauri/swoop-updater.key`) | Zachary | In-app updates |
 | Apple Developer ID + notarization, Windows signing | Zachary | Installers that don't trip OS warnings |
 | Mojang approval of the Azure app ID | Zachary (form submitted 2026-12-23, waiting on Mojang) | Microsoft sign-in, skins, online-mode servers |
-| `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Reviewing reported skins |
+| `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Gallery uploads, and reviewing reports |
+| Tebex account, then its secret on the API (docs/cosmetics.md) | Zachary | Selling anything in the Store; until then it's a preview |
 | CurseForge API key, then `wrangler secret put CURSEFORGE_API_KEY` after the API deploy | Zachary | CurseForge search and installs through Swoop's proxy |
 | Manual test matrix on every platform (above) | A person per platform | The Platforms gate |
 | Modrinth account/token | Zachary | Standalone modpack (stretch) |
