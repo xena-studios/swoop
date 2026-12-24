@@ -3,14 +3,12 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import {
   ArrowLeft,
   Blocks,
-  ChevronDown,
   FileCog,
   FolderOpen,
   Globe,
   Images,
   LayoutList,
   PenLine,
-  RotateCcw,
   ScrollText,
   Server,
   SquareTerminal,
@@ -22,6 +20,7 @@ import { CarrySettings } from "@/components/carry-parts";
 import { Console } from "@/components/console";
 import { ContentTab } from "@/components/content-tab";
 import { InstanceCover } from "@/components/cover";
+import { DefaultLine } from "@/components/default-line";
 import { DeleteDialog, InstanceMoreButton, useInstanceMenu } from "@/components/instance-actions";
 import { EditInstanceDialog } from "@/components/instance-advanced";
 import { LogsTab, ScreenshotsTab, WorldsTab } from "@/components/instance-files";
@@ -38,11 +37,10 @@ import { VersionTab } from "@/components/version-tab";
 import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { loaderLabel, memory, percent } from "@/lib/format";
-import { checkJvmArgs, formatJvmArgs, parseJvmArgs } from "@/lib/jvm-args";
 import { useLive } from "@/lib/live";
 import { coverTransitionName } from "@/lib/motion";
 import { signInLink, usePlayer } from "@/lib/player";
-import { effectiveJvmArgs, effectiveMemory, playFailed, powerQueries } from "@/lib/power";
+import { effectiveMemory, playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
 import { loaderVersionLabel, recommendedMemory } from "@/lib/versions";
@@ -335,6 +333,7 @@ function SettingsCard({
       />
       {defaultMb !== null && (
         <DefaultLine
+          setting="default-memory"
           usesDefault={usesDefault && mb === current}
           detail={`The default is ${memory(defaultMb)}.`}
           onReset={() => save.mutate(true)}
@@ -346,7 +345,6 @@ function SettingsCard({
           Save memory{running ? " (next launch)" : ""}
         </Button>
       )}
-      <JvmArgs inst={inst} running={running} onSaved={refresh} />
       <CarrySettings inst={inst} />
       <div className="flex flex-wrap gap-2 border-t pt-5">
         <Button
@@ -385,146 +383,6 @@ function memoryReason(inst: Instance, systemMb: number): string {
   return systemMb > 0
     ? `For ${kind} on a computer with ${Math.round(systemMb / 1024)} GB.`
     : `For ${kind}.`;
-}
-
-/** Advanced: extra JVM arguments, added after Swoop's own when the game starts. */
-function JvmArgs({
-  inst,
-  running,
-  onSaved,
-}: {
-  inst: Instance;
-  running: boolean;
-  onSaved: () => Promise<void>;
-}) {
-  const prefs = useQuery(powerQueries.prefs());
-  const defaults = prefs.data?.default_jvm_args ?? [];
-  const usesDefault = Boolean(inst.launch?.default_jvm_args);
-  const saved = effectiveJvmArgs(inst, prefs.data);
-  const [open, setOpen] = useState(saved.length > 0);
-  const [text, setText] = useState(() => formatJvmArgs(saved));
-  // What's saved, compared by value: switching to or from the default refills the box.
-  const savedKey = saved.join("\u0000");
-  useEffect(() => {
-    setText(formatJvmArgs(savedKey ? savedKey.split("\u0000") : []));
-  }, [savedKey]);
-  const args = parseJvmArgs(text);
-  const check = checkJvmArgs(args);
-  const changed = args.join("\u0000") !== savedKey;
-  // Editing makes the arguments this instance's own; "Use the default" goes back.
-  const save = useMutation({
-    mutationFn: (useDefault: boolean) =>
-      call("update_instance", {
-        instance: {
-          ...inst,
-          jvm_args: useDefault ? (inst.jvm_args ?? []) : args,
-          launch: { ...inst.launch, default_jvm_args: useDefault },
-        },
-      }),
-    onSuccess: () => onSaved(),
-    onError: (e) => toast.error("Couldn't save", e.message),
-  });
-
-  return (
-    <div className="flex flex-col gap-3 border-t pt-5">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="-mx-1 flex items-center justify-between rounded-sm px-1 text-left font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
-      >
-        Advanced
-        <ChevronDown
-          className={cn(
-            "size-4 text-muted-foreground transition-transform duration-200 ease-[var(--ease-out)]",
-            open && "rotate-180",
-          )}
-        />
-      </button>
-      {open && (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="jvm-args" className="text-sm font-semibold">
-            Java arguments
-          </label>
-          <textarea
-            id="jvm-args"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={2}
-            spellCheck={false}
-            placeholder="-Xss2M -Dsome.option=true"
-            className="resize-y rounded-md bg-sunken px-3 py-2 font-mono text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
-          />
-          <p className="text-xs text-muted-foreground">
-            Added after Swoop's own. Most people never need these.
-          </p>
-          {(defaults.length > 0 || usesDefault) && (
-            <DefaultLine
-              usesDefault={usesDefault && !changed}
-              detail={defaults.length ? undefined : "The default is none."}
-              onReset={() => save.mutate(true)}
-              disabled={save.isPending}
-            />
-          )}
-          {[...check.errors, ...check.warnings].map((m, i) => (
-            <p
-              key={m}
-              className={cn(
-                "text-xs",
-                i < check.errors.length ? "text-danger-text" : "text-warn-text",
-              )}
-            >
-              {m}
-            </p>
-          ))}
-          {changed && (
-            <Button
-              onClick={() => save.mutate(false)}
-              disabled={check.errors.length > 0 || save.isPending}
-            >
-              Save arguments{running ? " (next launch)" : ""}
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Whether a setting follows Settings → Defaults, with a way back to it. */
-function DefaultLine({
-  usesDefault,
-  detail,
-  onReset,
-  disabled,
-}: {
-  usesDefault: boolean;
-  detail?: string;
-  onReset: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-      <span className="font-semibold text-foreground">
-        {usesDefault ? "Using the default" : "Custom for this instance"}
-      </span>
-      {!usesDefault && detail && <span>{detail}</span>}
-      {usesDefault ? (
-        <Link to="/settings" className="font-semibold text-brand hover:underline">
-          Change the default
-        </Link>
-      ) : (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onReset}
-          className="inline-flex items-center gap-1 font-semibold text-brand hover:underline disabled:opacity-50"
-        >
-          <RotateCcw className="size-3" /> Use the default
-        </button>
-      )}
-    </p>
-  );
 }
 
 /** Memory in steps, with Swoop's suggestion marked on the track. */

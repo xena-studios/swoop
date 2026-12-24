@@ -52,13 +52,29 @@ test("search: Enter opens the first match, ArrowDown moves into the results", as
   await search.fill("appear offline");
   await search.press("ArrowDown");
   expect(await focusIsVisible(page)).toBe(true);
-  await search.fill("proxy");
+  await search.fill("theme");
   await search.press("Enter");
-  await expect(page).toHaveURL(/#\/settings\?setting=proxy/);
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Downloads and storage" }),
-  ).toBeVisible();
-  await expect(page.locator("#setting-proxy")).toBeFocused();
+  await expect(page).toHaveURL(/#\/settings\?setting=theme/);
+  await expect(page.getByRole("heading", { level: 2, name: "Appearance" })).toBeVisible();
+  await expect(page.locator("#setting-theme")).toBeFocused();
+});
+
+test("basic settings: the technical ones wait for advanced options", async ({ page }) => {
+  await page.goto("/#/settings?category=game");
+  await settle(page);
+  const nav = page.getByRole("navigation", { name: "Settings categories" });
+  await expect(page.locator("#setting-keep-open")).toBeVisible();
+  await expect(page.locator("#setting-default-memory")).toHaveCount(0);
+  // Nothing in it without advanced options, so it isn't offered.
+  await expect(nav.getByRole("link", { name: "Downloads and storage" })).toHaveCount(0);
+  await page.goto("/#/settings?category=storage");
+  await page.getByRole("link", { name: "Show advanced options" }).click();
+  await page.getByRole("switch", { name: "Show advanced options" }).click();
+  await nav.getByRole("link", { name: "Downloads and storage" }).click();
+  for (const id of ["parallel-downloads", "proxy", "data-folder"])
+    await expect(page.locator(`#setting-${id}`)).toBeVisible();
+  await nav.getByRole("link", { name: "Help and about" }).click();
+  await expect(page.locator("#setting-command-line")).toBeVisible();
 });
 
 test("deep link: a setting opens its category, scrolled to and highlighted", async ({ page }) => {

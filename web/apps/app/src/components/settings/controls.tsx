@@ -1264,6 +1264,18 @@ export function HelpSiteControl() {
   );
 }
 
+/** Swoop's command line isn't part of the app: the docs say how to get it. */
+export function CommandLineControl() {
+  return (
+    <Button
+      variant="secondary"
+      onClick={run(() => call("open_url", { url: HELP_LINKS.commandLine }))}
+    >
+      <ExternalLink /> Open
+    </Button>
+  );
+}
+
 export function LegalControl() {
   return (
     <Button variant="secondary" onClick={run(() => call("open_url", { url: HELP_LINKS.legal }))}>

@@ -19,6 +19,7 @@ import { ImportDialog } from "@/components/import-dialog";
 import { PixelArt } from "@/components/pixel";
 import { buttonVariants } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { ExplainedError } from "@/lib/errors";
 import { percent } from "@/lib/format";
@@ -29,6 +30,7 @@ import { signInLink, usePlayer } from "@/lib/player";
 import { playFailed } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
+import { settingsLink } from "@/lib/settings-link";
 import { call, type Instance, type LoaderId } from "@/lib/swoop";
 import { recommendedMemory } from "@/lib/versions";
 
@@ -242,7 +244,6 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
   );
 }
 
-/** "New instance": where it comes from. Custom only with advanced options on. */
 /** Modpack sites the modpack step can browse (`?provider=`). */
 export type PackProvider = "modrinth" | "curseforge" | "ftb" | "atlauncher" | "technic";
 
@@ -337,6 +338,8 @@ interface Group {
   options: Option[];
 }
 
+/** "New instance": where it comes from. Four plain choices; with advanced options on, every
+ *  modpack site, every mod loader and copying an instance too. */
 export function SourceChooser({
   onPick,
   entering,
@@ -345,10 +348,42 @@ export function SourceChooser({
   entering: boolean;
 }) {
   const navigate = useNavigate();
+  const advanced = useAdvanced();
   const quick = useQuickPlay();
   const versions = useQuery(queries.versions());
   const latest = versions.data?.find((v) => v.kind === "release")?.id;
   const [importing, setImporting] = useState(false);
+  const picks: Pick[] = [
+    {
+      id: "swoop",
+      title: "Swoop",
+      body: "The Swoop modpack, for any version from 1.7.",
+      icon: <PixelArt art={art("fire")} className="size-11" />,
+      accent: true,
+      onPick: () => onPick("swoop"),
+    },
+    {
+      id: "modpack",
+      title: "A modpack",
+      body: "From Modrinth, CurseForge, FTB, ATLauncher or Technic.",
+      icon: <PixelArt art={art("potion")} className="size-11" />,
+      onPick: () => onPick("modrinth"),
+    },
+    {
+      id: "vanilla",
+      title: "Vanilla",
+      body: "Plain Minecraft, no mods.",
+      icon: <PixelArt art={art("grass")} className="size-11" />,
+      onPick: () => onPick("vanilla"),
+    },
+    {
+      id: "import",
+      title: "Import",
+      body: "From another launcher or a file.",
+      icon: <PixelArt art={art("gem")} className="size-11" />,
+      onPick: () => setImporting(true),
+    },
+  ];
   const pixel = (id: string) => <PixelArt art={art(id)} className="size-7" />;
   const groups: Group[] = [
     {
@@ -417,6 +452,39 @@ export function SourceChooser({
           />
         )}
       </div>
+      {!advanced ? (
+        <>
+          <div
+            data-enter={entering || undefined}
+            className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-5"
+          >
+            {picks.map((p, i) => (
+              <ChoiceCard key={p.id} pick={p} index={i} />
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            To pick a mod loader yourself, turn on{" "}
+            <Link
+              {...settingsLink("show-advanced")}
+              className="rounded-sm font-bold text-brand outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/45"
+            >
+              Show advanced options
+            </Link>
+            .
+          </p>
+        </>
+      ) : (
+        <SourceGroups groups={groups} entering={entering} />
+      )}
+      <ImportDialog open={importing} onOpenChange={setImporting} />
+    </div>
+  );
+}
+
+/** The advanced start screen: every source, site and loader as a row. */
+function SourceGroups({ groups, entering }: { groups: Group[]; entering: boolean }) {
+  return (
+    <>
       <div
         data-enter={entering || undefined}
         className="grid items-start gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3"
@@ -452,8 +520,7 @@ export function SourceChooser({
         Fabric, Quilt, NeoForge, Forge, Modrinth, CurseForge, FTB, ATLauncher and Technic names and
         logos belong to their owners. Swoop isn't affiliated with them.
       </p>
-      <ImportDialog open={importing} onOpenChange={setImporting} />
-    </div>
+    </>
   );
 }
 

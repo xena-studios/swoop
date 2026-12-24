@@ -232,6 +232,7 @@ export const SETTINGS: SettingDef[] = [
     keywords: ["ram", "heap", "xmx", "performance"],
     control: c.DefaultMemoryControl,
     extra: c.DefaultMemoryAmount,
+    advanced: true,
   },
   {
     id: "default-jvm-args",
@@ -308,6 +309,7 @@ export const SETTINGS: SettingDef[] = [
     description: "1 to 128, or empty for the default. Applies from the next start.",
     keywords: ["parallel", "speed", "concurrent"],
     control: c.ParallelDownloadsControl,
+    advanced: true,
   },
   {
     id: "proxy",
@@ -318,6 +320,7 @@ export const SETTINGS: SettingDef[] = [
     keywords: ["http", "socks", "network"],
     layout: "block",
     control: c.ProxyControl,
+    advanced: true,
   },
   {
     id: "data-folder",
@@ -328,6 +331,7 @@ export const SETTINGS: SettingDef[] = [
     keywords: ["disk", "drive", "location", "path", "move"],
     layout: "block",
     control: c.DataFolderControl,
+    advanced: true,
   },
 
   // Help and about
@@ -348,6 +352,7 @@ export const SETTINGS: SettingDef[] = [
     description: "The launcher's logs, with a fresh diagnostics.txt for a report.",
     keywords: ["log", "diagnostics", "debug"],
     control: c.LogsFolderControl,
+    advanced: true,
   },
   {
     id: "help-site",
@@ -357,6 +362,16 @@ export const SETTINGS: SettingDef[] = [
     description: "Guides, troubleshooting and the FAQ.",
     keywords: ["docs", "faq", "guide"],
     control: c.HelpSiteControl,
+  },
+  {
+    id: "command-line",
+    category: "help",
+    section: "Help",
+    label: "Command line",
+    description: "Install and start instances from a terminal, for scripts and testing.",
+    keywords: ["cli", "terminal", "script", "swoop-cli"],
+    control: c.CommandLineControl,
+    advanced: true,
   },
   {
     id: "legal",
