@@ -11,6 +11,9 @@ use std::time::Duration;
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 
 const RETRIES: usize = 3;
+/// Tries for a file download, over about eight seconds: a moment without a connection (Wi-Fi
+/// reconnecting, a name that doesn't resolve) shouldn't end an install of a thousand files.
+const FILE_TRIES: usize = 5;
 /// A request that gets nothing at all for this long has stalled.
 const STALL: Duration = Duration::from_secs(30);
 /// The longest an API call may take in all. Downloads have no such limit: on a slow connection
@@ -97,6 +100,12 @@ impl Drop for Part {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
     }
+}
+
+/// Whether the server answered, with an error of its own.
+fn refused(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<reqwest::Error>()
+        .is_some_and(|e| e.is_status())
 }
 
 /// A download as far as it got.
@@ -214,13 +223,14 @@ impl Net {
                 failures = 0;
             }
             failures += 1;
-            if failures >= RETRIES {
+            // The server's "no" doesn't change by asking again.
+            if failures >= FILE_TRIES || (failures >= RETRIES && refused(&e)) {
                 return Err(e).with_context(|| format!("GET {url}"));
             }
             if want.is_none() {
                 to.restart().await?;
             }
-            tokio::time::sleep(Duration::from_millis(500 * failures as u64)).await;
+            tokio::time::sleep(Duration::from_millis(250 << failures)).await;
         }
         to.file.flush().await?;
         let sha1 = to.hasher.check(want, url)?;
