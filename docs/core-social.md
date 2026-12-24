@@ -141,9 +141,9 @@ block.
   - `texture(String itemId)`: the texture file on disk (`<game dir>/swoop/cache/cosmetics/
     <sha256>.png`, checked against its hash), or null while it downloads.
   - `badge(UUID uuid)`: whether to draw the Swoop badge for this player. If the lookup
-    lists the player, its `badge` decides (so an opt-out holds for friends and for you too).
-    Otherwise you (`bridge.json`'s `player`, or `welcome.me`) and your friends get it, and
-    nobody else does.
+    lists the player, its `badge` decides (so an opt-out holds for friends too).
+    Otherwise your friends get it and nobody else does. That includes you: the badge is off
+    until you turn it on.
   - `nextToast()`: the next `Toast` to show, or null. A `Toast` has `kind()` (`ONLINE`,
     `JOINED`, `MESSAGE`, `INVITE`, or `NOTICE` for the mod's own messages), `title()`,
     `body()`, `friendUuid()`, `inviteId()` and `durationMs()`.

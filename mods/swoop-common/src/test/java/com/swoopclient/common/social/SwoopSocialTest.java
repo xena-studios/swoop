@@ -47,13 +47,13 @@ class SwoopSocialTest {
 				"{\"players\":{\"" + USER + "\":{\"badge\":true,\"equipped\":{}},\"" + OPTED_OUT
 						+ "\":{\"badge\":false,\"equipped\":{\"cape\":\"cape-alabaster\"}}}}"));
 		BridgeClient bridge = new BridgeClient(tmp, "test");
-		SwoopSocial s = new SwoopSocial(remote, bridge, ME);
+		SwoopSocial s = new SwoopSocial(remote, bridge);
 		bridge.offer(SocialEvent.welcome(new Friend(ME, "Ada", "online", null),
 				Arrays.asList(new Friend(ROOK, "Rook", "online", null), new Friend(OPTED_OUT, "Shy", "online", null))));
 		s.tick(0);
 
-		// Before the lookup answers: you and your friends.
-		assertTrue(s.badge(id(ME)));
+		// Before the lookup answers: your friends, and not you (yours may be off).
+		assertFalse(s.badge(id(ME)));
 		assertTrue(s.badge(id(ROOK)));
 		assertTrue(s.badge(id(OPTED_OUT)));
 		assertFalse(s.badge(id(USER)));
@@ -66,27 +66,27 @@ class SwoopSocialTest {
 		// The lookup lists them without a badge: they turned it off, friend or not.
 		assertFalse(s.badge(id(OPTED_OUT)));
 		assertEquals("cape-alabaster", s.cosmetics(id(OPTED_OUT)).equipped("cape"));
-		// Not listed: friends and you keep it, strangers don't get one.
+		// Not listed: friends keep it. You turned yours off, and strangers don't get one.
 		assertTrue(s.badge(id(ROOK)));
-		assertTrue(s.badge(id(ME)));
+		assertFalse(s.badge(id(ME)));
 		assertFalse(s.badge(id(STRANGER)));
 	}
 
 	@Test
 	void yourOwnBadgeFollowsTheLookup() {
 		RemoteCosmetics remote = new RemoteCosmetics("https://api.example.test", tmp,
-				answering("{\"players\":{\"" + ME + "\":{\"badge\":false,\"equipped\":{}}}}"));
-		SwoopSocial s = new SwoopSocial(remote, null, ME);
-		assertTrue(s.badge(id(ME)));
+				answering("{\"players\":{\"" + ME + "\":{\"badge\":true,\"equipped\":{}}}}"));
+		SwoopSocial s = new SwoopSocial(remote, null);
+		assertFalse(s.badge(id(ME)));
 		s.seen(Collections.singletonList(id(ME)), 0);
 		remote.pump(0);
-		assertFalse(s.badge(id(ME)));
+		assertTrue(s.badge(id(ME)));
 	}
 
 	@Test
 	void friendToastsAndNoBridge() {
 		BridgeClient bridge = new BridgeClient(tmp, "test");
-		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge, null);
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge);
 		bridge.offer(SocialEvent.welcome(null, Collections.<Friend>emptyList()));
 		bridge.offer(SocialEvent.invite("inv_1", ROOK, "Rook", "pvp.example.net", 0));
 		s.tick(0);
@@ -97,7 +97,7 @@ class SwoopSocialTest {
 		assertFalse(s.bridged());
 
 		final String[] failed = new String[1];
-		new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null, null)
+		new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null)
 				.acceptInvite("inv_1", new JoinHandler() {
 					@Override
 					public void join(String server) {
@@ -122,7 +122,7 @@ class SwoopSocialTest {
 
 	@Test
 	void repliesAndInvitesSayHowTheyWent() {
-		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null, ME);
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), null);
 		assertNull(s.status());
 		s.reply(ROOK, "Rook", "  ");
 		s.invite(ROOK, "Rook"); // not on a server

@@ -23,7 +23,6 @@ public final class SwoopSocial {
 
 	private final RemoteCosmetics remote;
 	private final BridgeClient bridge;
-	private final UUID player;
 	private final Friends friends = new Friends();
 	private final FriendToasts toasts = new FriendToasts();
 	private volatile String server;
@@ -31,10 +30,9 @@ public final class SwoopSocial {
 	private volatile String status;
 	private volatile long statusAt;
 
-	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge, String player) {
+	SwoopSocial(RemoteCosmetics remote, BridgeClient bridge) {
 		this.remote = remote;
 		this.bridge = bridge;
-		this.player = RemoteCosmetics.uuid(player);
 	}
 
 	/**
@@ -51,7 +49,7 @@ public final class SwoopSocial {
 		// The bridge client keeps looking for the file, so a launcher that writes it late is found.
 		BridgeClient bridge = new BridgeClient(gameDir, client);
 		bridge.start();
-		return new SwoopSocial(remote, bridge, bf == null ? null : bf.player());
+		return new SwoopSocial(remote, bridge);
 	}
 
 	/** The bridge file's API, else the system property's, else Swoop's. */
@@ -104,8 +102,9 @@ public final class SwoopSocial {
 
 	/**
 	 * Whether to draw the Swoop badge. The lookup decides for anyone it lists (a player who turned
-	 * "Show me as a Swoop user" off is listed without one, friends and you included). Friends and
-	 * the local player get the badge before the lookup has answered, or when it doesn't list them.
+	 * "Show me as a Swoop user" off is listed without one, if they wear something). Friends also get
+	 * the badge before the lookup has answered, or when it doesn't list them. You don't: the badge is
+	 * off until you turn it on, so yours shows only once the lookup lists it.
 	 */
 	public boolean badge(UUID u) {
 		if (u == null) {
@@ -116,7 +115,7 @@ public final class SwoopSocial {
 		if (p != null && p != PlayerCosmetics.NONE) {
 			return p.badge();
 		}
-		return u.equals(player) || friends.isMe(u) || friends.isFriend(u);
+		return friends.isFriend(u);
 	}
 
 	/** The next toast to show, or null. */

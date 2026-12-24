@@ -13,7 +13,6 @@ import java.util.UUID;
 public final class Friends {
 	private final Map<UUID, Friend> friends = new LinkedHashMap<UUID, Friend>();
 	private Friend me;
-	private UUID myUuid;
 	private Message lastMessage;
 
 	/** A friend's message, as the Friends screen shows it for a reply. Immutable. */
@@ -49,7 +48,6 @@ public final class Friends {
 		switch (e.type()) {
 		case WELCOME:
 			me = e.me();
-			myUuid = me == null ? null : RemoteCosmetics.uuid(me.uuid());
 			replace(e.friendList());
 			break;
 		case FRIENDS:
@@ -70,7 +68,6 @@ public final class Friends {
 			break;
 		case SIGNED_OUT:
 			me = null;
-			myUuid = null;
 			friends.clear();
 			lastMessage = null;
 			break;
@@ -89,11 +86,6 @@ public final class Friends {
 	/** Who is signed in to Swoop in the launcher, or null. */
 	public Friend me() {
 		return me;
-	}
-
-	/** Whether this is who is signed in to Swoop in the launcher. */
-	public boolean isMe(UUID uuid) {
-		return uuid != null && uuid.equals(myUuid);
 	}
 
 	public boolean isFriend(UUID uuid) {
