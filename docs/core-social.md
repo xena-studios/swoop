@@ -243,7 +243,7 @@ which the log doesn't show.
 ### Modern: 1.13.2 to 26.4.1 (Fabric and Quilt, NeoForge, Forge)
 
 All seven hooks are in Swoop Core on every node of `mods/modern` (`com.swoopclient.mc.social`,
-three mixins in `swoop_core.mixins.json`), from one source tree with version comments:
+its mixins in `swoop_cosmetics.mixins.json`), from one source tree with version comments:
 
 | Hook | Where |
 |---|---|

@@ -21,6 +21,9 @@ public abstract class CosmeticsRendererMixin {
 
 	@Inject(method = "method_1582(Lnet/minecraft/client/network/AbstractClientPlayerEntity;F)V", at = @At("TAIL"))
 	private void swoop$wings(AbstractClientPlayerEntity player, float tickDelta, CallbackInfo ci) {
+		if (!(this instanceof CosmeticsFeaturesAccessor)) {
+			return; // another mod kept the accessor out
+		}
 		if (swoop$wings == null) {
 			swoop$wings = new WingsFeatureRenderer((PlayerEntityRenderer) (Object) this);
 		}

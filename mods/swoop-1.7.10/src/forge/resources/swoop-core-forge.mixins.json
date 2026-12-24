@@ -3,6 +3,6 @@
   "minVersion": "0.7.10",
   "package": "com.swoopclient.mc.core.forge.mixin",
   "compatibilityLevel": "JAVA_8",
-  "client": ["CoreForgeInitMixin", "ForgeToastsMixin", "ForgeBadgeTabMixin"],
+  "client": ["CoreForgeInitMixin", "ForgeToastsMixin"],
   "injectors": {"defaultRequire": 1}
 }

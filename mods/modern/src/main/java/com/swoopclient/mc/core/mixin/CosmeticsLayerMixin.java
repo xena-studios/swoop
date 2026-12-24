@@ -19,21 +19,27 @@ public abstract class CosmeticsLayerMixin {
 	//? if >=1.21.9 {
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void swoop$wings(CallbackInfo ci) {
-		((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
-				(net.minecraft.client.renderer.entity.player.AvatarRenderer<?>) (Object) this));
+		if (this instanceof LivingEntityRendererInvoker) { // not where another mod kept the invoker out
+			((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
+					(net.minecraft.client.renderer.entity.player.AvatarRenderer<?>) (Object) this));
+		}
 	}
 	//?} else if >=1.17 {
 	/*@Inject(method = "<init>", at = @At("TAIL"))
 	private void swoop$wings(CallbackInfo ci) {
-		((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
-				(net.minecraft.client.renderer.entity.player.PlayerRenderer) (Object) this));
+		if (this instanceof LivingEntityRendererInvoker) { // not where another mod kept the invoker out
+			((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
+					(net.minecraft.client.renderer.entity.player.PlayerRenderer) (Object) this));
+		}
 	}
 	*///?} else {
 	/*// Before 1.17 the one-argument constructor calls the two-argument one: only that one adds the layer.
 	@Inject(method = "<init>(Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;Z)V", at = @At("TAIL"))
 	private void swoop$wings(CallbackInfo ci) {
-		((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
-				(net.minecraft.client.renderer.entity.player.PlayerRenderer) (Object) this));
+		if (this instanceof LivingEntityRendererInvoker) { // not where another mod kept the invoker out
+			((LivingEntityRendererInvoker) this).swoop$addLayer(new com.swoopclient.mc.cosmetics.WingsLayer(
+					(net.minecraft.client.renderer.entity.player.PlayerRenderer) (Object) this));
+		}
 	}
 	*///?}
 }

@@ -15,7 +15,7 @@
     "client": ["com.swoopclient.mc.core.loader.SwoopCoreFabric"],
     "modmenu": ["${modmenuEntry}"]
   },
-  "mixins": ["swoop_core.mixins.json"${perfConfig}],
+  "mixins": ["swoop_core.mixins.json", "swoop_cosmetics.mixins.json"${perfConfig}],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "${mc}",
