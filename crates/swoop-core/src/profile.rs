@@ -30,6 +30,10 @@ pub struct Profile {
     /// Content (Modrinth project ids) "Update all" leaves alone.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pinned: Vec<String>,
+    /// The loader build Swoop picked as the recommended one and keeps using (install.rs). While
+    /// `loader_version` is the same, the player hasn't chosen a build themself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recommended_loader: Option<String>,
     /// The Modrinth modpack it's managed by, so it can be updated.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modpack: Option<ModpackLink>,

@@ -676,6 +676,9 @@ async fn join_server(
         }
     };
     // The server may have changed version since the last join.
+    if inst.game_version != plan.game || inst.loader() != plan.loader {
+        inst.loader_version = None;
+    }
     inst.source = Some(swoop_core::join::SOURCE.into());
     inst.game_version = plan.game.clone();
     inst.loader = instance::loader_slug(plan.loader).into();

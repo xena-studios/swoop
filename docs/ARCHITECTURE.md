@@ -93,16 +93,23 @@ Rust; a new command needs an answer in the matching fake.
 `Installed`:
 
 1. Take the install lock for that Minecraft version (`lock::install`).
-2. Read the version JSON from Mojang's manifest (cached under `meta/`). For Fabric, Legacy
-   Fabric and Quilt, fetch the loader profile from its meta server and merge it onto vanilla
-   (`version::merge`); for Forge and NeoForge, read the installer (`forge::prepare`). Then
-   apply the instance's components.
-3. Get the Java the version asks for (`java::ensure`: Azul Zulu, checked against Azul's
-   SHA-256, in `java/zulu-<major>/`).
+2. Read the version JSON from Mojang's manifest (cached under `meta/`; for a version that's
+   already there the manifest is asked for once a day). For Fabric, Legacy Fabric and Quilt,
+   get the loader profile from its meta server (kept, since a build's profile doesn't change)
+   and merge it onto vanilla (`version::merge`); for Forge and NeoForge, read the installer
+   (`forge::prepare`). Then apply the instance's components.
+3. Get the Java to run, alongside the files of step 4. The player's own is used as it is;
+   Swoop's (`java::ensure`: Azul Zulu, checked against Azul's SHA-256, in
+   `java/zulu-<major>/`) is only downloaded when it's the one that runs.
 4. Download the client jar, the libraries (with Apple Silicon and Linux arm64 replacements
    from `version::platform_overrides` and `platform_additions`), the Log4Shell config and the
    assets, all checked by SHA-1, into the shared `versions/`, `libraries/` and `assets/`.
 5. For Forge-style loaders, run the installer's processors, still holding the lock.
+
+An instance without a loader build of its own gets the recommended one, and keeps it:
+`loader_version` is saved in `instance.json` after the first install, along with
+`recommended_loader`, which tells it apart from a build the player chose. Picking
+"Recommended" in the Version tab clears it, and the next launch takes that day's build.
 
 Mod loaders: Legacy Fabric for 1.3.1 to 1.13.2 and Fabric from 1.14 are Swoop's own
 family; Quilt, Forge, NeoForge and vanilla are also supported (`loader.rs`).

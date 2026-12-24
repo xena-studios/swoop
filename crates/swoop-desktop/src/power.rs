@@ -185,7 +185,8 @@ pub async fn prepare_launch(
     for note in &prep.notes {
         log(app, &inst.name, vec![format!("[Swoop] {note}")]);
     }
-    if java != default {
+    let own = &inst.profile.launch;
+    if java != default || own.java_path.is_some() || own.java_major.is_some() {
         log(
             app,
             &inst.name,

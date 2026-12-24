@@ -27,7 +27,7 @@ const MAX_DOWNLOAD: u64 = 1024 * 1024 * 1024;
 pub struct Net {
     client: reqwest::Client,
     /// Downloads at once (prefs.rs `parallel_downloads`).
-    parallel: usize,
+    pub(crate) parallel: usize,
 }
 
 /// One file to fetch. `sha1`/`size` are verified when known.
@@ -91,7 +91,7 @@ impl Hasher {
 
 /// A temp file that's deleted unless it's moved into place first (also when a download is
 /// cancelled).
-struct Part(PathBuf);
+pub(crate) struct Part(pub PathBuf);
 
 impl Drop for Part {
     fn drop(&mut self) {

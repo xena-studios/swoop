@@ -549,16 +549,9 @@ async fn prepare(
         instance::save(dirs, &inst).map_err(err)?;
     }
     let inst = &inst;
-    swoop_core::install_version(
-        net,
-        dirs,
-        &inst.game_version,
-        inst.loader(),
-        inst.loader_version.as_deref(),
-        &report,
-    )
-    .await
-    .map_err(err)?;
+    swoop_core::install_instance(net, dirs, inst, &report)
+        .await
+        .map_err(err)?;
     let dir = inst.dir(dirs);
     if let Some(pack) = &pack {
         mrpack::install(net, pack, &dir, &report)
