@@ -546,12 +546,12 @@ mod tests {
         write(dirs.meta().join("version_manifest_v2.json"), &list);
         write(dirs.meta().join("versions/1.0-test.json"), &version);
         write(dirs.root.join("own-java"), "java");
-        let mut prefs = Prefs::default();
-        prefs.java_defaults.insert(
-            "17".into(),
-            dirs.root.join("own-java").to_string_lossy().into_owned(),
-        );
-        prefs.save(&dirs).unwrap();
+        let own = dirs.root.join("own-java").to_string_lossy().into_owned();
+        Prefs::update(&dirs, |p| {
+            p.java_defaults.insert("17".into(), own);
+            Ok(())
+        })
+        .unwrap();
         (dirs, Net::new().unwrap(), seen)
     }
 

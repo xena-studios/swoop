@@ -180,10 +180,11 @@ pub fn set_curseforge_key(state: State<'_, AppState>, key: String) -> Res<Cursef
     if key.len() > 256 || key.chars().any(char::is_control) {
         return Err("that doesn't look like a CurseForge API key".into());
     }
-    let _saving = crate::one_at_a_time();
-    let mut prefs = swoop_core::prefs::Prefs::load(&state.dirs);
-    prefs.curseforge_key = (!key.is_empty()).then(|| key.to_string());
-    prefs.save(&state.dirs).map_err(err)?;
+    swoop_core::prefs::Prefs::update(&state.dirs, |p| {
+        p.curseforge_key = (!key.is_empty()).then(|| key.to_string());
+        Ok(())
+    })
+    .map_err(err)?;
     Ok(curseforge_key_status(state))
 }
 

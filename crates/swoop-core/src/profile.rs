@@ -223,7 +223,7 @@ pub fn rename(dirs: &Dirs, from: &str, to: &str) -> Result<Instance> {
     instance::save(dirs, &inst)?;
     // What's kept by name outside the folder follows it.
     crate::carryover::rename_in_links(dirs, from, to)?;
-    rename_approval(dirs, from, Some(to))?;
+    crate::settings::rename_approval(dirs, from, Some(to))?;
     Ok(inst)
 }
 
@@ -232,31 +232,7 @@ pub fn rename(dirs: &Dirs, from: &str, to: &str) -> Result<Instance> {
 /// name starts clean.
 pub fn forget(dirs: &Dirs, name: &str) -> Result<()> {
     crate::carryover::unlink(dirs, name)?;
-    rename_approval(dirs, name, None)
-}
-
-/// The commands the player approved per instance (the app's `approve_commands`).
-pub const APPROVED_COMMANDS: &str = "approved-commands.json";
-
-/// Move an instance's approval to its new name, or drop it (`to: None`).
-fn rename_approval(dirs: &Dirs, from: &str, to: Option<&str>) -> Result<()> {
-    let path = dirs.root.join(APPROVED_COMMANDS);
-    let Ok(bytes) = std::fs::read(&path) else {
-        return Ok(());
-    };
-    let Ok(mut v) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
-        return Ok(());
-    };
-    let Some(map) = v.get_mut("approved").and_then(|a| a.as_object_mut()) else {
-        return Ok(());
-    };
-    let Some(fp) = map.remove(from) else {
-        return Ok(());
-    };
-    if let Some(to) = to {
-        map.insert(to.to_string(), fp);
-    }
-    crate::net::write_atomic(&path, &serde_json::to_vec_pretty(&v)?)
+    crate::settings::rename_approval(dirs, name, None)
 }
 
 /// Copy a folder tree, skipping entries `keep` rejects (given the path relative to `from`).
@@ -335,7 +311,7 @@ mod tests {
             serde_json::from_str("{}").expect("Sync has defaults for every field");
         crate::carryover::link_instances(&dirs, "A", "B", &sync).unwrap();
         std::fs::write(
-            dirs.root.join(APPROVED_COMMANDS),
+            dirs.root.join(crate::settings::APPROVED_COMMANDS),
             r#"{"approved":{"B":"fp","A":"fa"}}"#,
         )
         .unwrap();
@@ -347,11 +323,13 @@ mod tests {
             ["A", "C"]
         );
         assert!(crate::carryover::link_of(&dirs, "B").is_none());
-        let approved = std::fs::read_to_string(dirs.root.join(APPROVED_COMMANDS)).unwrap();
+        let approved =
+            std::fs::read_to_string(dirs.root.join(crate::settings::APPROVED_COMMANDS)).unwrap();
         assert!(approved.contains("\"C\"") && !approved.contains("\"B\""));
         forget(&dirs, "C").unwrap();
         assert!(crate::carryover::link_of(&dirs, "A").is_none());
-        let approved = std::fs::read_to_string(dirs.root.join(APPROVED_COMMANDS)).unwrap();
+        let approved =
+            std::fs::read_to_string(dirs.root.join(crate::settings::APPROVED_COMMANDS)).unwrap();
         assert!(!approved.contains("\"C\"") && approved.contains("\"A\""));
         assert!(!dirs.instance("B").exists());
         assert_eq!(instance::get(&dirs, "C").unwrap().name, "C");

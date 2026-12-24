@@ -899,20 +899,23 @@ pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Re
             );
         }
         JavaCmd::Default { major, path, clear } => {
-            let mut prefs = Prefs::load(dirs);
-            if clear {
-                prefs.java_defaults.remove(&major.to_string());
+            let path = if clear {
+                None
             } else {
                 let path = path.context("give a path, or --clear")?;
                 let j = javas::inspect(&path).await?;
                 if j.major != major {
                     bail!("that's Java {}, not Java {major}", j.major);
                 }
-                prefs
-                    .java_defaults
-                    .insert(major.to_string(), path.to_string_lossy().into_owned());
-            }
-            prefs.save(dirs)?;
+                Some(path.to_string_lossy().into_owned())
+            };
+            Prefs::update(dirs, |p| {
+                match path {
+                    Some(path) => p.java_defaults.insert(major.to_string(), path),
+                    None => p.java_defaults.remove(&major.to_string()),
+                };
+                Ok(())
+            })?;
             println!("Saved");
         }
     }
@@ -920,34 +923,35 @@ pub async fn java(cmd: JavaCmd, net: &Net, dirs: &Dirs, report: &Reporter) -> Re
 }
 
 pub fn prefs(cmd: PrefsCmd, dirs: &Dirs) -> Result<()> {
-    let mut p = Prefs::load(dirs);
     match cmd {
-        PrefsCmd::Show => println!("{}", serde_json::to_string_pretty(&p)?),
+        PrefsCmd::Show => println!("{}", serde_json::to_string_pretty(&Prefs::load(dirs))?),
         PrefsCmd::Set { key, value } => {
-            match key.as_str() {
-                "show-advanced" => p.show_advanced = value.parse().context("true or false")?,
-                "parallel-downloads" => {
-                    p.parallel_downloads =
-                        Some(value.parse().context("a number")?).filter(|n| *n > 0)
-                }
-                "proxy" => p.proxy = Some(value).filter(|v| !v.trim().is_empty()),
-                "default-memory" => {
-                    p.default_memory_mb = if value.trim().is_empty() {
-                        None
-                    } else {
-                        let mb: u32 = value.trim().parse().context("memory in MB")?;
-                        if !(512..=65536).contains(&mb) {
-                            bail!("memory is 512 to 65536 MB");
-                        }
-                        Some(mb)
+            Prefs::update(dirs, |p| {
+                match key.as_str() {
+                    "show-advanced" => p.show_advanced = value.parse().context("true or false")?,
+                    "parallel-downloads" => {
+                        p.parallel_downloads =
+                            Some(value.parse().context("a number")?).filter(|n| *n > 0)
                     }
+                    "proxy" => p.proxy = Some(value).filter(|v| !v.trim().is_empty()),
+                    "default-memory" => {
+                        p.default_memory_mb = if value.trim().is_empty() {
+                            None
+                        } else {
+                            let mb: u32 = value.trim().parse().context("memory in MB")?;
+                            if !(512..=65536).contains(&mb) {
+                                bail!("memory is 512 to 65536 MB");
+                            }
+                            Some(mb)
+                        }
+                    }
+                    "default-jvm-args" => p.default_jvm_args = hooks::split_args(&value)?,
+                    _ => bail!(
+                        "keys: show-advanced, parallel-downloads, proxy, default-memory, default-jvm-args"
+                    ),
                 }
-                "default-jvm-args" => p.default_jvm_args = hooks::split_args(&value)?,
-                _ => bail!(
-                    "keys: show-advanced, parallel-downloads, proxy, default-memory, default-jvm-args"
-                ),
-            }
-            p.save(dirs)?;
+                Ok(())
+            })?;
             println!("Saved");
         }
     }
