@@ -1,0 +1,86 @@
+---
+import Legal from "../../layouts/Legal.astro";
+
+const toc: [string, string][] = [
+  ["what", "What the rules cover"],
+  ["not-allowed", "What isn't allowed"],
+  ["report-a-skin", "Reporting a skin"],
+  ["messages", "Messages and friend requests"],
+  ["what-we-do", "What we do about it"],
+  ["contact", "Asking for a removal or another look"],
+];
+const n = (id: string) => {
+  const i = toc.findIndex(([x]) => x === id);
+  if (i < 0) throw new Error(`rules: no section ${id}`);
+  return `${i + 1}. ${toc[i]![1]}`;
+};
+---
+
+<Legal
+  title="Content rules"
+  description="What you can't share in Swoop's skin gallery or send to other players, and how to report it."
+  heading="Content rules"
+  lede="What isn't allowed in Swoop's skin gallery, messages and invites, and how to report it."
+  updated="2026-12-24"
+  toc={toc}
+>
+  <Fragment slot="summary">
+    <ul>
+      <li>Players of all ages use Swoop. Keep skins, names and messages fit for them.</li>
+      <li>Only share skins you made or are allowed to share.</li>
+      <li>To report a skin, open it in <strong>Wardrobe → Community</strong> and choose <strong>Report</strong>.</li>
+      <li>To stop someone's messages, block them in <strong>Friends</strong>.</li>
+      <li>For anything else, email <a href="mailto:support@swoopclient.com">support@swoopclient.com</a>.</li>
+    </ul>
+  </Fragment>
+
+  <h2 id="what">{n("what")}</h2>
+  <p>
+    The skins you share in the community gallery, with their names and tags, and the friend requests, messages and invites you
+    send through Swoop. Minecraft servers have their own rules, and Minecraft's own rules from Microsoft and Mojang apply too.
+  </p>
+
+  <h2 id="not-allowed">{n("not-allowed")}</h2>
+  <ul>
+    <li>Sexual content or nudity, and anything at all that sexualises a minor.</li>
+    <li>Hate: slurs, hate symbols, or attacks on people for who they are.</li>
+    <li>Harassment, threats, or encouraging someone to hurt themselves.</li>
+    <li>Someone's private information, such as their real name, address or passwords.</li>
+    <li>Other people's work shared without permission, or pretending to be someone else.</li>
+    <li>Scams, spam, and links to malware.</li>
+    <li>Anything illegal.</li>
+  </ul>
+
+  <h2 id="report-a-skin">{n("report-a-skin")}</h2>
+  <p>
+    In the launcher, open the skin in <strong>Wardrobe → Community</strong>, choose <strong>Report</strong> and pick a reason.
+    You need to be signed in to Swoop. When three different players have reported a skin, it's hidden from everyone but its
+    owner until a moderator has looked at it. The owner isn't told who reported it.
+  </p>
+
+  <h2 id="messages">{n("messages")}</h2>
+  <p>
+    Only friends can message or invite you. Blocking someone in <strong>Friends</strong> ends the friendship, deletes your copy
+    of the conversation and refuses their requests. You can also choose who may send you friend requests, in <strong>Settings →
+    Friends and privacy</strong>.
+  </p>
+  <p>
+    If someone breaks these rules in messages, take a screenshot before you block them, and email it to us with their Minecraft
+    name. Messages are deleted after 7 days at most, so tell us soon.
+  </p>
+
+  <h2 id="what-we-do">{n("what-we-do")}</h2>
+  <p>
+    Depending on what happened, we remove the skin, stop the account from sharing skins, or stop it from sending friend
+    requests, messages and invites. A ban stays on the Minecraft account, even if its Swoop account is deleted. It doesn't
+    affect Minecraft itself, or playing with Swoop.
+  </p>
+
+  <h2 id="contact">{n("contact")}</h2>
+  <p>
+    Email <a href="mailto:support@swoopclient.com">support@swoopclient.com</a> if a skin uses your work without permission, if
+    you think we got a removal or a ban wrong, or if you can't report something in the app. Include the skin's name and who
+    shared it, or your Minecraft name. Swoop is looked after in spare time, so an answer can take a few days. If someone is in
+    danger, contact your local emergency services first.
+  </p>
+</Legal>

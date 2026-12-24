@@ -25,16 +25,15 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo svg { width: 58px; height: 58px; color: #f3efe7; }
 .word { font: 800 52px/1 Epilogue; letter-spacing: -0.06em; transform: translateY(-2px); }
-h1 { margin: 58px 0 0; font: 800 80px/0.98 Epilogue; letter-spacing: -0.045em; }
-.soft { color: #a8a196; }
+h1 { margin: 48px 0 0; font: 800 80px/0.98 Epilogue; letter-spacing: -0.045em; }
 p { margin: 30px 0 0; font: 400 25px/1.35 "DM Sans"; max-width: 880px; }
 .domain { margin-top: auto; font: 500 21px/1 "DM Sans"; color: #a8a196; }
 </style>
 <div class="bg"></div><div class="shade"></div>
 <div class="copy">
   <div class="logo">${mark.replace("<svg ", '<svg fill="currentColor" ')}<span class="word">swoop</span></div>
-  <h1>The last Minecraft client<br><span class="soft">you'll ever need.</span></h1>
-  <p>Free and open source. Plays every version of Minecraft.</p>
+  <h1>A free, open-source<br>Minecraft launcher<br>and client</h1>
+  <p>Plays every version of Minecraft.</p>
   <div class="domain">swoopclient.com</div>
 </div>`;
 

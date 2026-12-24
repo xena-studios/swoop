@@ -153,7 +153,9 @@ describe("what friends see", () => {
     expect(validJoinLink("swoop://join/a b")).toBeNull();
     expect(validJoinLink("swoop://join/x.net?pack=curseforge:1")).toBeNull();
     expect(cleanText("  hi\u0000 \n there ")).toBe("hi \n there");
+    expect(cleanText("a\u202eb\u200b")).toBe("ab");
     expect(cleanText("   ")).toBeNull();
+    expect(cleanText("\u200b\u3164")).toBeNull();
     expect(cleanText("é".repeat(500))).toHaveLength(500);
     expect(cleanText("é".repeat(501))).toBeNull();
   });

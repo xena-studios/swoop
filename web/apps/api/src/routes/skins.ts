@@ -1,7 +1,7 @@
 // The community skin gallery (docs/swoop-api.md, "Skins"): browsing is open to everyone;
 // uploading, likes and reports need a signed-in Minecraft account.
 
-import { type Context, Hono } from "hono";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { me, optionalAuth, requireAuth } from "../auth.ts";
 import type { AppEnv, Env } from "../env.ts";
 import { PngError, sanitizeSkin } from "../png.ts";
@@ -9,12 +9,16 @@ import {
   ApiError,
   auditStatement,
   b64url,
+  cachedJson,
   clientIp,
   DOWNLOAD_COUNT,
+  decodeBase64,
+  hasAdmins,
   hex,
   ipBucket,
   isConstraintError,
   LIMITS,
+  limitAddress,
   newId,
   now,
   rateLimit,
@@ -22,6 +26,7 @@ import {
   reqStr,
   sha256,
   str,
+  visibleText,
   withinLimit,
 } from "../util.ts";
 
@@ -32,6 +37,8 @@ export const MAX_SKINS_PER_PLAYER = 200;
 const MAX_TAGS = 5;
 const PAGE_DEFAULT = 24;
 const PAGE_MAX = 60;
+/** How long a guest's list or skin may be cached, in seconds. */
+const LIST_TTL = 30;
 /** Trending counts likes from this many days back. */
 const TRENDING_DAYS = 7;
 export const REPORT_REASONS = ["inappropriate", "stolen", "spam", "other"] as const;
@@ -120,21 +127,14 @@ async function present(
   }));
 }
 
-/** Lists are the same for every guest: cacheable for a short while. A signed-in list
- *  carries `liked`, so it isn't. */
-function listCaching(c: Context<AppEnv>): void {
-  c.header("Vary", "Authorization");
-  c.header(
-    "Cache-Control",
-    c.get("principal") ? "private, no-store" : "public, max-age=30, s-maxage=30",
-  );
-}
-
 function encodeCursor(row: SkinRow): string {
   return b64url(new TextEncoder().encode(JSON.stringify([row.score, row.created_at, row.id])));
 }
 
-function decodeCursor(cursor: string | undefined): [number, number, string] | null {
+/** The last row of a page: its score, when it was shared and its id. */
+type Cursor = [score: number, created: number, id: string];
+
+function decodeCursor(cursor: string | undefined): Cursor | null {
   if (!cursor) return null;
   try {
     const json = atob(cursor.replace(/-/g, "+").replace(/_/g, "/"));
@@ -162,7 +162,13 @@ function validTag(t: string): boolean {
   return /^[a-z0-9][a-z0-9-]{0,19}$/.test(t);
 }
 
-skinRoutes.get("/skins", optionalAuth, async (c) => {
+/** The gallery's public reads, per address, before the session or the skins are looked up. */
+const galleryLimit: MiddlewareHandler<AppEnv> = async (c, next) => {
+  await limitAddress(c, c.env.GALLERY_LIMIT);
+  await next();
+};
+
+skinRoutes.get("/skins", galleryLimit, optionalAuth, async (c) => {
   const q = c.req.query();
   const sort: Sort =
     q.sort === "popular" || q.sort === "trending" || q.sort === undefined || q.sort === "newest"
@@ -172,60 +178,92 @@ skinRoutes.get("/skins", optionalAuth, async (c) => {
         })();
   const limit = Math.min(PAGE_MAX, Math.max(1, Number.parseInt(q.limit ?? "", 10) || PAGE_DEFAULT));
   const cursor = decodeCursor(q.cursor);
+  const tag = q.tag ? normalizeTag(q.tag) : "";
+  if (tag && !validTag(tag)) throw new ApiError(400, "bad_request", "That isn't a tag.");
+  const term = (q.q ?? "").trim().slice(0, 40);
+  if (q.owner && !/^[0-9a-f]{32}$/.test(q.owner)) {
+    throw new ApiError(400, "bad_request", "That isn't a UUID.");
+  }
+  const list: ListQuery = { sort, limit, cursor, tag, term, owner: q.owner ?? "" };
+  const vary = { Vary: "Authorization" };
+  if (c.get("principal")) {
+    c.header("Vary", vary.Vary);
+    c.header("Cache-Control", "private, no-store");
+    return c.json(await listSkins(c, list));
+  }
+  // The same page for every guest, so it's cached under the query as understood here: unknown
+  // parameters, their order and the case of a search (LIKE ignores it for A to Z) don't matter.
+  const key = new URL("/v1/skins", c.req.url);
+  key.search = new URLSearchParams({
+    sort,
+    limit: String(limit),
+    cursor: cursor ? JSON.stringify(cursor) : "",
+    tag,
+    q: term.replace(/[A-Z]/g, (l) => l.toLowerCase()),
+    owner: list.owner,
+  }).toString();
+  return cachedJson(c, new Request(key), LIST_TTL, () => listSkins(c, list), vary);
+});
 
+interface ListQuery {
+  sort: Sort;
+  limit: number;
+  cursor: Cursor | null;
+  tag: string;
+  term: string;
+  owner: string;
+}
+
+/** What each sort orders by, highest first, in the order of its index (skins_newest,
+ *  skins_popular): the last column is always the id, so no two rows tie. */
+const ORDER: Record<Sort, string[]> = {
+  newest: ["s.created_at", "s.id"],
+  popular: ["s.likes", "s.created_at", "s.id"],
+  trending: ["COALESCE(r.n, 0)", "s.created_at", "s.id"],
+};
+
+async function listSkins(c: Context<AppEnv>, q: ListQuery) {
+  const order = ORDER[q.sort];
   const where: string[] = ["s.hidden = 0"];
   const binds: unknown[] = [];
-  const scoreExpr =
-    sort === "newest"
-      ? "s.created_at"
-      : sort === "popular"
-        ? "s.likes"
-        : "(SELECT COUNT(*) FROM likes l WHERE l.skin_id = s.id AND l.at > ?)";
-  const scoreBinds = sort === "trending" ? [now() - TRENDING_DAYS * 86400] : [];
-  if (q.tag) {
-    const tag = normalizeTag(q.tag);
-    if (!validTag(tag)) throw new ApiError(400, "bad_request", "That isn't a tag.");
-    where.push("s.id IN (SELECT skin_id FROM skin_tags WHERE tag = ?)");
-    binds.push(tag);
+  let recent = "";
+  if (q.sort === "trending") {
+    recent = `LEFT JOIN (SELECT skin_id, COUNT(*) AS n FROM likes WHERE at > ? GROUP BY skin_id) r
+      ON r.skin_id = s.id`;
+    binds.push(now() - TRENDING_DAYS * 86400);
   }
-  if (q.q) {
-    const term = q.q.trim().slice(0, 40);
-    if (term) {
-      where.push("s.name LIKE ? ESCAPE '\\'");
-      binds.push(`%${term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`);
-    }
+  if (q.tag) {
+    where.push("s.id IN (SELECT skin_id FROM skin_tags WHERE tag = ?)");
+    binds.push(q.tag);
+  }
+  if (q.term) {
+    where.push("s.name LIKE ? ESCAPE '\\'");
+    binds.push(`%${q.term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`);
   }
   if (q.owner) {
-    if (!/^[0-9a-f]{32}$/.test(q.owner))
-      throw new ApiError(400, "bad_request", "That isn't a UUID.");
     where.push("s.owner_uuid = ?");
     binds.push(q.owner);
   }
-  let page = "";
-  const pageBinds: unknown[] = [];
-  if (cursor) {
-    page = "WHERE (score < ? OR (score = ? AND (created_at < ? OR (created_at = ? AND id < ?))))";
-    pageBinds.push(cursor[0], cursor[0], cursor[1], cursor[1], cursor[2]);
+  if (q.cursor) {
+    where.push(`(${order.join(", ")}) < (${order.map(() => "?").join(", ")})`);
+    binds.push(...q.cursor.slice(-order.length));
   }
-  const sql = `WITH ranked AS (
-      SELECT s.*, p.name AS owner_name, ${scoreExpr} AS score
-      FROM skins s JOIN players p ON p.uuid = s.owner_uuid
-      WHERE ${where.join(" AND ")}
-    )
-    SELECT * FROM ranked ${page}
-    ORDER BY score DESC, created_at DESC, id DESC LIMIT ?`;
-  const rows = await c.env.DB.prepare(sql)
-    .bind(...scoreBinds, ...binds, ...pageBinds, limit + 1)
+  const rows = await c.env.DB.prepare(
+    `SELECT s.*, p.name AS owner_name, ${order[0]} AS score
+     FROM skins s JOIN players p ON p.uuid = s.owner_uuid ${recent}
+     WHERE ${where.join(" AND ")}
+     ORDER BY ${order.map((o) => `${o} DESC`).join(", ")} LIMIT ?`,
+  )
+    .bind(...binds, q.limit + 1)
     .all<SkinRow>();
-  const more = rows.results.length > limit;
-  const pageRows = rows.results.slice(0, limit);
+  const more = rows.results.length > q.limit;
+  const pageRows = rows.results.slice(0, q.limit);
   const last = pageRows.at(-1);
-  listCaching(c);
-  return c.json({
+  return {
     skins: await present(c, pageRows),
     next: more && last ? encodeCursor(last) : null,
-  });
-});
+  };
+}
 
 async function loadSkin(env: Env, id: string): Promise<SkinRow | null> {
   return env.DB.prepare(
@@ -246,13 +284,15 @@ async function visibleSkin(c: Context<AppEnv>, id: string): Promise<SkinRow> {
   return row;
 }
 
-skinRoutes.get("/skins/:id", optionalAuth, async (c) => {
+skinRoutes.get("/skins/:id", galleryLimit, optionalAuth, async (c) => {
   const row = await visibleSkin(c, c.req.param("id"));
   const p = c.get("principal");
   const [skin] = await present(c, [row], {
     showHidden: !!p && (p.admin || p.uuid === row.owner_uuid),
   });
-  listCaching(c);
+  // The same for every guest; a signed-in answer carries `liked`.
+  c.header("Vary", "Authorization");
+  c.header("Cache-Control", p ? "private, no-store" : `public, max-age=${LIST_TTL}`);
   return c.json(skin);
 });
 
@@ -269,22 +309,19 @@ skinRoutes.get("/me/skins", requireAuth, async (c) => {
   return c.json({ skins: await present(c, rows.results, { showHidden: true }) });
 });
 
-function decodeBase64(s: string): Uint8Array {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) {
-    throw new ApiError(400, "bad_request", '"png" must be base64.');
-  }
-  const bin = atob(s);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
 skinRoutes.post("/skins", requireAuth, async (c) => {
   const p = me(c);
+  // Nothing goes in the gallery that nobody could take out again.
+  if (!hasAdmins(c.env)) {
+    console.warn("skins: an upload was refused because ADMIN_UUIDS names no moderator");
+    throw new ApiError(
+      503,
+      "uploads_closed",
+      "Sharing skins isn't open right now. You can still browse the gallery.",
+    );
+  }
   const body = await readBody(c);
-  const name = reqStr(body, "name", 40)
-    .replace(/\p{Cc}/gu, "")
-    .trim();
+  const name = visibleText(reqStr(body, "name", 40));
   if (!name) throw new ApiError(400, "bad_request", "Give the skin a name.");
   const model = str(body, "model", { optional: true, max: 10 }) ?? "classic";
   if (model !== "classic" && model !== "slim") {
@@ -305,10 +342,10 @@ skinRoutes.post("/skins", requireAuth, async (c) => {
   }
   const pngB64 = reqStr(body, "png", 40_000);
 
-  const player = await c.env.DB.prepare("SELECT upload_banned FROM players WHERE uuid = ?")
+  const banned = await c.env.DB.prepare("SELECT 1 AS ok FROM bans WHERE uuid = ? AND uploads = 1")
     .bind(p.uuid)
-    .first<{ upload_banned: number }>();
-  if (player?.upload_banned) {
+    .first();
+  if (banned) {
     throw new ApiError(403, "upload_banned", "Your account can't share skins.");
   }
   await rateLimit(c.env, LIMITS.upload, p.uuid);
@@ -490,6 +527,10 @@ skinRoutes.post("/skins/:id/report", requireAuth, async (c) => {
  *  origin may read it (the launcher's 3D viewer draws it with WebGL, which needs CORS).
  *  Only while a skin in the gallery has it: a removed skin's picture is 404, and a hidden
  *  one's is shown only to its owner and admins (signed in, never cached). */
+skinRoutes.get("/textures/:file", async (c, next) => {
+  await limitAddress(c, c.env.TEXTURE_LIMIT);
+  await next();
+});
 skinRoutes.get("/textures/:file", optionalAuth, async (c) => {
   const file = c.req.param("file");
   if (!/^[0-9a-f]{64}\.png$/.test(file)) {

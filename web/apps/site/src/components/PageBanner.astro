@@ -2,6 +2,8 @@
 // The top of the news and changelog pages: one of our captures full width behind a
 // dark shade, a label in the pixel face, the title and a line under it. Dark in both themes,
 // so the header over it starts in light text (Base `hero="dark"`).
+import { captureSrcset } from "../data/pictures";
+
 interface Props {
   image: string;
   kicker?: string;
@@ -14,7 +16,7 @@ const { image, kicker, title, vt, center = false } = Astro.props;
 ---
 
 <section class:list={["banner theme-dark", center && "text-center"]}>
-  <img src={image} alt="" width="2560" height="1440" fetchpriority="high" decoding="async" class="banner-img" />
+  <img src={image} srcset={captureSrcset(image)} sizes="100vw" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" class="banner-img" />
   <div class:list={["wrap banner-copy", center && "items-center"]}>
     {kicker && <p class="kicker banner-kicker enter-fade">{kicker}</p>}
     <h1 class="h-page enter max-w-4xl" style={vt ? `view-transition-name: ${vt}` : undefined}>{title}</h1>

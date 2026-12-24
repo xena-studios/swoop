@@ -5,7 +5,8 @@
 // up.
 import HudPreview from "./HudPreview.astro";
 
-type Status = "Working" | "In development";
+/** "Needs sign-in": built, and it opens to players with Microsoft sign-in (waiting on Mojang). */
+type Status = "Working" | "Needs sign-in" | "Preview" | "In development";
 const small: { title: string; text: string; status: Status }[] = [
   {
     title: "Profiles",
@@ -23,17 +24,42 @@ const small: { title: string; text: string; status: Status }[] = [
     status: "Working",
   },
   {
+    title: "Friends",
+    text: "See which friends are online and where they're playing, chat, and invite them to your server, from the launcher or in game.",
+    status: "Needs sign-in",
+  },
+  {
+    title: "Community skins",
+    text: "Browse skins other players shared in the Wardrobe. Signed in, you can wear them and share your own.",
+    status: "Needs sign-in",
+  },
+  {
+    title: "Cosmetics",
+    text: "Capes and wings to wear in game, picked in the Wardrobe. Other Swoop players see what you wear.",
+    status: "Needs sign-in",
+  },
+  {
+    title: "Store",
+    text: "Look through the cosmetics planned for Swoop. The items and prices are samples, and nothing is for sale yet.",
+    status: "Preview",
+  },
+  {
     title: "Microsoft sign-in",
     text: "Built, and waiting on Mojang's approval of Swoop's app. Once you've signed in, you can play offline too.",
     status: "In development",
   },
 ];
-const statusClass: Record<Status, string> = { Working: "text-ok", "In development": "text-text-muted" };
+const statusClass: Record<Status, string> = {
+  Working: "text-ok",
+  "Needs sign-in": "text-text-muted",
+  Preview: "text-text-muted",
+  "In development": "text-text-muted",
+};
 ---
 
 <section id="features" class="section scroll-mt-24" aria-labelledby="features-title">
   <div class="wrap">
-    <h2 id="features-title" class="h-section max-w-4xl">In the launcher <span class="soft">and in game.</span></h2>
+    <h2 id="features-title" class="h-section max-w-4xl">Features</h2>
     <p class="lede mt-6">
       The launcher sets up each version for you. The Swoop mod adds a HUD, a settings menu over the game, zoom, toggle sprint,
       waypoints and other tweaks, on Fabric, Legacy Fabric, Quilt, Forge and NeoForge for most versions from 1.8 to 26.4.
@@ -41,7 +67,8 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
 
     <div class="tiles mt-12">
       <!-- HUD -->
-      <article class="tile tile-wide" style="--photo: url(/backgrounds/snowy-peaks.webp)">
+      <article class="tile tile-wide">
+        <img src="/backgrounds/snowy-peaks-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" class="tile-photo" />
         <div class="tile-copy">
           <h3 class="tile-title">The HUD</h3>
           <p>Ten modules in seven styles. Drag them where you want them over the live game.</p>
@@ -50,7 +77,8 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
       </article>
 
       <!-- Right Shift menu -->
-      <article class="tile" style="--photo: url(/backgrounds/temple-dawn.webp)">
+      <article class="tile">
+        <img src="/backgrounds/temple-dawn-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" class="tile-photo" />
         <div class="tile-copy">
           <h3 class="tile-title">Right Shift menu</h3>
           <p>Every module and setting, searchable, over the game or the title screen.</p>
@@ -86,7 +114,8 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
       </article>
 
       <!-- Discover -->
-      <article class="tile" style="--photo: url(/backgrounds/ice-spikes.webp)">
+      <article class="tile">
+        <img src="/backgrounds/ice-spikes-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" class="tile-photo" />
         <div class="tile-copy">
           <h3 class="tile-title">Discover</h3>
           <p>Modpacks, resource packs, shaders and mods from Modrinth, with dependencies added for you.</p>
@@ -114,7 +143,8 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
       </article>
 
       <!-- Import -->
-      <article class="tile tile-wide" style="--photo: url(/backgrounds/frozen-sea.webp)">
+      <article class="tile tile-wide">
+        <img src="/backgrounds/frozen-sea-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" class="tile-photo" />
         <div class="tile-copy">
           <h3 class="tile-title">Bring your instances</h3>
           <p>From Prism, MultiMC, CurseForge, ATLauncher or the official launcher. Their files stay as they are.</p>
@@ -188,12 +218,13 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
     color: #f7f4ee;
     box-shadow: 0 6px 0 var(--edge);
   }
-  .tile::before {
-    content: "";
+  .tile-photo {
     position: absolute;
     inset: 0;
     z-index: -2;
-    background: var(--photo) center / cover no-repeat;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     transition: transform 700ms var(--ease-out-quint);
   }
   .tile::after {
@@ -204,7 +235,7 @@ const statusClass: Record<Status, string> = { Working: "text-ok", "In developmen
     background: linear-gradient(to bottom, rgb(14 12 10 / 0.62), rgb(14 12 10 / 0.08) 42%, rgb(14 12 10 / 0.25));
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .tile:hover::before {
+    .tile:hover .tile-photo {
       transform: scale(1.03);
     }
   }

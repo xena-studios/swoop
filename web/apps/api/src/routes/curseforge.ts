@@ -25,7 +25,7 @@
 import { type Context, Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { AppEnv } from "../env.ts";
-import { clientIp, hex, ipBucket, sha256 } from "../util.ts";
+import { ApiError, clientIp, hex, ipBucket, readBytes, sha256 } from "../util.ts";
 
 export const CURSEFORGE_API = "https://api.curseforge.com/v1";
 /** CurseForge's id for Minecraft: the only game Swoop proxies. Search and categories ask
@@ -298,11 +298,7 @@ function reply(body: string, ttl: number, cache: "hit" | "miss"): Response {
 }
 
 async function readJson(c: Context<AppEnv>): Promise<Record<string, unknown>> {
-  if (Number(c.req.header("content-length") ?? "0") > MAX_BODY) {
-    throw new BadRequest("That request is too big.");
-  }
-  const text = await c.req.text();
-  if (text.length > MAX_BODY) throw new BadRequest("That request is too big.");
+  const text = new TextDecoder().decode(await readBytes(c, MAX_BODY));
   let body: unknown;
   try {
     body = JSON.parse(text);
@@ -356,10 +352,8 @@ curseforgeRoutes.all("/*", async (c) => {
       cacheKey = `${target}?body=${hex(await sha256(body))}`;
     }
   } catch (e) {
-    if (e instanceof BadRequest) {
-      const status = e.message === "That request is too big." ? 413 : 400;
-      return fail(c, status, status === 413 ? "payload_too_large" : "bad_request", e.message);
-    }
+    if (e instanceof BadRequest) return fail(c, 400, "bad_request", e.message);
+    if (e instanceof ApiError) return fail(c, 413, "payload_too_large", e.message);
     throw e;
   }
 

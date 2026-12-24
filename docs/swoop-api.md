@@ -23,10 +23,11 @@ Mojang only; Swoop's API never receives it.
    (Mojang answers 204).
 3. `POST /v1/auth/verify { "username", "serverId" }`. The API asks Mojang
    `GET https://sessionserver.mojang.com/session/minecraft/hasJoined?username=…&serverId=…`;
-   if Mojang confirms, it answers `{ "token": "amb_…", "uuid", "name", "expiresAt" }`.
+   if Mojang confirms, it answers `{ "token": "swp_…", "uuid", "name", "expiresAt" }`.
 
-- `token` is a bearer token (`Authorization: Bearer amb_…`), 256 random bits. D1 stores only
-  its SHA-256. Sessions last 30 days.
+- `token` is a bearer token (`Authorization: Bearer swp_…`), 256 random bits. D1 stores only
+  its SHA-256. Sessions last 30 days. Tokens from before 0.1 start with `amb_` and work until
+  they expire; `src/auth.ts` can stop taking them 30 days after `swp_` is first deployed.
 - The challenge is taken before Mojang is asked, so a failed or repeated verify needs a new
   challenge. Mojang down or slow (10 s): `502 mojang_unavailable`. Not confirmed:
   `401 not_joined`.
@@ -39,7 +40,34 @@ Mojang only; Swoop's API never receives it.
   guests and can't upload, like or report.
 - In the launcher, `swoop_core::cloud::Cloud::sign_in` does steps 1 to 3 for a saved
   Microsoft account (refreshing its Minecraft login first); the session token is kept in
-  `$SWOOP_HOME/cloud.json` (owner-only) and never handed to the web view.
+  the OS keychain and never handed to the web view; `$SWOOP_HOME/cloud.json` lists the sessions
+  without their tokens.
+
+### Deleting an account
+
+`DELETE /v1/me` (signed in, no body) deletes the player's Swoop account and answers
+`{ "ok": true }`. The launcher should ask first, because nothing brings it back, then forget
+its session token. Their Minecraft account isn't touched.
+
+Deleted straight away: the profile (UUID, name, when they joined and were last here), every
+session (open launchers get `4001`), shared skins with their pictures, likes and reports they
+made, friends and requests, both sides' copies of their messages, waiting invites, presence,
+friend and badge settings, and cosmetics they own or wear, **bought ones too**.
+
+What stays, and why:
+
+- a ban (`bans`: the UUID, what it covers and when), so deleting an account doesn't lift it;
+- other players' blocks against them (`kept_blocks`), so a blocked player can't come back as a
+  stranger. They apply again if the player signs in again, and go when the player who blocked
+  them deletes their own account. The deleted player's own blocks go;
+- audit rows, until they're 90 days old, and rate-limit counts, until their window ends (a day
+  at most);
+- the ids of refunded payments (`refunded_payments`), which don't name a player.
+
+Signing in again makes a new, empty account. If a step fails the answer is `500` and the player
+is still signed in: ask again. An admin does the same for someone who writes to
+support@swoopclient.com with `POST /v1/admin/players/:uuid/delete`; check that the person who
+wrote owns the account first.
 
 ### Why not cookies
 
@@ -72,7 +100,7 @@ dashes, up to 20 characters).
 | `GET /v1/skins?sort=&tag=&q=&owner=&cursor=&limit=` | anyone | A page: `{ skins, next }`. `sort` is `newest` (default), `popular` (all-time likes) or `trending` (likes in the last 7 days). `q` matches names; `owner` is a UUID. `limit` 1 to 60 (24). `next` is the cursor for the following page, or null. |
 | `GET /v1/skins/:id` | anyone | One skin. Hidden skins are 404 except to their owner and admins. |
 | `GET /v1/me/skins` | signed in | Your skins, hidden ones included, newest first. |
-| `POST /v1/skins` `{ name, model, tags, png }` | signed in | Shares a skin; `png` is the file in base64. `201` with the skin. |
+| `POST /v1/skins` `{ name, model, tags, png }` | signed in | Shares a skin; `png` is the file in base64 (`400` if it isn't). Control and invisible characters are dropped from `name`. `201` with the skin. `503 uploads_closed` while `ADMIN_UUIDS` names nobody: no one could remove it again. |
 | `DELETE /v1/skins/:id` | owner, admin | Deletes it and its picture. |
 | `POST` / `DELETE /v1/skins/:id/like` | signed in | `{ liked, likes }`. Once per player. |
 | `POST /v1/skins/:id/download` | anyone | Counts a download (once per address per skin a day) and answers `{ texture }`. 120 calls an hour per address. |
@@ -100,7 +128,11 @@ copy (`caches.default.delete`, which reaches only the data centre that handled i
 that already have a picture keep it, since it's marked immutable.
 
 Guest lists and skins are cacheable for 30 seconds (`Vary: Authorization`); signed-in ones
-carry `liked`, so they aren't.
+carry `liked`, so they aren't. Guest lists are also kept in the Workers cache for those 30
+seconds, keyed by the query as the API understands it (order, case of a search, unknown
+parameters and spelled-out defaults make no difference), so a skin that was just shared,
+hidden or removed can take that long to change in a guest's list. Its page and its picture
+change at once.
 
 ### Limits and moderation
 
@@ -109,17 +141,29 @@ carry `liked`, so they aren't.
   Download calls: 120 an hour per address. Sign-in: 30 challenges or verifies per address per
   10 minutes. These limits are counted in D1 (`rate_limits`, one row per key and window); once
   a window is over its limit its count stops changing, so further calls cost no writes.
+- Reading: 120 requests a minute per address to `/v1/skins`, `/v1/skins/:id` and
+  `/v1/cosmetics` together (`GALLERY_LIMIT`), and 1,200 to skin and cosmetic textures
+  (`TEXTURE_LIMIT`), cache hits included. These are Workers rate-limiting bindings, counted per
+  Cloudflare location.
 - The same picture shared twice at the same moment: one upload wins, the other gets `409
   duplicate` like any duplicate.
 - Reports from `REPORT_HIDE_THRESHOLD` different players (3) hide a skin from everyone but its
   owner and admins until an admin looks.
-- Admins are the UUIDs in `ADMIN_UUIDS`:
+- The content rules players see are on the website, at `/legal/rules/`.
+- Admins are the UUIDs in the `ADMIN_UUIDS` secret (comma-separated, dashes or not). It's a
+  secret rather than a var so that a deploy can't empty it. While it holds no valid UUID, nobody
+  can share skins:
   - `GET /v1/admin/review`: hidden skins with their report reasons;
   - `POST /v1/admin/skins/:id/restore`: back in the gallery; earlier reports are cleared;
   - `POST /v1/admin/skins/:id/remove`: deleted with its picture;
-  - `POST /v1/admin/players/:uuid/ban { "banned": true|false }`: stops (or allows) a player's
-    uploads (`403 upload_banned`); browsing and likes still work.
-- Sign-ins, uploads, deletions, automatic hides and admin actions go to an audit table kept
+  - `POST /v1/admin/players/:uuid/ban { "banned": true|false, "scope"? }`: bans an account or
+    lifts the ban. `scope` is `uploads` (sharing skins: `403 upload_banned`), `friends` (friend
+    requests, accepting them, messages and invites: `403 friends_banned`) or `all`, the default.
+    Browsing, likes, the friends list and blocking still work. The account needn't exist;
+  - `GET /v1/admin/bans`: `{ bans: [{ uuid, name, uploads, friends, at }] }`, newest first, 500
+    at most (`name` is null for an account that's gone);
+  - `POST /v1/admin/players/:uuid/delete`: deletes an account on request ("Deleting an account").
+- Sign-ins, uploads, deletions (accounts too), automatic hides and admin actions go to an audit table kept
   90 days, with the address cut to its /24 (or /64), never stored whole.
 - An hourly cron drops expired challenges and sessions, finished rate-limit windows and old
   audit rows.
@@ -141,20 +185,23 @@ one `PlayerPresence` Durable Object per player (`src/presence/`).
   `everyone` (the default), `friends_of_friends` (someone you share a friend with) or `none`.
   No row means the defaults.
 
+`bans` and `kept_blocks` (`migrations/0004_privacy_moderation.sql`) are described under "Limits
+and moderation" and "Deleting an account".
+
 **Routes**, all signed in:
 
 | Method and path | What |
 |---|---|
 | `GET /v1/friends` | `{ friends: [{ uuid, name, since, presence }], incoming, outgoing, blocked, me }`. `incoming`/`outgoing`/`blocked` are `[{ uuid, name, since }]`; `me` is your own presence as friends see it. Someone who blocked you isn't listed at all. |
 | `POST /v1/friends/requests { name }` (or `{ uuid }`) | Asks a player. The name goes to Mojang (`api.mojang.com/users/profiles/minecraft/<name>`) for the UUID; they must have signed in to Swoop once (`404 not_on_swoop`). `201 { uuid, name, state: "pending" }`; asking again is `200` with the same; asking someone who already asked you accepts them (`state: "accepted"`). Errors: `no_such_player`, `already_friends`, `blocked` (you blocked them), `not_accepting` (their settings, or they blocked you: the same answer, so a block isn't revealed), `friend_limit` (300 friends and outgoing requests), `self`, `502 mojang_unavailable`. |
-| `POST /v1/friends/:uuid/accept` | Their request. Both objects then exchange presence. |
+| `POST /v1/friends/:uuid/accept` | Their request. Both objects then exchange presence. `friend_limit` if it would take you past 300. |
 | `POST /v1/friends/:uuid/decline` | Their request goes away; they aren't told. |
 | `POST /v1/friends/:uuid/cancel` | Your own request. |
 | `DELETE /v1/friends/:uuid` | Stop being friends. |
 | `POST /v1/friends/:uuid/block` | Anyone who has used Swoop. Ends a friendship or request, drops their presence, invites and your conversation with them, and stops them seeing yours. |
 | `POST /v1/friends/:uuid/unblock` | |
 | `GET /v1/friends/:uuid/messages` | `{ messages }`, oldest first: the last 50 with that friend, 7 days at most. Friends only. |
-| `POST /v1/friends/:uuid/messages { text }` | 1 to 500 characters (control characters dropped). `201 { message }`: `{ id, from, to, text, at, delivered }`. Friends only (`404 not_friends`). |
+| `POST /v1/friends/:uuid/messages { text }` | 1 to 500 characters (control and invisible characters dropped, line breaks kept). `201 { message }`: `{ id, from, to, text, at, delivered }`. Friends only (`404 not_friends`). |
 | `POST /v1/friends/:uuid/invite { server?, link? }` | A party invite: a server address and/or an `swoop://join/…` link. Friends only. Kept ten minutes for a launcher that isn't connected. |
 | `GET /v1/friends/settings`, `POST /v1/friends/settings { allowRequests?, showServer?, appearOffline? }` | Privacy; a POST changes only what it names and answers the whole set. |
 
@@ -163,7 +210,7 @@ invites 20 per 10 minutes, presence connections 60 per 10 minutes, all per playe
 
 ### Presence
 
-`GET /v1/presence/connect` with `Authorization: Bearer amb_…` and a WebSocket upgrade (`426`
+`GET /v1/presence/connect` with `Authorization: Bearer swp_…` and a WebSocket upgrade (`426`
 without one, `401` without a session). The Worker checks the session and hands the socket to
 the player's object with the UUID and the session's id, never the token. The object uses
 WebSocket Hibernation, so an idle launcher costs nothing; `ping` is answered `pong` without
@@ -301,8 +348,11 @@ or by Tebex's webhook after a purchase on the website.
   refund takes back exactly what that payment gave. A UUID can own things before it has ever
   signed in (a purchase on the website).
 - `cosmetic_equipped (uuid, slot, cosmetic_id)`: one item per slot.
-- `players.show_badge`: whether other players' games may show this player as a Swoop user
-  (1, the default).
+- `players.badge` (`migrations/0004_privacy_moderation.sql`): whether other players' games may
+  show this player as a Swoop user (0, the default). `players.show_badge`, which was on by
+  default, isn't read any more.
+- `refunded_payments (ref, at)` (0004): Tebex transaction ids that were refunded or lost to a
+  dispute.
 - `webhook_events (id, received_at)`: Tebex webhook ids already handled, kept 30 days.
 
 **Item**, as the routes describe it:
@@ -323,9 +373,9 @@ or by Tebex's webhook after a purchase on the website.
 | `GET /v1/me/cosmetics` | signed in | `{ owned: [{ id, source, granted }], equipped: { <slot>: <id> } }`. Bundles are listed with the items inside them. |
 | `POST /v1/me/cosmetics/equip { item }` | signed in | Wears an owned item in its slot, replacing what was there. `{ equipped }`. Errors: `404 no_such_item`, `403 not_owned`, `400 not_wearable` (a bundle). |
 | `POST /v1/me/cosmetics/unequip { slot }` | signed in | Empties a slot. `{ equipped }`. |
-| `GET /v1/me/settings`, `POST /v1/me/settings { showBadge }` | signed in | `{ showBadge }`: whether other players' games may show you as a Swoop user. A POST without `showBadge` answers the current setting. |
+| `GET /v1/me/settings`, `POST /v1/me/settings { showBadge }` | signed in | `{ showBadge }`: whether other players' games may show you as a Swoop user; `false` until the player turns it on. A POST without `showBadge` answers the current setting. |
 | `GET /v1/players/cosmetics?uuids=<uuid>,<uuid>,…` | anyone | Other players' cosmetics and badges, 1 to 64 UUIDs (see below). |
-| `GET /v1/players/:uuid/cosmetics` | anyone | The same for one player: `{ uuid, badge, equipped, items }`. A player Swoop doesn't know gets `badge: false` and empty maps (still `200`, still cacheable). |
+| `GET /v1/players/:uuid/cosmetics` | anyone | The same for one player: `{ uuid, badge, equipped, items }`. A player who shows nothing, or whom Swoop doesn't know, gets `badge: false` and empty maps (still `200`, still cacheable). |
 
 Equip, unequip and changing `showBadge` count against `cosmetics`: 120 per 10 minutes per
 player.
@@ -353,8 +403,12 @@ GET /v1/players/cosmetics?uuids=069a79f444e94726a5befca90e38aaf5,853c80ef3c3749f
   anything that isn't a UUID). The Worker lower-cases, drops dashes and duplicates, and sorts
   them, so the same set always makes the same answer; clients should send them that way too, so
   caches line up.
-- A player is listed when they have signed in to Swoop (with `badge`, false if they turned
-  "Show me as a Swoop user" off) or wear something. Everyone else is left out. `equipped`
+- A player is listed when they turned the badge on ("Show me as a Swoop user") or wear
+  something. Everyone else is left out, whether they have never used Swoop or just don't show
+  it: anyone can call this, so it mustn't tell who uses Swoop unless they chose to show it.
+  That's why the badge is off until a player turns it on, and why an answer for signed-in
+  callers only wouldn't help (anyone can sign in, and the game never has the token). Wearing a
+  cosmetic is showing it. `equipped`
   holds only items the player still owns. `items` describes every item named in `equipped`.
 - `Cache-Control: public, max-age=60` and an `ETag` (the first 27 characters of the body's
   base64url SHA-256). A request with a matching `If-None-Match` gets `304` with no body.
@@ -397,7 +451,8 @@ route answers `503 store_unavailable`.
   An item the player already owns keeps its first grant, so a refund only takes back what
   that payment gave. Packages no item names are logged and skipped.
 - `payment.refunded` and `payment.dispute.lost`: everything granted with that transaction id
-  is taken back (and comes off if equipped).
+  is taken back (and comes off if equipped), and the id is remembered: Tebex's webhooks can
+  arrive in any order, so a `payment.completed` for it that comes later grants nothing.
 - Other types are acknowledged with `200` and ignored, so Tebex doesn't retry them.
 
 Coins (the store's other currency) aren't on the service yet.
@@ -418,7 +473,8 @@ sample locker. The "Show me as a Swoop user" switch (Settings → Friends and pr
 ## Deploying
 
 The production API has been live since 2026-12-23. Nothing in the repo deploys it: after a change,
-run step 4 if there are new migrations, then `wrangler deploy`. To set one up from nothing:
+run step 4 if there are new migrations, then `wrangler deploy`, in that order (migrations only
+add, so the Worker that's live keeps working in between). To set one up from nothing:
 
 1. A Cloudflare account with Workers (the Paid plan if traffic outgrows the free limits),
    logged in with `wrangler login`, or a CI token with Workers, D1 and R2 edit rights.
@@ -428,19 +484,23 @@ run step 4 if there are new migrations, then `wrangler deploy`. To set one up fr
 4. `wrangler d1 migrations apply swoop-api --remote`. The `PlayerPresence` Durable Object
    needs nothing created by hand: the first `wrangler deploy` makes it from the binding and
    the `v1-presence` migration in `wrangler.jsonc`.
-5. Set the vars in `wrangler.jsonc`: `API_URL` (the public URL), `ADMIN_UUIDS` (your
-   moderators' Minecraft UUIDs), and `REPORT_HIDE_THRESHOLD` if 3 isn't right.
+5. Set the vars in `wrangler.jsonc`: `API_URL` (the public URL), and `REPORT_HIDE_THRESHOLD` if
+   3 isn't right.
    Optional: `wrangler secret put CURSEFORGE_API_KEY` with Swoop's CurseForge key (from
    console.curseforge.com) to turn on `/v1/curseforge`; until then it answers `503`. The
    `CURSEFORGE_LIMIT` and `CURSEFORGE_GLOBAL_LIMIT` rate limiters are made on deploy from
-   `wrangler.jsonc`, and so is `PLAYERS_LIMIT` (the public cosmetics lookup). For the store,
+   `wrangler.jsonc`, and so are `PLAYERS_LIMIT` (the public cosmetics lookup), `GALLERY_LIMIT` and `TEXTURE_LIMIT`. For the store,
    `wrangler secret put TEBEX_WEBHOOK_SECRET` with the secret from Tebex's webhook settings,
    and point the webhook at `https://api.swoopclient.com/v1/webhooks/tebex`; until then that
    route answers `503`. Items are added with `POST /v1/admin/cosmetics`.
 6. `pnpm --filter @swoop/api exec wrangler deploy`, then attach `api.swoopclient.com` to the
    `swoop-api` Worker by hand (Workers → swoop-api → Domains). The zone must be on the same
    Cloudflare account.
-7. The launcher uses `https://api.swoopclient.com` by default; `SWOOP_API_URL` overrides it
+7. `pnpm --filter @swoop/api exec wrangler secret put ADMIN_UUIDS`, with your moderators'
+   Minecraft UUIDs, comma-separated. Until then nobody can share skins. After the first deploy
+   without the old `ADMIN_UUIDS` var, not before: Cloudflare refuses a secret with the name of a
+   var. Deploys leave secrets as they are, so this is done once.
+8. The launcher uses `https://api.swoopclient.com` by default; `SWOOP_API_URL` overrides it
    for development.
 
 Self-hosting is the same with your own names and domain.

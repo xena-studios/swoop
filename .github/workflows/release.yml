@@ -84,12 +84,17 @@ jobs:
             exit 1
           fi
           echo "Release notes: $notes"
+      - name: A signed run is a release tag
+        if: inputs.signed && !startsWith(github.ref, 'refs/tags/v')
+        run: |
+          echo "::error::The real keys only sign release tags. Run this from a v* tag, or untick signed for a dry run."
+          exit 1
       - name: Raptr is pinned to a commit
         id: raptr
         env:
           RAPTR_REF: ${{ vars.RAPTR_REF }}
         run: |
-          if ! printf '%s' "$RAPTR_REF" | grep -Eqx '[0-9a-f]{40}'; then
+          if ! grep -Eqx '[0-9a-f]{40}' <<< "$RAPTR_REF"; then
             echo "::error::The RAPTR_REF variable must be a full 40-character commit SHA of xena-studios/raptr (now: '${RAPTR_REF:-not set}'). A branch or tag can move between builds. See docs/RELEASING.md."
             exit 1
           fi
@@ -123,7 +128,7 @@ jobs:
             17
             25
             21
-          cache: gradle
+          # No Gradle cache: a release resolves what it ships afresh.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.13"
@@ -415,10 +420,47 @@ jobs:
         id: config
         shell: bash
         env:
-          HAS_APPLE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && (secrets.APPLE_SIGNING_IDENTITY != '' || secrets.APPLE_CERTIFICATE != '') }}
-          HAS_WINDOWS_PFX: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && secrets.WINDOWS_CERTIFICATE != '' }}
-          HAS_AZURE: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.signed) && vars.AZURE_SIGNING_ACCOUNT != '' }}
+          SIGNED: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.signed }}
+          # One true or false per secret or variable each kind of signing needs.
+          APPLE: >-
+            ${{ secrets.APPLE_CERTIFICATE != '' }} ${{ secrets.APPLE_CERTIFICATE_PASSWORD != '' }}
+            ${{ secrets.APPLE_ID != '' }} ${{ secrets.APPLE_PASSWORD != '' }}
+            ${{ secrets.APPLE_TEAM_ID != '' }}
+          AZURE: >-
+            ${{ vars.AZURE_SIGNING_ENDPOINT != '' }} ${{ vars.AZURE_SIGNING_ACCOUNT != '' }}
+            ${{ vars.AZURE_SIGNING_PROFILE != '' }} ${{ secrets.AZURE_TENANT_ID != '' }}
+            ${{ secrets.AZURE_CLIENT_ID != '' }} ${{ secrets.AZURE_CLIENT_SECRET != '' }}
+          WINDOWS_PFX: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
         run: |
+          # all | none | some of the values are true.
+          have() {
+            case " $* " in
+              *" true "*" false "* | *" false "*" true "*) echo some ;;
+              *" true "*) echo all ;;
+              *) echo none ;;
+            esac
+          }
+          # shellcheck disable=SC2086 # one word per secret
+          apple="$(have $APPLE)" azure="$(have $AZURE)"
+          signer=all
+          case "$RUNNER_OS" in
+            macOS) signer="$apple"; kind="Apple" ;;
+            Windows) signer="$azure"; kind="Azure signing"
+              if [ "$azure" = none ] && [ "$WINDOWS_PFX" = true ]; then signer=all; fi ;;
+          esac
+          if [ "$SIGNED" != true ]; then
+            signer=none apple=none azure=none WINDOWS_PFX=false
+          elif [ "$signer" = some ]; then
+            echo "::error::Some of the $kind settings are missing, so this build would only be half signed. See docs/RELEASING.md."
+            exit 1
+          elif [ "$signer" = none ]; then
+            # A test version (v0.1.0-beta.1) may go out unsigned, said out loud; a release may not.
+            case "$GITHUB_REF_NAME" in
+              *-*) echo "::warning::No $kind settings: this $RUNNER_OS build is unsigned and will show a warning when opened." ;;
+              *) echo "::error::No $kind settings, and $GITHUB_REF_NAME is a full release. Only a version with a hyphen (v0.1.0-beta.1) can go out unsigned. See docs/RELEASING.md."
+                exit 1 ;;
+            esac
+          fi
           bundle='"externalBin":["binaries/raptr"],"resources":{"../../THIRD-PARTY-NOTICES.txt":"THIRD-PARTY-NOTICES.txt","../../LICENSE":"LICENSE.txt"}'
           # The .sig files the updater checks. Tauri checks each new signature against
           # plugins.updater.pubkey, which is empty in tauri.conf.json.
@@ -426,11 +468,11 @@ jobs:
           plugins=',"plugins":{"updater":{"pubkey":"'"$SWOOP_UPDATER_PUBKEY"'"}}'
           # Without a Developer ID, an ad-hoc signature: macOS then offers "Open Anyway"
           # instead of calling the app damaged.
-          if [ "${{ runner.os }}" = macOS ] && [ "$HAS_APPLE" != true ]; then
+          if [ "${{ runner.os }}" = macOS ] && [ "$apple" != all ]; then
             bundle="$bundle"',"macOS":{"signingIdentity":"-"}'
           fi
           # Windows signing through our script, with Azure Trusted Signing or a .pfx.
-          if [ "${{ runner.os }}" = Windows ] && { [ "$HAS_AZURE" = true ] || [ "$HAS_WINDOWS_PFX" = true ]; }; then
+          if [ "${{ runner.os }}" = Windows ] && [ "$signer" = all ]; then
             script="$(cygpath -m "$GITHUB_WORKSPACE/.github/scripts/sign-windows.ps1")"
             bundle="$bundle"',"windows":{"signCommand":"pwsh -NoProfile -File '"$script"' %1"}'
           fi
@@ -631,7 +673,11 @@ jobs:
           cat assets/BUILD-INFO.txt
       - name: Checksums
         working-directory: assets
-        run: sha256sum -- * | grep -v '\.sig$' > SHA256SUMS && cat SHA256SUMS
+        run: |
+          # Written outside first, so the list can't include itself.
+          find . -maxdepth 1 -type f ! -name '*.sig' -printf '%f\n' | sort | xargs -d '\n' sha256sum -- > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release
@@ -645,6 +691,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # For the attestation below.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -653,6 +702,11 @@ jobs:
         with:
           name: release
           path: assets
+      # Proof of which commit and workflow made each file, kept outside the release:
+      # `gh attestation verify <file> --repo xena-studios/swoop`.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
       # The notes are docs/releases/<tag>.md (the `version` job checked it exists), plus the
       # commits it was built from.
       - name: Draft release
@@ -700,13 +754,28 @@ jobs:
         run: |
           node .github/scripts/updater-manifest.mjs "$TAG" sigs > latest.json
           cat latest.json
+          n="$(jq '.platforms | length' latest.json)"
+          [ "$n" = 6 ] || { echo "::error::$TAG has updates for $n platforms, not 6. The manifests weren't changed."; exit 1; }
       - name: Publish the manifests
         run: |
           gh release view updater >/dev/null 2>&1 || \
             gh release create updater --title "Update manifests" --notes "Where Swoop looks for updates. Don't delete." --prerelease
-          cp latest.json beta.json
-          gh release upload updater beta.json --clobber
-          if [ "$PRERELEASE" != "true" ]; then
-            cp latest.json stable.json
-            gh release upload updater stable.json --clobber
-          fi
+          # Points a channel at this release, unless it's already on a newer one (an older
+          # release published again).
+          point() {
+            now=""
+            if grep -qx "$1.json" <<< "$(gh release view updater --json assets --jq '.assets[].name')"; then
+              gh release download updater -p "$1.json" -O "now-$1.json"
+              now="$(jq -r .version "now-$1.json")"
+            fi
+            # sort -V puts 1.0.0~beta.1 before 1.0.0, as versions go.
+            newest="$(printf '%s\n' "$now" "${TAG#v}" | sed 's/-/~/' | sort -V | tail -n 1)"
+            if [ "$newest" != "$(printf '%s' "${TAG#v}" | sed 's/-/~/')" ]; then
+              echo "::warning::$1.json stays on $now, which is newer than $TAG."
+              return
+            fi
+            cp latest.json "$1.json"
+            gh release upload updater "$1.json" --clobber
+          }
+          point beta
+          if [ "$PRERELEASE" != "true" ]; then point stable; fi

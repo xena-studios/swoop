@@ -11,8 +11,10 @@ export interface Env {
   /** More origins that get CORS, comma-separated (the launcher's and swoopclient.com's always
    *  do). */
   APP_ORIGIN: string;
-  /** Minecraft UUIDs (no dashes) that may use /v1/admin, comma-separated. */
-  ADMIN_UUIDS: string;
+  /** Minecraft UUIDs that may use /v1/admin, comma-separated: a secret (`wrangler secret put
+   *  ADMIN_UUIDS`), so a deploy never changes it and it stays out of the repository. Without a
+   *  valid one, nobody can share skins (`503 uploads_closed`). */
+  ADMIN_UUIDS?: string;
   /** Reports from different players that hide a skin until reviewed (a whole number). */
   REPORT_HIDE_THRESHOLD: string;
   /** Swoop's CurseForge API key, a secret (`wrangler secret put CURSEFORGE_API_KEY`). Unset,
@@ -25,6 +27,10 @@ export interface Env {
   CURSEFORGE_GLOBAL_LIMIT?: RateLimit;
   /** Requests to the public cosmetics lookup (/v1/players/…) per address. */
   PLAYERS_LIMIT?: RateLimit;
+  /** Requests to the public gallery and cosmetics catalog per address. */
+  GALLERY_LIMIT?: RateLimit;
+  /** Requests for textures (skins and cosmetics) per address. */
+  TEXTURE_LIMIT?: RateLimit;
   /** The secret from Tebex's webhook settings, a secret (`wrangler secret put
    *  TEBEX_WEBHOOK_SECRET`). Unset, /v1/webhooks/tebex answers 503. */
   TEBEX_WEBHOOK_SECRET?: string;

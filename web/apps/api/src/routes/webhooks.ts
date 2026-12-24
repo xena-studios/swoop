@@ -5,8 +5,8 @@
 
 import { Hono } from "hono";
 import type { AppEnv } from "../env.ts";
-import { ApiError, hex, now, sha256 } from "../util.ts";
-import { grant, normUuid, revokeRef, rowsForPackages } from "./cosmetics.ts";
+import { ApiError, hex, normUuid, now, readBytes, sha256 } from "../util.ts";
+import { grant, refund, rowsForPackages } from "./cosmetics.ts";
 
 export const webhookRoutes = new Hono<AppEnv>();
 
@@ -50,13 +50,7 @@ webhookRoutes.post("/tebex", async (c) => {
   if (!secret) {
     throw new ApiError(503, "store_unavailable", "The store isn't set up yet.");
   }
-  if (Number(c.req.header("content-length") ?? "0") > MAX_WEBHOOK_BODY) {
-    throw new ApiError(413, "payload_too_large", "That request is too big.");
-  }
-  const raw = new Uint8Array(await c.req.arrayBuffer());
-  if (raw.length > MAX_WEBHOOK_BODY) {
-    throw new ApiError(413, "payload_too_large", "That request is too big.");
-  }
+  const raw = await readBytes(c, MAX_WEBHOOK_BODY);
   const given = (c.req.header("x-signature") ?? "").trim().toLowerCase();
   if (!given || !sameText(given, await tebexSignature(secret, raw))) {
     throw new ApiError(401, "bad_signature", "The signature doesn't match.");
@@ -88,8 +82,13 @@ webhookRoutes.post("/tebex", async (c) => {
 
   if (type === "payment.completed") {
     const uuid = normUuid(subject.customer?.username?.id);
+    const refunded = await c.env.DB.prepare("SELECT 1 AS x FROM refunded_payments WHERE ref = ?")
+      .bind(transaction)
+      .first();
     if (!uuid || !transaction) {
       console.warn(`tebex: payment ${transaction ?? "?"} without a buyer UUID; nothing granted`);
+    } else if (refunded) {
+      console.warn(`tebex: payment ${transaction} was already refunded; nothing granted`);
     } else {
       const packages = (Array.isArray(subject.products) ? subject.products : [])
         .map((p) => p?.id)
@@ -104,7 +103,7 @@ webhookRoutes.post("/tebex", async (c) => {
       await grant(c, uuid, rows, "tebex", transaction, null);
     }
   } else if (type === "payment.refunded" || type === "payment.dispute.lost") {
-    if (transaction) await revokeRef(c, "tebex", transaction);
+    if (transaction) await refund(c, transaction);
   }
   // Other types are acknowledged so Tebex doesn't retry them.
 
