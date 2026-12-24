@@ -16,9 +16,12 @@ import type {
 import type { UpdateChannel, UpdateStatus } from "@/lib/updates";
 import { fake } from "./fake-lazy";
 
-/** `?fake` runs on the fake backend even inside the desktop app (screenshots, demos). */
+/** `?fake` runs on the fake backend even inside the desktop app (screenshots), when
+ *  the build has it (vite.config.ts). */
 const forceFake =
-  typeof location !== "undefined" && new URLSearchParams(location.search).has("fake");
+  Boolean(import.meta.env.VITE_FAKES) &&
+  typeof location !== "undefined" &&
+  new URLSearchParams(location.search).has("fake");
 export const inDesktop =
   !forceFake && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const appVersion: string = import.meta.env.VITE_SWOOP_VERSION ?? "dev";

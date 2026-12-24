@@ -12,4 +12,6 @@ const app = join(site, "../app");
 execFileSync("pnpm", ["exec", "vite", "build", "--base=/demo/", `--outDir=${join(site, "public/demo")}`, "--emptyOutDir"], {
   cwd: app,
   stdio: "inherit",
+  // Keeps the fake backends in; the desktop app's own build leaves them out.
+  env: { ...process.env, SWOOP_DEMO: "1" },
 });

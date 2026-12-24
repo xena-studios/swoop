@@ -5,7 +5,7 @@
 // commands run on lib/skins-fake.ts.
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { skinsFake } from "./skins-fake";
+import { skinsFake } from "./fake-lazy";
 import { inDesktop, invokeBytes } from "./swoop";
 
 export type Variant = "classic" | "slim";

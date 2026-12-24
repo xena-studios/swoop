@@ -4,7 +4,7 @@
 // stood in for here (an install is create_instance with Swoop's extras).
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
-import { fake } from "./fake-lazy";
+import { fake, packFake } from "./fake-lazy";
 import { loaderLabel } from "./format";
 import { call, type Instance, inDesktop, type LoaderId } from "./swoop";
 import { loaderFor } from "./versions";
@@ -132,14 +132,13 @@ export async function installSwoop(spec: {
 }
 
 export async function packStatus(instance: string): Promise<PackStatus> {
-  if (!inDesktop) return fakeStatus(instance);
+  if (!inDesktop) return packFake.status(instance);
   return desktop<PackStatus>("swoop_pack_status", { instance });
 }
 
 export async function packUpdate(instance: string): Promise<{ problems: string[] }> {
   if (inDesktop) return desktop("swoop_pack_update", { instance });
-  fakeUpdated.add(instance);
-  return { problems: [] };
+  return packFake.update(instance);
 }
 
 /** Switch Swoop Core on or off. */
@@ -159,19 +158,14 @@ export async function addPerformanceMods(
   return desktop("performance_mods_add", { instance });
 }
 
-let fakeCoreDefault = true;
-
 /** Settings → "Add Swoop Core to new modpacks". */
 export async function coreDefault(): Promise<boolean> {
-  if (!inDesktop) return fakeCoreDefault;
+  if (!inDesktop) return packFake.coreDefault();
   return desktop<boolean>("swoop_core_default", {});
 }
 
 export async function setCoreDefault(on: boolean): Promise<boolean> {
-  if (!inDesktop) {
-    fakeCoreDefault = on;
-    return on;
-  }
+  if (!inDesktop) return packFake.setCoreDefault(on);
   return desktop<boolean>("set_swoop_core_default", { on });
 }
 
@@ -180,7 +174,7 @@ export async function swoopAvailability(
   game: string,
   loader: LoaderId,
 ): Promise<SwoopAvailability> {
-  if (!inDesktop) return fakeAvailability(game, loader);
+  if (!inDesktop) return packFake.availability(game, loader);
   return desktop<SwoopAvailability>("swoop_availability", { game, loader });
 }
 
@@ -207,41 +201,3 @@ export const packQueries = {
       staleTime: 10 * 60_000,
     }),
 };
-
-// ---------- browser preview ----------
-
-const fakeUpdated = new Set<string>();
-
-function fakeStatus(instance: string): PackStatus {
-  // The sample "PvP 1.8.9" is one Swoop revision behind, so the Update button shows.
-  const behind = instance === "PvP 1.8.9" && !fakeUpdated.has(instance);
-  return {
-    managed: true,
-    revision: 3,
-    installed_revision: behind ? 2 : 3,
-    update_available: behind,
-    changes: behind ? ["Swoop 0.1.1", "Swoop resource pack r3"] : [],
-  };
-}
-
-/** The browser preview's stand-in for compat.rs's table (the desktop app asks Rust). */
-const FAKE_SWOOP: Partial<Record<LoaderId, string[]>> = {
-  "legacy-fabric": ["1.8.9"],
-  fabric: ["1.20", "1.20.1", "26.4", "26.4.1"],
-  quilt: ["1.20", "1.20.1", "26.4", "26.4.1"],
-  forge: ["1.8.9", "1.20", "1.20.1"],
-  neoforge: ["26.4"],
-};
-
-function fakeAvailability(game: string, loader: LoaderId): SwoopAvailability {
-  const on = FAKE_SWOOP[loader]?.includes(game) ?? false;
-  if (on) return { core: true, full: true, note: null };
-  return {
-    core: false,
-    full: false,
-    note:
-      loader === "vanilla"
-        ? "Swoop needs a mod loader"
-        : `Swoop isn't available for ${loaderLabel[loader]} ${game} yet`,
-  };
-}
