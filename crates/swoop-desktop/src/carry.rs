@@ -3,7 +3,8 @@
 //! card fills in through `progress` and `game-state` events, then `carry-done` reports what
 //! didn't make it.
 
-use crate::{AppState, ProgressPayload, Res, emit_state, err};
+use crate::runs::Work;
+use crate::{AppState, ProgressPayload, Res, discard_cancelled, err};
 use serde::Serialize;
 use std::sync::Arc;
 use swoop_core::carryover::{self, Link, Outcome, Plan};
@@ -51,20 +52,27 @@ pub async fn carry_apply(
         return Err(format!("an instance named {} already exists", name.trim()));
     }
     let name = name.trim().to_string();
-    state.running.lock().unwrap().insert(name.clone(), None);
-    emit_state(&app, &name, "installing", None, None);
+    let mut work = Work::claim(&app, &name)?;
+    work.show();
     let app2 = app.clone();
     let name2 = name.clone();
     tauri::async_runtime::spawn(async move {
         let state = app2.state::<AppState>();
         let report = reporter(&app2, &name2);
-        let result = carryover::apply(&state.net, &state.dirs, &plan, &name2, link, &report).await;
-        state.running.lock().unwrap().remove(&name2);
-        let (outcome, error) = match result {
-            Ok(o) => (Some(o), None),
-            Err(e) => (None, Some(err(e))),
+        let copy = async {
+            carryover::apply(&state.net, &state.dirs, &plan, &name2, link, &report)
+                .await
+                .map_err(err)
         };
-        emit_state(&app2, &name2, "stopped", None, error.clone());
+        let (outcome, error) = match work.run(copy).await {
+            Ok(o) => (Some(o), None),
+            Err(Some(e)) => (None, Some(e)),
+            Err(None) => {
+                discard_cancelled(&state.dirs, &name2);
+                (None, Some("You cancelled the copy.".into()))
+            }
+        };
+        work.finish();
         let _ = app2.emit(
             "carry-done",
             Done {
@@ -99,13 +107,14 @@ pub(crate) fn reporter(app: &AppHandle, name: &str) -> swoop_core::Reporter {
 }
 
 /// The linked group `name` is in, if any.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn carry_link_info(state: State<'_, AppState>, name: String) -> Option<Link> {
     carryover::link_of(&state.dirs, &name)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn carry_unlink(state: State<'_, AppState>, name: String) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     carryover::unlink(&state.dirs, &name).map_err(err)
 }
 
@@ -148,7 +157,7 @@ pub async fn essentials_update(
     state: State<'_, AppState>,
     name: String,
 ) -> Res<Vec<String>> {
-    if state.running.lock().unwrap().contains_key(&name) {
+    if state.runs.contains(&name) {
         return Err("close the game first".into());
     }
     let mut inst = instance::get(&state.dirs, &name).map_err(err)?;

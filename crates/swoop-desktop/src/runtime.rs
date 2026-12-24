@@ -2,13 +2,15 @@
 //! (its web view is destroyed, which gives its memory back), comes back when the game exits or
 //! the Dock icon is clicked, and the crash safety net reports what it found.
 
-use crate::{AppState, Res, err, load_settings, save_settings};
+use crate::{AppState, Res, err, load_settings};
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use swoop_core::instance::{self, Instance};
 use swoop_core::profile::LaunchOverrides;
 use swoop_core::safety::{CrashInfo, Watch};
+use swoop_core::settings;
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
 
 const WINDOW: &str = "main";
@@ -23,6 +25,8 @@ pub(crate) struct Runtime {
     /// Each instance's latest output, so a window opened (or reopened after play) shows what
     /// the game printed while it was closed. Cleared when the instance starts again.
     logs: Mutex<HashMap<String, VecDeque<String>>>,
+    /// The player quit Swoop while playing: it quits once the last game closes.
+    quitting: AtomicBool,
 }
 
 /// Keep game output for the console. Called before the lines are sent to the window, so a
@@ -125,14 +129,44 @@ pub(crate) fn game_exited(
     }
     // Play Recent now leads with this instance.
     crate::menu::refresh(app);
-    if app.state::<AppState>().running.lock().unwrap().is_empty() {
-        show_launcher(app);
-        crate::updater::games_finished(app);
+    if app.state::<AppState>().runs.any_playing() {
+        return;
     }
+    if app.state::<Runtime>().quitting.load(Ordering::SeqCst) {
+        app.exit(0);
+        return;
+    }
+    show_launcher(app);
+    crate::updater::games_finished(app);
+}
+
+/// An install ended, or a start that never got to a game. With the window closed and nothing
+/// else going on there's no reason to stay: Swoop quits, or shows itself if this failed.
+pub(crate) fn work_finished(app: &AppHandle, failed: bool) {
+    if !app.state::<AppState>().runs.is_empty() {
+        return;
+    }
+    if app.get_webview_window(WINDOW).is_some() {
+        crate::updater::games_finished(app);
+    } else if failed {
+        show_launcher_soon(app);
+    } else {
+        app.exit(0);
+    }
+}
+
+/// [`show_launcher`] from an event handler: making a window from one can lock up Windows.
+pub(crate) fn show_launcher_soon(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { show_launcher(&app) });
 }
 
 /// Show the launcher window, making it again if it was closed.
 pub(crate) fn show_launcher(app: &AppHandle) {
+    // Asked for again, so a quit that was waiting for the game is off.
+    app.state::<Runtime>()
+        .quitting
+        .store(false, Ordering::SeqCst);
     if let Some(window) = app.get_webview_window(WINDOW) {
         let _ = window.unminimize();
         let _ = window.show();
@@ -180,14 +214,37 @@ pub(crate) fn dev_background(window: &tauri::WebviewWindow) -> bool {
     false
 }
 
-/// Keeps Swoop running (and the game with it) while its window is closed for play.
+/// Whether Swoop stays when it's asked to go. The window closing (`quit: false`) never ends
+/// anything that's still going on. Quitting drops installs, but waits for a game: Swoop
+/// goes out of sight and quits when the game closes, so play time, crash reports and the
+/// post-exit command aren't lost, and the game is never closed under the player.
+fn stays(quit: bool, busy: bool, playing: bool) -> bool {
+    if quit { playing } else { busy }
+}
+
+/// Keeps Swoop running (and the game with it) while there's something to look after.
 pub(crate) fn on_run_event(app: &AppHandle, event: RunEvent) {
     match event {
         // `code: None` is "the last window closed"; an explicit quit has a code.
-        RunEvent::ExitRequested {
-            api, code: None, ..
-        } if !app.state::<AppState>().running.lock().unwrap().is_empty() => {
+        RunEvent::ExitRequested { api, code, .. } => {
+            let quit = code.is_some();
+            let runs = &app.state::<AppState>().runs;
+            if !stays(quit, !runs.is_empty(), runs.any_playing()) {
+                return;
+            }
             api.prevent_exit();
+            if quit {
+                app.state::<Runtime>()
+                    .quitting
+                    .store(true, Ordering::SeqCst);
+                let app = app.clone();
+                // Not from inside the event loop's own callback.
+                tauri::async_runtime::spawn(async move {
+                    if let Some(window) = app.get_webview_window(WINDOW) {
+                        let _ = window.destroy();
+                    }
+                });
+            }
         }
         #[cfg(target_os = "macos")]
         RunEvent::Reopen {
@@ -209,7 +266,7 @@ pub(crate) struct LauncherSettings {
     theme: &'static str,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn launcher_settings(state: tauri::State<'_, AppState>) -> LauncherSettings {
     let settings = load_settings(&state.dirs);
     LauncherSettings {
@@ -261,31 +318,31 @@ pub(crate) fn apply_theme(app: &AppHandle) {
 }
 
 /// Settings → Appearance: "system", "dark" or "light".
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn set_theme(
     app: AppHandle,
     state: tauri::State<'_, AppState>,
     theme: String,
 ) -> Res<()> {
     let name = theme_name(&theme);
-    let mut settings = load_settings(&state.dirs);
-    settings.theme = if name == "system" {
-        String::new()
-    } else {
-        name.into()
-    };
-    save_settings(&state.dirs, &settings)?;
+    settings::update(&state.dirs, |s| {
+        s.theme = if name == "system" {
+            String::new()
+        } else {
+            name.into()
+        };
+    })
+    .map_err(err)?;
     if let Some(window) = app.get_webview_window(WINDOW) {
         theme_window(&window, name);
     }
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn set_launcher_settings(state: tauri::State<'_, AppState>, keep_open: bool) -> Res<()> {
-    let mut settings = load_settings(&state.dirs);
-    settings.keep_launcher_open = keep_open;
-    save_settings(&state.dirs, &settings)
+    settings::update(&state.dirs, |s| s.keep_launcher_open = keep_open).map_err(err)?;
+    Ok(())
 }
 
 /// Crashes since the app last asked, oldest first. The window calls this when it loads, since
@@ -296,7 +353,7 @@ pub(crate) fn take_crash_notices(runtime: tauri::State<'_, Runtime>) -> Vec<Cras
 }
 
 /// Turn a module Swoop turned off after a crash back on.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn reenable_module(
     state: tauri::State<'_, AppState>,
     name: String,
@@ -308,7 +365,7 @@ pub(crate) fn reenable_module(
 
 /// Show a crash report (or log) in the file manager. Only files inside Swoop's data folder:
 /// the path comes from the web view, which shouldn't open anything else.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn reveal_crash_report(
     app: AppHandle,
     state: tauri::State<'_, AppState>,
@@ -340,7 +397,7 @@ pub(crate) fn game_log_backlogs(
 }
 
 /// How much memory to give an instance on this computer.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn memory_advice(
     game_version: String,
     modpack_mods: Option<usize>,
@@ -376,6 +433,19 @@ mod tests {
         assert_eq!(super::theme_name("light"), "light");
         assert_eq!(super::theme_name(""), "system");
         assert_eq!(super::theme_name("purple"), "system");
+    }
+
+    #[test]
+    fn quitting_waits_for_a_game_but_not_an_install() {
+        use super::stays;
+        assert!(!stays(true, false, false));
+        assert!(!stays(true, true, false), "an install is dropped");
+        assert!(stays(true, true, true), "a game isn't");
+        assert!(!stays(false, false, false));
+        assert!(
+            stays(false, true, false),
+            "closing the window drops nothing"
+        );
     }
 
     #[test]

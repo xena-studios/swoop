@@ -244,7 +244,7 @@ pub async fn set_swoop_badge(
 
 /// An item's texture (capes, wings) as a `data:` URL for the 3D preview; null when it has none.
 /// Items only the service has use the downloaded copy.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn cosmetics_texture(state: State<'_, AppState>, item: String) -> Option<String> {
     cosmetics::texture(&cosmetics::bundled(), &Bundled, &item)
         .or_else(|| {

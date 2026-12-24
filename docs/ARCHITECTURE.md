@@ -29,7 +29,7 @@ as events and decides window behaviour; the React app lays things out.
 | Content and packs | `content` (Modrinth mods, resource packs and shaders: planning, installing, updating), `libraries` (library mods named only in a jar's own metadata), `conflicts`, `roles` and `data/roles.json` (what well-known mods do and their equivalents per loader), `essentials` (Swoop Essentials: the performance mods per version and loader), `mrpack` (`.mrpack` install and managed updates), `modpacks/` (CurseForge, FTB, ATLauncher, Technic), `discover` (browsing sites other than Modrinth), `exchange` (importing from and exporting to other launchers), `carryover` (copying a setup to another version, and linked settings), `swoop_pack` (the Swoop modpack), `join` and `ping` (join by address). |
 | Swoop's own jars | `compat` and `compat/` (the Swoop mods and the Java agent, embedded and added at launch), `downloads` (the same jars and packs as downloads for other launchers). |
 | Accounts and online | `auth` (offline and saved Microsoft accounts), `msa` (Microsoft device-code sign-in), `secrets` (the OS keychain, or an owner-only file), `cloud` (Swoop's API: sign-in and the skin gallery), `friends`, `presence` (the presence WebSocket), `bridge` (the loopback socket between the launcher and a running game: friend events in, invite accepts and replies out; the server read from the game's log), `skins` (the Wardrobe), `cosmetics` and `cosmetics/tebex.rs` (the catalog, the local locker, syncing with the cosmetics service, Tebex requests built but never sent). |
-| Data folder | `paths` (`Dirs`), `prefs` (launcher-wide preferences, moving the data folder). |
+| Data folder | `paths` (`Dirs`), `prefs` (launcher-wide preferences, moving the data folder), `settings` (`settings.json` and the instance commands the player has allowed, shared by the app and the CLI). |
 
 `lib.rs` re-exports the common entry points (`install`, `prepare`, `launch`, `Dirs`, `Net`,
 `Loader`, `AccountStore`) and defines `Event` (`Stage` or `Progress`) and `Reporter`, the
@@ -48,9 +48,9 @@ callback every long-running call reports through.
 
 | Where | What lives there |
 |---|---|
-| `crates/swoop-desktop/src/main.rs` | Startup, `AppState`, the launcher's `settings.json`, and the core commands: versions, instances, `play`, `stop`, `ping_server`, `join_server`, accounts. Every command is registered in its `generate_handler!` list. |
+| `crates/swoop-desktop/src/main.rs` | Startup, `AppState`, and the core commands: versions, instances, `play`, `stop`, `ping_server`, `join_server`, accounts. Every command is registered in its `generate_handler!` list. |
 | Feature modules | `create` (the instance creator), `content`, `discover`, `modpacks`, `swoop_pack`, `carry`, `components`, `power` (the power-user layer: import/export, overrides, Java, preferences, the data folder, worlds, logs), `skins`, `cosmetics`, `cloud`, `friends`, `host`. Each is a thin layer over its core module. |
-| Around the app | `runtime` (the window while a game runs, crash notices, game log backlogs), `updater` (Tauri's updater, stable and beta channels), `links` (`swoop://` links), `menu` (the macOS menu bar and Dock menu), `discord` (Rich Presence over Discord's local IPC), `logs` (turns old versions' log4j XML into text), `raw` (files as the raw request body). |
+| Around the app | `runs` (what each instance is doing; every install goes through its `Work`, so it can be cancelled and always ends), `process` (stopping a game with everything it started), `approval` (the system dialog before an instance's own commands run), `runtime` (the window while a game runs, quitting while one runs, crash notices, game log backlogs), `updater` (Tauri's updater, stable and beta channels), `links` (`swoop://` links), `menu` (the macOS menu bar and Dock menu), `discord` (Rich Presence over Discord's local IPC), `logs` (turns old versions' log4j XML into text), `raw` (files as the raw request body). |
 | `tauri.conf.json`, `capabilities/` | Window, CSP, bundle targets, the `swoop` deep-link scheme. `tauri.sidecar.json` adds `binaries/raptr` to a bundle. |
 | `web/apps/app` | The React app (TanStack Router and Query, Tailwind): `router.tsx` and `routes/` (home, library, instance, creator, mods, carry, host, wardrobe, store, settings, …), `components/`, `lib/`. |
 | `web/packages/tokens` | `@swoop/tokens`: colours, fonts, radii and spacing, shared by the app and the site. |
@@ -62,8 +62,16 @@ each command's arguments and result; `call(command, args)` invokes it, and `on(e
 handler)` listens to an event. A failure rejects with Rust's message (commands return
 `Result<T, String>`). A `bytes` argument goes through `invokeBytes`: the file is the raw
 request body and the other arguments travel URI-encoded in a `swoop-args` header
-(`raw.rs`), so a large modpack never becomes a JSON array of numbers. An error starting with
-`CONFIRM_COMMANDS` opens the dialog that approves an instance's own commands before it plays.
+(`raw.rs`), so a large modpack never becomes a JSON array of numbers.
+
+A command that touches the disk or starts a process is `async` or `command(async)`, never a
+plain `command`: those run on the main thread and would freeze the window. One that reads,
+changes and saves a file holds `one_at_a_time()` meanwhile.
+
+**Closing and quitting.** Closing the window never ends anything: a game or an install
+carries on, and Swoop quits by itself when an install ends with the window closed. Quitting
+(the macOS menu) drops installs, but with a game running Swoop only goes out of sight, and
+quits once the game closes. Opening its window again takes the quit back.
 
 Feature libraries (`power.ts`, `content.ts`, `carry.ts`, `discover.ts`, `modpacks.ts`,
 `friends.ts`, `skins.ts`, `cloud.ts`, `cosmetics.ts`) wrap their own commands the same
@@ -74,7 +82,8 @@ those values change too often for the query cache.
 Events the desktop app emits: `progress` (an install's stage and counts), `game-state`
 (`installing`, `running`, `stopped`, with the exit code), `game-log`, `game-crash`,
 `instances-changed`, `content-progress`, `power-progress`, `carry-done`, `join-link` and
-`launch-link` (from `swoop://` links), `app-update`, `friends` and `friends-self`, and
+`launch-link` (a `swoop://` link is waiting; `take_join_link` and `take_launch_link` hand it
+over, once), `app-update`, `friends` and `friends-self`, and
 `raptr-closed`. Menu items that need a screen reach the page as a `swoop:menu` DOM event.
 
 ### The fake backend
@@ -248,11 +257,12 @@ meta/                  cached metadata: version_manifest_v2.json, versions/, loa
 java/zulu-<major>/     managed Java runtimes
 natives/<version>/run-*/   one launch's natives, removed when it exits
 compat/                Swoop's jars and the agent, written at launch
-locks/                 install-<version>.lock, run-<hash>.lock
+locks/                 install-<version>.lock, run-<hash>.lock, settings.lock
 packs/<sha1>.mrpack    servers' packs, cached by hash
 cache/                 built jar mods, ATLauncher's pack list, files picked by hand
 settings.json          the desktop app's settings (offline name, active account, recent
-                       servers, Discord, theme, update channel)
+                       servers, Discord, theme, update channel); one that couldn't be read is
+                       kept as settings.json.bad
 prefs.json             core preferences (advanced options, downloads, proxy, Java per major,
                        default memory and JVM arguments, CurseForge key)
 accounts.json          saved Microsoft accounts: name and UUID only

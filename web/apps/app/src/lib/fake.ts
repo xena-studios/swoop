@@ -47,6 +47,7 @@ let fakeUpdate: UpdateStatus = {
     : null,
   ready: updateReady,
   restartPending: false,
+  waitingForGame: false,
   error: null,
   releases: "https://github.com/xena-studios/swoop/releases",
 };

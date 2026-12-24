@@ -24,13 +24,13 @@ impl From<Library> for LibraryView {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_list(state: State<'_, AppState>) -> LibraryView {
     skins::load(&state.dirs).into()
 }
 
 /// A saved skin's image as a `data:` URL.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_image(state: State<'_, AppState>, id: String) -> Res<String> {
     skins::read_png(&state.dirs, &id)
         .map(|b| skins::data_url(&b))
@@ -53,11 +53,12 @@ pub struct AddBytes {
 }
 
 /// A skin image as the raw request body (raw.rs), with its name and model.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_add_bytes(
     state: State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
 ) -> Res<SkinEntry> {
+    let _saving = crate::one_at_a_time();
     let (
         bytes,
         AddBytes {
@@ -78,8 +79,9 @@ pub fn skins_add_bytes(
 }
 
 /// A dropped or picked file (Tauri hands over paths for drag and drop).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_add_path(state: State<'_, AppState>, path: String) -> Res<SkinEntry> {
+    let _saving = crate::one_at_a_time();
     let bytes = std::fs::read(&path).map_err(|e| format!("Couldn't read that file: {e}"))?;
     let name = std::path::Path::new(&path)
         .file_stem()
@@ -141,17 +143,19 @@ pub struct Update {
 
 /// Generic save for anything that edits a skin: name, model and/or a new image. A new
 /// image comes as the raw request body (raw.rs); without one it's a plain call.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_update(
     state: State<'_, AppState>,
     request: tauri::ipc::Request<'_>,
 ) -> Res<SkinEntry> {
+    let _saving = crate::one_at_a_time();
     let (bytes, Update { id, name, variant }) = crate::raw::read(&request)?;
     skins::update(&state.dirs, &id, name.as_deref(), variant, bytes).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_delete(state: State<'_, AppState>, id: String) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     skins::delete(&state.dirs, &id).map_err(err)
 }
 
@@ -351,7 +355,7 @@ pub struct Picture {
 
 /// Saves a picture of the 3D model into the Downloads folder and shows it in the file manager.
 /// The PNG comes as the raw request body (raw.rs).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn skins_save_picture(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Res<String> {
     let (bytes, Picture { name }) = crate::raw::file(&request)?;
     use tauri::Manager;
