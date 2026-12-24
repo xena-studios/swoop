@@ -7,7 +7,7 @@ import { settle } from "./helpers";
 const INSTANCE = "/#/instances/PvP%201.8.9";
 const shots = process.env.SWOOP_SHOTS;
 
-async function axe(page: Page) {
+async function scan(page: Page) {
   // Let fades finish: axe mid-fade reads a low contrast. Spinners never end, so they don't count.
   await page.waitForFunction(() =>
     document
@@ -27,7 +27,19 @@ async function axe(page: Page) {
     .analyze();
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+    .map(
+      (v) =>
+        `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.any[0]?.message ?? n.html})`).join(" | ")}`,
+    );
+}
+
+/** What's wrong on the page. Looks again before failing: on a slow machine a fade can still start
+ * under the first look. A real problem stays. */
+async function axe(page: Page) {
+  const first = await scan(page);
+  if (first.length === 0) return first;
+  await page.waitForTimeout(1000);
+  return scan(page);
 }
 
 async function snap(page: Page, name: string) {
