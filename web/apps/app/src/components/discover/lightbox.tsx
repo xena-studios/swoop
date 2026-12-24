@@ -4,7 +4,8 @@
 // nested Base UI dialog), and focus goes back to the thumbnail that opened it.
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useArrowKeys } from "@/lib/arrow-keys";
 import { cn } from "@/lib/cn";
 import type { Picture } from "@/lib/discover";
 
@@ -34,22 +35,7 @@ export function Lightbox({
     setZoom(false);
     onIndex((i + step + count) % count);
   };
-  // The arrow keys work as soon as it's open, wherever focus has got to.
-  // (Listening all along, not from when it opens, so a key pressed the moment it shows counts.)
-  const step = useRef<((n: number) => void) | null>(null);
-  useLayoutEffect(() => {
-    step.current = open ? go : null;
-  });
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!step.current || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
-      e.preventDefault();
-      step.current?.(e.key === "ArrowRight" ? 1 : -1);
-    };
-    // In the capture phase: the dialogs underneath stop arrow keys on their way up.
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, []);
+  useArrowKeys(open ? go : null);
   // Keep the current thumbnail in view in the strip.
   useEffect(() => {
     if (!open) return;

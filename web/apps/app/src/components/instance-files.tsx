@@ -43,6 +43,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ContextMenu, type MenuList } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { useArrowKeys } from "@/lib/arrow-keys";
 import { cn } from "@/lib/cn";
 import { claimDrops } from "@/lib/drop-target";
 import { copyText } from "@/lib/help";
@@ -657,6 +658,8 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
     if (next) setViewing(next.file);
   };
   const [confirm, setConfirm] = useState<string | null>(null);
+  // Not while the delete question is on top.
+  useArrowKeys(viewing !== null && confirm === null ? go : null);
   const reveal = (file: string) =>
     void power("screenshot_reveal", { name: inst.name, file }).catch((e: Error) =>
       toast.error("Couldn't show it", e.message),
@@ -718,19 +721,7 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
         ))}
       </div>
       <Dialog open={viewing !== null} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent
-          className="sm:max-w-4xl"
-          onKeyDown={(e) => {
-            if (e.target instanceof HTMLInputElement) return;
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              go(1);
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              go(-1);
-            }
-          }}
-        >
+        <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle className="truncate pr-8 font-mono text-sm">{viewing}</DialogTitle>
             <DialogDescription>
