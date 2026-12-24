@@ -120,6 +120,27 @@ test("deep link: the command palette goes to a setting", async ({ page }) => {
   await expect(page.locator("#setting-accent")).toBeInViewport();
 });
 
+test("command palette: Enter counts even before the settings have loaded", async ({ page }) => {
+  let load = () => {};
+  const held = new Promise<void>((resolve) => {
+    load = resolve;
+  });
+  await page.route("**/components/settings/registry.tsx*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/#/");
+  await settle(page);
+  await page.keyboard.press("Control+K");
+  await page.keyboard.type("accent");
+  await expect(page.getByRole("dialog", { name: "Commands" })).toBeVisible();
+  await expect(page.getByText("Nothing matches.")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  load();
+  await expect(page).toHaveURL(/#\/settings\?setting=accent/);
+  await expect(page.locator("#setting-accent")).toBeInViewport();
+});
+
 for (const scheme of ["dark", "light"] as const) {
   test(`search results pass axe (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });

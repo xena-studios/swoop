@@ -82,6 +82,8 @@ function CommandPalette() {
   useEffect(() => {
     if (open) void import("@/components/settings/registry").then(setRegistry);
   }, [open]);
+  // Enter was pressed before that list arrived, with nothing else to open.
+  const [entered, setEntered] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Opened from the keyboard, the palette has no trigger: remember what had focus so closing
   // it puts the player back there.
@@ -106,6 +108,7 @@ function CommandPalette() {
     if (open) {
       setQuery("");
       setActive(0);
+      setEntered(false);
     }
   }, [open]);
 
@@ -228,6 +231,11 @@ function CommandPalette() {
     e.run();
   };
   useEffect(() => {
+    if (!open || !entered || !registry) return;
+    setEntered(false);
+    run(shown[0]);
+  });
+  useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
@@ -251,6 +259,7 @@ function CommandPalette() {
               onChange={(e) => {
                 setQuery(e.target.value);
                 setActive(0);
+                setEntered(false);
               }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown") {
@@ -261,7 +270,8 @@ function CommandPalette() {
                   setActive((a) => Math.max(a - 1, 0));
                 } else if (e.key === "Enter") {
                   e.preventDefault();
-                  run(shown[active]);
+                  if (shown.length === 0 && !registry) setEntered(true);
+                  else run(shown[active]);
                 }
               }}
               className="h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
@@ -277,7 +287,7 @@ function CommandPalette() {
             aria-label="Results"
             className="max-h-80 overflow-y-auto p-2"
           >
-            {shown.length === 0 && (
+            {shown.length === 0 && registry && (
               <li className="px-3 py-6 text-center text-muted-foreground">Nothing matches.</li>
             )}
             {shown.map((e, i) => {
