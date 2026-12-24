@@ -10,6 +10,8 @@ use std::io::{Read, Write};
 const MAX_DEPTH: usize = 512;
 /// level.dat and servers.dat are kilobytes; refuse to unpack anything silly.
 const MAX_UNPACKED: u64 = 64 * 1024 * 1024;
+/// A tag takes many times more memory than its byte or two in the file, so they're counted too.
+const MAX_TAGS: usize = 2_000_000;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Tag {
@@ -128,9 +130,12 @@ pub fn read(bytes: &[u8]) -> Result<Root> {
     let plain = if gzip {
         let mut out = Vec::new();
         flate2::read::GzDecoder::new(bytes)
-            .take(MAX_UNPACKED)
+            .take(MAX_UNPACKED + 1)
             .read_to_end(&mut out)
             .context("the file isn't valid gzip")?;
+        if out.len() as u64 > MAX_UNPACKED {
+            bail!("the file is too big");
+        }
         out
     } else {
         bytes.to_vec()
@@ -140,7 +145,11 @@ pub fn read(bytes: &[u8]) -> Result<Root> {
 }
 
 fn read_plain(bytes: &[u8]) -> Result<(Str, Compound)> {
-    let mut r = Reader { b: bytes, i: 0 };
+    let mut r = Reader {
+        b: bytes,
+        i: 0,
+        tags: 0,
+    };
     if r.u8()? != 10 {
         bail!("not an NBT file (it doesn't start with a compound)");
     }
@@ -177,6 +186,8 @@ pub fn edit<T>(
 struct Reader<'a> {
     b: &'a [u8],
     i: usize,
+    /// Tags read so far.
+    tags: usize,
 }
 
 impl Reader<'_> {
@@ -224,6 +235,10 @@ impl Reader<'_> {
         }
     }
     fn payload(&mut self, tag: u8, depth: usize) -> Result<Tag> {
+        self.tags += 1;
+        if self.tags > MAX_TAGS {
+            bail!("the file is too big");
+        }
         Ok(match tag {
             1 => Tag::Byte(i8::from_be_bytes(self.arr()?)),
             2 => Tag::Short(i16::from_be_bytes(self.arr()?)),
@@ -427,6 +442,20 @@ mod tests {
             .read_to_end(&mut out)
             .unwrap();
         out
+    }
+
+    #[test]
+    fn huge_files_are_refused() {
+        // A list of three million empty compounds: a byte each in the file, far more in memory.
+        let n = 3_000_000u32;
+        let mut plain = vec![10, 0, 0, 9, 0, 1, b'l', 10];
+        plain.extend(n.to_be_bytes());
+        plain.resize(plain.len() + n as usize + 1, 0);
+        assert!(read(&plain).unwrap_err().to_string().contains("too big"));
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        gz.write_all(&vec![0; MAX_UNPACKED as usize + 1]).unwrap();
+        let e = read(&gz.finish().unwrap()).unwrap_err();
+        assert!(e.to_string().contains("too big"));
     }
 
     #[test]
