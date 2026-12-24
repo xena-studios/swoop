@@ -15,15 +15,18 @@ export const CHALLENGE_SECONDS = 120;
 export const SESSION_SECONDS = 30 * 86400;
 /** A session's last_seen is written at most this often (seconds). */
 const TOUCH_EVERY = 3600;
-/** Bearer tokens look like `amb_<43 base64url characters>`. */
-export const TOKEN_PREFIX = "amb_";
+/** Bearer tokens look like `swp_<43 base64url characters>`. */
+export const TOKEN_PREFIX = "swp_";
+/** `amb_` is the prefix before 0.1's release. Sessions last 30 days, so it can go once every
+ *  one of those has expired (30 days after the first deploy that issues `swp_`). */
+const BEARER_RE = /^Bearer ((?:swp|amb)_[A-Za-z0-9_-]{43})$/;
 
 /** The bearer token's session, if any; refuses an Authorization header that's present but
  *  unknown, expired or malformed (so a stale token never silently browses as a guest). */
 async function principalFor(c: Context<AppEnv>): Promise<Principal | undefined> {
   const header = c.req.header("authorization");
   if (!header) return undefined;
-  const m = /^Bearer (amb_[A-Za-z0-9_-]{43})$/.exec(header);
+  const m = BEARER_RE.exec(header);
   if (!m) throw new ApiError(401, "unauthorized", "Sign in again.");
   const id = await hashSecret(m[1] as string);
   const t = now();

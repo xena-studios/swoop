@@ -145,6 +145,8 @@ export class PlayerPresence extends DurableObject<Env> {
   }
 
   override async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
+    // Sent just before the account was deleted.
+    if (ws.readyState !== 1) return;
     const att = ws.deserializeAttachment() as Attachment;
     const t = now();
     if (t - att.checked > SESSION_RECHECK) {
@@ -311,6 +313,22 @@ export class PlayerPresence extends DurableObject<Env> {
   async forget(uuid: string, peer: string, wipe: boolean): Promise<void> {
     await this.core.setMe(uuid);
     await this.core.forget(peer, wipe);
+  }
+
+  async peers(): Promise<string[]> {
+    return this.core.peers();
+  }
+
+  /** The account is being deleted: signs its launchers out and empties this object. */
+  async erase(): Promise<void> {
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.close(CLOSE_SIGNED_OUT, "signed out");
+      } catch {
+        // Already closing.
+      }
+    }
+    await this.ctx.storage.deleteAll();
   }
 
   async friendsChanged(uuid: string): Promise<void> {

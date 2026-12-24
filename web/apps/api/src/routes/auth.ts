@@ -78,6 +78,13 @@ authRoutes.post("/verify", async (c) => {
     c.env.DB.prepare(
       "INSERT INTO sessions (id, uuid, created_at, expires_at, last_seen) VALUES (?, ?, ?, ?, ?)",
     ).bind(await hashSecret(token), profile.uuid, t, expiresAt, t),
+    // Back after deleting the account: whoever had blocked them still does.
+    c.env.DB.prepare(
+      `INSERT INTO friendships (a_uuid, b_uuid, state, actor, since)
+       SELECT MIN(blocked, blocker), MAX(blocked, blocker), 'blocked', blocker, since
+       FROM kept_blocks WHERE blocked = ? ON CONFLICT DO NOTHING`,
+    ).bind(profile.uuid),
+    c.env.DB.prepare("DELETE FROM kept_blocks WHERE blocked = ?").bind(profile.uuid),
     auditStatement(c, { action: "auth.signin", uuid: profile.uuid }),
   ]);
   return c.json({ token, uuid: profile.uuid, name: profile.name, expiresAt });

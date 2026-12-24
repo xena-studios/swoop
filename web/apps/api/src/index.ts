@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { cleanup } from "./cleanup.ts";
 import type { AppEnv, Env } from "./env.ts";
+import { accountRoutes } from "./routes/account.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { cosmeticRoutes } from "./routes/cosmetics.ts";
@@ -57,6 +58,7 @@ app.get("/health", (c) => c.json({ ok: true, service: "swoop-api" }));
 app.get("/v1/health", (c) => c.json({ ok: true, service: "swoop-api" }));
 
 app.route("/v1/auth", authRoutes);
+app.route("/v1", accountRoutes);
 app.route("/v1", skinRoutes);
 app.route("/v1", cosmeticRoutes);
 app.route("/v1/webhooks", webhookRoutes);
