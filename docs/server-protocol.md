@@ -188,15 +188,20 @@ disconnects or leaves the world.
 
 ### Module ids
 
-HUD: `fps`, `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `clock`,
-`combo`, `reach`. PvP and visual: `togglesprint`, `zoom`, `freelook`,
-`crosshair`, `oldanimations`, `hitcolor`, `lowfire`, `particles`,
-`clearwater`, `nofog`, `fullbright`, `hitboxes`, `itemmodel`. Other:
-`waypoints`, `minimap`, `cosmetics` (Swoop capes and wings; docs/cosmetics.md).
+HUD: `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `combo`,
+`reach`. PvP and visual: `togglesprint`, `zoom`, `crosshair`, `hitcolor`,
+`lowfire`, `particles`, `clearwater`, `nofog`, `fullbright`, `hitboxes`,
+`itemmodel`. Other: `waypoints`, `cosmetics` (Swoop capes and wings;
+docs/cosmetics.md), `badges`, `friendtoasts` (docs/core-social.md).
 
-Performance modules (`perf.*`) can't be turned off by servers, and some
-cosmetic ones (like `oldanimations`) aren't blockable either: a `policy` naming
-them has no effect. Swoop shows blocked modules as "Disabled by server" in its
+`fps`, `clock`, `oldanimations` and the performance modules (`perf.*`) can't be
+turned off by servers: a `policy` naming them has no effect.
+
+`freelook` and `minimap` are reserved. Swoop has no such module yet, so naming
+them does nothing today, but the ids are taken and a server may already list
+them: the modules will follow its policy if they're ever added.
+
+Swoop shows blocked modules as "Disabled by server" in its
 settings, and a toast on join lists what the server turned off.
 
 ## Compatibility with Badlion and Lunar
@@ -214,7 +219,8 @@ any source turns it off.
 Swoop registers `lunar:apollo` so Apollo servers send it their messages;
 Apollo will therefore count Swoop players as Apollo clients.
 
-Mod names map to Swoop ids like this (others are ignored):
+Mod names map to Swoop ids like this (others are ignored, and the ids a server
+can't turn off, above, stay on):
 
 | Swoop id | Badlion mod | Lunar mod |
 |---|---|---|
@@ -249,7 +255,7 @@ In `plugins/SwoopBeacon/config.yml`:
 ```yaml
 modules:
   # Swoop modules players can't use on this server.
-  disabled: [zoom, freelook]
+  disabled: [zoom, fullbright]
 ```
 
 To suggest a Swoop profile (players who have one by that name switch to it,

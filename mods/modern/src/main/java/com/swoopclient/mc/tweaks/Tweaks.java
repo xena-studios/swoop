@@ -115,8 +115,7 @@ public final class Tweaks {
 
 	public static void register(Modules modules) {
 		toggleSprint = modules.register(new Module("togglesprint", "Toggle Sprint", Category.PVP, false)
-				.describe("Tap sprint or sneak to keep it on, using Minecraft's own toggles.")
-				.notServerBlockable());
+				.describe("Tap sprint or sneak to keep it on, using Minecraft's own toggles."));
 		sprintEnabled = toggleSprint.add(new BoolSetting("sprint", "Toggle sprint", true));
 		sneakEnabled = toggleSprint.add(new BoolSetting("sneak", "Toggle sneak", false));
 
@@ -128,7 +127,7 @@ public final class Tweaks {
 		zoomSensitivity = zoom.add(new NumberSetting("sensitivity", "Mouse while zoomed", 50, 10, 100, 5).suffix("%"));
 
 		crosshair = modules.register(new Module("crosshair", "Crosshair", Category.PVP, false)
-				.describe("Draw your own crosshair.").notServerBlockable());
+				.describe("Draw your own crosshair."));
 		crossStyle = crosshair.add(new EnumSetting("style", "Style", "cross",
 				new String[] {"cross", "t", "circle", "square", "dot"},
 				new String[] {"Cross", "T", "Circle", "Square", "Dot only"}));
@@ -141,7 +140,7 @@ public final class Tweaks {
 		crossOutlineColor = crosshair.add(new ColorSetting("outlineColor", "Outline colour", 0xC0000000, true));
 
 		hitColor = onThisVersion(modules, HitColour.SUPPORTED, new Module("hitcolor", "Hit Colour", Category.PVP, false)
-				.describe("The tint on players and mobs when they get hit.").notServerBlockable());
+				.describe("The tint on players and mobs when they get hit."));
 		hitColorValue = hitColor.add(new ColorSetting("color", "Colour", 0x4DFF0000, true));
 
 		hitboxes = modules.register(new Module("hitboxes", "Hitboxes", Category.PVP, false)
@@ -153,31 +152,31 @@ public final class Tweaks {
 		hbOther = hitboxes.add(new ColorSetting("other", "Everything else", 0x80FFFFFF, true));
 
 		lowFire = modules.register(new Module("lowfire", "Low Fire", Category.VISUAL, false)
-				.describe("Lower and fade the fire overlay when you're burning.").notServerBlockable());
+				.describe("Lower and fade the fire overlay when you're burning."));
 		fireHeight = lowFire.add(new NumberSetting("height", "Lower by", 30, 0, 60, 5).suffix("%"));
 		fireOpacity = lowFire.add(new NumberSetting("opacity", "Opacity", 70, 10, 100, 5).suffix("%"));
 
 		particles = modules.register(new Module("particles", "Hit Particles", Category.VISUAL, false)
-				.describe("More, fewer or no crit and sharpness particles.").notServerBlockable());
+				.describe("More, fewer or no crit and sharpness particles."));
 		critMultiplier = particles.add(new NumberSetting("crits", "Crit particles", 1, 0, 10, 1).suffix("x"));
 		sharpMultiplier = particles.add(new NumberSetting("sharpness", "Sharpness particles", 1, 0, 10, 1).suffix("x"));
 		alwaysCrits = particles.add(new BoolSetting("alwaysCrits", "Crit particles on every hit", false));
 		alwaysSharpness = particles.add(new BoolSetting("alwaysSharpness", "Sharpness particles on every hit", false));
 
 		clearWater = modules.register(new Module("clearwater", "Clear Water", Category.VISUAL, false)
-				.describe("Less underwater fog and no water overlay.").notServerBlockable());
+				.describe("Less underwater fog and no water overlay."));
 		removeOverlay = clearWater.add(new BoolSetting("overlay", "Remove underwater overlay", true));
 		removeWaterFog = clearWater.add(new BoolSetting("fog", "Thinner underwater fog", true));
 
 		noFog = modules.register(new Module("nofog", "No Fog", Category.VISUAL, false)
-				.describe("Removes distance fog. Blindness and lava still fog your view.").notServerBlockable());
+				.describe("Removes distance fog. Blindness and lava still fog your view."));
 
 		fullbright = modules.register(new Module("fullbright", "Fullbright", Category.VISUAL, false)
 				.describe("See in the dark."));
 		brightness = fullbright.add(new NumberSetting("brightness", "Brightness", 100, 10, 100, 5).suffix("%"));
 
 		itemModel = modules.register(new Module("itemmodel", "Held Item", Category.VISUAL, false)
-				.describe("Size and position of the item in your hand.").notServerBlockable());
+				.describe("Size and position of the item in your hand."));
 		itemScale = itemModel.add(new NumberSetting("scale", "Size", 100, 30, 150, 5).suffix("%"));
 		itemX = itemModel.add(new NumberSetting("x", "Left / right", 0, -100, 100, 5));
 		itemY = itemModel.add(new NumberSetting("y", "Down / up", 0, -100, 100, 5));
@@ -219,6 +218,15 @@ public final class Tweaks {
 			boolean dc = toggleSprint.isActive() && sneakEnabled.isOn();
 			if (ds != vs || dc != vc) {
 				Opts.setToggles(ds, dc);
+				// Lets go of a key vanilla's toggle was holding (a server just turned the module off).
+				//? if >=1.15 {
+				if (vs && !ds) {
+					o.keySprint.setDown(false);
+				}
+				if (vc && !dc) {
+					o.keyShift.setDown(false);
+				}
+				//?}
 				o.save();
 				vs = ds;
 				vc = dc;
