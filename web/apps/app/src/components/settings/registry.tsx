@@ -219,6 +219,16 @@ export const SETTINGS: SettingDef[] = [
     control: friends.SwoopBadgeControl,
     useShown: friends.useFriendsSignedIn,
   },
+  {
+    id: "delete-account",
+    category: "friends",
+    section: "Swoop account",
+    label: "Delete my Swoop account",
+    description: "Everything Swoop's servers keep for you. Your Minecraft account isn't touched.",
+    keywords: ["remove", "privacy", "data", "erase"],
+    control: friends.DeleteAccountControl,
+    useShown: friends.useFriendsSignedIn,
+  },
 
   // Game
   {

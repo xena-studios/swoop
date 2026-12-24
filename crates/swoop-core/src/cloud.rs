@@ -281,6 +281,15 @@ impl Cloud {
         Ok(())
     }
 
+    /// Deletes the player's Swoop account and everything it holds (docs/swoop-api.md,
+    /// "Deleting an account"). The session goes with it.
+    pub async fn delete_account(&self, token: &str) -> Result<()> {
+        let _: serde_json::Value = self
+            .send(self.client.delete(self.url("/v1/me")), Some(token))
+            .await?;
+        Ok(())
+    }
+
     pub async fn skins(&self, query: &SkinQuery, token: Option<&str>) -> Result<SkinPage> {
         let qs = query.to_query();
         let path = if qs.is_empty() {
@@ -516,8 +525,25 @@ impl SessionStore {
         Self::load_with(&Self::path(dirs), &*crate::secrets::store(dirs))
     }
 
-    pub fn save(&self, dirs: &Dirs) -> Result<()> {
-        self.save_with(&Self::path(dirs), &*crate::secrets::store(dirs))
+    /// Read, change and save the sessions, one at a time: a sign-in and a sign-out at the same
+    /// moment must not undo each other. Nothing is written when `change` changed nothing.
+    pub fn update<T>(dirs: &Dirs, change: impl FnOnce(&mut Self) -> T) -> Result<T> {
+        Self::update_with(&Self::path(dirs), &*crate::secrets::store(dirs), change)
+    }
+
+    fn update_with<T>(
+        path: &Path,
+        secrets: &dyn crate::secrets::SecretStore,
+        change: impl FnOnce(&mut Self) -> T,
+    ) -> Result<T> {
+        let _lock = crate::secrets::file_lock(path)?;
+        let mut store = Self::load_with(path, secrets)?;
+        let before = store.sessions.clone();
+        let out = change(&mut store);
+        if store.sessions != before {
+            store.save_with(path, secrets)?;
+        }
+        Ok(out)
     }
 
     pub fn load_with(path: &Path, secrets: &dyn crate::secrets::SecretStore) -> Result<Self> {
@@ -992,5 +1018,52 @@ pub(crate) mod tests {
             );
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two accounts signing in at the same moment both stay signed in.
+    #[test]
+    fn session_changes_take_turns() {
+        let dir = crate::net::tests::temp("cloud-turns");
+        let path = dir.join("cloud.json");
+        let secrets = dir.join("secrets.json");
+        let session = |i: usize| CloudSession {
+            uuid: format!("{i:032x}"),
+            name: format!("P{i}"),
+            token: format!("t{i}"),
+            expires_at: 100,
+        };
+        std::thread::scope(|s| {
+            for i in 0..8 {
+                let (path, secrets) = (&path, &secrets);
+                s.spawn(move || {
+                    let store = crate::secrets::FileStore::new(secrets.clone());
+                    SessionStore::update_with(path, &store, |s| s.put(session(i))).unwrap();
+                });
+            }
+        });
+        let store = crate::secrets::FileStore::new(secrets);
+        let all = SessionStore::load_with(&path, &store).unwrap();
+        assert_eq!(all.sessions.len(), 8);
+        for i in 0..8 {
+            assert_eq!(all.get(&format!("{i:032x}"), 0), Some(&session(i)));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn deleting_the_account_is_a_signed_in_delete() {
+        let (base, seen) = mock(std::sync::Arc::new(|_| {
+            (200, vec![], r#"{"ok":true}"#.into())
+        }))
+        .await;
+        let cloud = Cloud::with_urls(&Net::new().unwrap(), &base, &base);
+        cloud.delete_account("tok").await.unwrap();
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.len(), 1);
+        assert_eq!(
+            (seen[0].method.as_str(), seen[0].path.as_str()),
+            ("DELETE", "/v1/me")
+        );
+        assert_eq!(seen[0].auth.as_deref(), Some("Bearer tok"));
     }
 }

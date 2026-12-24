@@ -2,11 +2,13 @@
 // one reads and saves its own value; its row (components/settings/parts.tsx) gives it its name.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Segmented } from "@/components/segmented";
 import { type ControlProps, Switch } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { isCloudError } from "@/lib/cloud";
+import { cloud, isCloudError } from "@/lib/cloud";
 import {
   type AllowRequests,
   type FriendSettings,
@@ -134,10 +136,46 @@ export function SwoopBadgeControl(props: ControlProps) {
   return (
     <Switch
       {...props}
-      on={badge.data ?? true}
+      on={badge.data ?? false}
       disabled={badge.data === undefined}
       onChange={(show) => save.mutate(show)}
     />
+  );
+}
+
+export function DeleteAccountControl() {
+  const client = useQueryClient();
+  const me = useQuery(friendsQueries.me());
+  const [asking, setAsking] = useState(false);
+  const remove = useMutation({
+    mutationFn: (uuid: string) => cloud.deleteAccount(uuid),
+    onSuccess: () => {
+      toast.success("Your Swoop account is deleted");
+      // Friends, skins and cosmetics all came with it.
+      void client.invalidateQueries();
+    },
+    onError: (e) => {
+      setAsking(false);
+      toast.error("Couldn't delete your account", isCloudError(e) ? e.message : String(e));
+    },
+  });
+  if (me.data?.state !== "signed_in") return null;
+  const { uuid, name } = me.data;
+  return (
+    <>
+      <Button variant="destructive" onClick={() => setAsking(true)}>
+        Delete…
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        title={`Delete ${name}'s Swoop account?`}
+        body="This removes your friends, messages, shared skins and cosmetics, including any you bought. It can't be undone. Your Minecraft account and your instances stay as they are."
+        action="Delete account"
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate(uuid)}
+        onClose={() => setAsking(false)}
+      />
+    </>
   );
 }
 

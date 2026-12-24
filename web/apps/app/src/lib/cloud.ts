@@ -97,6 +97,7 @@ interface CloudCommands {
   cloud_sign_in: [{ account: string }, CloudUser];
   cloud_sessions: [Record<string, never>, CloudUser[]];
   cloud_sign_out: [{ uuid: string }, null];
+  cloud_delete_account: [{ uuid: string }, null];
   cloud_skins: [{ query: SkinQuery; uuid?: string }, SkinPage];
   cloud_skin: [{ id: string; uuid?: string }, GallerySkin];
   cloud_my_skins: [{ uuid: string }, GallerySkin[]];
@@ -138,6 +139,8 @@ export const cloud = {
   signIn: (account: string) => call("cloud_sign_in", { account }),
   sessions: () => call("cloud_sessions", {}),
   signOut: (uuid: string) => call("cloud_sign_out", { uuid }),
+  /** Deletes the Swoop account for good, and signs out. */
+  deleteAccount: (uuid: string) => call("cloud_delete_account", { uuid }),
   skins: (query: SkinQuery, uuid?: string) => call("cloud_skins", { query, uuid }),
   skin: (id: string, uuid?: string) => call("cloud_skin", { id, uuid }),
   mySkins: (uuid: string) => call("cloud_my_skins", { uuid }),
