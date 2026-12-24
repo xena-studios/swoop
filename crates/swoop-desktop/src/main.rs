@@ -383,18 +383,17 @@ async fn start_game(
     power::check_commands_approved(&state.dirs, inst)?;
     // The instance's own account wins over the launcher's active one.
     let chosen = power::instance_account(inst, &settings.active_account);
+    // Ready to play, or (`Err`) a saved account that still has to sign in.
     let account = match &chosen {
-        Some(acc) => msa::account_to_play(&state.net, &state.dirs, acc)
-            .await
-            .map_err(err)?,
-        None => Account::offline_to_play(
+        Some(acc) => Err(acc),
+        None => Ok(Account::offline_to_play(
             &state.dirs,
             &swoop_core::hooks::offline_name(
                 inst,
                 power::offline_for(inst).unwrap_or(settings.offline_name.trim()),
             ),
         )
-        .map_err(err)?,
+        .map_err(err)?),
     };
 
     let reporter: swoop_core::Reporter = {
@@ -418,19 +417,38 @@ async fn start_game(
             let _ = app.emit("progress", payload);
         })
     };
-    // With the instance's own components (Version tab) applied.
-    let installed = swoop_core::install_instance(&state.net, &state.dirs, inst, &reporter)
-        .await
-        .map_err(err)?;
-    if let Some(pack) = &pack {
-        swoop_core::mrpack::install(&state.net, pack, &inst.dir(&state.dirs), &reporter)
-            .await
-            .map_err(err)?;
+    // What a signed-in account wears, from the cosmetics service.
+    let sync = chosen
+        .as_ref()
+        .and_then(|acc| msa::saved_for_preview(&state.dirs, acc).ok())
+        .and_then(|a| cosmetics::sync_for_launch(state, &a.uuid));
+    // Signing in and installing don't need each other.
+    let sign_in = async {
+        match account {
+            Ok(offline) => Ok(offline),
+            Err(saved) => msa::account_to_play(&state.net, &state.dirs, saved).await,
+        }
+    };
+    let install = async {
+        // With the instance's own components (Version tab) applied.
+        let installed =
+            swoop_core::install_instance(&state.net, &state.dirs, inst, &reporter).await?;
+        if let Some(pack) = &pack {
+            swoop_core::mrpack::install(&state.net, pack, &inst.dir(&state.dirs), &reporter)
+                .await?;
+        }
+        Ok(installed)
+    };
+    let (account, installed) = tokio::try_join!(sign_in, install).map_err(err)?;
+    if inst.loader_version.is_none() && installed.loader_version.is_some() {
+        // The loader build it got is saved in the instance now.
+        let _ = app.emit("instances-changed", ());
     }
-
-    // What a signed-in account wears, from the cosmetics service (a few seconds at most;
-    // offline, the last copy).
-    cosmetics::sync_for_launch(state, &account).await;
+    if chosen.is_some() && !account.is_online() {
+        let note = "[Swoop] No internet connection, so this session is offline: singleplayer works, online servers don't.";
+        power::log(app, &name, vec![note.into()]);
+    }
+    cosmetics::wait_for_sync(sync).await;
 
     // Memory and JVM arguments: the instance's own, or Settings → Defaults.
     let prefs = swoop_core::prefs::Prefs::load(&state.dirs);

@@ -22,7 +22,7 @@ struct LogLines {
     lines: Vec<String>,
 }
 
-fn log(app: &AppHandle, instance: &str, lines: Vec<String>) {
+pub(crate) fn log(app: &AppHandle, instance: &str, lines: Vec<String>) {
     crate::runtime::record_log(app, instance, &lines);
     let _ = app.emit(
         "game-log",

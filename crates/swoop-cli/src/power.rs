@@ -736,12 +736,13 @@ async fn play(
             Account::offline_to_play(dirs, name)
         }
     };
+    // Ready to play, or (`Err`) a saved account that still has to sign in.
     let account = match inst.profile.account.as_deref() {
-        Some(a) if a.starts_with("offline:") => offline(&a["offline:".len()..])?,
+        Some(a) if a.starts_with("offline:") => Ok(offline(&a["offline:".len()..])?),
         // A dry run shows the command without signing in.
-        Some(a) if dry_run => msa::saved_for_preview(dirs, a)?,
-        Some(a) => msa::account_to_play(net, dirs, a).await?,
-        None => offline(&hooks::offline_name(inst, "Player"))?,
+        Some(a) if dry_run => Ok(msa::saved_for_preview(dirs, a)?),
+        Some(a) => Err(a),
+        None => Ok(offline(&hooks::offline_name(inst, "Player"))?),
     };
     // Seen by the app too, so it won't delete or rename the instance under the game.
     let _running = if dry_run {
@@ -749,7 +750,15 @@ async fn play(
     } else {
         Some(swoop_core::lock::running(dirs, &inst.name)?)
     };
-    let installed = swoop_core::install_instance(net, dirs, inst, report).await?;
+    // Signing in and installing don't need each other.
+    let sign_in = async {
+        match account {
+            Ok(account) => Ok(account),
+            Err(saved) => crate::sign_in(net, dirs, saved).await,
+        }
+    };
+    let install = swoop_core::install_instance(net, dirs, inst, report);
+    let (account, installed) = tokio::try_join!(sign_in, install)?;
     let prefs = Prefs::load(dirs);
     let opts = LaunchOptions {
         game_dir: hooks::game_dir(inst, dirs),

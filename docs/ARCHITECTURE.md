@@ -121,7 +121,7 @@ CLI) never extract over each other; `NativesGuard` removes it when the game exit
 hours. Old versions with virtual or `map_to_resources` assets get them copied out.
 
 The desktop's `start_game` (`main.rs`) does the rest: signs the account in
-(`msa::account_to_play`, or offline), installs, adds the instance's memory and JVM arguments
+(`msa::account_to_play`, or offline), installs and syncs cosmetics, all at the same time, adds the instance's memory and JVM arguments
 (`profile::memory_mb`, `profile::jvm_args`) and its Swoop layer, applies the overrides
 (`power::prepare_launch`), spawns Java, streams its output as `game-log`, and on exit runs
 the post-exit command, the crash safety net and the startup watchdog's verdict.

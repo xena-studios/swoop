@@ -291,7 +291,7 @@ async fn run() -> Result<()> {
             let account = match &account {
                 // A dry run shows the command without signing in.
                 Some(a) if dry_run => msa::saved_for_preview(&dirs, a)?,
-                Some(a) => msa::account_to_play(&net, &dirs, a).await?,
+                Some(a) => sign_in(&net, &dirs, a).await?,
                 None => {
                     // Offline: the Wardrobe's skin, as the app does (see start_game).
                     jvm_args.extend(offline_skin_args(&dirs, skin.as_deref(), slim)?);
@@ -581,6 +581,15 @@ fn confirm(question: &str) -> Result<bool> {
 }
 
 const LOADER_HELP: &str = "loader must be fabric, legacy-fabric, quilt, forge, neoforge or vanilla";
+
+/// A saved account to start the game with; says so when it's offline.
+async fn sign_in(net: &Net, dirs: &Dirs, name: &str) -> Result<Account> {
+    let account = msa::account_to_play(net, dirs, name).await?;
+    if !account.is_online() {
+        eprintln!("No internet connection: playing offline, so online servers won't work.");
+    }
+    Ok(account)
+}
 
 async fn pick_loader(net: &Net, target: &Target) -> Result<Loader> {
     match &target.loader {

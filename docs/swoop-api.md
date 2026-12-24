@@ -408,8 +408,9 @@ Coins (the store's other currency) aren't on the service yet.
 With the active Microsoft account signed in to Swoop, the Locker lists what the service says
 it owns and equips through the API; the answer is kept in
 `$SWOOP_HOME/cosmetics/remote/<uuid>.json`, and textures the build doesn't carry are fetched
-into `cosmetics/assets/<sha256>.png` (checked against the hash). Before each launch the copy is
-brought up to date (five seconds at most) and `swoop/cosmetics.json` is written from it.
+into `cosmetics/assets/<sha256>.png` (checked against the hash). Each launch brings the copy up
+to date while it signs in and installs, waits at most 400 ms more for it, and writes
+`swoop/cosmetics.json` from the copy.
 Offline players, accounts not signed in, and signed-in accounts never synced use the local
 sample locker. The "Show me as a Swoop user" switch (Settings → Friends and privacy) is
 `showBadge`.
