@@ -1,5 +1,6 @@
 //! `swoop://` links. `swoop://join/<address>[?pack=modrinth:<version id>]` opens the join
-//! flow (the player still confirms): the invite links the Host screen hands out.
+//! flow: the invite links the Host screen hands out. Any web page can open one, so the app
+//! asks the player before it contacts the server at all.
 
 use crate::Res;
 use serde::Serialize;
@@ -13,7 +14,7 @@ pub struct JoinLink {
     pub pack: Option<String>,
 }
 
-/// A link that arrived before the web view was listening (Swoop opened by the link).
+/// A join link the web view hasn't taken yet.
 #[derive(Default)]
 pub struct PendingLink(pub Mutex<Option<JoinLink>>);
 
@@ -27,7 +28,7 @@ pub struct LaunchLink {
     pub trusted: bool,
 }
 
-/// An `swoop://launch/<instance>` link waiting since startup.
+/// A launch link the web view hasn't taken yet.
 static PENDING_LAUNCH: Mutex<Option<LaunchLink>> = Mutex::new(None);
 
 /// `swoop://launch/<instance name>[?key=…]` -> the instance name and the key, if any.
@@ -75,28 +76,30 @@ pub fn launch_key(root: &std::path::Path) -> String {
     key
 }
 
-/// The launch link waiting since startup, if any (taken once).
+/// The launch link waiting, if any (taken once).
 #[tauri::command]
 pub fn take_launch_link() -> Option<LaunchLink> {
     PENDING_LAUNCH.lock().unwrap().take()
 }
 
-/// Hand a link to the web view, and keep it until the web view takes it.
+/// Keep a link until the web view takes it, and tell the web view it's there. The event
+/// carries nothing: the link itself is only ever handed over by `take_launch_link` and
+/// `take_join_link`, so it can't be acted on twice (a window opened later, after a game,
+/// asks too).
 pub fn deliver(app: &AppHandle, pending: &PendingLink, root: &std::path::Path, url: &str) {
     if let Some((name, key)) = parse_launch(url) {
         let trusted = key.is_some_and(|k| k == launch_key(root));
-        let link = LaunchLink { name, trusted };
-        *PENDING_LAUNCH.lock().unwrap() = Some(link.clone());
-        let _ = app.emit("launch-link", link);
+        *PENDING_LAUNCH.lock().unwrap() = Some(LaunchLink { name, trusted });
+        let _ = app.emit("launch-link", ());
         return;
     }
     if let Some(link) = parse(url) {
-        *pending.0.lock().unwrap() = Some(link.clone());
-        let _ = app.emit("join-link", link);
+        *pending.0.lock().unwrap() = Some(link);
+        let _ = app.emit("join-link", ());
     }
 }
 
-/// The link waiting since startup, if any (taken once).
+/// The join link waiting, if any (taken once).
 #[tauri::command]
 pub fn take_join_link(pending: State<'_, PendingLink>) -> Res<Option<JoinLink>> {
     Ok(pending.0.lock().unwrap().take())
@@ -161,6 +164,20 @@ mod tests {
         );
         assert_eq!(parse_launch("swoop://launch/..%2Fetc"), None);
         assert_eq!(parse_launch("swoop://join/x"), None);
+    }
+
+    #[test]
+    fn a_launch_link_is_handed_over_once() {
+        *super::PENDING_LAUNCH.lock().unwrap() = Some(super::LaunchLink {
+            name: "Survival".into(),
+            trusted: true,
+        });
+        assert_eq!(super::take_launch_link().unwrap().name, "Survival");
+        assert_eq!(
+            super::take_launch_link(),
+            None,
+            "a later window gets nothing"
+        );
     }
 
     #[test]

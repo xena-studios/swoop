@@ -424,12 +424,22 @@ function LaunchLinks() {
       void navigate({ to: "/instances/$name", params: { name } });
       if (trusted) void call("play", { name, server: null }).catch((e: Error) => playFailed(e));
     };
-    void invoke<LaunchLink | null>("take_launch_link").then((l) => l && launch(l));
+    // The event only says a link is waiting. Taking it is what acts on it, and Rust hands
+    // each link over once, so the next window (after a game) can't launch it again.
+    const take = () =>
+      void invoke<LaunchLink | null>("take_launch_link").then((l) => l && launch(l));
+    let stopped = false;
     let stop: (() => void) | undefined;
-    void listen<LaunchLink>("launch-link", (e) => launch(e.payload)).then((u) => {
+    void listen("launch-link", take).then((u) => {
+      if (stopped) return u();
       stop = u;
+      // Then the one that opened Swoop or this window, if any.
+      take();
     });
-    return () => stop?.();
+    return () => {
+      stopped = true;
+      stop?.();
+    };
   }, [navigate]);
   return null;
 }

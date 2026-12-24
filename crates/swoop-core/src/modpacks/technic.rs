@@ -323,18 +323,24 @@ pub async fn resolve(
     let total = archives.len();
     let done = Arc::new(AtomicUsize::new(0));
     report(Event::Progress { done: 0, total });
-    let unpacked: Vec<Result<(String, Vec<String>)>> = stream::iter(archives)
-        .map(|m| {
+    let unpacked: Vec<Result<Part>> = stream::iter(archives.into_iter().enumerate())
+        .map(|(i, m)| {
             let (stage, done, report) = (stage.clone(), done.clone(), report.clone());
             async move {
                 let bytes =
                     super::cached_download(net, dirs, &m.url, m.md5.as_deref(), None).await?;
-                let to = stage.join(&m.name);
+                // Its number, not its name: the pack's author picks the name.
+                let folder = i.to_string();
+                let to = stage.join(&folder);
                 let files =
                     tokio::task::spawn_blocking(move || super::unpack(&bytes, &to)).await??;
                 let n = done.fetch_add(1, Ordering::Relaxed) + 1;
                 report(Event::Progress { done: n, total });
-                Ok((m.name, files))
+                Ok(Part {
+                    name: m.name,
+                    folder,
+                    files,
+                })
             }
         })
         .buffer_unordered(8)
@@ -344,12 +350,12 @@ pub async fn resolve(
     for r in unpacked {
         parts.push(r?);
     }
-    parts.sort();
+    parts.sort_by(|a, b| (&a.name, &a.files).cmp(&(&b.name, &b.files)));
 
     // Which loader: bin/version.json, else the Forge jar's own version.json, else Solder's.
     let mut found = None;
-    for (name, files) in &parts {
-        let root = stage.join(name);
+    for Part { folder, files, .. } in &parts {
+        let root = stage.join(folder);
         if files.iter().any(|f| f == "bin/version.json")
             && let Some(l) = std::fs::read(root.join("bin/version.json"))
                 .ok()
@@ -399,12 +405,26 @@ pub async fn resolve(
     })
 }
 
+/// One of the pack's archives, unpacked.
+pub(crate) struct Part {
+    /// Its Solder name.
+    name: String,
+    /// Where it is in the staging folder.
+    folder: String,
+    files: Vec<String>,
+}
+
 /// Every unpacked file but `bin/` (the loader, installed Swoop's way), as pack files; a later
 /// archive's copy of a path wins. A mod whose zip holds one jar in `mods/` is known by its
 /// Solder name across builds, so turning it off survives updates.
-pub(crate) fn pack_files(stage: &Path, parts: &[(String, Vec<String>)]) -> Result<Vec<PackFile>> {
+pub(crate) fn pack_files(stage: &Path, parts: &[Part]) -> Result<Vec<PackFile>> {
     let mut by_path: BTreeMap<String, PackFile> = BTreeMap::new();
-    for (name, files) in parts {
+    for Part {
+        name,
+        folder,
+        files,
+    } in parts
+    {
         let keep: Vec<String> = files
             .iter()
             .filter(|f| !f.starts_with("bin/") && !f.ends_with(".DS_Store"))
@@ -414,7 +434,7 @@ pub(crate) fn pack_files(stage: &Path, parts: &[(String, Vec<String>)]) -> Resul
             .iter()
             .filter(|f| f.starts_with("mods/") && f.ends_with(".jar"))
             .count();
-        for mut f in super::staged_files(&stage.join(name), &keep, "")? {
+        for mut f in super::staged_files(&stage.join(folder), &keep, "")? {
             if jars == 1 && f.path.starts_with("mods/") && f.path.ends_with(".jar") {
                 f.id = Some(format!("technic:{name}"));
             }
@@ -542,14 +562,18 @@ mod tests {
         ] {
             crate::net::write_atomic(&stage.join(part).join(file), part.as_bytes()).unwrap();
         }
-        let parts: Vec<(String, Vec<String>)> = [
+        let parts: Vec<Part> = [
             ("configs", "config/a.cfg"),
             ("configs2", "config/a.cfg"),
             ("forge", "bin/modpack.jar"),
             ("jei", "mods/jei-4.16.jar"),
         ]
         .iter()
-        .map(|(p, f)| (p.to_string(), vec![f.to_string()]))
+        .map(|(p, f)| Part {
+            name: p.to_string(),
+            folder: p.to_string(),
+            files: vec![f.to_string()],
+        })
         .collect();
         let files = pack_files(&stage, &parts).unwrap();
         let paths: Vec<&str> = files.iter().map(|f| f.path.as_str()).collect();
@@ -560,6 +584,23 @@ mod tests {
             "the later archive wins"
         );
         assert_eq!(files[1].id.as_deref(), Some("technic:jei"));
+        let _ = std::fs::remove_dir_all(&stage);
+    }
+
+    #[test]
+    fn a_mods_name_is_never_a_folder() {
+        let stage = std::env::temp_dir().join(format!("swoop-technic-name-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&stage);
+        crate::net::write_atomic(&stage.join("0/mods/a.jar"), b"a").unwrap();
+        let parts = [Part {
+            name: "../../evil".into(),
+            folder: "0".into(),
+            files: vec!["mods/a.jar".into()],
+        }];
+        let files = pack_files(&stage, &parts).unwrap();
+        assert_eq!(files[0].path, "mods/a.jar");
+        assert!(files[0].staged.as_ref().unwrap().starts_with(&stage));
+        assert_eq!(files[0].id.as_deref(), Some("technic:../../evil"));
         let _ = std::fs::remove_dir_all(&stage);
     }
 

@@ -11,6 +11,7 @@ use swoop_core::content::{
 use swoop_core::instance::{self, Instance};
 use swoop_core::{Event, Reporter};
 use tauri::{AppHandle, Emitter, State};
+use tokio::task::block_in_place;
 
 #[derive(Clone, Serialize)]
 struct ContentProgress {
@@ -27,9 +28,7 @@ pub(crate) fn find(state: &AppState, name: &str) -> Res<Instance> {
 
 /// Changing mods under a running game can crash it or be silently ignored.
 pub(crate) fn not_running(state: &AppState, name: &str) -> Res<()> {
-    if state.running.lock().unwrap().contains_key(name)
-        || swoop_core::lock::is_running(&state.dirs, name)
-    {
+    if state.runs.contains(name) || swoop_core::lock::is_running(&state.dirs, name) {
         return Err("Stop the game before changing its mods".into());
     }
     Ok(())
@@ -197,14 +196,13 @@ pub async fn content_install(
     Ok(content::list_detailed(&state.dirs, &dir, &target))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn content_list(state: State<'_, AppState>, instance: String) -> Res<Vec<Item>> {
     let inst = find(&state, &instance)?;
-    Ok(content::list_detailed(
-        &state.dirs,
-        &inst.dir(&state.dirs),
-        &Target::of(&inst),
-    ))
+    // Opens every jar it doesn't know yet.
+    Ok(block_in_place(|| {
+        content::list_detailed(&state.dirs, &inst.dir(&state.dirs), &Target::of(&inst))
+    }))
 }
 
 /// Match hand-added files to Modrinth, and look up authors and icons the cache doesn't have
@@ -271,7 +269,7 @@ pub async fn content_update(
     Ok(content::list_detailed(&state.dirs, &dir, &target))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn content_set_enabled(
     state: State<'_, AppState>,
     instance: String,
@@ -279,18 +277,20 @@ pub fn content_set_enabled(
     file: String,
     enabled: bool,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     not_running(&state, &instance)?;
     let inst = find(&state, &instance)?;
     content::set_enabled(&inst.dir(&state.dirs), kind, &file, enabled).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn content_remove(
     state: State<'_, AppState>,
     instance: String,
     kind: Kind,
     file: String,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     not_running(&state, &instance)?;
     let inst = find(&state, &instance)?;
     content::remove(&inst.dir(&state.dirs), kind, &file).map_err(err)
@@ -313,7 +313,8 @@ pub async fn content_add_file(
     not_running(&state, &instance)?;
     let inst = find(&state, &instance)?;
     let dir = inst.dir(&state.dirs);
-    let kind = content::add_file(&dir, &Target::of(&inst), &file, bytes).map_err(err)?;
+    let kind = block_in_place(|| content::add_file(&dir, &Target::of(&inst), &file, bytes))
+        .map_err(err)?;
     // Recognising it is a bonus: offline, it stays an unknown file.
     let _ = content::identify(&state.net, &dir).await;
     Ok(kind)
@@ -338,8 +339,10 @@ pub async fn content_add_paths(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .ok_or("not a file")?;
-        let bytes = std::fs::read(path).map_err(|e| format!("couldn't read {name}: {e}"))?;
-        content::add_file(&dir, &target, &name, &bytes).map_err(err)?;
+        block_in_place(|| {
+            let bytes = std::fs::read(path).map_err(|e| format!("couldn't read {name}: {e}"))?;
+            content::add_file(&dir, &target, &name, &bytes).map_err(err)
+        })?;
         added += 1;
     }
     let _ = content::identify(&state.net, &dir).await;

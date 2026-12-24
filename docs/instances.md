@@ -56,6 +56,8 @@ Discover, the Content tab or drag-and-drop. Pack updates respect the player's ch
 - Added items are kept; settings are kept.
 - Items the player removed from the pack aren't re-added by later updates.
 - An item the player added that a later pack version includes is kept once (no duplicates).
+- An update that fails or is stopped while downloading leaves the instance as it was; trying
+  again carries on with what was already downloaded.
 - Adding something that conflicts (e.g. OptiFine or Embeddium next to Sodium) warns first.
 - The Content tab marks each item "From <pack>" or "Added by you".
 
@@ -70,8 +72,9 @@ one place (`components.rs`, called from `install::install_instance`). A patch is
 a fixed set of keys, checked; nothing in it is run, and JVM options that run programs are
 refused.
 
-On a managed instance, pack updates never touch `components/`; they do set the loader and its
-version back to the pack's, and the tab says so.
+Only the player adds these: a modpack or an import that brings a `components/` folder has it
+left out. On a managed instance, pack updates never touch `components/`; they do set the loader
+and its version back to the pack's, and the tab says so.
 
 CLI: `swoop instance components <name> list|add-library|add-jar-mod|add-patch|remove|move|switch|revert`,
 `swoop instance set <name> --loader <l> --loader-version <v>`.

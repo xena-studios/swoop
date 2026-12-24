@@ -20,6 +20,49 @@ pub struct JoinPlan {
     pub instance: String,
 }
 
+/// What a server says it needs, from its status alone: nothing is downloaded. For a join that
+/// came from a link, to show before asking the player whether to go on ([`plan_link`]).
+#[derive(Debug, Clone)]
+pub struct Preview {
+    pub status: Status,
+    /// The address as the link gave it.
+    pub address: String,
+    /// Instance this server would get.
+    pub instance: String,
+    /// When the server says; otherwise its pack decides.
+    pub game: Option<String>,
+    /// When the server says; otherwise Fabric for its version.
+    pub loader: Option<Loader>,
+    /// The pack that would be downloaded: its address, or `modrinth:<version id>`.
+    pub pack: Option<String>,
+}
+
+/// Ask a server what it needs without downloading its pack. `fallback` as in [`plan_with`].
+/// Connects to `address`, so ask the player about an address from a link first.
+pub async fn inspect(dirs: &Dirs, address: &str, fallback: Option<&str>) -> Result<Preview> {
+    if let Some(spec) = fallback {
+        mrpack::parse_pack_spec(spec)?;
+    }
+    let status = ping::ping(address).await?;
+    let swoop = status.swoop.clone().unwrap_or_default();
+    Ok(Preview {
+        address: address.trim().to_string(),
+        instance: instance_for(dirs, address)?,
+        game: status.game_version(),
+        loader: said_loader(&swoop),
+        pack: swoop
+            .pack
+            .map(|p| p.url)
+            .filter(|u| !u.is_empty())
+            .or(fallback.map(String::from)),
+        status,
+    })
+}
+
+fn said_loader(swoop: &ping::SwoopInfo) -> Option<Loader> {
+    swoop.loader.as_deref().and_then(Loader::parse)
+}
+
 pub async fn plan(net: &Net, dirs: &Dirs, address: &str) -> Result<JoinPlan> {
     plan_with(net, dirs, address, None).await
 }
@@ -33,11 +76,38 @@ pub async fn plan_with(
     address: &str,
     fallback: Option<&str>,
 ) -> Result<JoinPlan> {
+    plan_from(net, dirs, address, fallback, false).await
+}
+
+/// [`plan_with`] for an address from a link, once the player agreed to it ([`inspect`] shows
+/// what they agree to). Plain http, which a typed address may use on the local network, is
+/// refused for the pack and its files: a link mustn't make Swoop call the player's network.
+pub async fn plan_link(
+    net: &Net,
+    dirs: &Dirs,
+    address: &str,
+    fallback: Option<&str>,
+) -> Result<JoinPlan> {
+    plan_from(net, dirs, address, fallback, true).await
+}
+
+async fn plan_from(
+    net: &Net,
+    dirs: &Dirs,
+    address: &str,
+    fallback: Option<&str>,
+    from_link: bool,
+) -> Result<JoinPlan> {
     let status = ping::ping(address).await?;
     let swoop = status.swoop.clone().unwrap_or_default();
 
     let pack = match (&swoop.pack, fallback) {
-        (Some(p), _) if !p.url.is_empty() => Some(mrpack::fetch(net, dirs, p).await?),
+        (Some(p), _) if !p.url.is_empty() => {
+            if from_link && !mrpack::is_https(&p.url) {
+                bail!("the server's pack isn't on an https address: {}", p.url);
+            }
+            Some(mrpack::fetch(net, dirs, p).await?)
+        }
         (_, Some(spec)) => {
             let version = mrpack::parse_pack_spec(spec)?;
             let pack_ref = mrpack::modrinth_ref(net, &version).await?;
@@ -45,6 +115,9 @@ pub async fn plan_with(
         }
         _ => None,
     };
+    if from_link && let Some(pack) = &pack {
+        pack.check_https()?;
+    }
     let game = status
         .game_version()
         .or_else(|| pack.as_ref().and_then(|p| p.game.clone()))
@@ -54,12 +127,7 @@ pub async fn plan_with(
                 status.host, status.version_name
             )
         })?;
-    let loader = match swoop
-        .loader
-        .as_deref()
-        .filter(|l| !l.is_empty())
-        .and_then(Loader::parse)
-    {
+    let loader = match said_loader(&swoop) {
         Some(l) => l,
         None => Loader::for_game(net, &game).await?,
     };
@@ -205,6 +273,67 @@ mod tests {
         );
         assert_eq!(instance_name("[::1]:25570").unwrap(), "__1 (25570)");
         assert!(instance_name("../x").is_err());
+    }
+
+    /// A Minecraft server that answers `times` status pings with `json`.
+    async fn status_server(json: String, times: usize) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let varint = |mut n: usize| {
+            let mut out = Vec::new();
+            while n >= 0x80 {
+                out.push((n & 0x7f) as u8 | 0x80);
+                n >>= 7;
+            }
+            out.push(n as u8);
+            out
+        };
+        let mut body = vec![0];
+        body.extend(varint(json.len()));
+        body.extend(json.as_bytes());
+        let mut packet = varint(body.len());
+        packet.extend(body);
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = l.local_addr().unwrap().to_string();
+        tokio::spawn(async move {
+            for _ in 0..times {
+                let (mut s, _) = l.accept().await.unwrap();
+                let _ = s.read(&mut [0; 512]).await;
+                let _ = s.write_all(&packet).await;
+            }
+        });
+        address
+    }
+
+    #[tokio::test]
+    async fn links_are_inspected_without_downloading() {
+        use super::*;
+        let root = std::env::temp_dir().join(format!("swoop-inspect-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dirs = Dirs { root: root.clone() };
+        let (web, seen) =
+            crate::cloud::tests::mock(std::sync::Arc::new(|_| (200, vec![], "not a pack".into())))
+                .await;
+        let url = format!("{web}/p.mrpack");
+        let status = serde_json::json!({
+            "version": { "name": "1.20.1", "protocol": 763 },
+            "swoop": { "v": 1, "game": "1.20.1", "loader": "fabric",
+                       "pack": { "url": url, "sha1": "0".repeat(40) } }
+        });
+        let address = status_server(status.to_string(), 3).await;
+        let p = inspect(&dirs, &address, None).await.unwrap();
+        assert_eq!(p.pack.as_deref(), Some(url.as_str()));
+        assert_eq!(p.game.as_deref(), Some("1.20.1"));
+        assert_eq!(p.loader, Some(Loader::Fabric));
+        let net = Net::new().unwrap();
+        // From a link, an http pack isn't asked for even after the player agreed.
+        let e = plan_link(&net, &dirs, &address, None).await.unwrap_err();
+        assert!(e.to_string().contains("https"), "{e}");
+        assert!(seen.lock().unwrap().is_empty(), "nothing was downloaded");
+        // A typed address still may use one on the local network.
+        assert!(plan(&net, &dirs, &address).await.is_err(), "wrong SHA-1");
+        assert_eq!(seen.lock().unwrap().len(), 1);
+        assert!(inspect(&dirs, &address, Some("https://x")).await.is_err());
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

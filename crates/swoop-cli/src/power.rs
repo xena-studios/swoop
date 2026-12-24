@@ -9,7 +9,7 @@ use swoop_core::hooks;
 use swoop_core::instance::{self, Instance};
 use swoop_core::javas;
 use swoop_core::prefs::Prefs;
-use swoop_core::{Account, Dirs, LaunchOptions, Loader, Net, Reporter, msa, profile};
+use swoop_core::{Account, Dirs, LaunchOptions, Loader, Net, Reporter, msa, profile, settings};
 
 #[derive(Subcommand)]
 // Parsed once per run: `Set`'s size doesn't matter.
@@ -714,19 +714,18 @@ async fn play(
     report: &Reporter,
 ) -> Result<()> {
     let o = &inst.profile.launch;
-    if o.runs_commands() && !yes && !dry_run {
+    // Allowed once, in the app or here; asked again when the commands change.
+    if !yes && !dry_run && !settings::commands_approved(dirs, inst) {
         println!("{} runs its own commands:", inst.name);
-        for (what, c) in [
-            ("wrapper", &o.wrapper),
-            ("before launch", &o.pre_launch),
-            ("after exit", &o.post_exit),
-        ] {
-            if let Some(c) = c {
-                println!("  {what}: {c}");
-            }
+        for (what, c) in settings::commands(inst) {
+            println!("  {what}: {c}");
         }
         if !confirm("Run them?")? {
             return Ok(());
+        }
+        // A --wrapper given for this run only isn't remembered.
+        if instance::get(dirs, &inst.name)?.profile.launch.wrapper == o.wrapper {
+            settings::approve_commands(dirs, inst)?;
         }
     }
     let offline = |name: &str| {
@@ -948,12 +947,6 @@ pub fn prefs(cmd: PrefsCmd, dirs: &Dirs) -> Result<()> {
 
 /// The app's default player (settings.json `active_account` / `offline_name`).
 pub fn switch_account(dirs: &Dirs, account: &str) -> Result<()> {
-    let path = dirs.root.join("settings.json");
-    let mut v: serde_json::Value = std::fs::read(&path)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_else(|| serde_json::json!({}));
-    let obj = v.as_object_mut().context("settings.json isn't an object")?;
     if let Some(name) = account.strip_prefix("offline:") {
         let name = name.trim();
         if name.is_empty()
@@ -962,16 +955,17 @@ pub fn switch_account(dirs: &Dirs, account: &str) -> Result<()> {
         {
             bail!("offline names are 1 to 16 letters, numbers or underscores");
         }
-        obj.insert("offline_name".into(), name.into());
-        obj.insert("active_account".into(), serde_json::Value::Null);
+        settings::update(dirs, |s| {
+            s.offline_name = name.into();
+            s.active_account = None;
+        })?;
     } else {
         let store = swoop_core::AccountStore::load(dirs)?;
         let a = store
             .find(account)
             .with_context(|| format!("no saved account {account} (see `swoop accounts`)"))?;
-        obj.insert("active_account".into(), a.name.clone().into());
+        settings::update(dirs, |s| s.active_account = Some(a.name.clone()))?;
     }
-    swoop_core::net::write_atomic(&path, &serde_json::to_vec_pretty(&v)?)?;
     println!("Playing as {account} by default");
     Ok(())
 }

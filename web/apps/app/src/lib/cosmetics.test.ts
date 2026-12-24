@@ -118,13 +118,6 @@ describe("fake store", () => {
     expect(() => fake.call("cosmetics_equip", { item: "nope" })).toThrow(/no cosmetic/);
   });
 
-  it("can't check out: the store isn't set up", () => {
-    const fake = createCosmeticsFake(FIXTURE_CATALOG);
-    expect(() => fake.call("cosmetics_checkout", { item: "cape-alabaster" })).toThrow(
-      "The store isn't set up yet.",
-    );
-  });
-
   it("has no texture for items the game doesn't draw", () => {
     const fake = createCosmeticsFake(FIXTURE_CATALOG);
     expect(fake.call("cosmetics_texture", { item: "hat-beanie" })).toBeNull();

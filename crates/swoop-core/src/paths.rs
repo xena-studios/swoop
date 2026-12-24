@@ -49,19 +49,35 @@ impl Dirs {
     }
 }
 
-/// `path` as a relative path made only of plain names (no root, drive, `.` or `..`), for
-/// names that come from downloaded files and archives. Both `/` and `\` separate parts.
+/// Whether one part of a path means the same file on every OS: no separators, `.` or `..`,
+/// no drive or alternate stream (`:`), and nothing Windows changes or keeps for devices (a
+/// dot or space at the end, `NUL`, `com1.txt`).
+pub fn plain_name(part: &str) -> bool {
+    let stem = part.split('.').next().unwrap_or("").trim_end();
+    let stem = stem.to_ascii_uppercase();
+    let numbered = |s: &str| {
+        let mut c = s.chars();
+        matches!(c.next(), Some('1'..='9' | '¹' | '²' | '³')) && c.next().is_none()
+    };
+    let device = matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || stem.strip_prefix("COM").is_some_and(numbered)
+        || stem.strip_prefix("LPT").is_some_and(numbered);
+    !part.is_empty()
+        && !part.ends_with(['.', ' '])
+        && !part.contains(['/', '\\', ':'])
+        && !part.contains(char::is_control)
+        && !device
+}
+
+/// `path` as a relative path made only of plain names ([`plain_name`]: no root, drive, `.` or
+/// `..`), for names that come from downloaded files and archives. Both `/` and `\` separate
+/// parts.
 pub fn normal_rel(path: &str) -> Option<PathBuf> {
-    use std::path::{Component, Path};
-    let mut out = PathBuf::new();
-    for part in path.split(['/', '\\']) {
-        let mut comps = Path::new(part).components();
-        match (comps.next(), comps.next()) {
-            (Some(Component::Normal(_)), None) => out.push(part),
-            _ => return None,
-        }
-    }
-    (!out.as_os_str().is_empty()).then_some(out)
+    path.split(['/', '\\'])
+        .map(|part| plain_name(part).then_some(part))
+        .collect()
 }
 
 /// A SHA-1 written as 40 hex digits, the only form a download hash may take.
@@ -89,8 +105,32 @@ mod tests {
             "a\\..\\b",
             "a/",
             "..",
+            "C:\\x",
+            "C:x",
+            "a.json:stream",
+            "a.json::$DATA",
+            "a.json.",
+            "a.json ",
+            "dir./x",
+            "NUL",
+            "mods/nul.txt",
+            "COM1",
+            "lpt9.jar",
+            "com¹",
+            "AUX .x",
+            "a\0b",
         ] {
             assert_eq!(normal_rel(bad), None, "{bad}");
+        }
+        for ok in [
+            "console.txt",
+            "com10",
+            "auxiliary",
+            ".hidden",
+            "a b/c.d.e",
+            "名.txt",
+        ] {
+            assert_eq!(normal_rel(ok), Some(PathBuf::from(ok)), "{ok}");
         }
     }
 

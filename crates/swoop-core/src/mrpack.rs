@@ -9,10 +9,14 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::Read;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 /// Remembers what the installed pack put in an instance, so updates can clean up.
 const STATE_FILE: &str = ".swoop-pack.json";
+/// Where a pack's files are made ready, in the instance folder, before any of them goes in.
+pub(crate) const STAGE: &str = ".swoop-update";
+/// The largest `modrinth.index.json` Swoop reads (big packs' are a few hundred KB).
+const MAX_INDEX: u64 = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct Pack {
@@ -71,12 +75,33 @@ impl PackFile {
             .unwrap_or_else(|| identity(&self.path, &self.url))
     }
 
-    /// Whether `bytes` are this file (by SHA-1, else MD5).
-    pub fn matches(&self, bytes: &[u8]) -> bool {
+    /// Whether the file at `path` is this one (by SHA-1, else MD5).
+    fn is_at(&self, path: &Path) -> bool {
+        let same = |got: std::io::Result<String>, want: &str| got.is_ok_and(|g| g == want);
         match (&self.sha1, &self.md5) {
-            (Some(s), _) => sha1_hex(bytes) == *s,
-            (None, Some(m)) => md5_hex(bytes) == *m,
-            (None, None) => true,
+            (Some(s), _) => same(hash_file::<sha1::Sha1>(path), s),
+            (None, Some(m)) => same(hash_file::<md5::Md5>(path), m),
+            (None, None) => path.is_file(),
+        }
+    }
+
+    /// Its name while it waits in the staging folder: the same file for the same place gets
+    /// the same name, so an update that's tried again doesn't download it again.
+    fn stage_name(&self) -> String {
+        let hash = self.sha1.as_ref().or(self.md5.as_ref());
+        sha1_hex(format!("{hash:?} {}", self.path).as_bytes())
+    }
+}
+
+/// A file's hash in lowercase hex, read a piece at a time.
+pub(crate) fn hash_file<D: sha1::Digest>(path: &Path) -> std::io::Result<String> {
+    let mut file = std::fs::File::open(path)?;
+    let mut hasher = D::new();
+    let mut buf = vec![0; 64 * 1024];
+    loop {
+        match file.read(&mut buf)? {
+            0 => return Ok(hex::encode(hasher.finalize())),
+            n => hasher.update(&buf[..n]),
         }
     }
 }
@@ -103,9 +128,11 @@ impl Pack {
     ) -> Result<Self> {
         // Another launcher's own bookkeeping with the same name as Swoop's (an
         // `instance.json` at the top) is left out rather than replacing Swoop's.
-        files.retain(|f| !is_swoop_file(Path::new(&f.path)));
         for f in &files {
             safe_path(&f.path)?;
+        }
+        files.retain(|f| pack_path(&f.path).is_ok());
+        for f in &files {
             if f.sha1.is_none() && f.md5.is_none() {
                 bail!("{} has no hash", f.path);
             }
@@ -127,6 +154,19 @@ impl Pack {
             overrides,
             keep,
         })
+    }
+
+    /// Refuses a pack with a file on a plain http address, which [`url_allowed`] accepts on
+    /// the local network: a pack that came from a link has no business there.
+    pub fn check_https(&self) -> Result<()> {
+        match self
+            .files
+            .iter()
+            .find(|f| f.staged.is_none() && !is_https(&f.url))
+        {
+            Some(f) => bail!("{} has a download that isn't https: {}", f.path, f.url),
+            None => Ok(()),
+        }
     }
 }
 
@@ -161,7 +201,7 @@ struct Env {
     client: Option<String>,
 }
 
-#[derive(Serialize, Deserialize, Default, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Default, Debug, Clone, PartialEq, Eq)]
 struct State {
     sha1: String,
     /// Paths the pack installed (and that are still the pack's).
@@ -176,6 +216,10 @@ struct State {
     /// Files the pack needs that the player downloads by hand (modpacks.rs).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     manual: Vec<crate::modpacks::ManualFile>,
+    /// Files of the version before that are still to be deleted. Saved before deleting them,
+    /// so a file Swoop deleted is never taken for one the player removed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    leftover: Vec<String>,
 }
 
 /// An item's identity across pack versions: the Modrinth project in its download URL
@@ -277,6 +321,7 @@ fn plan_update(
         .map(|o| {
             o.files
                 .iter()
+                .chain(&o.leftover)
                 .filter(|p| !kept.contains(p.as_str()))
                 .cloned()
                 .collect()
@@ -298,6 +343,7 @@ fn plan_update(
             ids,
             removed,
             manual: Vec::new(),
+            leftover: Vec::new(),
         },
         install,
         remove,
@@ -412,7 +458,11 @@ pub fn read(bytes: Vec<u8>) -> Result<Pack> {
     let mut json = Vec::new();
     zip.by_name("modrinth.index.json")
         .context("not a valid .mrpack (no modrinth.index.json)")?
+        .take(MAX_INDEX + 1)
         .read_to_end(&mut json)?;
+    if json.len() as u64 > MAX_INDEX {
+        bail!("the pack's modrinth.index.json is too big");
+    }
     let index: Index = serde_json::from_slice(&json).context("invalid modrinth.index.json")?;
     if index.format_version != 1 || index.game != "minecraft" {
         bail!(
@@ -427,9 +477,7 @@ pub fn read(bytes: Vec<u8>) -> Result<Pack> {
         if f.env.as_ref().and_then(|e| e.client.as_deref()) == Some("unsupported") {
             continue;
         }
-        if is_swoop_file(&safe_path(&f.path)?) {
-            bail!("pack tries to replace Swoop's own file {}", f.path);
-        }
+        pack_path(&f.path)?;
         let sha1 = f
             .hashes
             .get("sha1")
@@ -509,13 +557,20 @@ pub fn is_installed(pack: &Pack, instance_dir: &Path) -> bool {
 
 /// Install or update the pack in an instance. Files the previous version of the
 /// pack installed are removed; the player's own files are never touched.
+///
+/// Everything is downloaded, checked and unpacked in a staging folder first, so an update
+/// that fails or is stopped there leaves the instance as it was. Then the new files are moved
+/// in, the new state is saved, and only then do the old version's files go: at any point the
+/// same update can be run again.
 pub async fn install(net: &Net, pack: &Pack, instance_dir: &Path, report: &Reporter) -> Result<()> {
-    if is_installed(pack, instance_dir) {
-        return Ok(());
+    let old = load_state(instance_dir);
+    if let Some(state) = &old
+        && state.sha1 == pack.sha1
+    {
+        return finish(instance_dir, state.clone());
     }
     report(Event::Stage(format!("Installing {}", pack.name)));
 
-    let old = load_state(instance_dir);
     let old_files = old.as_ref().map(|o| o.files.clone()).unwrap_or_default();
     let plan = plan_update(
         old.as_ref(),
@@ -523,68 +578,109 @@ pub async fn install(net: &Net, pack: &Pack, instance_dir: &Path, report: &Repor
         instance_dir,
         &player_ids(instance_dir, &old_files),
     );
-    for path in &plan.remove {
-        if safe_path(path).is_ok() {
-            let _ = std::fs::remove_file(instance_dir.join(path));
-        }
-    }
+    let UpdatePlan {
+        install,
+        remove,
+        disable,
+        mut state,
+    } = plan;
 
-    // Files unpacked from a provider's archive are copied; the rest are downloaded.
-    for f in plan.install.iter().filter(|f| f.staged.is_some()) {
-        let dest = instance_dir.join(&f.path);
-        if std::fs::read(&dest).is_ok_and(|b| f.matches(&b)) {
-            continue;
-        }
-        if let Some(parent) = dest.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let src = f.staged.clone().unwrap_or_default();
-        std::fs::copy(&src, &dest).with_context(|| format!("copying {}", f.path))?;
-    }
-    let remote: Vec<&PackFile> = plan.install.iter().filter(|f| f.staged.is_none()).collect();
-    let download = |f: &PackFile| Download {
-        url: f.url.clone(),
-        path: instance_dir.join(&f.path),
-        sha1: f.sha1.clone(),
-        size: f.size,
-    };
-    net.download_all(remote.iter().map(|f| download(f)).collect(), report)
-        .await?;
+    // Which files aren't there yet, and where each goes: items the player had turned off (or
+    // the pack leaves off) go in turned off.
+    let off: std::collections::HashSet<String> = disable.iter().cloned().collect();
+    let dir = instance_dir.to_path_buf();
+    let wanted = tokio::task::spawn_blocking(move || {
+        install
+            .into_iter()
+            .map(|f| {
+                let to = match off.contains(&f.path) {
+                    true => format!("{}.disabled", f.path),
+                    false => f.path.clone(),
+                };
+                (f, to)
+            })
+            .filter(|(f, to)| !f.is_at(&dir.join(to)))
+            .collect::<Vec<_>>()
+    })
+    .await?;
 
-    // Existing files with the right size are skipped by download_all, and MD5-only files
-    // aren't checked by it: make sure each really is the pack's version.
-    for f in &remote {
-        let path = instance_dir.join(&f.path);
-        if f.matches(&std::fs::read(&path)?) {
-            continue;
-        }
-        std::fs::remove_file(&path)?;
-        net.download_all(vec![download(f)], report).await?;
-        if !f.matches(&std::fs::read(&path)?) {
-            let _ = std::fs::remove_file(&path);
-            bail!("{} didn't match its checksum", f.path);
-        }
-    }
-    // Items the player had turned off (or the pack leaves off) are installed turned off.
-    for path in &plan.disable {
-        let from = instance_dir.join(path);
-        let _ = std::fs::rename(&from, instance_dir.join(format!("{path}.disabled")));
-    }
+    let stage = instance_dir.join(STAGE);
+    let staged_at = |f: &PackFile| stage.join("files").join(f.stage_name());
+    let downloads = wanted
+        .iter()
+        .filter(|(f, _)| f.staged.is_none())
+        .map(|(f, _)| Download {
+            url: f.url.clone(),
+            path: staged_at(f),
+            sha1: f.sha1.clone(),
+            size: f.size,
+        })
+        .collect();
+    net.download_all(downloads, report).await?;
 
+    let moves: Vec<(PackFile, PathBuf, String)> = wanted
+        .into_iter()
+        .map(|(f, to)| {
+            let from = staged_at(&f);
+            (f, from, to)
+        })
+        .collect();
     let overrides = pack.overrides.clone();
     let dir = instance_dir.to_path_buf();
     tokio::task::spawn_blocking(move || {
-        overrides
-            .iter()
-            .try_for_each(|o| extract_overrides(&o.bytes, &o.prefixes, &dir))
+        for (f, from, _) in &moves {
+            if let Some(src) = &f.staged {
+                // Unpacked from a provider's archive.
+                if let Some(parent) = from.parent() {
+                    std::fs::create_dir_all(parent)?;
+                }
+                std::fs::copy(src, from).with_context(|| format!("copying {}", f.path))?;
+            } else if f.sha1.is_none() && !f.is_at(from) {
+                // SHA-1s are checked as files are downloaded, MD5s here.
+                let _ = std::fs::remove_file(from);
+                bail!("{} didn't match its checksum", f.path);
+            }
+        }
+        let extra_dir = stage.join("overrides");
+        let _ = std::fs::remove_dir_all(&extra_dir);
+        let mut extras = Vec::new();
+        let mut left = MAX_OVERRIDES_TOTAL;
+        for o in &overrides {
+            extras.extend(extract_overrides(
+                &o.bytes,
+                &o.prefixes,
+                &extra_dir,
+                &mut left,
+            )?);
+        }
+
+        for (_, from, to) in &moves {
+            put(&dir, from, to, &remove)?;
+        }
+        for path in &disable {
+            let _ = std::fs::remove_file(dir.join(path));
+        }
+        for rel in &extras {
+            put(&dir, &extra_dir.join(rel), rel, &remove)?;
+        }
+
+        // A file the new version also has isn't old, also where only the case of its name
+        // changed and the disk doesn't tell those apart.
+        let mut now: HashMap<String, Vec<&String>> = HashMap::new();
+        for p in state.files.iter().chain(&extras) {
+            now.entry(p.to_lowercase()).or_default().push(p);
+        }
+        state.leftover = remove
+            .into_iter()
+            .filter(|p| {
+                !now.get(&p.to_lowercase())
+                    .is_some_and(|new| new.iter().any(|n| same_file(&dir.join(n), &dir.join(p))))
+            })
+            .collect();
+        save_state(&dir, &state)?;
+        finish(&dir, state)
     })
     .await??;
-
-    let state = plan.state;
-    write_atomic(
-        &instance_dir.join(STATE_FILE),
-        &serde_json::to_vec_pretty(&state)?,
-    )?;
 
     // Libraries the pack's mods need but the pack forgot (they're often only in the mods'
     // own metadata). Not fatal: the game's own error says what's still missing.
@@ -600,11 +696,52 @@ pub async fn install(net: &Net, pack: &Pack, instance_dir: &Path, report: &Repor
     Ok(())
 }
 
-/// Entries under each prefix in turn (`overrides/` then `client-overrides/`, which wins, for
-/// an `.mrpack`), copied into the instance.
-fn extract_overrides(bytes: &[u8], prefixes: &[String], dest: &Path) -> Result<()> {
+/// Move a staged file into the instance. `remove`: the old version's files, one of which may
+/// be where the new version has a folder.
+fn put(dir: &Path, from: &Path, rel: &str, remove: &[String]) -> Result<()> {
+    let to = dir.join(rel);
+    for parent in Path::new(rel).ancestors().skip(1) {
+        if remove.iter().any(|r| Path::new(r) == parent) {
+            let _ = std::fs::remove_file(dir.join(parent));
+        }
+    }
+    if let Some(parent) = to.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::rename(from, &to).with_context(|| format!("putting {rel} in place"))
+}
+
+fn same_file(a: &Path, b: &Path) -> bool {
+    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
+}
+
+/// The end of an update, also when the last one was stopped here: delete the old version's
+/// files and the staging folder. A file that can't be deleted now (in use) stays listed.
+fn finish(dir: &Path, mut state: State) -> Result<()> {
+    let _ = std::fs::remove_dir_all(dir.join(STAGE));
+    if state.leftover.is_empty() {
+        return Ok(());
+    }
+    state.leftover.retain(|p| {
+        let Ok(rel) = pack_path(p) else { return false };
+        let path = dir.join(rel);
+        let _ = std::fs::remove_file(&path);
+        path.is_file()
+    });
+    save_state(dir, &state)
+}
+
+/// Unpack the entries under each prefix in turn (`overrides/` then `client-overrides/`, which
+/// wins, for an `.mrpack`) into `dest`. Returns their paths in the instance; `left` is how
+/// many more bytes the pack may unpack to.
+fn extract_overrides(
+    bytes: &[u8],
+    prefixes: &[String],
+    dest: &Path,
+    left: &mut u64,
+) -> Result<Vec<String>> {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))?;
-    let mut total = 0u64;
+    let mut out = std::collections::BTreeSet::new();
     for prefix in prefixes {
         for i in 0..zip.len() {
             let mut entry = zip.by_index(i)?;
@@ -620,70 +757,129 @@ fn extract_overrides(bytes: &[u8], prefixes: &[String], dest: &Path) -> Result<(
             if is_swoop_file(&rel) {
                 continue;
             }
-            // Zip headers can lie about sizes: cap what's actually read.
-            let mut buf = Vec::new();
-            (&mut entry).take(MAX_OVERRIDE + 1).read_to_end(&mut buf)?;
-            total += buf.len() as u64;
-            if buf.len() as u64 > MAX_OVERRIDE || total > MAX_OVERRIDES_TOTAL {
-                bail!("pack's extra files are too big");
-            }
-            write_atomic(&dest.join(rel), &buf)?;
+            *left -= write_capped(&mut entry, &dest.join(&rel), MAX_OVERRIDE.min(*left))
+                .context("unpacking the pack's extra files")?;
+            out.insert(rel.to_string_lossy().replace('\\', "/"));
         }
     }
-    Ok(())
+    Ok(out.into_iter().collect())
+}
+
+/// Write what `from` gives to `to` (making its folder), refusing more than `cap` bytes.
+/// Archive headers can lie about sizes, so this counts what's really read.
+pub(crate) fn write_capped(from: &mut impl Read, to: &Path, cap: u64) -> Result<u64> {
+    if let Some(parent) = to.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let mut file = std::fs::File::create(to)?;
+    let n = std::io::copy(&mut from.take(cap + 1), &mut file)?;
+    if n > cap {
+        drop(file);
+        let _ = std::fs::remove_file(to);
+        bail!("{} is too big", to.display());
+    }
+    Ok(n)
 }
 
 const MAX_OVERRIDE: u64 = 512 * 1024 * 1024;
 const MAX_OVERRIDES_TOTAL: u64 = 2 * 1024 * 1024 * 1024;
 
-/// Swoop's own bookkeeping in the instance folder (its settings, launch options and what it
-/// installed): a pack's files may not replace these. In any case: on macOS and Windows
-/// `INSTANCE.JSON` is the same file.
-fn is_swoop_file(rel: &Path) -> bool {
-    rel.components().count() == 1
-        && rel.to_str().is_some_and(|n| {
-            ["instance.json", "swoop-content.json", ".swoop-pack.json"]
-                .iter()
-                .any(|own| n.eq_ignore_ascii_case(own))
-        })
+/// Swoop's own bookkeeping in the instance folder (its settings, launch options, what it
+/// installed, and the player's version changes in `components/`): a pack's files may not
+/// replace or add to these, under any name the disk takes for the same one. macOS and Windows
+/// ignore case, some Macs' disks ignore invisible characters too, and Windows gives long
+/// names a short one (`INSTAN~1.JSO`).
+pub(crate) fn is_swoop_file(rel: &Path) -> bool {
+    let Some(first) = rel.components().next() else {
+        return false;
+    };
+    let first = first.as_os_str().to_string_lossy();
+    let name: String = first
+        .chars()
+        .filter(|c| !matches!(c, '\u{200c}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{206a}'..='\u{206f}' | '\u{feff}'))
+        .collect();
+    // Upper case first: it also folds letters like the long s, which lower case leaves alone.
+    let name = name.to_uppercase().to_lowercase();
+    let stem = name.split('.').next().unwrap_or("");
+    let short = stem.len() <= 8
+        && stem
+            .rsplit_once('~')
+            .is_some_and(|(_, n)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    short
+        || [
+            "instance.json",
+            "swoop-content.json",
+            STATE_FILE,
+            STAGE,
+            crate::components::DIR,
+        ]
+        .contains(&name.as_str())
 }
 
 /// Downloads named by packs: https, or plain http only to this computer or the local
 /// network (a friend's server serving its pack on the LAN). Hashes are checked either way.
 pub fn url_allowed(url: &str) -> bool {
-    if url.starts_with("https://") {
-        return true;
-    }
-    let Some(rest) = url.strip_prefix("http://") else {
+    reqwest::Url::parse(url).is_ok_and(|u| u.scheme() == "https" || is_local_http(&u))
+}
+
+pub(crate) fn is_https(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|u| u.scheme() == "https")
+}
+
+fn is_local_http(url: &reqwest::Url) -> bool {
+    let Some(host) = url.host_str().filter(|_| url.scheme() == "http") else {
         return false;
     };
-    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-    let host = host.rsplit_once('@').map_or(host, |(_, h)| h);
-    let host = if let Some(v6) = host.strip_prefix('[') {
-        v6.split(']').next().unwrap_or("")
-    } else {
-        host.split(':').next().unwrap_or("")
-    };
-    if host.eq_ignore_ascii_case("localhost") {
+    if host == "localhost" {
         return true;
     }
-    match host.parse::<std::net::IpAddr>() {
+    match host.trim_matches(['[', ']']).parse::<std::net::IpAddr>() {
         Ok(std::net::IpAddr::V4(ip)) => ip.is_loopback() || ip.is_private() || ip.is_link_local(),
         Ok(std::net::IpAddr::V6(ip)) => ip.is_loopback(),
         Err(_) => false,
     }
 }
 
-/// Packs come from servers, so every path must stay inside the instance.
-fn safe_path(path: &str) -> Result<PathBuf> {
-    let p = Path::new(path);
-    let ok = !path.is_empty()
-        && !path.contains('\\')
-        && p.components().all(|c| matches!(c, Component::Normal(_)));
-    if !ok {
-        bail!("pack contains an unsafe path: {path}");
+/// Where a request may be redirected: to https, or from one local http address to another
+/// ([`url_allowed`]); never from https down to http.
+fn redirect_allowed(from: &reqwest::Url, to: &reqwest::Url) -> bool {
+    to.scheme() == "https" || (is_local_http(from) && is_local_http(to))
+}
+
+/// The redirect rule for Swoop's downloads (net.rs).
+pub(crate) fn redirect_policy() -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(|attempt| {
+        if attempt.previous().len() > 10 {
+            return attempt.error("too many redirects");
+        }
+        match attempt.previous().last() {
+            Some(from) if !redirect_allowed(from, attempt.url()) => {
+                attempt.error("redirected to an address that isn't https")
+            }
+            _ => attempt.follow(),
+        }
+    })
+}
+
+/// Packs come from servers and sites, so every path must stay inside the instance and mean
+/// the same file on every OS ([`crate::paths::plain_name`]).
+pub(crate) fn safe_path(path: &str) -> Result<PathBuf> {
+    path.split('/')
+        .enumerate()
+        // "a//b" and "a/./b" are just "a/b"; a path that starts that way isn't relative.
+        .filter(|(i, part)| *i == 0 || !matches!(*part, "" | "."))
+        .map(|(_, part)| crate::paths::plain_name(part).then_some(part))
+        .collect::<Option<PathBuf>>()
+        .with_context(|| format!("pack contains an unsafe path: {path}"))
+}
+
+/// [`safe_path`] for a file a pack may add: not one of Swoop's own.
+pub(crate) fn pack_path(path: &str) -> Result<PathBuf> {
+    let rel = safe_path(path)?;
+    if is_swoop_file(&rel) {
+        bail!("pack tries to replace Swoop's own file {path}");
     }
-    Ok(p.to_path_buf())
+    Ok(rel)
 }
 
 fn load_state(instance_dir: &Path) -> Option<State> {
@@ -751,7 +947,7 @@ pub fn set_manual_files(
 /// or remove it), with identity `id`, and the waiting file `done` (by identity) is no longer
 /// waiting.
 pub fn adopt_file(instance_dir: &Path, path: &str, id: &str, done: &str) -> Result<()> {
-    safe_path(path)?;
+    pack_path(path)?;
     let mut state = load_state(instance_dir).unwrap_or_default();
     if !state.files.iter().any(|f| f == path) {
         state.files.push(path.to_string());
@@ -821,8 +1017,7 @@ mod update_rules {
             .into_iter()
             .map(|(a, b)| (a.to_string(), b.to_string()))
             .collect(),
-            removed: Vec::new(),
-            manual: Vec::new(),
+            ..Default::default()
         };
         let v2 = pack(vec![
             file("mods/sodium-2.jar", "SODIUM"),
@@ -967,6 +1162,79 @@ mod tests {
         assert!(!url_allowed("http://localhost.evil.com/p"));
         assert!(!url_allowed("file:///etc/passwd"));
         assert!(!url_allowed("ftp://x/p"));
+        assert!(!url_allowed("http://evil.com\\@127.0.0.1/p"));
+    }
+
+    #[test]
+    fn redirects_never_go_down_to_http() {
+        let ok =
+            |from: &str, to: &str| redirect_allowed(&from.parse().unwrap(), &to.parse().unwrap());
+        assert!(ok("https://a.com/1", "https://b.com/2"));
+        assert!(ok("http://192.168.1.2/1", "http://192.168.1.2/2"));
+        assert!(ok("http://localhost/1", "https://b.com/2"));
+        assert!(!ok("https://a.com/1", "http://a.com/2"));
+        assert!(!ok("https://a.com/1", "http://192.168.1.1/admin"));
+        assert!(!ok("https://a.com/1", "http://localhost/"));
+        assert!(!ok("http://127.0.0.1/1", "http://example.com/"));
+    }
+
+    #[tokio::test]
+    async fn downloads_follow_the_redirect_rule() {
+        let (base, seen) = crate::cloud::tests::mock(std::sync::Arc::new(|r| {
+            let to = |u: &str| {
+                (
+                    302,
+                    vec![("location".to_string(), u.to_string())],
+                    String::new(),
+                )
+            };
+            match r.path.as_str() {
+                "/near" => to("/file"),
+                "/far" => to("http://example.invalid/file"),
+                "/loop" => to("/loop"),
+                _ => (200, vec![], "x".into()),
+            }
+        }))
+        .await;
+        let net = Net::new().unwrap();
+        let get = |p: &str| net.client().get(format!("{base}{p}")).send();
+        assert!(get("/near").await.unwrap().status().is_success());
+        let far = format!("{:?}", get("/far").await.unwrap_err());
+        assert!(far.contains("isn't https"), "{far}");
+        assert!(get("/loop").await.is_err());
+        assert!(seen.lock().unwrap().len() < 20);
+    }
+
+    #[test]
+    fn packs_from_links_need_https() {
+        let index = |url: &str| INDEX.replace("https://cdn.example/a.jar", url);
+        let read = |url: &str| read(make_pack(&index(url), &[])).unwrap();
+        assert!(read("https://cdn.example/a.jar").check_https().is_ok());
+        assert!(read("http://192.168.1.1/a.jar").check_https().is_err());
+    }
+
+    #[test]
+    fn huge_indexes_are_refused() {
+        let mut index = INDEX.to_string();
+        index.push_str(&" ".repeat(MAX_INDEX as usize));
+        let e = read(make_pack(&index, &[])).unwrap_err();
+        assert!(e.to_string().contains("too big"), "{e}");
+    }
+
+    #[test]
+    fn unpacking_stops_at_the_cap() {
+        let dir = std::env::temp_dir().join(format!("swoop-cap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("a");
+        assert_eq!(write_capped(&mut &b"1234"[..], &file, 4).unwrap(), 4);
+        assert!(write_capped(&mut &b"12345"[..], &file, 4).is_err());
+        assert!(!file.exists());
+        // The total counts down over a pack's files.
+        let zip = make_pack("{}", &[("o/a", b"123"), ("o/b", b"456")]);
+        let unpack = |mut left| extract_overrides(&zip, &["o/".into()], &dir, &mut left);
+        assert_eq!(unpack(6).unwrap(), ["a", "b"]);
+        assert!(unpack(5).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -977,7 +1245,21 @@ mod tests {
         assert!(is_swoop_file(Path::new("swoop-content.json")));
         assert!(is_swoop_file(Path::new("INSTANCE.JSON")));
         assert!(is_swoop_file(Path::new(".Swoop-Pack.json")));
+        for own in [
+            "components/components.json",
+            "Components/libraries/a.jar",
+            "in\u{17f}tance.json",
+            ".swoop-pac\u{212a}.json",
+            "instance\u{200d}.json",
+            "INSTAN~1.JSO",
+            "COMPON~1/components.json",
+            ".swoop-update/files/x",
+        ] {
+            assert!(is_swoop_file(Path::new(own)), "{own}");
+        }
         assert!(!is_swoop_file(Path::new("config/instance.json")));
+        assert!(!is_swoop_file(Path::new("config/components/a.json")));
+        assert!(!is_swoop_file(Path::new("notes~old.txt")));
         assert!(!is_swoop_file(Path::new("options.txt")));
     }
 
@@ -990,10 +1272,20 @@ mod tests {
             "C:\\x",
             "mods\\..\\x",
             "",
+            "./a",
+            "instance.json.",
+            "instance.json ",
+            "instance.json::$DATA",
+            "C:x",
+            "mods/NUL",
         ] {
             assert!(safe_path(bad).is_err(), "{bad} should be rejected");
         }
-        assert!(safe_path("mods/ok.jar").is_ok());
+        assert_eq!(safe_path("mods//ok.jar").unwrap(), Path::new("mods/ok.jar"));
+        for own in ["instance.json", "components/components.json"] {
+            let index = INDEX.replace("mods/a.jar", own);
+            assert!(read(make_pack(&index, &[])).is_err(), "{own}");
+        }
         let index = INDEX.replace("mods/a.jar", "../../a.jar");
         assert!(read(make_pack(&index, &[])).is_err());
     }
@@ -1016,12 +1308,17 @@ mod tests {
             &[
                 ("overrides/config/a.json", b"1"),
                 ("client-overrides/config/a.json", b"client"),
+                ("overrides/instance.json", b"{}"),
+                ("overrides/components/components.json", b"{}"),
             ],
         ))
         .unwrap();
         install(&net, &v1, &dir, &crate::silent()).await.unwrap();
         assert_eq!(std::fs::read(dir.join("config/a.json")).unwrap(), b"client");
         assert!(is_installed(&v1, &dir));
+        assert!(!dir.join("instance.json").exists());
+        assert!(!dir.join("components").exists());
+        assert!(!dir.join(STAGE).exists());
 
         // Pretend v1 had installed a mod; v2 no longer lists it, so it goes.
         std::fs::create_dir_all(dir.join("mods")).unwrap();
@@ -1040,6 +1337,162 @@ mod tests {
         assert!(!dir.join("mods/old.jar").exists());
         assert!(dir.join("mods/mine.jar").exists());
         assert!(dir.join("config/b.json").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn pack_of(id: &str, base: &str, files: &[(&str, &str)]) -> Pack {
+        let files = files
+            .iter()
+            .map(|(path, body)| PackFile {
+                path: path.to_string(),
+                url: format!("{base}/{body}"),
+                sha1: Some(sha1_hex(body.as_bytes())),
+                id: Some(path.split('-').next().unwrap().to_string()),
+                ..Default::default()
+            })
+            .collect();
+        Pack::from_parts(id, id, id, None, None, files, Vec::new(), Vec::new()).unwrap()
+    }
+
+    fn listing(dir: &Path) -> Vec<String> {
+        let mut out: Vec<String> = std::fs::read_dir(dir.join("mods"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        out.sort();
+        out
+    }
+
+    /// Serves each path's last part as its body, except "/broken" until `fixed` is set.
+    async fn file_server() -> (String, std::sync::Arc<std::sync::atomic::AtomicBool>) {
+        let fixed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let on = fixed.clone();
+        let (base, _) = crate::cloud::tests::mock(std::sync::Arc::new(move |r| {
+            if r.path == "/broken" && !on.load(std::sync::atomic::Ordering::Relaxed) {
+                return (500, vec![], String::new());
+            }
+            (200, vec![], r.path.trim_start_matches('/').to_string())
+        }))
+        .await;
+        (base, fixed)
+    }
+
+    #[tokio::test]
+    async fn a_failed_update_changes_nothing_and_can_be_retried() {
+        let dir = std::env::temp_dir().join(format!("swoop-pack-retry-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (base, fixed) = file_server().await;
+        let net = Net::new().unwrap();
+        let v1 = pack_of(
+            "v1",
+            &base,
+            &[
+                ("mods/a-1.jar", "a1"),
+                ("mods/b-1.jar", "b1"),
+                ("mods/c-1.jar", "c1"),
+                ("mods/d-1.jar", "d1"),
+            ],
+        );
+        install(&net, &v1, &dir, &crate::silent()).await.unwrap();
+        // The player removes c and turns d off.
+        std::fs::remove_file(dir.join("mods/c-1.jar")).unwrap();
+        std::fs::rename(dir.join("mods/d-1.jar"), dir.join("mods/d-1.jar.disabled")).unwrap();
+        let before = listing(&dir);
+
+        let v2 = pack_of(
+            "v2",
+            &base,
+            &[
+                ("mods/a-2.jar", "a2"),
+                ("mods/b-2.jar", "broken"),
+                ("mods/c-2.jar", "c2"),
+                ("mods/d-2.jar", "d2"),
+            ],
+        );
+        assert!(install(&net, &v2, &dir, &crate::silent()).await.is_err());
+        assert_eq!(listing(&dir), before, "the old version is still whole");
+        assert!(is_installed(&v1, &dir));
+
+        fixed.store(true, std::sync::atomic::Ordering::Relaxed);
+        install(&net, &v2, &dir, &crate::silent()).await.unwrap();
+        let after = listing(&dir);
+        assert!(after.contains(&"a-2.jar".to_string()));
+        assert!(after.contains(&"b-2.jar".to_string()));
+        assert!(after.contains(&"d-2.jar.disabled".to_string()), "still off");
+        assert!(!after.iter().any(|f| f.starts_with("c-")), "still removed");
+        assert!(!after.iter().any(|f| f == "a-1.jar" || f == "b-1.jar"));
+        assert_eq!(load_state(&dir).unwrap().removed, ["mods/c"]);
+        assert!(!dir.join(STAGE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn an_update_stopped_while_deleting_is_finished() {
+        let dir = std::env::temp_dir().join(format!("swoop-pack-stop-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (base, _) = file_server().await;
+        let net = Net::new().unwrap();
+        let v2 = pack_of("v2", &base, &[("mods/a-2.jar", "a2")]);
+        install(&net, &v2, &dir, &crate::silent()).await.unwrap();
+        // Stopped after saving the new state: one old file is gone, one isn't yet.
+        let stop = || {
+            std::fs::write(dir.join("mods/b-1.jar"), b"b1").unwrap();
+            let mut state = load_state(&dir).unwrap();
+            state.leftover = vec!["mods/a-1.jar".into(), "mods/b-1.jar".into()];
+            save_state(&dir, &state).unwrap();
+        };
+        stop();
+        install(&net, &v2, &dir, &crate::silent()).await.unwrap();
+        assert_eq!(listing(&dir), ["a-2.jar"]);
+        assert!(load_state(&dir).unwrap().leftover.is_empty());
+        // The same when the next install is already another version.
+        stop();
+        let v3 = pack_of(
+            "v3",
+            &base,
+            &[("mods/a-3.jar", "a3"), ("mods/b-3.jar", "b3")],
+        );
+        install(&net, &v3, &dir, &crate::silent()).await.unwrap();
+        assert_eq!(listing(&dir), ["a-3.jar", "b-3.jar"]);
+        assert!(load_state(&dir).unwrap().removed.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn renames_and_folders_in_an_update() {
+        let dir = std::env::temp_dir().join(format!("swoop-pack-case-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (base, _) = file_server().await;
+        let net = Net::new().unwrap();
+        let v1 = pack_of("v1", &base, &[("mods/Sodium.jar", "s1"), ("mods/x", "x1")]);
+        install(&net, &v1, &dir, &crate::silent()).await.unwrap();
+        // Only the case changes, and a file becomes a folder.
+        let v2 = pack_of(
+            "v2",
+            &base,
+            &[("mods/sodium.jar", "s2"), ("mods/x/y", "y2")],
+        );
+        install(&net, &v2, &dir, &crate::silent()).await.unwrap();
+        assert_eq!(listing(&dir).len(), 2, "{:?}", listing(&dir));
+        assert_eq!(std::fs::read(dir.join("mods/sodium.jar")).unwrap(), b"s2");
+        assert_eq!(std::fs::read(dir.join("mods/x/y")).unwrap(), b"y2");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn md5_only_files_are_checked() {
+        let dir = std::env::temp_dir().join(format!("swoop-pack-md5-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (base, _) = file_server().await;
+        let net = Net::new().unwrap();
+        let mut pack = pack_of("v1", &base, &[("mods/a.jar", "a1")]);
+        pack.files[0].sha1 = None;
+        pack.files[0].md5 = Some(md5_hex(b"other"));
+        assert!(install(&net, &pack, &dir, &crate::silent()).await.is_err());
+        assert!(!dir.join("mods").exists());
+        pack.files[0].md5 = Some(md5_hex(b"a1"));
+        install(&net, &pack, &dir, &crate::silent()).await.unwrap();
+        assert_eq!(listing(&dir), ["a.jar"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

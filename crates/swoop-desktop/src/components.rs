@@ -18,24 +18,25 @@ fn dir(dirs: &Dirs, name: &str) -> Res<PathBuf> {
     Ok(instance::get(dirs, name).map_err(err)?.dir(dirs))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_view(state: State<'_, AppState>, instance: String) -> Res<View> {
     let inst = instance::get(&state.dirs, &instance).map_err(err)?;
     components::view(&state.dirs, &inst).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_add_maven(
     state: State<'_, AppState>,
     instance: String,
     coords: String,
     repo: String,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     components::add_maven(&dir(&state.dirs, &instance)?, &coords, &repo).map_err(err)
 }
 
 /// A jar the player picked: `part` is "library" or "jarmod". Returns its id.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_add_file(
     state: State<'_, AppState>,
     instance: String,
@@ -43,6 +44,7 @@ pub fn components_add_file(
     file: String,
     bytes: Vec<u8>,
 ) -> Res<String> {
+    let _saving = crate::one_at_a_time();
     let d = dir(&state.dirs, &instance)?;
     match part.as_str() {
         "library" => components::add_local_library(&d, &file, &bytes),
@@ -53,43 +55,48 @@ pub fn components_add_file(
 }
 
 /// Add a version JSON patch, or replace the one with that name. Checked, never run.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_put_patch(
     state: State<'_, AppState>,
     instance: String,
     name: String,
     json: String,
 ) -> Res<String> {
+    let _saving = crate::one_at_a_time();
     components::put_patch(&dir(&state.dirs, &instance)?, &name, &json).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_remove(state: State<'_, AppState>, instance: String, id: String) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     components::remove(&dir(&state.dirs, &instance)?, &id).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_move(
     state: State<'_, AppState>,
     instance: String,
     id: String,
     up: bool,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     components::move_item(&dir(&state.dirs, &instance)?, &id, up).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_set_enabled(
     state: State<'_, AppState>,
     instance: String,
     id: String,
     enabled: bool,
 ) -> Res<()> {
+    let _saving = crate::one_at_a_time();
     components::set_enabled(&dir(&state.dirs, &instance)?, &id, enabled).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn components_revert(state: State<'_, AppState>, instance: String) -> Res<Instance> {
+    let _saving = crate::one_at_a_time();
     components::revert_all(&state.dirs, &instance).map_err(err)
 }
 
@@ -161,7 +168,7 @@ pub async fn export_curseforge(
 }
 
 /// Show a mod or pack in Finder / Explorer.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn content_reveal(
     app: AppHandle,
     state: State<'_, AppState>,

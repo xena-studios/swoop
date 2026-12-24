@@ -59,17 +59,17 @@ pub fn read(jar: &[u8], loader: &str) -> Option<ModMeta> {
     read_depth(jar, loader, 0)
 }
 
+const MAX_METADATA: u64 = 4 * 1024 * 1024;
+const MAX_NESTED_JAR: u64 = 64 * 1024 * 1024;
+
 fn read_depth(jar: &[u8], loader: &str, depth: u8) -> Option<ModMeta> {
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(jar)).ok()?;
-    let mut entry = |name: &str| -> Option<Vec<u8>> {
-        let mut e = zip.by_name(name).ok()?;
-        // Metadata is small; never read a huge entry into memory.
-        if e.size() > 64 * 1024 * 1024 {
-            return None;
-        }
+    // Never a huge entry into memory; its header can lie about the size.
+    let mut entry = |name: &str, max: u64| -> Option<Vec<u8>> {
+        let e = zip.by_name(name).ok()?;
         let mut buf = Vec::new();
-        e.read_to_end(&mut buf).ok()?;
-        Some(buf)
+        e.take(max + 1).read_to_end(&mut buf).ok()?;
+        (buf.len() as u64 <= max).then_some(buf)
     };
     let mut meta = ModMeta::default();
     let mut nested: Vec<String> = Vec::new();
@@ -77,17 +77,17 @@ fn read_depth(jar: &[u8], loader: &str, depth: u8) -> Option<ModMeta> {
     match loader {
         "fabric" | "legacy-fabric" | "quilt" => {
             if loader == "quilt"
-                && let Some(b) = entry("quilt.mod.json")
+                && let Some(b) = entry("quilt.mod.json", MAX_METADATA)
             {
                 found |= quilt_json(&b, &mut meta, &mut nested);
             }
-            if let Some(b) = entry("fabric.mod.json") {
+            if let Some(b) = entry("fabric.mod.json", MAX_METADATA) {
                 found |= fabric_json(&b, &mut meta, &mut nested);
             }
         }
         "forge" | "neoforge" => {
             for name in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
-                if let Some(b) = entry(name) {
+                if let Some(b) = entry(name, MAX_METADATA) {
                     found |= mods_toml(&String::from_utf8_lossy(&b), &mut meta);
                 }
             }
@@ -100,7 +100,9 @@ fn read_depth(jar: &[u8], loader: &str, depth: u8) -> Option<ModMeta> {
     // Jar-in-jar: what's bundled counts as provided, so its libraries aren't added twice.
     if depth < 2 {
         for path in nested {
-            if let Some(inner) = entry(&path).and_then(|b| read_depth(&b, loader, depth + 1)) {
+            if let Some(inner) =
+                entry(&path, MAX_NESTED_JAR).and_then(|b| read_depth(&b, loader, depth + 1))
+            {
                 meta.provides.extend(inner.provides);
             }
         }
@@ -383,6 +385,15 @@ pub(crate) mod tests {
     const MORE_CULLING: &str = r#"{"schemaVersion":1,"id":"moreculling","version":"1.20.1-0.24.6",
         "depends":{"fabricloader":">=0.14.21","minecraft":"1.20.1","cloth-config":">=11.0.99",
         "fabric-resource-loader-v0":"*"}}"#;
+
+    #[test]
+    fn oversized_metadata_is_not_read() {
+        let mut big = br#"{"id":"m"}"#.to_vec();
+        big.resize(MAX_METADATA as usize + 1, b' ');
+        assert_eq!(read(&jar(&[("fabric.mod.json", &big)]), "fabric"), None);
+        big.pop();
+        assert!(read(&jar(&[("fabric.mod.json", &big)]), "fabric").is_some());
+    }
 
     #[test]
     fn library_ids() {
