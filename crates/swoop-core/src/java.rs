@@ -67,28 +67,39 @@ async fn ensure_from(
     let staging = crate::net::unique_sibling(&dirs.java().join(format!("zulu-{major}")), "tmp");
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging)?;
-    let dest = staging.clone();
+    // In one go: an install cancelled from here on still ends with Java in place, or nothing.
     tokio::task::spawn_blocking(move || {
-        if is_zip {
-            unzip(&archive.0, &dest)
-        } else {
-            untar_gz(&archive.0, &dest)
-        }
+        let done = put_in_place(&archive.0, is_zip, &staging, &home, &marker);
+        // Already moved if it worked.
+        let _ = std::fs::remove_dir_all(&staging);
+        done
     })
-    .await??;
+    .await?
+}
 
-    let bin = find_java_binary(&staging).context("no java binary in the downloaded runtime")?;
-    let rel = bin.strip_prefix(&staging)?.to_path_buf();
+fn put_in_place(
+    archive: &Path,
+    is_zip: bool,
+    staging: &Path,
+    home: &Path,
+    marker: &Path,
+) -> Result<PathBuf> {
+    if is_zip {
+        unzip(archive, staging)?;
+    } else {
+        untar_gz(archive, staging)?;
+    }
+    let bin = find_java_binary(staging).context("no java binary in the downloaded runtime")?;
+    let rel = bin.strip_prefix(staging)?.to_path_buf();
     // Another install finished first: keep that one (a game may already use it).
-    if let Ok(done) = std::fs::read_to_string(&marker)
+    if let Ok(done) = std::fs::read_to_string(marker)
         && home.join(done.trim()).is_file()
     {
-        let _ = std::fs::remove_dir_all(&staging);
         return Ok(home.join(done.trim()));
     }
-    let _ = std::fs::remove_dir_all(&home);
-    std::fs::rename(&staging, &home)?;
-    std::fs::write(&marker, rel.to_string_lossy().as_bytes())?;
+    let _ = std::fs::remove_dir_all(home);
+    std::fs::rename(staging, home)?;
+    std::fs::write(marker, rel.to_string_lossy().as_bytes())?;
     Ok(home.join(rel))
 }
 
