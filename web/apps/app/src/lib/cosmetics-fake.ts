@@ -187,8 +187,6 @@ export function createCosmeticsFake(catalog: Catalog) {
           if (!it?.texture) return null;
           return artUrl(it.texture) ?? (slotOf(it) === "cape" ? drawCape(it.id) : null);
         }
-        case "cosmetics_checkout":
-          throw new Error("The store isn't set up yet.");
         default:
           return null;
       }

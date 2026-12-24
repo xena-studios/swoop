@@ -3,7 +3,8 @@
 //! and `game-state` events for the instance.
 
 use crate::carry::reporter;
-use crate::{AppState, Res, emit_state, err};
+use crate::runs::Work;
+use crate::{AppState, Res, discard_cancelled, err};
 use serde::Serialize;
 use swoop_core::Loader;
 use swoop_core::content::Modrinth;
@@ -50,10 +51,18 @@ pub async fn swoop_pack_install(
 ) -> Res<Instance> {
     let loader = parse_loader(&loader)?;
     let name = name.trim().to_string();
-    emit_state(&app, &name, "installing", None, None);
+    // `create` refuses a name that's taken; checked first, so cancelling removes only what
+    // this made.
+    instance::validate_name(&name).map_err(err)?;
+    if state.dirs.instance(&name).exists() {
+        return Err(format!("an instance named {name} already exists"));
+    }
+    let mut work = Work::claim(&app, &name)?;
+    work.show();
     let report = reporter(&app, &name);
-    let made = swoop_pack::create(&state.net, &state.dirs, &name, &game, loader, &report).await;
-    let result = made.and_then(|mut inst| {
+    let install = async {
+        let mut inst =
+            swoop_pack::create(&state.net, &state.dirs, &name, &game, loader, &report).await?;
         if icon.is_some() || memory_mb.is_some() {
             if icon.is_some() {
                 inst.icon = icon;
@@ -64,18 +73,13 @@ pub async fn swoop_pack_install(
             instance::save(&state.dirs, &inst)?;
         }
         Ok(inst)
-    });
-    match result {
-        Ok(inst) => {
-            emit_state(&app, &name, "stopped", None, None);
-            Ok(inst)
-        }
-        Err(e) => {
-            let e = err(e);
-            emit_state(&app, &name, "stopped", None, Some(e.clone()));
-            Err(e)
-        }
+    };
+    let made = work.run(async { install.await.map_err(err) }).await;
+    if let Err(None) = made {
+        discard_cancelled(&state.dirs, &name);
     }
+    work.finish();
+    made.map_err(|e| e.unwrap_or_else(|| "You cancelled the install.".into()))
 }
 
 #[tauri::command]
@@ -98,31 +102,37 @@ pub async fn swoop_pack_update(
     state: State<'_, AppState>,
     instance: String,
 ) -> Res<Updated> {
-    if state.running.lock().unwrap().contains_key(&instance) {
-        return Err("close the game before updating its pack".into());
-    }
-    emit_state(&app, &instance, "installing", None, None);
+    let mut work = Work::claim(&app, &instance)?;
+    work.show();
     let report = reporter(&app, &instance);
-    let result = swoop_pack::update(&state.net, &state.dirs, &instance, &report).await;
-    let error = result.as_ref().err().map(|e| format!("{e:#}"));
-    emit_state(&app, &instance, "stopped", None, error);
-    result.map(|problems| Updated { problems }).map_err(err)
+    let problems = work
+        .run(async {
+            swoop_pack::update(&state.net, &state.dirs, &instance, &report)
+                .await
+                .map_err(err)
+        })
+        .await
+        .map_err(|e| e.unwrap_or_else(|| "You cancelled the update.".into()))?;
+    work.finish();
+    Ok(Updated { problems })
 }
 
 /// Swoop Core on or off for an instance that isn't a Swoop instance.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn swoop_core_set(state: State<'_, AppState>, instance: String, on: bool) -> Res<Instance> {
+    let _saving = crate::one_at_a_time();
     swoop_pack::set_core(&state.dirs, &instance, on).map_err(err)
 }
 
 /// Settings → "Add Swoop Core to new modpacks".
-#[tauri::command]
+#[tauri::command(async)]
 pub fn swoop_core_default(state: State<'_, AppState>) -> bool {
     Prefs::load(&state.dirs).core_in_modpacks()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_swoop_core_default(state: State<'_, AppState>, on: bool) -> Res<bool> {
+    let _saving = crate::one_at_a_time();
     let mut prefs = Prefs::load(&state.dirs);
     prefs.swoop_core_in_modpacks = Some(on);
     prefs.save(&state.dirs).map_err(err)?;
@@ -142,7 +152,7 @@ pub async fn performance_mods_add(
     state: State<'_, AppState>,
     instance: String,
 ) -> Res<Added> {
-    if state.running.lock().unwrap().contains_key(&instance) {
+    if state.runs.contains(&instance) {
         return Err("close the game before adding mods".into());
     }
     let report = reporter(&app, &instance);

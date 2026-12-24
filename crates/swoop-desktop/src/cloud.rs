@@ -127,7 +127,7 @@ pub async fn cloud_sign_in(state: State<'_, AppState>, account: String) -> Cloud
 }
 
 /// Who's signed in to Swoop's API on this computer (from the stored sessions; no network).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn cloud_sessions(state: State<'_, AppState>) -> Res<Vec<CloudUser>> {
     let store = SessionStore::load(&state.dirs).map_err(err)?;
     let now = unix_now();

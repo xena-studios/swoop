@@ -10,6 +10,7 @@ const base: UpdateStatus = {
   available: null,
   ready: false,
   restartPending: false,
+  waitingForGame: false,
   error: null,
   releases: "https://github.com/xena-studios/swoop/releases",
 };
@@ -37,6 +38,9 @@ describe("statusLine", () => {
     expect(statusLine({ ...base, available })).toBe("Downloading Swoop 0.2.0…");
     expect(statusLine({ ...base, available, ready: true })).toBe(
       "Swoop 0.2.0 is ready to install.",
+    );
+    expect(statusLine({ ...base, available, waitingForGame: true })).toBe(
+      `Swoop ${available.version} downloads when you close the game.`,
     );
     expect(statusLine({ ...base, available, ready: true, restartPending: true })).toBe(
       "Swoop 0.2.0 installs when you close the game.",

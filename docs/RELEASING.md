@@ -164,7 +164,8 @@ Raptr):
   in `TAURI_SIGNING_PRIVATE_KEY`, or every download fails its signature check.
 - **When:** about 20 seconds after start, then every 6 hours, and on "Check now" (Settings)
   or Swoop → Check for Updates…. A newer version downloads in the background and is checked
-  against the key before it's kept.
+  against the key before it's kept. Nothing downloads while a game runs: it waits, or starts
+  again, when the last game closes.
 - **Offered:** only versions newer than the running one; stable never offers pre-releases,
   and switching from beta back to stable never downgrades.
 - **Installing:** "Restart now" (banner or Settings) installs and restarts. While a game

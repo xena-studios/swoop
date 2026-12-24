@@ -27,7 +27,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost https://launchercontent.mojang.com https://swoopclient.com"
+      "csp": "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src ipc: http://ipc.localhost https://launchercontent.mojang.com https://swoopclient.com; object-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
   "bundle": {

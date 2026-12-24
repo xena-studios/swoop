@@ -3,6 +3,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod approval;
 mod carry;
 mod cloud;
 mod components;
@@ -20,23 +21,26 @@ mod logs;
 mod menu;
 mod modpacks;
 mod power;
+mod process;
 mod raw;
+mod runs;
 mod runtime;
 mod skins;
 mod swoop_pack;
 use swoop_core::trash;
 mod updater;
 
+use runs::{Runs, Work};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::process::Stdio;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use swoop_core::instance::{self, Instance};
+pub(crate) use swoop_core::settings::load as load_settings;
+use swoop_core::settings::{self, Settings};
 use swoop_core::{Account, AccountStore, Dirs, Event, LaunchOptions, Net, msa};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_opener::OpenerExt;
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::sync::oneshot;
+use tokio::task::block_in_place;
 
 /// Errors cross into JS as plain strings.
 pub(crate) type Res<T> = Result<T, String>;
@@ -65,74 +69,29 @@ pub(crate) fn err(e: anyhow::Error) -> String {
 pub(crate) struct AppState {
     pub(crate) dirs: Dirs,
     pub(crate) net: Net,
-    /// Running or installing instances -> stop signal.
-    pub(crate) running: Mutex<HashMap<String, Option<oneshot::Sender<()>>>>,
-    /// Instances still installing or running their pre-launch command -> cancel signal
-    /// (Stop before the game is up).
-    pub(crate) cancel_start: Mutex<HashMap<String, oneshot::Sender<()>>>,
+    /// Running or installing instances, and how to stop them.
+    pub(crate) runs: Runs,
     /// Device code waiting to be completed by `msa_finish`.
     pending_login: Mutex<Option<msa::DeviceCode>>,
     /// Discord Rich Presence for running games.
     pub(crate) presence: discord::Presence,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(default)]
-struct Settings {
-    offline_name: String,
-    /// Saved Microsoft account to play as; offline when `None`.
-    active_account: Option<String>,
-    /// Servers joined from Swoop, newest first.
-    recent_servers: Vec<String>,
-    /// Discord presence is on unless turned off (so a missing key means on).
-    discord_off: bool,
-    /// Hide the server address from Discord presence.
-    discord_hide_server: bool,
-    /// Keep the launcher window open while a game runs (by default it closes to free memory).
-    keep_launcher_open: bool,
-    /// Which update manifest to follow (updater.rs).
-    update_channel: updater::Channel,
-    /// Settings → Appearance: "system" (empty), "dark" or "light". The page keeps its own copy
-    /// to draw without a flash; this one colours the window before the page loads.
-    theme: String,
-}
-
-impl Settings {
-    fn discord_prefs(&self) -> discord::Prefs {
-        discord::Prefs {
-            enabled: !self.discord_off,
-            show_server: !self.discord_hide_server,
-        }
+fn discord_prefs(settings: &Settings) -> discord::Prefs {
+    discord::Prefs {
+        enabled: !settings.discord_off,
+        show_server: !settings.discord_hide_server,
     }
 }
 
-const RECENT_SERVERS: usize = 8;
-
-fn save_settings(dirs: &Dirs, settings: &Settings) -> Res<()> {
-    let bytes = serde_json::to_vec_pretty(settings).map_err(|e| e.to_string())?;
-    swoop_core::net::write_atomic(&settings_path(dirs), &bytes).map_err(err)
-}
-
-/// Moves `address` to the front of the recent list.
-fn remember_server(list: &mut Vec<String>, address: &str) {
-    list.retain(|a| !a.eq_ignore_ascii_case(address));
-    list.insert(0, address.to_string());
-    list.truncate(RECENT_SERVERS);
-}
-
-fn settings_path(dirs: &Dirs) -> std::path::PathBuf {
-    dirs.root.join("settings.json")
-}
-
-fn load_settings(dirs: &Dirs) -> Settings {
-    let mut s: Settings = std::fs::read(settings_path(dirs))
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    if s.offline_name.trim().is_empty() {
-        s.offline_name = "Player".into();
-    }
-    s
+/// Commands that touch the disk or start a process are `command(async)`: they run on a
+/// worker thread, so a slow disk never freezes the window (long ones also use
+/// `block_in_place`, so they don't hold up the other workers). Two can then overlap, so one
+/// that reads, changes and saves a file holds this meanwhile.
+pub(crate) fn one_at_a_time() -> MutexGuard<'static, ()> {
+    static SAVING: Mutex<()> = Mutex::new(());
+    // A panic while saving leaves nothing half-done in memory.
+    SAVING.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 // ---------- events ----------
@@ -231,33 +190,46 @@ async fn game_versions(state: State<'_, AppState>) -> Res<Vec<GameVersion>> {
         .collect())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_instances(state: State<'_, AppState>) -> Res<Vec<Instance>> {
     instance::list(&state.dirs).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn update_instance(state: State<'_, AppState>, instance: Instance) -> Res<()> {
+    let _saving = one_at_a_time();
     instance::get(&state.dirs, &instance.name).map_err(err)?;
     instance::save(&state.dirs, &instance).map_err(err)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn delete_instance(state: State<'_, AppState>, name: String) -> Res<()> {
-    if state.running.lock().unwrap().contains_key(&name)
-        || swoop_core::lock::is_running(&state.dirs, &name)
-    {
+    if state.runs.contains(&name) || swoop_core::lock::is_running(&state.dirs, &name) {
         return Err("stop the game before deleting this instance".into());
     }
-    // To the Trash or Recycle Bin, so a mistake can be put back.
-    let inst = instance::get(&state.dirs, &name).map_err(err)?;
-    trash::trash(&inst.dir(&state.dirs))?;
+    remove_instance(&state.dirs, &name)
+}
+
+/// To the Trash or Recycle Bin, so a mistake can be put back.
+fn remove_instance(dirs: &Dirs, name: &str) -> Res<()> {
+    let inst = instance::get(dirs, name).map_err(err)?;
+    block_in_place(|| trash::trash(&inst.dir(dirs)))?;
     // Its linked settings and approved commands go with it.
-    let _ = swoop_core::profile::forget(&state.dirs, &name);
+    let _ = swoop_core::profile::forget(dirs, name);
     Ok(())
 }
 
-#[tauri::command]
+/// The player cancelled making `name`: what there is of it goes to the Trash, so no
+/// half-made instance stays behind looking ready to play.
+pub(crate) fn discard_cancelled(dirs: &Dirs, name: &str) {
+    if instance::get(dirs, name).is_ok()
+        && let Err(e) = remove_instance(dirs, name)
+    {
+        eprintln!("couldn't remove {name}, whose install was cancelled: {e}");
+    }
+}
+
+#[tauri::command(async)]
 fn open_instance_folder(app: AppHandle, state: State<'_, AppState>, name: String) -> Res<()> {
     let inst = instance::get(&state.dirs, &name).map_err(err)?;
     let dir = inst.dir(&state.dirs);
@@ -268,7 +240,7 @@ fn open_instance_folder(app: AppHandle, state: State<'_, AppState>, name: String
 }
 
 /// Opens a web page in the browser (Microsoft's sign-in page). HTTPS only.
-#[tauri::command]
+#[tauri::command(async)]
 fn open_url(app: AppHandle, url: String) -> Res<()> {
     if !url.starts_with("https://") {
         return Err("only https links can be opened".into());
@@ -289,16 +261,13 @@ struct RunningInfo {
 
 #[tauri::command]
 fn running(state: State<'_, AppState>) -> Vec<RunningInfo> {
-    let running = state.running.lock().unwrap();
-    running
-        .iter()
-        .map(|(name, stop)| RunningInfo {
-            name: name.clone(),
-            state: if stop.is_some() {
-                "running"
-            } else {
-                "installing"
-            },
+    state
+        .runs
+        .all()
+        .into_iter()
+        .map(|(name, playing)| RunningInfo {
+            name,
+            state: if playing { "running" } else { "installing" },
         })
         .collect()
 }
@@ -313,52 +282,19 @@ async fn play(
     server: Option<String>,
 ) -> Res<()> {
     let inst = instance::get(&state.dirs, &name).map_err(err)?;
-    {
-        let mut running = state.running.lock().unwrap();
-        if running.contains_key(&name) {
-            return Err(format!("{name} is already running"));
-        }
-        running.insert(name.clone(), None);
-    }
-    emit_state(&app, &name, "installing", None, None);
+    let mut work = Work::claim(&app, &name)?;
+    work.show();
 
     let server = server
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
     if let Some(address) = &server {
-        let mut settings = load_settings(&state.dirs);
-        remember_server(&mut settings.recent_servers, address);
-        let _ = save_settings(&state.dirs, &settings);
+        let _ = settings::update(&state.dirs, |s| s.remember_server(address));
     }
     let server = server.or_else(|| inst.server.clone());
     let start = start_game(&app, &state, &inst, server.clone(), server, None);
-    let result = stoppable(&state, &name, start).await;
-    if let Err(e) = &result {
-        state.running.lock().unwrap().remove(&name);
-        emit_state(&app, &name, "stopped", None, e.clone());
-    }
-    result.or_else(|e| e.map_or(Ok(()), Err))
-}
-
-/// Run an install-and-start that Stop can cancel until the game is up. `Err(None)`: the
-/// player stopped it (the install or pre-launch command is dropped and killed).
-async fn stoppable(
-    state: &AppState,
-    name: &str,
-    start: impl std::future::Future<Output = Res<()>>,
-) -> Result<(), Option<String>> {
-    let (tx, rx) = oneshot::channel();
-    state
-        .cancel_start
-        .lock()
-        .unwrap()
-        .insert(name.to_string(), tx);
-    let result = tokio::select! {
-        r = start => r.map_err(Some),
-        _ = rx => Err(None),
-    };
-    state.cancel_start.lock().unwrap().remove(name);
-    result
+    // Stopped by the player before the game was up: nothing went wrong.
+    work.start(start).await.or_else(|e| e.map_or(Ok(()), Err))
 }
 
 /// `shown_server` is the address as the player typed it, for Discord presence; `server` is
@@ -380,7 +316,11 @@ async fn start_game(
         return Err(waiting);
     }
     // Commands of the player's own (wrapper, pre-launch, post-exit) run only once approved.
-    power::check_commands_approved(&state.dirs, inst)?;
+    if !approval::allowed(app, &state.dirs, inst).await? {
+        return Err(format!(
+            "{name} didn't start, because you didn't allow the commands it runs. You can change them in its settings."
+        ));
+    }
     // The instance's own account wins over the launcher's active one.
     let chosen = power::instance_account(inst, &settings.active_account);
     let account = match &chosen {
@@ -459,15 +399,16 @@ async fn start_game(
     // it at once.
     friends::open_bridge(app, &name, &opts.game_dir, &opts.account.uuid).await;
     let started = swoop_core::profile::now_secs();
-    let mut child = tokio::process::Command::new(&prep.program)
+    let mut command = tokio::process::Command::new(&prep.program);
+    command
         .args(&prep.args)
         .envs(prep.env.iter().map(|(k, v)| (k, v)))
         .current_dir(&prep.cwd)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
+        .kill_on_drop(true);
+    let (mut child, tree) = process::Tree::spawn(&mut command)
         .map_err(|e| format!("couldn't start {}: {e}", prep.program.display()))?;
 
     for stream in [
@@ -485,43 +426,31 @@ async fn start_game(
     {
         let app = app.clone();
         let name = name.clone();
-        tauri::async_runtime::spawn(async move {
-            let mut parser = logs::LogParser::default();
-            let mut lines = BufReader::new(stream).lines();
-            while let Ok(Some(line)) = lines.next_line().await {
-                let out = parser.feed(&line);
-                // The server it joins, for every version, without mod code.
-                for l in &out {
-                    match swoop_core::bridge::server_in_log(l) {
-                        Some(swoop_core::bridge::LogServer::Joined(s)) => {
-                            friends::server_changed(&app, &name, Some(s));
-                        }
-                        Some(swoop_core::bridge::LogServer::Left) => {
-                            friends::server_changed(&app, &name, None);
-                        }
-                        None => {}
+        tauri::async_runtime::spawn(logs::batches(stream, move |lines| {
+            // The server it joins, for every version, without mod code.
+            for l in &lines {
+                match swoop_core::bridge::server_in_log(l) {
+                    Some(swoop_core::bridge::LogServer::Joined(s)) => {
+                        friends::server_changed(&app, &name, Some(s));
                     }
-                }
-                if !out.is_empty() {
-                    runtime::record_log(&app, &name, &out);
-                    let _ = app.emit(
-                        "game-log",
-                        LogPayload {
-                            instance: name.clone(),
-                            lines: out,
-                        },
-                    );
+                    Some(swoop_core::bridge::LogServer::Left) => {
+                        friends::server_changed(&app, &name, None);
+                    }
+                    None => {}
                 }
             }
-        });
+            runtime::record_log(&app, &name, &lines);
+            let _ = app.emit(
+                "game-log",
+                LogPayload {
+                    instance: name.clone(),
+                    lines,
+                },
+            );
+        }));
     }
 
-    let (stop_tx, stop_rx) = oneshot::channel();
-    state
-        .running
-        .lock()
-        .unwrap()
-        .insert(name.clone(), Some(stop_tx));
+    let stopped = state.runs.playing(&name);
     emit_state(app, &name, "running", None, None);
     friends::game_started(
         app,
@@ -546,18 +475,14 @@ async fn start_game(
         let mut hung: Option<String> = None;
         let (status, stopped_by_player) = tokio::select! {
             status = child.wait() => (status.ok(), false),
-            _ = stop_rx => {
-                let _ = child.kill().await;
-                (child.wait().await.ok(), true)
-            }
+            _ = stopped => (tree.kill(&mut child).await, true),
             why = startup => {
-                let _ = child.kill().await;
                 hung = Some(why);
-                (child.wait().await.ok(), false)
+                (tree.kill(&mut child).await, false)
             }
         };
         let state = app.state::<AppState>();
-        state.running.lock().unwrap().remove(&name);
+        state.runs.remove(&name);
         state.presence.game_stopped(&name);
         friends::game_stopped(&app, &name);
         power::game_finished(&app, &state.dirs, &name, started, &prep).await;
@@ -577,18 +502,10 @@ async fn start_game(
 
 #[tauri::command]
 fn stop(state: State<'_, AppState>, name: String) -> Res<()> {
-    let mut running = state.running.lock().unwrap();
-    match running.get_mut(&name) {
-        Some(tx) => {
-            if let Some(tx) = tx.take() {
-                let _ = tx.send(());
-            } else if let Some(cancel) = state.cancel_start.lock().unwrap().remove(&name) {
-                // Still installing: stop the install (or the pre-launch command).
-                let _ = cancel.send(());
-            }
-            Ok(())
-        }
-        None => Err(format!("{name} isn't running")),
+    if state.runs.stop(&name) {
+        Ok(())
+    } else {
+        Err(format!("{name} isn't running"))
     }
 }
 
@@ -629,11 +546,10 @@ async fn join_server(
     address: String,
     pack: Option<String>,
     confirmed_pack: Option<String>,
+    from_link: bool,
 ) -> Res<String> {
     let address = address.trim().to_string();
-    let plan = swoop_core::join::plan_with(&state.net, &state.dirs, &address, pack.as_deref())
-        .await
-        .map_err(err)?;
+    let plan = create::join_plan(&state, &address, pack.as_deref(), from_link).await?;
     // The server is asked again here; it must not slip in a pack (code) the player didn't
     // see. Same pack as confirmed, or one this instance already has, is fine.
     if let Some(p) = &plan.pack {
@@ -648,30 +564,20 @@ async fn join_server(
     }
     // Claimed before anything is written: a running game's instance isn't changed under it.
     let name = plan.instance.clone();
-    {
-        let mut running = state.running.lock().unwrap();
-        if running.contains_key(&name) {
-            return Err(format!("{name} is already running"));
-        }
-        running.insert(name.clone(), None);
-    }
-    let release = |e: String| {
-        state.running.lock().unwrap().remove(&name);
-        e
-    };
-    // Only an instance made by joining this server is reused (`plan_with` picked a free name
+    let mut work = Work::claim(&app, &name)?;
+    // Only an instance made by joining this server is reused (`join_plan` picked a free name
     // otherwise); the player's own instances are never changed.
     let mut inst = match instance::get(&state.dirs, &name) {
         Ok(i) if swoop_core::join::made_by_join(&i, &address) => i,
         Ok(_) => {
-            return Err(release(format!(
+            return Err(format!(
                 "{name} is an instance of your own now, so Swoop won't change it. Check the server again."
-            )));
+            ));
         }
         Err(_) => {
             let mut i = swoop_core::join::new_instance(&plan);
             i.features = vec!["essentials".into()];
-            instance::create(&state.dirs, &i).map_err(|e| release(err(e)))?;
+            instance::create(&state.dirs, &i).map_err(err)?;
             i
         }
     };
@@ -684,13 +590,11 @@ async fn join_server(
         .pack
         .as_ref()
         .map(|p| format!("{} {}", p.name, p.version_id));
-    instance::save(&state.dirs, &inst).map_err(|e| release(err(e)))?;
+    instance::save(&state.dirs, &inst).map_err(err)?;
 
-    let mut settings = load_settings(&state.dirs);
-    remember_server(&mut settings.recent_servers, &address);
-    let _ = save_settings(&state.dirs, &settings);
+    let _ = settings::update(&state.dirs, |s| s.remember_server(&address));
 
-    emit_state(&app, &name, "installing", None, None);
+    work.show();
     let target = format!("{}:{}", plan.status.host, plan.status.port);
     let start = start_game(
         &app,
@@ -700,14 +604,10 @@ async fn join_server(
         Some(address.clone()),
         plan.pack,
     );
-    if let Err(e) = stoppable(&state, &name, start).await {
-        state.running.lock().unwrap().remove(&name);
-        emit_state(&app, &name, "stopped", None, e.clone());
-        if let Some(e) = e {
-            return Err(e);
-        }
+    match work.start(start).await {
+        Err(Some(e)) => Err(e),
+        _ => Ok(name),
     }
-    Ok(name)
 }
 
 /// Whether a server's pack may be installed: it's the one the player confirmed, or the
@@ -716,18 +616,19 @@ fn pack_confirmed(sha1: &str, confirmed: Option<&str>, installed: bool) -> bool 
     installed || confirmed == Some(sha1)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn recent_servers(state: State<'_, AppState>) -> Vec<String> {
     load_settings(&state.dirs).recent_servers
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn forget_server(state: State<'_, AppState>, address: String) -> Res<()> {
-    let mut settings = load_settings(&state.dirs);
-    settings
-        .recent_servers
-        .retain(|a| !a.eq_ignore_ascii_case(&address));
-    save_settings(&state.dirs, &settings)
+    settings::update(&state.dirs, |s| {
+        s.recent_servers
+            .retain(|a| !a.eq_ignore_ascii_case(&address));
+    })
+    .map_err(err)?;
+    Ok(())
 }
 
 // ---------- Discord ----------
@@ -742,9 +643,9 @@ struct DiscordView {
     available: bool,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn discord_settings(state: State<'_, AppState>) -> DiscordView {
-    let prefs = load_settings(&state.dirs).discord_prefs();
+    let prefs = discord_prefs(&load_settings(&state.dirs));
     DiscordView {
         presence: prefs.enabled,
         show_server: prefs.show_server,
@@ -752,13 +653,14 @@ fn discord_settings(state: State<'_, AppState>) -> DiscordView {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn set_discord_settings(state: State<'_, AppState>, presence: bool, show_server: bool) -> Res<()> {
-    let mut settings = load_settings(&state.dirs);
-    settings.discord_off = !presence;
-    settings.discord_hide_server = !show_server;
-    save_settings(&state.dirs, &settings)?;
-    state.presence.set_prefs(settings.discord_prefs());
+    let settings = settings::update(&state.dirs, |s| {
+        s.discord_off = !presence;
+        s.discord_hide_server = !show_server;
+    })
+    .map_err(err)?;
+    state.presence.set_prefs(discord_prefs(&settings));
     Ok(())
 }
 
@@ -778,7 +680,7 @@ struct AccountInfo {
     uuid: String,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn accounts(state: State<'_, AppState>) -> Res<AccountsView> {
     let settings = load_settings(&state.dirs);
     let store = AccountStore::load(&state.dirs).map_err(err)?;
@@ -798,7 +700,7 @@ fn accounts(state: State<'_, AppState>) -> Res<AccountsView> {
 }
 
 /// Choose who to play as: a saved Microsoft account, or offline with `offline_name`.
-#[tauri::command]
+#[tauri::command(async)]
 fn set_player(
     state: State<'_, AppState>,
     offline_name: String,
@@ -811,10 +713,12 @@ fn set_player(
     {
         return Err("offline names are 1 to 16 letters, numbers or underscores".into());
     }
-    let mut settings = load_settings(&state.dirs);
-    settings.offline_name = name.into();
-    settings.active_account = active_account;
-    save_settings(&state.dirs, &settings)
+    settings::update(&state.dirs, |s| {
+        s.offline_name = name.into();
+        s.active_account = active_account;
+    })
+    .map_err(err)?;
+    Ok(())
 }
 
 #[derive(Serialize)]
@@ -849,29 +753,24 @@ async fn msa_finish(state: State<'_, AppState>) -> Res<AccountInfo> {
     let mut store = AccountStore::load(&state.dirs).map_err(err)?;
     store.upsert(login.saved());
     store.save(&state.dirs).map_err(err)?;
-    let mut settings = load_settings(&state.dirs);
-    settings.active_account = Some(login.account.name.clone());
-    let _ = save_settings(&state.dirs, &settings);
+    let _ = settings::update(&state.dirs, |s| {
+        s.active_account = Some(login.account.name.clone());
+    });
     Ok(AccountInfo {
         name: login.account.name,
         uuid: login.account.uuid,
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn remove_account(state: State<'_, AppState>, name: String) -> Res<()> {
     let mut store = AccountStore::load(&state.dirs).map_err(err)?;
     store.remove(&name);
     store.save(&state.dirs).map_err(err)?;
-    let mut settings = load_settings(&state.dirs);
-    if settings
-        .active_account
-        .as_deref()
-        .is_some_and(|a| a.eq_ignore_ascii_case(&name))
-    {
-        settings.active_account = None;
-        let _ = save_settings(&state.dirs, &settings);
-    }
+    let _ = settings::update(&state.dirs, |s| {
+        s.active_account
+            .take_if(|active| active.eq_ignore_ascii_case(&name));
+    });
     Ok(())
 }
 
@@ -892,13 +791,13 @@ fn main() {
     let net = Net::with_prefs(&swoop_core::prefs::Prefs::load(&dirs))
         .or_else(|_| Net::new())
         .expect("HTTP client");
-    let presence = discord::Presence::new(load_settings(&dirs).discord_prefs());
+    let presence = discord::Presence::new(discord_prefs(&load_settings(&dirs)));
     let builder = tauri::Builder::default();
     // First, so a second launch (Windows and Linux open swoop:// links that way) hands its
     // link to this one and quits. macOS sends links to the running app itself.
     #[cfg(any(windows, target_os = "linux"))]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-        runtime::show_launcher(app);
+        runtime::show_launcher_soon(app);
     }));
     // The macOS menu bar (menu.rs); Windows and Linux draw their own title bar instead.
     #[cfg(target_os = "macos")]
@@ -927,8 +826,7 @@ fn main() {
         .manage(AppState {
             dirs,
             net,
-            running: Mutex::new(HashMap::new()),
-            cancel_start: Mutex::new(HashMap::new()),
+            runs: Runs::default(),
             pending_login: Mutex::new(None),
             presence,
         })
@@ -960,6 +858,8 @@ fn main() {
                             url.as_str(),
                         );
                     }
+                    // Its window may be closed (it closes while a game runs) or minimised.
+                    runtime::show_launcher_soon(&handle);
                 });
             }
             if let Some(window) = app.get_webview_window("main") {
@@ -1034,7 +934,6 @@ fn main() {
             carry::carry_plan,
             carry::carry_apply,
             carry::carry_link_info,
-            carry::carry_link,
             carry::carry_unlink,
             carry::essentials_summary,
             carry::essentials_status,
@@ -1047,7 +946,6 @@ fn main() {
             runtime::set_launcher_settings,
             runtime::set_theme,
             runtime::take_crash_notices,
-            runtime::crash_disabled_modules,
             runtime::reenable_module,
             runtime::memory_advice,
             runtime::game_log_backlogs,
@@ -1061,10 +959,8 @@ fn main() {
             skins::skins_template,
             skins::skins_update,
             skins::skins_delete,
-            skins::skins_select,
             skins::skins_account,
             skins::skins_apply,
-            skins::skins_reset,
             skins::skins_set_cape,
             skins::skins_save_picture,
             cosmetics::cosmetics_catalog,
@@ -1072,7 +968,6 @@ fn main() {
             cosmetics::cosmetics_equip,
             cosmetics::cosmetics_unequip,
             cosmetics::cosmetics_texture,
-            cosmetics::cosmetics_checkout,
             cosmetics::swoop_badge,
             cosmetics::set_swoop_badge,
             cloud::cloud_sign_in,
@@ -1206,6 +1101,7 @@ fn main() {
             discover::discover_fit,
             discover::discover_plan,
             discover::discover_install,
+            create::inspect_join,
             create::plan_join,
             join_server,
             update_instance,
@@ -1240,7 +1136,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{pack_confirmed, remember_server};
+    use super::pack_confirmed;
 
     #[test]
     fn joins_install_only_the_confirmed_pack() {
@@ -1251,17 +1147,5 @@ mod tests {
             "the server swapped it"
         );
         assert!(pack_confirmed("bb", None, true), "already installed here");
-    }
-
-    #[test]
-    fn recent_servers_dedupe_and_cap() {
-        let mut list = vec!["a.net".to_string(), "b.net".to_string()];
-        remember_server(&mut list, "B.net");
-        assert_eq!(list, ["B.net", "a.net"]);
-        for i in 0..20 {
-            remember_server(&mut list, &format!("s{i}.net"));
-        }
-        assert_eq!(list.len(), super::RECENT_SERVERS);
-        assert_eq!(list[0], "s19.net");
     }
 }

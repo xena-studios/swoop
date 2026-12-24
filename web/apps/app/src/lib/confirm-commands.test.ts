@@ -17,13 +17,18 @@ describe("the commands approval carries on with what asked", () => {
     expect(
       confirmDetail(
         "join_server",
-        { address: "play.example.net", pack: null, confirmedPack: "abc" },
+        { address: "play.example.net", pack: null, confirmedPack: "abc", fromLink: true },
         asked,
       ),
     ).toEqual({
       name: "play.example.net",
       server: "play.example.net",
-      join: { address: "play.example.net", pack: null, confirmedPack: "abc" },
+      join: {
+        address: "play.example.net",
+        pack: null,
+        confirmedPack: "abc",
+        fromLink: true,
+      },
     });
   });
 

@@ -4,18 +4,21 @@
 //!
 //! Swoop checks shortly after it starts and then every few hours, and downloads a newer
 //! version in the background (the download is checked against the build's public key).
-//! It's installed when Swoop quits, or straight away with "Restart now". A running game is
-//! never interrupted: "Restart now" while playing waits until the last game closes.
+//! Nothing is downloaded while a game runs, so an update never costs the player their ping:
+//! it waits for the last game to close. It's installed when Swoop quits, or straight away
+//! with "Restart now". A running game is never interrupted: "Restart now" while playing
+//! waits until the last game closes.
 //!
 //! Builds without the project's public key (anything not built by the release workflow)
 //! can't update themselves and say so. Debug builds can be pointed at a test server with
 //! `SWOOP_UPDATER_ENDPOINT` and `SWOOP_UPDATER_PUBKEY` at run time.
 
-use crate::{AppState, Res, load_settings, save_settings};
+use crate::{AppState, Res, err, load_settings};
 use semver::Version;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use swoop_core::settings::{self, Channel};
 use tauri::{AppHandle, Emitter, Manager, RunEvent};
 use tauri_plugin_updater::{Update, UpdaterExt as _};
 
@@ -36,14 +39,6 @@ const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// The event the window listens to (`UpdateStatus` as its payload).
 const EVENT: &str = "app-update";
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub(crate) enum Channel {
-    #[default]
-    Stable,
-    Beta,
-}
 
 fn endpoint(channel: Channel) -> &'static str {
     match channel {
@@ -115,6 +110,8 @@ struct Inner {
     ready: Option<(Update, Vec<u8>)>,
     /// "Restart now" was pressed while playing.
     restart_after_games: bool,
+    /// Found, but not downloaded while a game runs.
+    waiting_for_game: bool,
     checking: bool,
     error: Option<String>,
 }
@@ -133,6 +130,8 @@ pub(crate) struct UpdateStatus {
     ready: bool,
     /// Waiting for the game to close before restarting.
     restart_pending: bool,
+    /// Found; it downloads when the game closes.
+    waiting_for_game: bool,
     error: Option<String>,
     releases: &'static str,
 }
@@ -148,6 +147,7 @@ fn status(app: &AppHandle) -> UpdateStatus {
         available: inner.available.clone(),
         ready: inner.ready.is_some(),
         restart_pending: inner.restart_after_games,
+        waiting_for_game: inner.waiting_for_game,
         error: inner.error.clone(),
         releases: RELEASES,
     })
@@ -171,8 +171,16 @@ fn now() -> u64 {
         .unwrap_or(0)
 }
 
+/// Games and installs: neither is cut off by a restart.
 fn games_running(app: &AppHandle) -> usize {
-    app.state::<AppState>().running.lock().unwrap().len()
+    app.state::<AppState>().runs.len()
+}
+
+/// Ends once a game is up.
+async fn game_started(app: &AppHandle) {
+    while !app.state::<AppState>().runs.any_playing() {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
 }
 
 /// Start the background checks (shortly after startup, then every few hours).
@@ -256,6 +264,7 @@ async fn find_and_fetch(
         with(app, |inner| {
             inner.available = None;
             inner.ready = None;
+            inner.waiting_for_game = false;
         });
         return Ok(());
     };
@@ -271,6 +280,7 @@ async fn find_and_fetch(
             .as_ref()
             .is_some_and(|(u, _)| u.version == update.version);
         inner.available = Some(available);
+        inner.waiting_for_game = false;
         if !already {
             inner.ready = None;
         }
@@ -281,10 +291,17 @@ async fn find_and_fetch(
     }
     emit(app);
     // Checks the signature against the public key before returning the bytes.
-    let bytes = update
-        .download(|_, _| {}, || {})
-        .await
-        .map_err(|e| format!("The download failed: {e}"))?;
+    let bytes = tokio::select! {
+        biased;
+        // Playing: not now, and a download that's under way starts again afterwards.
+        () = game_started(app) => {
+            with(app, |inner| inner.waiting_for_game = true);
+            return Ok(());
+        }
+        bytes = update.download(|_, _| {}, || {}) => {
+            bytes.map_err(|e| format!("The download failed: {e}"))?
+        }
+    };
     eprintln!("updater: Swoop {} downloaded and checked", update.version);
     with(app, |inner| inner.ready = Some((update, bytes)));
     Ok(())
@@ -304,13 +321,26 @@ fn install_and_restart(app: &AppHandle) -> Result<(), String> {
     app.restart();
 }
 
-/// The last game closed: restart now if the player asked to while playing, otherwise tell
-/// the window an update is waiting (it was closed while they played).
+/// The last game closed (or an install ended): restart now if the player asked to meanwhile,
+/// download what waited, otherwise tell the window an update is ready (it was closed while
+/// they played).
 pub(crate) fn games_finished(app: &AppHandle) {
-    let (pending, ready) = with(app, |inner| {
-        (inner.restart_after_games, inner.ready.is_some())
+    let (pending, ready, waiting) = with(app, |inner| {
+        (
+            inner.restart_after_games,
+            inner.ready.is_some(),
+            std::mem::take(&mut inner.waiting_for_game),
+        )
     });
-    if pending && ready {
+    if waiting {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            if let Err(e) = check_and_download(&app).await {
+                eprintln!("updater: {e}");
+            }
+        });
+    }
+    if pending && ready && games_running(app) == 0 {
         with(app, |inner| inner.restart_after_games = false);
         if let Err(e) = install_and_restart(app) {
             eprintln!("updater: {e}");
@@ -339,7 +369,7 @@ pub(crate) fn on_run_event(app: &AppHandle, event: &RunEvent) {
 // ---------- commands ----------
 
 /// Where updates stand, for Settings and the banner.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn app_update_status(app: AppHandle) -> UpdateStatus {
     status(&app)
 }
@@ -352,7 +382,7 @@ pub(crate) async fn app_update_check(app: AppHandle) -> Res<UpdateStatus> {
 }
 
 /// Install and restart, or (while a game runs) as soon as the last game closes.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn app_update_restart(app: AppHandle) -> Res<UpdateStatus> {
     let ready = with(&app, |inner| inner.ready.is_some());
     match decide_restart(ready, games_running(&app)) {
@@ -374,17 +404,16 @@ pub(crate) fn app_update_restart(app: AppHandle) -> Res<UpdateStatus> {
 pub(crate) async fn set_update_channel(app: AppHandle, channel: Channel) -> Res<UpdateStatus> {
     {
         let dirs = &app.state::<AppState>().dirs;
-        let mut settings = load_settings(dirs);
-        if settings.update_channel == channel {
+        if load_settings(dirs).update_channel == channel {
             return Ok(status(&app));
         }
-        settings.update_channel = channel;
-        save_settings(dirs, &settings)?;
+        settings::update(dirs, |s| s.update_channel = channel).map_err(err)?;
     }
     with(&app, |inner| {
         inner.available = None;
         inner.ready = None;
         inner.restart_after_games = false;
+        inner.waiting_for_game = false;
     });
     if source(channel).is_some() {
         // A failed check is reported in the status, not as an error to the switch.

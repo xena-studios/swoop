@@ -1,19 +1,19 @@
 //! The Store and Locker (docs/cosmetics.md): the catalog, the locker (owned items, Coins, what
-//! the current player wears) and checkout. The logic is in `swoop_core::cosmetics`.
+//! the current player wears). The logic is in `swoop_core::cosmetics`.
 //!
 //! A Microsoft account signed in to Swoop uses the cosmetics service: what it owns and wears
 //! comes from the API, equipping goes to the API, and a copy is kept for offline launches.
 //! Everyone else (offline players, accounts not signed in) gets the local sample locker.
-//! Nothing is for sale yet, and checkout says so.
+//! Nothing is for sale yet; the checkout requests are built in `cosmetics::tebex`.
 
 use crate::cloud::{CloudError, CloudRes, cloud_err, forget_if_signed_out, token};
-use crate::{AppState, Res, err, load_settings};
+use crate::{AppState, Res, load_settings};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use std::time::Duration;
 use swoop_core::cloud::{Cloud, SessionStore, unix_now};
-use swoop_core::cosmetics::{self, Bundled, Catalog, Locker, Remote, Slot, tebex};
+use swoop_core::cosmetics::{self, Bundled, Catalog, Locker, Remote, Slot};
 use swoop_core::{Account, AccountStore};
 use tauri::State;
 
@@ -244,7 +244,7 @@ pub async fn set_swoop_badge(
 
 /// An item's texture (capes, wings) as a `data:` URL for the 3D preview; null when it has none.
 /// Items only the service has use the downloaded copy.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn cosmetics_texture(state: State<'_, AppState>, item: String) -> Option<String> {
     cosmetics::texture(&cosmetics::bundled(), &Bundled, &item)
         .or_else(|| {
@@ -252,23 +252,4 @@ pub fn cosmetics_texture(state: State<'_, AppState>, item: String) -> Option<Str
             Remote::load(&state.dirs, &uuid)?.cached_texture(&state.dirs, &item)
         })
         .map(|b| swoop_core::skins::data_url(&b))
-}
-
-/// Starts buying an item or coin pack. Without a Tebex token this is "The store isn't set up
-/// yet."; while the catalog is sample data, nothing is for sale. Requests are only built here
-/// (swoop_core::cosmetics::tebex); none is sent.
-#[tauri::command]
-pub fn cosmetics_checkout(state: State<'_, AppState>, item: String) -> Res<String> {
-    let cfg = tebex::Config::load(&state.dirs);
-    let catalog = cosmetics::bundled();
-    let (username, uuid) = player(&state);
-    let buyer = tebex::Buyer {
-        username,
-        uuid: cosmetics::player_key(&uuid).map_err(err)?,
-    };
-    tebex::checkout(&cfg, &catalog, &item, &buyer).map_err(err)?;
-    if catalog.sample {
-        return Err("Preview: nothing is for sale yet.".into());
-    }
-    Err("Checkout isn't switched on in this build yet.".into())
 }
