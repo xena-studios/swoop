@@ -11,15 +11,15 @@ Swoop isn't released yet. This page describes today's development builds.
 
 ## Where an instance comes from
 
-Press **New instance** and pick where it starts from. **Start with** has the quickest ways in, and two more rows cover modpacks and mod loaders:
+Press **New instance** and pick where it starts from. You choose between **Swoop**, **A modpack**, **Vanilla** and **Import**. With **Settings → Show advanced options** on, the list also has each modpack site, the mod loaders and copying one of your instances:
 
 | Source | What you get | Updates |
 | --- | --- | --- |
-| **Swoop** | The Swoop modpack for the version you pick (1.7 and newer). **Quick start** above the cards has two shortcuts: **PvP 1.8.9** and **Latest**. | Managed: follows new releases of the Swoop pack. |
+| **Swoop** | The Swoop modpack for the version you pick (1.7 and newer). **Quick start** above the cards has two shortcuts: **PvP 1.8.9** and **Latest**. | Managed: follows new releases of the Swoop modpack. |
 | **Vanilla** | Plain Minecraft, no mods. | You pick the game version. |
 | **Import** | Instances from Prism Launcher, MultiMC, CurseForge, ATLauncher or the official launcher, or a `.mrpack` or `.zip` file. See [import](/docs/import/). | Managed when it came from a known modpack, otherwise not. |
 | **Copy an instance** | The same setup on another version. See [Copy setup](/docs/copy-setup/). | Like the instance it came from. |
-| **Modpack** | A modpack from Modrinth, FTB, ATLauncher or Technic, searched and browsed inside Swoop. CurseForge packs work through Swoop's server once its CurseForge access is live, or now with your own CurseForge key in **Settings**. | Managed: follows the pack's releases. |
+| **Modpack** | A modpack from Modrinth, FTB, ATLauncher or Technic, searched and browsed inside Swoop. CurseForge packs aren't available in Swoop yet, unless you add your own CurseForge key in **Settings**. | Managed: follows the pack's releases. |
 | **Mod loader** | Fabric, Quilt, NeoForge or Forge on the version you pick, and you add what you like. | Not managed. |
 
 **Join a server** also ends in a new instance of one of these kinds.
@@ -69,4 +69,4 @@ The launcher adds Swoop's jars when the game starts, so they always match the la
 
 ## Performance mods in a mod-loader instance
 
-An instance started from a mod loader can add the version's performance mods from its page (**Performance mods**). It uses the same list as the Swoop pack and never adds a mod the instance already has.
+An instance started from a mod loader can add the version's performance mods from its page (**Performance mods**). It uses the same list as the Swoop modpack and never adds a mod the instance already has.

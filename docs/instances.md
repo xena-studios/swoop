@@ -14,13 +14,15 @@ One model for everything the launcher runs. Supersedes the "starting points" add
 
 | Source (as shown in "New instance") | What it is | Updates |
 |---|---|---|
-| **Swoop** (recommended) | The official **Swoop modpack** for a version; shortcuts for PvP 1.8.9 and Latest | Managed: "Update" follows new Swoop pack releases |
+| **Swoop** (recommended) | The official **Swoop modpack** for a version; shortcuts for PvP 1.8.9 and Latest | Managed: "Update" follows new releases of the Swoop modpack |
 | **Modpack** | A modpack from Modrinth, CurseForge, FTB, ATLauncher or Technic, browsed and searched in place (+ Swoop Core switch, on by default) | Managed: follows the pack's releases |
 | **Vanilla** | Plain Minecraft | Game version only |
 | **Import** | Prism, MultiMC, CurseForge, the official launcher, or a `.mrpack`/zip file | Managed if the source was a known pack, else not |
-| **Custom** (under Advanced) | Pick version + loader, add what you like | Not managed |
+| **Mod loader** (with "Show advanced options") | Pick version + loader, add what you like | Not managed |
 
-"Join a server", "Import from another launcher" and "Copy this setup…" all end in one of these.
+"Join a server", "Import from another launcher" and "Copy this setup…" all end in one of these. "New instance"
+asks with four cards (Swoop, A modpack, Vanilla, Import); the mod loaders, each modpack site and
+copying an instance appear with "Show advanced options".
 
 ## The Swoop modpack
 
@@ -116,7 +118,7 @@ CLI: `swoop modpack search|versions|install|zip|status|update|manual`.
 ## Custom instances and "performance mods"
 
 Custom instances can add the version's performance set with one button ("Add performance mods"),
-from the same data as the Swoop pack; it never adds anything an instance already has.
+from the same data as the Swoop modpack; it never adds anything an instance already has.
 
 ## What this replaces
 

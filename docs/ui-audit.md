@@ -74,14 +74,14 @@ Headless Chromium, fake mode. Recordings in the session scratchpad (`polish/vide
 - **Creator:** steps slide forward and back; the old step leaves in 160ms so the two don't
   overlap for long.
 - **Play:** Play → Installing (the button fills, its label turns dark where the fill has
-  reached) → Stop with a breathing dot → Play, at one fixed width.
+  reached) → Stop with a breathing dot → Play, at one fixed width. Pressing it while it installs
+  cancels, after the first half second so a double click doesn't.
 
 ## Notes
 
 - In fake mode (`?fake` before the `#`), hash history appends `?fake` to the hash's search,
   so a hand-typed `#/instances/new?step=version` arrives as `step: "version?fake"` and opens
-  the first step. Append `&_=` when typing such URLs in a browser. The desktop app has no
-  `?fake` and isn't affected.
+  the first step. (Fixed since: `router.tsx`'s own hash history leaves the page's query out.)
 - View transitions need Safari 18 / WebView2 (Chromium 111+). Older macOS web views swap
   screens without the transition; everything else (presses, the rail, Play, toasts) works
   everywhere.

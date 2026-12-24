@@ -277,7 +277,8 @@ that picks the route, in this order:
 3. A key built into the release (`SWOOP_CURSEFORGE_KEY` at compile time), straight to
    CurseForge, only when the proxy can't be reached, answers `503`, or isn't this proxy. The
    launcher then skips the proxy for 5 minutes.
-4. Otherwise the app says CurseForge can't be reached right now.
+4. Otherwise the app says why: "CurseForge isn't available in Swoop yet" when this proxy
+   answered `503` (no key set), or that CurseForge can't be reached right now, with a retry.
 
 ## Cosmetics
 

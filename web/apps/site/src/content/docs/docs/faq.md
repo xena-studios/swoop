@@ -55,7 +55,7 @@ In one folder:
 - **Windows:** `%APPDATA%\Swoop`
 - **Linux:** `~/.local/share/Swoop`
 
-Each instance's worlds, mods and settings are under `instances/<name>`. You can move the whole folder to another drive in **Settings → Advanced**.
+Each instance's worlds, mods and settings are under `instances/<name>`. You can move the whole folder to another drive in **Settings → Downloads and storage**, with **Show advanced options** on.
 
 ## Does Swoop collect data about me?
 

@@ -121,6 +121,9 @@ Turned on, it also shows:
 
 ## 3. First-run flow
 
+0. **Signed out**: Play, the presets and Join lead to signing in before anything downloads, and
+   say so ("Not signed in", "Sign in to play"). Browsing, the Wardrobe, settings and "Create
+   instance" still work.
 1. **Sign in** card on Play: "Sign in with Microsoft to play". Offline names are offered once an
    account that owns Minecraft has signed in. Skippable to look around; never a modal wall.
 2. **"What do you want to play?"** (sketch 1):
@@ -248,8 +251,9 @@ What changed:
 - Rail with labels: Play · Library · Discover · Wardrobe · Host (View menu matches, ⌘1–⌘5).
 - First run on Play: "What do you want to play?" (PvP 1.8.9, Latest, A modpack, Join a server,
   Import, "Pick any version").
-- New instance: Swoop / Modrinth / Vanilla / Import (+ Custom with "Show advanced options"),
-  quick-start chips, "From one of your instances". The Join and old Fresh/Customize steps are gone;
+- New instance: four choices (Swoop, A modpack, Vanilla, Import) and the quick-start chips. With
+  "Show advanced options" on, the same question lists every source: each modpack site, each mod
+  loader, and copying one of your instances. The Join and old Fresh/Customize steps are gone;
   one summary ("What Swoop sets up", "Create and play", "Change ▾" for icon, memory and, on Custom,
   extras). Swoop instances install the Swoop pack (`swoop_pack_install`); Modrinth packs get the
   "Add Swoop Core" switch.
@@ -258,9 +262,13 @@ What changed:
 - Instance page opens on Overview (last played, play time, where it came from, Swoop pack update,
   Swoop Core switch, performance mods for Custom, Join with recent servers, Copy this setup, Host
   this for friends). Console and Logs tabs and the launch overrides card need advanced options.
+  Editing an instance shows its name, icon, version and memory; everything else, Java arguments
+  included, is in one "Advanced" section there.
 - Library sort, list view and groups need advanced options; otherwise the poster grid by last played.
 - Settings in sections (Account, Game, Discord and updates, Advanced); the skin card is a link to
-  the Wardrobe; "Add Swoop Core to new modpacks"; Java manager and offline names need advanced options.
+  the Wardrobe; "Add Swoop Core to new modpacks"; the Java manager, offline names, default memory,
+  Java arguments, download limits, the proxy, the data and log folders and the command line need
+  advanced options.
 - The Wardrobe's placeholder cosmetics tab hidden until cosmetics exist.
 - Errors for Play and Join: one sentence with a fix button (`lib/errors.tsx`), the original below.
 - Words: "Performance mods" instead of "Swoop Essentials" on cards and the creator.

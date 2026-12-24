@@ -93,8 +93,8 @@ Players never need a key: the launcher reaches CurseForge through Swoop's API
    then carry it (`option_env!`) and use it only when the proxy can't be reached or answers 503.
    Leave it unset to keep the key out of the app entirely.
 
-Until one of these is done, Discover and New instance say CurseForge can't be reached right
-now, players can enter their own key (Settings → Modpacks, with advanced options on), and
+Until one of these is done, Discover and New instance say CurseForge isn't available in Swoop
+yet; players can enter their own key (Settings → Modpacks, with advanced options on), and
 CurseForge zips still install (their mods are listed for the player to download). Locally:
 `wrangler dev` with the key in `web/apps/api/.dev.vars` (ignored by git), then run the app with
 `SWOOP_API_URL=http://localhost:8787`.
