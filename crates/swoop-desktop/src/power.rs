@@ -104,46 +104,25 @@ pub async fn prepare_launch(
     cmd: LaunchCommand,
     report: &Reporter,
 ) -> Res<Prepared> {
-    let major = installed
-        .version
-        .java_version
-        .as_ref()
-        .map_or(8, |j| j.major_version);
-    let default = Prefs::load(&state.dirs)
-        .java_for(major)
-        .unwrap_or_else(|| cmd.java.clone());
-    let java = hooks::resolve_java(
-        &state.net,
-        &state.dirs,
-        &inst.profile.launch,
-        &default,
-        report,
-    )
-    .await
-    .map_err(err)?;
-    let game_args = installed
-        .version
-        .arguments
-        .as_ref()
-        .map(|a| a.game.as_slice())
-        .unwrap_or(&[]);
-    let quick_play = swoop_core::version::has_feature(game_args, "is_quick_play_singleplayer");
     // This computer's GameMode, MangoHud, GPU and libraries, and its screen for "maximised".
     let host = hooks::Host {
         screen: crate::runtime::screen_size(app),
         ..hooks::Host::detect()
     };
-    let prep = hooks::apply_with(cmd, inst, &state.dirs, &java, quick_play, &host).map_err(err)?;
+    let prep = hooks::prepare(
+        &state.net,
+        &state.dirs,
+        inst,
+        installed,
+        cmd,
+        &host,
+        true,
+        report,
+    )
+    .await
+    .map_err(err)?;
     for note in &prep.notes {
         log(app, &inst.name, vec![format!("[Swoop] {note}")]);
-    }
-    let own = &inst.profile.launch;
-    if java != default || own.java_path.is_some() || own.java_major.is_some() {
-        log(
-            app,
-            &inst.name,
-            vec![format!("[Swoop] Using Java at {}", java.display())],
-        );
     }
     if let Some(pre) = &prep.pre_launch {
         log(

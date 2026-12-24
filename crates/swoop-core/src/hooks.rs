@@ -78,52 +78,39 @@ pub async fn resolve_java(
     Ok(default.to_path_buf())
 }
 
-/// Apply an instance's overrides to a prepared launch. `quick_play_world` says whether this
-/// version understands `--quickPlaySingleplayer` (1.20+). Writes `fullscreen:true` to
-/// options.txt when fullscreen is on.
-pub fn apply(
-    cmd: LaunchCommand,
-    inst: &Instance,
+/// The last step before a game starts, the same in the app and the CLI: pick its Java and
+/// apply the instance's overrides. `write` is off for a dry run, which changes no files.
+#[allow(clippy::too_many_arguments)]
+pub async fn prepare(
+    net: &Net,
     dirs: &Dirs,
-    java: &Path,
-    quick_play_world: bool,
-) -> Result<Prepared> {
-    apply_with(cmd, inst, dirs, java, quick_play_world, &Host::detect())
-}
-
-/// [`apply`] without writing anything (for a dry run): `fullscreen` isn't written to
-/// options.txt.
-pub fn apply_preview(
-    cmd: LaunchCommand,
     inst: &Instance,
-    dirs: &Dirs,
-    java: &Path,
-    quick_play_world: bool,
-) -> Result<Prepared> {
-    build(
-        cmd,
-        inst,
-        dirs,
-        java,
-        quick_play_world,
-        &Host::detect(),
-        false,
-    )
-}
-
-/// [`apply`] for a known computer: its GameMode, MangoHud, GPU and libraries for the
-/// performance switches (native.rs), and its screen size for "Start maximised".
-pub fn apply_with(
+    installed: &crate::Installed,
     cmd: LaunchCommand,
-    inst: &Instance,
-    dirs: &Dirs,
-    java: &Path,
-    quick_play_world: bool,
     host: &Host,
+    write: bool,
+    report: &Reporter,
 ) -> Result<Prepared> {
-    build(cmd, inst, dirs, java, quick_play_world, host, true)
+    let version = &installed.version;
+    let major = version.java_version.as_ref().map_or(8, |j| j.major_version);
+    let default = crate::prefs::Prefs::load(dirs)
+        .java_for(major)
+        .unwrap_or_else(|| cmd.java.clone());
+    let own = &inst.profile.launch;
+    let java = resolve_java(net, dirs, own, &default, report).await?;
+    let game_args = version.arguments.as_ref().map_or(&[][..], |a| &a.game);
+    let quick_play = crate::version::has_feature(game_args, "is_quick_play_singleplayer");
+    let mut prep = build(cmd, inst, dirs, &java, quick_play, host, write)?;
+    if java != default || own.java_path.is_some() || own.java_major.is_some() {
+        prep.notes.push(format!("Using Java at {}", java.display()));
+    }
+    Ok(prep)
 }
 
+/// Apply an instance's overrides to a prepared launch. `quick_play_world` says whether this
+/// version understands `--quickPlaySingleplayer` (1.20+). `host` is this computer: its GameMode,
+/// MangoHud, GPU and libraries for the performance switches (native.rs), and its screen size for
+/// "Start maximised". `write` puts `fullscreen:true` in options.txt when fullscreen is on.
 fn build(
     cmd: LaunchCommand,
     inst: &Instance,
@@ -430,6 +417,27 @@ fn non_empty(s: &Option<String>) -> Option<String> {
 mod tests {
     use super::*;
     use crate::Loader;
+
+    fn apply(
+        cmd: LaunchCommand,
+        inst: &Instance,
+        dirs: &Dirs,
+        java: &Path,
+        quick_play_world: bool,
+    ) -> Result<Prepared> {
+        apply_with(cmd, inst, dirs, java, quick_play_world, &Host::detect())
+    }
+
+    fn apply_with(
+        cmd: LaunchCommand,
+        inst: &Instance,
+        dirs: &Dirs,
+        java: &Path,
+        quick_play_world: bool,
+        host: &Host,
+    ) -> Result<Prepared> {
+        build(cmd, inst, dirs, java, quick_play_world, host, true)
+    }
 
     fn cmd(cwd: &Path) -> LaunchCommand {
         LaunchCommand {
