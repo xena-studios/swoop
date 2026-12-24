@@ -273,21 +273,13 @@ async fn run_command_for(
         .current_dir(cwd)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .kill_on_drop(true);
-    let (child, tree) =
-        crate::process::Tree::spawn(&mut c).with_context(|| format!("running `{command}`"))?;
-    let output = child.wait_with_output();
-    tokio::pin!(output);
-    // Declared last, so it goes first: the child is still there when the tree is stopped.
-    let running = tree.stop_on_drop();
-    let done = tokio::time::timeout(limit, &mut output).await;
-    if done.is_ok() {
-        running.finished();
-    }
-    let out = match done {
-        Ok(out) => out.with_context(|| format!("running `{command}`"))?,
-        Err(_) => bail!(
+        .stderr(std::process::Stdio::piped());
+    let out = crate::process::output(&mut c, limit)
+        .await
+        .with_context(|| format!("running `{command}`"))?;
+    let out = match out {
+        Some(out) => out,
+        None => bail!(
             "`{command}` was still running after {} minutes, so it was stopped",
             limit.as_secs().div_ceil(60)
         ),
