@@ -423,9 +423,6 @@ fn join_paths(paths: &[PathBuf]) -> String {
 }
 
 #[cfg(test)]
-mod old_table;
-
-#[cfg(test)]
 mod tests {
     use super::*;
 
