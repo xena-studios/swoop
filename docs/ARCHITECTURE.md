@@ -239,7 +239,8 @@ and legal pages, and docs. `src/data/mods.json` is a copy of `swoop downloads --
 
 ```
 instances/<name>/      an instance: game files, instance.json, swoop-content.json,
-                       .swoop-pack.json, components/ (components.json, libraries/,
+                       .swoop-pack.json, .swoop-update/ (a pack's files while they
+                       download), components/ (components.json, libraries/,
                        jarmods/), config/swoop*.json, swoop/ (session.json, cosmetics.json,
                        bridge.json while the game runs, cache/cosmetics/ for other players')
 versions/ libraries/ assets/   Minecraft's shared files (assets: indexes/, objects/,
