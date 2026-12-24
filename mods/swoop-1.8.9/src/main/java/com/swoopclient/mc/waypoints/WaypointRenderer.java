@@ -48,8 +48,7 @@ public final class WaypointRenderer {
 		double maxDist = Math.max(32, client.options.viewDistance * 16 * 0.85);
 		boolean frontView = client.options.perspective == 2;
 
-		boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
-		GlStateManager.disableFog();
+		GlStateManager.disableFog(); // the game has it off here already, and leaves it off
 		GlStateManager.disableLighting();
 		GlStateManager.enableBlend();
 		GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
@@ -65,22 +64,33 @@ public final class WaypointRenderer {
 				distances[i] = new TextSlot();
 			}
 		}
+		//? if <1.8 {
+		/*double eyeY = cy; // 1.7's camera is at the eyes already
+		*///?} else {
+		double eyeY = cy + client.player.getEyeHeight();
+		//?}
+		if (Waypoints.beams()) {
+			// Every beam in one draw, under the labels.
+			GlStateManager.disableTexture();
+			Tessellator tess = Tessellator.getInstance();
+			BufferBuilder buf = tess.getBuffer();
+			buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
+			for (int i = 0; i < list.size(); i++) {
+				Waypoint w = list.get(i);
+				double d = w.distanceTo(cx, eyeY, cz);
+				double k = WaypointFade.clampFactor(d, maxDist);
+				beam(buf, (w.x() + 0.5 - cx) * k, (w.y() - cy) * k, (w.z() + 0.5 - cz) * k, d, k, w.color(), WaypointFade.beamAlpha(d));
+			}
+			tess.draw();
+			GlStateManager.enableTexture();
+		}
 		for (int i = 0; i < list.size(); i++) {
 			Waypoint w = list.get(i);
-			//? if <1.8 {
-			/*double eyeY = cy; // 1.7's camera is at the eyes already
-			*///?} else {
-			double eyeY = cy + client.player.getEyeHeight();
-			//?}
 			double d = w.distanceTo(cx, eyeY, cz);
 			double k = WaypointFade.clampFactor(d, maxDist);
 			double rx = (w.x() + 0.5 - cx) * k;
 			double ry = (w.y() - cy) * k;
 			double rz = (w.z() + 0.5 - cz) * k;
-
-			if (Waypoints.beams()) {
-				beam(rx, ry, rz, d, k, w.color(), WaypointFade.beamAlpha(d));
-			}
 			label(client.textRenderer, camera, frontView, w, d, rx, ry + 1.6 * k, rz, k, distances[i]);
 		}
 
@@ -91,16 +101,13 @@ public final class WaypointRenderer {
 		GlStateManager.disableBlend();
 		GlStateManager.enableTexture();
 		GlStateManager.color(1, 1, 1, 1);
-		if (fog) {
-			GlStateManager.enableFog();
-		}
 	}
 
 	/**
 	 * A four-sided column, brightest at the waypoint and fading up and down. Widens with
 	 * distance so it stays a few pixels wide; {@code k} is the clip-plane scale.
 	 */
-	private static void beam(double x, double y, double z, double d, double k, int rgb, float alpha) {
+	private static void beam(BufferBuilder buf, double x, double y, double z, double d, double k, int rgb, float alpha) {
 		if (alpha <= 0.01f) {
 			return;
 		}
@@ -110,17 +117,11 @@ public final class WaypointRenderer {
 		double h = BEAM_HEIGHT * k;
 		double base = y - 64 * k; // reaches into the ground a bit so it reads as rooted
 
-		GlStateManager.disableTexture();
-		Tessellator tess = Tessellator.getInstance();
-		BufferBuilder buf = tess.getBuffer();
-		buf.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
 		double w = Math.max(BEAM_HALF_WIDTH, d * 0.0025) * k;
 		side(buf, x - w, z - w, x + w, z - w, base, y, h, r, g, b, alpha);
 		side(buf, x + w, z - w, x + w, z + w, base, y, h, r, g, b, alpha);
 		side(buf, x + w, z + w, x - w, z + w, base, y, h, r, g, b, alpha);
 		side(buf, x - w, z + w, x - w, z - w, base, y, h, r, g, b, alpha);
-		tess.draw();
-		GlStateManager.enableTexture();
 	}
 
 	/** One side of the beam, from (x0, z0) to (x1, z1). */

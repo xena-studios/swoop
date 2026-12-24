@@ -74,7 +74,10 @@ public final class Badges {
 
 	/** Whether this text gets a badge where it's drawn now. */
 	public static boolean armed(String text) {
-		return !drawing && text != null && (text.equals(nameTag) || (!TAB.isEmpty() && TAB.contains(text)));
+		if (nameTag == null && !inTab) {
+			return false; // nearly every text: asked for each one drawn or measured
+		}
+		return !drawing && text != null && (text.equals(nameTag) || TAB.contains(text));
 	}
 
 	// ------------------------------------------------------------ the font hooks
