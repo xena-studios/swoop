@@ -40,13 +40,15 @@ and servers will be able to publish a client pack.
   ATLauncher and the official launcher; Discover (Modrinth); join by address; Swoop
   Performance (the 1.8.9 renderer and performance modules, also a mod of its own); Friends
   (presence, chat, party invites; needs api.swoopclient.com); the Store, and cosmetics in the Wardrobe, on sample
-  items; capes and wings in game on your own player; Swoop Beacon for Paper/Spigot, Velocity, BungeeCord and Fabric
+  items; capes and wings in game on your own player and other Swoop players; Swoop Beacon for Paper/Spigot, Velocity, BungeeCord and Fabric
   (protocol v1, Lunar Apollo and Badlion compatible); crash notice with safety net.
   Known limitation: no narrator on 1.12.2 and older on Apple Silicon.
 - Platforms: macOS Apple Silicon tested; Linux has had one headless run in Docker (x64 and
   arm64); Intel Macs and Windows not run yet. Say so.
 - In development: Microsoft sign-in (waiting on Mojang's app approval), the Host tab (powered
-  by Raptr; needs Raptr's Swoop release), the community skin gallery.
+  by Raptr; needs Raptr's Swoop release).
+- In 0.1, and need Microsoft sign-in to use in full: Friends, the community skin gallery (browsing
+  is open to everyone) and cosmetics. The Store is a preview, not for sale, until Tebex is set up.
 - Performance numbers: from docs/perf.md and docs/bench-modern.md, with the machine and date
   they were measured on. Don't name the other launcher or modpack in a comparison on the site;
   the repository's benchmark notes name them.
@@ -74,8 +76,8 @@ and servers will be able to publish a client pack.
 - Copy: write like a person, plainly and specifically, in short sentences. Headings name the
   section ("Features", "Supported versions", "For server owners", "Open source", "Download").
   No slogans or taglines, no clever two-part headlines, no "not X but Y", no em dashes for
-  effect, no lists of three for rhythm. Say what isn't finished. The one exception is the hero
-  headline the owner chose: "The last Minecraft client you'll ever need."
+  effect, no lists of three for rhythm. Say what isn't finished. The hero follows the same
+  rule: "A free, open-source Minecraft launcher and client".
 
 ## Evidence on Hand
 - Launcher screenshots in public/launcher (the app on its fake backend, `?fake`, 1440×900 at

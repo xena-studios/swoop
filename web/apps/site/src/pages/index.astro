@@ -54,12 +54,13 @@ const questions: [string, string][] = [
 
     <div class="wrap hero-copy">
       <h1 id="hero-title" class="h-display">
-        <span class="enter block" style="--rise: 1.5rem">The last Minecraft client</span>
-        <span class="enter block" style="--d: 90ms; --rise: 1.5rem"><span class="soft">you'll ever need.</span></span>
+        <span class="enter block" style="--rise: 1.5rem">A free, open-source</span>
+        <span class="enter block" style="--d: 90ms; --rise: 1.5rem">Minecraft launcher</span>
+        <span class="enter block" style="--d: 180ms; --rise: 1.5rem">and client</span>
       </h1>
       <p class="lede enter mx-auto mt-7" style="--d: 180ms">
         Everything an advanced launcher does, set up for you: instances, every mod loader, Java and modpacks. In game, a HUD, zoom,
-        waypoints and profiles. Free and open source. It plays every version of Minecraft, and the in-game client runs on 1.7.10 and newer.
+        waypoints and profiles. It plays every version of Minecraft, and the in-game client runs on 1.7.10 and newer.
       </p>
       <div class="enter mt-9 flex flex-col items-center justify-center gap-4 xs:flex-row" style="--d: 260ms; --rise: 0.5rem">
         <a href="/download/" class="btn btn-primary btn-lg" data-os-href data-os-cta>Download Swoop</a>
@@ -84,6 +85,8 @@ const questions: [string, string][] = [
         <div class="window-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Swoop</div>
         <img
           src="/launcher/play-dark.webp"
+          srcset="/launcher/play-dark-1440.webp 1440w, /launcher/play-dark.webp 2880w"
+          sizes="(min-width: 62rem) 60rem, 94vw"
           alt="Swoop's Play screen: the PvP 1.8.9 instance with the Play button, the join box with recent servers, and the news."
           width="2880"
           height="1800"
@@ -109,7 +112,7 @@ const questions: [string, string][] = [
     <section id="demo" class="section scroll-mt-24 pt-10" aria-labelledby="demo-title">
       <div class="wrap">
         <div class="text-center">
-          <h2 id="demo-title" class="h-section">The launcher, <span class="soft">running here.</span></h2>
+          <h2 id="demo-title" class="h-section">Try the launcher</h2>
           <p class="lede mx-auto mt-6">
             This is Swoop's own launcher on sample data. It moves between screens by itself. Click it to take over.
           </p>
@@ -120,24 +123,24 @@ const questions: [string, string][] = [
 
     <section class="section pt-6" aria-labelledby="open-title">
       <div class="wrap">
-        <h2 id="open-title" class="h-section text-center">Open source, <span class="soft">on your computer.</span></h2>
+        <h2 id="open-title" class="h-section text-center">Open source</h2>
         <ul class="mt-12 grid gap-5 md:grid-cols-3">
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Free, with the source.</h3>
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Licences</h3>
             <p class="mt-2 text-text-muted">
               AGPL-3.0 for the launcher and the mod, MPL-2.0 for the server plugin. Use it and change it; it stays open.
             </p>
           </li>
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Your files stay put.</h3>
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Your files</h3>
             <p class="mt-2 text-text-muted">
               Instances are folders on your disk. Importing copies from other launchers and leaves theirs alone.
             </p>
           </li>
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Native on Apple Silicon.</h3>
+            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Apple Silicon</h3>
             <p class="mt-2 text-text-muted">
-              Swoop brings an arm64 Java and the native libraries each version needs, back to the first builds.
+              Swoop runs natively: it brings an arm64 Java and the native libraries each version needs, back to the first builds.
             </p>
           </li>
         </ul>
@@ -172,7 +175,7 @@ const questions: [string, string][] = [
     <div class="wrap">
       <div class="cta">
         <Bird class="cta-bird" />
-        <h2 id="cta-title" class="h-section">Download <span class="soft">Swoop.</span></h2>
+        <h2 id="cta-title" class="h-section">Download Swoop</h2>
         <p class="lede mx-auto mt-5">Free for macOS, Windows and Linux.</p>
         <div class="mt-9 flex flex-col justify-center gap-4 xs:flex-row">
           <a href="/download/" class="btn btn-primary btn-lg" data-os-href data-os-cta>Download Swoop</a>
@@ -212,6 +215,17 @@ const questions: [string, string][] = [
   @media (prefers-color-scheme: light) {
     .hero-photo {
       --hero-photo: url("/backgrounds/quartz-temple.webp");
+    }
+  }
+  /* Phones and small tablets get the 1280-pixel copies. */
+  @media (max-width: 60rem) {
+    .hero-photo {
+      --hero-photo: url("/backgrounds/quartz-temple-night-1280.webp");
+    }
+  }
+  @media (max-width: 60rem) and (prefers-color-scheme: light) {
+    .hero-photo {
+      --hero-photo: url("/backgrounds/quartz-temple-1280.webp");
     }
   }
   @media (prefers-reduced-motion: no-preference) {
