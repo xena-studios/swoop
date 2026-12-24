@@ -260,7 +260,14 @@ fn parts_in_mods(game_dir: &Path, managed: &[String]) -> Vec<Part> {
 /// Swoop or Swoop Core already there (an imported standalone Swoop pack), none of Swoop's
 /// jars are added (`off`).
 pub fn args_for_mods(args: &[String], off: &[String], game_dir: &Path) -> Vec<String> {
-    if swoop_in_mods(game_dir) { off } else { args }.to_vec()
+    // Nothing to leave out (Forge-style loaders, whose jars `sync_mods_folder` checks for, or
+    // Swoop turned off): don't open every jar in `mods/` to find that out.
+    if args != off && swoop_in_mods(game_dir) {
+        off
+    } else {
+        args
+    }
+    .to_vec()
 }
 
 /// Whether an instance's `mods/` folder already has Swoop or Swoop Core (a standalone Swoop
@@ -353,7 +360,8 @@ pub fn sync_mods_folder(
         .map(|e| e.file.clone())
         .collect();
     let mods = game_dir.join("mods");
-    let wanted: Vec<&SwoopJar> = if parts_in_mods(game_dir, &managed).is_empty() {
+    let wanted: Vec<&SwoopJar> = if !jars.is_empty() && parts_in_mods(game_dir, &managed).is_empty()
+    {
         jars.iter().filter(|j| j.part.in_layer(layer)).collect()
     } else {
         Vec::new()
