@@ -27,6 +27,7 @@ const PAGES = [
   "/store/coins/",
   "/legal/",
   "/legal/privacy/",
+  "/legal/rules/",
   "/docs/",
   "/docs/getting-started/",
   "/docs/supported-versions/",
