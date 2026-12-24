@@ -305,6 +305,7 @@ fn installer_url(loader: Loader, version: &str) -> String {
 
 /// Download (once) and read the installer for `version`.
 pub async fn prepare(net: &Net, dirs: &Dirs, loader: Loader, version: &str) -> Result<Setup> {
+    crate::loader::check_version(version)?;
     let (_, name) = artifact(loader);
     let installer = dirs
         .root
@@ -313,21 +314,27 @@ pub async fn prepare(net: &Net, dirs: &Dirs, loader: Loader, version: &str) -> R
         .join(format!("{name}-{version}-installer.jar"));
     if !installer.is_file() {
         let url = installer_url(loader, version);
-        let bytes = net
-            .bytes(&url)
+        let bytes = checked_download(net, &url)
             .await
             .with_context(|| format!("downloading the {name} {version} installer"))?;
-        // Both Mavens publish a .sha1 next to each file.
-        if let Ok(want) = net.bytes(&format!("{url}.sha1")).await {
-            let want = String::from_utf8_lossy(&want).trim().to_ascii_lowercase();
-            let got = crate::net::sha1_hex(&bytes);
-            if !want.is_empty() && got != want {
-                bail!("the {name} installer didn't match its checksum");
-            }
-        }
         crate::net::write_atomic(&installer, &bytes)?;
     }
     read_installer(loader, version, &installer)
+}
+
+/// A file from a Maven and its published SHA-1 (both loaders' Mavens have a `.sha1` next to
+/// each file). The installer is run, so without a checksum it isn't used.
+async fn checked_download(net: &Net, url: &str) -> Result<Vec<u8>> {
+    let bytes = net.bytes(url).await?;
+    let want = net
+        .bytes(&format!("{url}.sha1"))
+        .await
+        .context("couldn't get its checksum")?;
+    let want = String::from_utf8_lossy(&want).trim().to_ascii_lowercase();
+    if crate::net::sha1_hex(&bytes) != want {
+        bail!("it didn't match its checksum");
+    }
+    Ok(bytes)
 }
 
 fn read_entry(installer: &Path, name: &str) -> Result<Vec<u8>> {
@@ -357,7 +364,7 @@ fn read_installer(loader: Loader, version: &str, installer: &Path) -> Result<Set
             child,
             installer: installer.to_path_buf(),
             modern: None,
-            legacy_universal: Some((file.to_string(), maven_path(path, None))),
+            legacy_universal: Some((file.to_string(), maven_path(path, None)?)),
         });
     }
 
@@ -525,7 +532,7 @@ impl Setup {
             let v = &value.client;
             let resolved =
                 if let Some(coord) = v.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
-                    path(&dirs.libraries().join(maven_path(coord, None)))
+                    path(&dirs.libraries().join(maven_path(coord, None)?))
                 } else if let Some(lit) = v.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')) {
                     lit.to_string()
                 } else if let Some(entry) = v.strip_prefix('/') {
@@ -547,19 +554,16 @@ impl Setup {
 }
 
 /// `[group:artifact:version]` → library path; `{KEY}` → data value.
-fn substitute(arg: &str, data: &HashMap<String, String>, dirs: &Dirs) -> String {
+fn substitute(arg: &str, data: &HashMap<String, String>, dirs: &Dirs) -> Result<String> {
     if let Some(coord) = arg.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
-        return dirs
-            .libraries()
-            .join(maven_path(coord, None))
-            .to_string_lossy()
-            .into_owned();
+        let path = dirs.libraries().join(maven_path(coord, None)?);
+        return Ok(path.to_string_lossy().into_owned());
     }
     let mut out = arg.to_string();
     for (k, v) in data {
         out = out.replace(&format!("{{{k}}}"), v);
     }
-    out
+    Ok(out)
 }
 
 fn main_class(jar: &Path) -> Result<String> {
@@ -577,8 +581,10 @@ fn main_class(jar: &Path) -> Result<String> {
 fn outputs_ok(p: &Processor, data: &HashMap<String, String>, dirs: &Dirs) -> bool {
     !p.outputs.is_empty()
         && p.outputs.iter().all(|(file, sha)| {
-            let file = substitute(file, data, dirs);
-            let want = substitute(sha, data, dirs);
+            let (Ok(file), Ok(want)) = (substitute(file, data, dirs), substitute(sha, data, dirs))
+            else {
+                return false;
+            };
             std::fs::read(&file).is_ok_and(|b| crate::net::sha1_hex(&b) == want.trim_matches('\''))
         })
 }
@@ -587,19 +593,20 @@ fn run_one(p: &Processor, data: &HashMap<String, String>, dirs: &Dirs, java: &Pa
     if outputs_ok(p, data, dirs) {
         return Ok(());
     }
-    let jar = dirs.libraries().join(maven_path(&p.jar, None));
+    let jar = dirs.libraries().join(maven_path(&p.jar, None)?);
     let main = main_class(&jar)?;
     let sep = os::current().classpath_separator();
-    let classpath = std::iter::once(jar.clone())
-        .chain(
-            p.classpath
-                .iter()
-                .map(|c| dirs.libraries().join(maven_path(c, None))),
-        )
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect::<Vec<_>>()
-        .join(sep);
-    let args: Vec<String> = p.args.iter().map(|a| substitute(a, data, dirs)).collect();
+    let mut classpath = vec![jar.to_string_lossy().into_owned()];
+    for c in &p.classpath {
+        let path = dirs.libraries().join(maven_path(c, None)?);
+        classpath.push(path.to_string_lossy().into_owned());
+    }
+    let classpath = classpath.join(sep);
+    let args = p
+        .args
+        .iter()
+        .map(|a| substitute(a, data, dirs))
+        .collect::<Result<Vec<String>>>()?;
     let output = std::process::Command::new(java)
         .arg("-cp")
         .arg(&classpath)
@@ -619,8 +626,8 @@ fn run_one(p: &Processor, data: &HashMap<String, String>, dirs: &Dirs, java: &Pa
         );
     }
     for (file, sha) in &p.outputs {
-        let file = substitute(file, data, dirs);
-        let want = substitute(sha, data, dirs);
+        let file = substitute(file, data, dirs)?;
+        let want = substitute(sha, data, dirs)?;
         let got = std::fs::read(&file)
             .map(|b| crate::net::sha1_hex(&b))
             .with_context(|| format!("missing output {file}"))?;
@@ -775,6 +782,48 @@ mod tests {
         assert_eq!(v.libraries[0].url.as_deref(), Some(FORGE_MAVEN));
     }
 
+    #[tokio::test]
+    async fn installers_need_their_checksum() {
+        let sha1 = crate::net::sha1_hex(b"installer");
+        let (base, _) =
+            crate::cloud::tests::mock(std::sync::Arc::new(move |r| match r.path.as_str() {
+                "/good.jar" | "/bad.jar" | "/none.jar" | "/empty.jar" => {
+                    (200, vec![], "installer".into())
+                }
+                "/good.jar.sha1" => (200, vec![], format!("{sha1}\n")),
+                "/bad.jar.sha1" => (200, vec![], "0".repeat(40)),
+                "/empty.jar.sha1" => (200, vec![], String::new()),
+                _ => (404, vec![], String::new()),
+            }))
+            .await;
+        let net = Net::new().unwrap();
+        let get = |name: &str| {
+            let (net, url) = (net.clone(), format!("{base}/{name}.jar"));
+            async move { checked_download(&net, &url).await }
+        };
+        let (good, bad, none, empty) =
+            tokio::join!(get("good"), get("bad"), get("none"), get("empty"));
+        assert_eq!(good.unwrap(), b"installer");
+        assert!(bad.is_err());
+        assert!(none.is_err(), "no checksum, no installer");
+        assert!(empty.is_err());
+    }
+
+    #[tokio::test]
+    async fn loader_versions_stay_in_their_folder() {
+        let dirs = Dirs {
+            root: PathBuf::from("/nowhere"),
+        };
+        let net = Net::new().unwrap();
+        let r = prepare(&net, &dirs, Loader::Forge, "../../x").await;
+        assert!(
+            r.err()
+                .unwrap()
+                .to_string()
+                .contains("isn't a loader version")
+        );
+    }
+
     #[test]
     fn substitution() {
         let dirs = Dirs {
@@ -784,18 +833,20 @@ mod tests {
             ("SIDE".to_string(), "client".to_string()),
             ("ROOT".to_string(), "/swoop".to_string()),
         ]);
-        assert_eq!(substitute("{SIDE}", &data, &dirs), "client");
+        assert_eq!(substitute("{SIDE}", &data, &dirs).unwrap(), "client");
         assert_eq!(
-            substitute("{ROOT}/libraries/", &data, &dirs),
+            substitute("{ROOT}/libraries/", &data, &dirs).unwrap(),
             "/swoop/libraries/"
         );
         assert!(
             substitute("[net.minecraft:client:1.20.1:slim]", &data, &dirs)
+                .unwrap()
                 .replace('\\', "/")
                 .ends_with("libraries/net/minecraft/client/1.20.1/client-1.20.1-slim.jar")
         );
         assert!(
             substitute("[de.oceanlabs.mcp:mcp_config:1.20.1@zip]", &data, &dirs)
+                .unwrap()
                 .ends_with("mcp_config-1.20.1.zip")
         );
     }

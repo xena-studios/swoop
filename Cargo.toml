@@ -41,7 +41,9 @@ sha1 = "0.11"
 sha2 = "0.11"
 tar = "0.4"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "process", "io-util", "sync", "time"] }
-zip = "9.9"
+# Only what packs and jars use: store and deflate, and deflate64, which Windows Explorer writes
+# for big files. `time` dates the files in exports.
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64", "time"] }
 
 [profile.release]
 lto = "thin"
