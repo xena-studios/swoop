@@ -281,19 +281,22 @@ pub fn needed(metas: &[ModMeta]) -> Vec<&'static str> {
 /// it's there, checked against its hash either way. `keep` stores a download in the cache
 /// (planning reads a jar's metadata, then installing it doesn't download it again).
 pub async fn file_bytes(net: &Net, file: &content::VersionFile, keep: bool) -> Result<Vec<u8>> {
-    let path = cache_path(file);
-    if let Some(p) = &path
-        && let Ok(b) = std::fs::read(p)
-        && content::verify(&b, &file.hashes).is_ok()
-    {
+    if let Some(b) = cached(file) {
         return Ok(b);
     }
     let bytes = net.bytes(&file.url).await?;
     content::verify(&bytes, &file.hashes)?;
-    if keep && let Some(p) = &path {
-        let _ = crate::net::write_atomic(p, &bytes);
+    if keep && let Some(p) = cache_path(file) {
+        let _ = crate::net::write_atomic(&p, &bytes);
     }
     Ok(bytes)
+}
+
+/// The file from the download cache, if it's there and matches its hash.
+pub(crate) fn cached(file: &content::VersionFile) -> Option<Vec<u8>> {
+    let bytes = std::fs::read(cache_path(file)?).ok()?;
+    content::verify(&bytes, &file.hashes).ok()?;
+    Some(bytes)
 }
 
 fn cache_path(file: &content::VersionFile) -> Option<PathBuf> {

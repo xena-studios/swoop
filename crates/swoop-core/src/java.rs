@@ -1,7 +1,7 @@
 //! Managed Java runtimes from Azul Zulu, which ships every major version
 //! (8 to 25) for every OS and architecture, including Java 8 on Apple Silicon.
 
-use crate::net::Sum;
+use crate::net::{Part, Sum};
 use crate::{Dirs, Event, Net, Reporter, os};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
@@ -21,15 +21,6 @@ struct Package {
 #[derive(Deserialize)]
 struct PackageDetails {
     sha256_hash: Option<String>,
-}
-
-/// A downloaded runtime, deleted once it's unpacked (or on the way out).
-struct Archive(PathBuf);
-
-impl Drop for Archive {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
 }
 
 /// Path to a `java` binary for `major`, installing it if needed.
@@ -62,7 +53,8 @@ async fn ensure_from(
         .filter(|h| !h.trim().is_empty())
         .with_context(|| format!("Azul didn't give a checksum for {}", pkg.name))?;
     let is_zip = pkg.name.ends_with(".zip");
-    let archive = Archive(crate::net::unique_sibling(
+    // Deleted once it's unpacked, or on the way out.
+    let archive = Part(crate::net::unique_sibling(
         &dirs.java().join(format!("zulu-{major}")),
         "download",
     ));
