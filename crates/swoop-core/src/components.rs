@@ -444,13 +444,15 @@ pub fn remove(instance_dir: &Path, id: &str) -> Result<()> {
     match part {
         Part::Library => {
             let lib = c.libraries.remove(i);
-            if let Some(f) = lib.file {
+            if let Some(Ok(f)) = lib.file.as_deref().map(crate::content::safe_file_name) {
                 let _ = std::fs::remove_file(dir.join("libraries").join(f));
             }
         }
         Part::JarMod => {
             let j = c.jar_mods.remove(i);
-            let _ = std::fs::remove_file(dir.join("jarmods").join(j.file));
+            if let Ok(f) = crate::content::safe_file_name(&j.file) {
+                let _ = std::fs::remove_file(dir.join("jarmods").join(f));
+            }
         }
         Part::Patch => {
             c.patches.remove(i);
@@ -565,7 +567,8 @@ pub fn revert_all(dirs: &Dirs, name: &str) -> Result<Instance> {
 
 // ---------- applying ----------
 
-/// Patches and Maven libraries on top of the resolved version. Pure.
+/// Patches and Maven libraries on top of the resolved version, checked again here: the file
+/// may not be one Swoop wrote. Pure.
 pub fn apply_version(mut v: VersionJson, c: &Components) -> Result<VersionJson> {
     let mut added: Vec<Library> = Vec::new();
     for p in c.patches.iter().filter(|p| p.enabled) {
@@ -626,6 +629,12 @@ pub fn apply_version(mut v: VersionJson, c: &Components) -> Result<VersionJson> 
             v.java_version = Some(JavaVersion {
                 major_version: j.major_version,
             });
+        }
+    }
+    for l in c.libraries.iter().filter(|l| l.enabled && l.file.is_none()) {
+        check_coords(&l.name)?;
+        if let Some(repo) = &l.repo {
+            check_repo(repo).with_context(|| l.name.clone())?;
         }
     }
     let maven = c
@@ -1099,6 +1108,25 @@ mod tests {
             Some("${auth_player_name} ${auth_session} --tweakClass optifine.OptiFineTweaker")
         );
         assert!(v.arguments.is_none());
+    }
+
+    #[test]
+    fn a_hand_written_file_is_checked_too() {
+        let with = |name: &str, repo: &str| Components {
+            libraries: vec![ExtraLibrary {
+                name: name.into(),
+                repo: Some(repo.into()),
+                file: None,
+                sha1: None,
+                enabled: true,
+            }],
+            ..Default::default()
+        };
+        let maven = "https://repo1.maven.org/maven2/";
+        assert!(apply_version(base(), &with("a:b:1", maven)).is_ok());
+        assert!(apply_version(base(), &with("nocolons", maven)).is_err());
+        assert!(apply_version(base(), &with("a:b:../../../1", maven)).is_err());
+        assert!(apply_version(base(), &with("a:b:1", "http://example.com")).is_err());
     }
 
     #[test]
