@@ -2,7 +2,7 @@
 // Cosmetics tab. It's a preview: prices are shown, Buy is off, and a few sample items are owned so equipping
 // works end to end (the launcher writes what's worn into each game it starts).
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Lock, Users } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { ScreenTitle } from "@/components/card";
@@ -35,25 +35,8 @@ import {
 import { useEntrance } from "@/lib/motion";
 import { PlayerPreview } from "@/routes/wardrobe-cosmetics";
 
-export interface StoreSearch {
-  /** `?tab=locker`: the old Locker tab, now the Wardrobe's Cosmetics (router.tsx redirects). */
-  tab?: "locker";
-  category?: string;
-  partner?: string;
-}
-
-export function validateStoreSearch(s: Record<string, unknown>): StoreSearch {
-  const id = (v: unknown) => (typeof v === "string" && /^[a-z0-9-]{1,64}$/.test(v) ? v : undefined);
-  const out: StoreSearch = {};
-  if (s.tab === "locker") out.tab = "locker";
-  const category = id(s.category);
-  if (category) out.category = category;
-  const partner = id(s.partner);
-  if (partner) out.partner = partner;
-  return out;
-}
-
-export function StoreScreen({ search }: { search: StoreSearch }) {
+export function StoreScreen() {
+  const search = useSearch({ from: "/store" });
   const catalog = useQuery(cosmeticQueries.catalog());
   const locker = useQuery(cosmeticQueries.locker());
 
@@ -392,7 +375,12 @@ function CoinPackCard({ pack, index, sample }: { pack: CoinPack; index: number; 
 
 // ---------- One item ----------
 
-export function ItemScreen({ id }: { id: string }) {
+export function ItemScreen() {
+  const { id } = useParams({ from: "/store/item/$id" });
+  return <Item key={id} id={id} />;
+}
+
+function Item({ id }: { id: string }) {
   const catalog = useQuery(cosmeticQueries.catalog());
   const locker = useQuery(cosmeticQueries.locker());
   const item = catalog.data?.items.find((i) => i.id === id);

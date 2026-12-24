@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ImportDialog } from "@/components/import-dialog";
-import { CATEGORIES, categoryById, SETTINGS } from "@/components/settings/registry";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -88,6 +87,11 @@ function CommandPalette() {
   const qc = useQueryClient();
   const instances = useQuery(queries.instances());
   const prefs = useQuery(powerQueries.prefs());
+  // Settings' own list, fetched when the palette first opens: it brings every control with it.
+  const [registry, setRegistry] = useState<typeof import("@/components/settings/registry")>();
+  useEffect(() => {
+    if (open) void import("@/components/settings/registry").then(setRegistry);
+  }, [open]);
   const list = useRef<HTMLUListElement>(null);
   // Opened from the keyboard, the palette has no trigger: remember what had focus so closing
   // it puts the player back there.
@@ -193,27 +197,29 @@ function CommandPalette() {
     // Every Settings category and setting (components/settings/registry.tsx), when searched.
     const advanced = prefs.data?.show_advanced ?? false;
     const settings: Entry[] = [
-      ...CATEGORIES.map((c) => ({
+      ...(registry?.CATEGORIES ?? []).map((c) => ({
         id: `settings:${c.id}`,
         label: `Settings: ${c.label}`,
         icon: <c.icon />,
         group: "Settings",
         run: () => void navigate({ to: "/settings", search: { category: c.id } }),
       })),
-      ...SETTINGS.filter((d) => !d.advanced || advanced).map((d) => ({
-        id: `setting:${d.id}`,
-        label: d.label,
-        hint: categoryById(d.category)?.label ?? "Settings",
-        keywords: (d.keywords ?? []).join(" "),
-        icon: <Settings />,
-        group: "Settings",
-        run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
-      })),
+      ...(registry?.SETTINGS ?? [])
+        .filter((d) => !d.advanced || advanced)
+        .map((d) => ({
+          id: `setting:${d.id}`,
+          label: d.label,
+          hint: registry?.categoryById(d.category)?.label ?? "Settings",
+          keywords: (d.keywords ?? []).join(" "),
+          icon: <Settings />,
+          group: "Settings",
+          run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
+        })),
     ];
     // The menu bar's keys for the same commands (lib/shortcuts.ts).
     for (const e of nav) if (e.id in PALETTE_KEYS) e.shortcut = PALETTE_KEYS[e.id];
     return [...nav, ...inst, ...settings];
-  }, [instances.data, prefs.data, navigate, qc]);
+  }, [instances.data, prefs.data, registry, navigate, qc]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

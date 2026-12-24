@@ -7,8 +7,9 @@ import { TipProvider } from "@/components/ui/tooltip";
 import { startLive } from "@/lib/live";
 import { startNativeMenus } from "@/lib/native-menu";
 import { queryClient } from "@/lib/queries";
+import { booted } from "@/lib/splash";
 import { startTheme } from "@/lib/theme";
-import { router } from "@/router";
+import { preloadScreens, router } from "@/router";
 import "./styles.css";
 
 startTheme();
@@ -37,3 +38,5 @@ const draw = () =>
 // waits a frame. Built apps link the stylesheet in the page and draw at once.
 if (import.meta.env.DEV) requestAnimationFrame(() => requestAnimationFrame(draw));
 else draw();
+// Once the first screen is up and its entrance has played.
+void booted.then(() => setTimeout(() => void preloadScreens(), 1000));

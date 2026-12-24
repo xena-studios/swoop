@@ -656,6 +656,10 @@ export const loaderName: Record<string, string> = {
   vanilla: "Vanilla",
 };
 
+/** The tabs of an open project. */
+export const PROJECT_TABS = ["overview", "gallery", "versions", "changelog", "links"] as const;
+export type ProjectTab = (typeof PROJECT_TABS)[number];
+
 export const LOADERS = ["fabric", "forge", "neoforge", "quilt"] as const;
 
 /** A version filter for one project: which builds a game version, loader and channel leave. */

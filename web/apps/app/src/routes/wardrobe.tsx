@@ -2,7 +2,7 @@
 // cosmetics. Skins worn on a Microsoft account go to Minecraft Services;
 // offline, the chosen skin is shown on your own player by the Swoop mod (only you see it).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   Camera,
   Check,
@@ -50,40 +50,27 @@ import {
   type Variant,
 } from "@/lib/skins";
 import { inDesktop } from "@/lib/swoop";
+import { WARDROBE_TABS, type WardrobeTab } from "@/routes/search";
 import { CommunityTab } from "@/routes/wardrobe-community";
 import { CosmeticsTab } from "@/routes/wardrobe-cosmetics";
 
-const TABS = ["skins", "community", "capes", "cosmetics"] as const;
-type Tab = (typeof TABS)[number];
-export interface WardrobeSearch {
-  tab?: Tab;
-  /** On the Cosmetics tab: the item to show (the Store's "Show in Wardrobe"). */
-  item?: string;
-}
-export function validateWardrobeSearch(s: Record<string, unknown>): WardrobeSearch {
-  const out: WardrobeSearch = {};
-  if (typeof s.tab === "string" && (TABS as readonly string[]).includes(s.tab))
-    out.tab = s.tab as Tab;
-  if (typeof s.item === "string" && /^[a-z0-9-]{1,64}$/.test(s.item)) out.item = s.item;
-  return out;
-}
-
 /** The tab used last, so the Wardrobe opens where you left it. */
 const TAB_KEY = "swoop.wardrobe.tab";
-function lastTab(): Tab {
+function lastTab(): WardrobeTab {
   try {
     const t = localStorage.getItem(TAB_KEY);
-    return t && (TABS as readonly string[]).includes(t) ? (t as Tab) : "skins";
+    return t && (WARDROBE_TABS as readonly string[]).includes(t) ? (t as WardrobeTab) : "skins";
   } catch {
     return "skins";
   }
 }
 
-export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
+export function WardrobeScreen() {
+  const search = useSearch({ from: "/wardrobe" });
   const account = useQuery(skinQueries.account());
   const library = useQuery(skinQueries.library());
-  const [tab, pickTab] = useState<Tab>(() => search.tab ?? lastTab());
-  const setTab = (t: Tab) => {
+  const [tab, pickTab] = useState<WardrobeTab>(() => search.tab ?? lastTab());
+  const setTab = (t: WardrobeTab) => {
     pickTab(t);
     try {
       localStorage.setItem(TAB_KEY, t);
@@ -202,7 +189,7 @@ export function WardrobeScreen({ search = {} }: { search?: WardrobeSearch }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <Segmented<Tab>
+          <Segmented<WardrobeTab>
             label="Wardrobe section"
             value={tab}
             onChange={setTab}

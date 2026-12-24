@@ -53,6 +53,7 @@ import {
   type Link,
   loaderName,
   openLink,
+  type ProjectTab,
   packSource,
   type Source,
   sourceInfo,
@@ -64,9 +65,6 @@ import { call, type Instance } from "@/lib/swoop";
 import { compareVersions } from "@/lib/versions";
 import { Empty, LoaderChips, ProjectIcon, SourceBadge, Stat, selectClass } from "./bits";
 import { Lightbox } from "./lightbox";
-
-export const PROJECT_TABS = ["overview", "gallery", "versions", "changelog", "links"] as const;
-export type ProjectTab = (typeof PROJECT_TABS)[number];
 
 export function ProjectDialog({
   source,

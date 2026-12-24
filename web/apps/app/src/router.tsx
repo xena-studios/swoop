@@ -4,6 +4,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   redirect,
   useParams,
   useSearch,
@@ -12,25 +13,56 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { transitionKind } from "@/lib/motion";
 import { validateSettingsSearch } from "@/lib/settings-link";
-import { CarryScreen, validateCarrySearch } from "@/routes/carry";
-import { Creator, type CreatorSearch, type CreatorStep } from "@/routes/creator";
+import type { CreatorSearch, CreatorStep } from "@/routes/creator";
 import { Home } from "@/routes/home";
-import { HostScreen } from "@/routes/host";
-import { HostCreator, type HostNewSearch, type HostStep } from "@/routes/host-new";
-import { HostServer, type ServerSearch, type ServerTab } from "@/routes/host-server";
+import type { HostNewSearch, HostStep } from "@/routes/host-new";
+import type { ServerSearch, ServerTab } from "@/routes/host-server";
+import { Crashed, NotFound } from "@/routes/not-found";
 import {
   INSTANCE_TABS,
-  InstanceScreen,
   type InstanceSearch,
   type InstanceTab,
-} from "@/routes/instance";
-import { Library } from "@/routes/library";
-import { ModsScreen, validateModsSearch } from "@/routes/mods";
-import { Crashed, NotFound } from "@/routes/not-found";
-import { SettingsScreen } from "@/routes/settings";
+  validateCarrySearch,
+  validateModsSearch,
+  validateStoreSearch,
+  validateWardrobeSearch,
+} from "@/routes/search";
 import type { SkinEditorSearch } from "@/routes/skin-editor";
-import { ItemScreen, StoreScreen, validateStoreSearch } from "@/routes/store";
-import { validateWardrobeSearch, WardrobeScreen } from "@/routes/wardrobe";
+
+// Every screen but Play loads apart from the first one. The router waits for a screen's code
+// before it leaves the current one, so nothing blank shows in between, and `preloadScreens`
+// fetches them all once the app is up.
+const Library = lazyRouteComponent(() => import("@/routes/library"), "Library");
+const Creator = lazyRouteComponent(() => import("@/routes/creator"), "Creator");
+const CarryScreen = lazyRouteComponent(() => import("@/routes/carry"), "CarryScreen");
+const InstanceScreen = lazyRouteComponent(() => import("@/routes/instance"), "InstanceScreen");
+const ModsScreen = lazyRouteComponent(() => import("@/routes/mods"), "ModsScreen");
+const HostScreen = lazyRouteComponent(() => import("@/routes/host"), "HostScreen");
+const HostCreator = lazyRouteComponent(() => import("@/routes/host-new"), "HostCreator");
+const HostServer = lazyRouteComponent(() => import("@/routes/host-server"), "HostServer");
+const WardrobeScreen = lazyRouteComponent(() => import("@/routes/wardrobe"), "WardrobeScreen");
+const StoreScreen = lazyRouteComponent(() => import("@/routes/store"), "StoreScreen");
+const ItemScreen = lazyRouteComponent(() => import("@/routes/store"), "ItemScreen");
+const SettingsScreen = lazyRouteComponent(() => import("@/routes/settings"), "SettingsScreen");
+
+/** Load the other screens' code, one at a time, so opening one never waits for it. */
+export async function preloadScreens() {
+  for (const screen of [
+    Library,
+    InstanceScreen,
+    Creator,
+    ModsScreen,
+    SettingsScreen,
+    WardrobeScreen,
+    StoreScreen,
+    ItemScreen,
+    CarryScreen,
+    HostScreen,
+    HostCreator,
+    HostServer,
+  ])
+    await screen.preload?.();
+}
 
 // The skin editor carries three.js; it loads on first use.
 const SkinEditorScreen = lazy(() =>
@@ -145,9 +177,7 @@ const wardrobe = createRoute({
   path: "/wardrobe",
   // ?tab=cosmetics&item=<id>: the Store's "Show in Wardrobe" opens on that item.
   validateSearch: validateWardrobeSearch,
-  component: function Wardrobe() {
-    return <WardrobeScreen search={wardrobe.useSearch()} />;
-  },
+  component: WardrobeScreen,
 });
 // The Store had a Locker; what you own is now the Wardrobe's Cosmetics tab.
 const lockerRedirect = createRoute({
@@ -208,17 +238,12 @@ const store = createRoute({
   beforeLoad: ({ search }) => {
     if (search.tab === "locker") throw redirect({ to: "/wardrobe", search: { tab: "cosmetics" } });
   },
-  component: function Store() {
-    return <StoreScreen search={store.useSearch()} />;
-  },
+  component: StoreScreen,
 });
 const storeItem = createRoute({
   getParentRoute: () => root,
   path: "/store/item/$id",
-  component: function StoreItem() {
-    const { id } = storeItem.useParams();
-    return <ItemScreen key={id} id={id} />;
-  },
+  component: ItemScreen,
 });
 const settings = createRoute({
   getParentRoute: () => root,

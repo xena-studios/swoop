@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateStoreSearch } from "@/routes/store";
+import { validateStoreSearch } from "@/routes/search";
 import {
   artUrl,
   bundleWorth,

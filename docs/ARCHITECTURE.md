@@ -77,6 +77,13 @@ Events the desktop app emits: `progress` (an install's stage and counts), `game-
 `launch-link` (from `swoop://` links), `app-update`, `friends` and `friends-self`, and
 `raptr-closed`. Menu items that need a screen reach the page as a `swoop:menu` DOM event.
 
+### Loading screens
+
+Only Play is in the first file the window loads. `router.tsx` loads every other screen's code
+when it's opened, and keeps the current screen (or the splash) up until it's there; once the
+app has started, `preloadScreens` fetches them all in the background. What a screen's address
+may carry is checked in `routes/search.ts`, apart from the screen itself.
+
 ### The fake backend
 
 Outside Tauri (`pnpm app`), or with `?fake` in the URL, `call` and `on` go to fakes instead:

@@ -37,6 +37,7 @@ import { EssentialsBlurb } from "@/components/carry-parts";
 import { CoverArt, PosterCard, UpdateNotes } from "@/components/cover";
 import { IconPicker } from "@/components/icon-picker";
 import { InstanceCard } from "@/components/instance-card";
+import { MEMORY_STEPS, MemorySlider } from "@/components/memory-slider";
 import { Segmented } from "@/components/segmented";
 import {
   type PackProvider,
@@ -89,7 +90,6 @@ import {
   POPULAR,
   recommendedMemory,
 } from "@/lib/versions";
-import { MemorySlider } from "@/routes/instance";
 
 export type CreatorStep = "start" | "version" | "modpack" | "import" | "customize";
 export interface CreatorSearch {
@@ -140,8 +140,6 @@ interface Choices {
   /** Modrinth packs: load Swoop Core with the pack (docs/instances.md). */
   core: boolean;
 }
-
-const MEMORY_STEPS = [1024, 1536, 2048, 3072, 4096, 6144, 8192, 12288, 16384];
 
 /** `legacy` is Legacy Fabric (before 1.14), where the modern performance and shader mods don't exist. */
 const EXTRAS: {

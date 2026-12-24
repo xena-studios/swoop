@@ -20,6 +20,7 @@ import { RemoveAccountDialog } from "@/components/account-switch";
 import { Mark } from "@/components/brand";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ImportDialog } from "@/components/import-dialog";
+import { MEMORY_STEPS, MemorySlider } from "@/components/memory-slider";
 import { PlayerHead } from "@/components/pixel";
 import { Segmented } from "@/components/segmented";
 import { type ControlProps, Switch } from "@/components/settings/parts";
@@ -71,7 +72,6 @@ import {
   updateKey,
   useUpdateStatus,
 } from "@/lib/updates";
-import { MemorySlider } from "@/routes/instance";
 
 // ---------- shared ----------
 
@@ -744,7 +744,6 @@ export function KeepOpenControl(props: ControlProps) {
   );
 }
 
-const MEMORY_STEPS = [1024, 1536, 2048, 3072, 4096, 6144, 8192, 12288, 16384];
 const MEMORY_START = 4096;
 
 /** Default memory, on or off. Off: each instance uses what Swoop suggested for it. */
