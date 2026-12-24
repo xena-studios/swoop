@@ -152,7 +152,7 @@ export function FirstRunChooser({ onJoin, entering }: { onJoin: () => void; ente
     {
       id: "pvp",
       title: "PvP 1.8.9",
-      body: "1.8.9 with Swoop's HUD, PvP settings and its own speed boost.",
+      body: "1.8.9 with Swoop's HUD, PvP settings and performance mods.",
       icon: <PixelArt art={art("sword")} className="size-11" />,
       busy: quick.isPending && quick.variables?.game === "1.8.9",
       settingUp: quick.variables && <SettingUp name={quick.variables.name} />,
@@ -393,7 +393,7 @@ export function SourceChooser({
         {
           id: "swoop",
           title: "Swoop",
-          body: "Swoop's own modpack, any version",
+          body: "The Swoop modpack, any version",
           icon: pixel("fire"),
           accent: true,
           onPick: () => onPick("swoop"),

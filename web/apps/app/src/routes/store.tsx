@@ -148,8 +148,11 @@ function ShopTab({
 }) {
   const navigate = useNavigate();
   const entering = useEntrance();
-  const partnerName = (id: string | null) =>
-    id ? (catalog.partners.find((p) => p.id === id)?.name ?? null) : null;
+  // A made-up partner says so wherever its name shows.
+  const partnerName = (id: string | null) => {
+    const p = catalog.partners.find((x) => x.id === id);
+    return p ? (p.sample ? `${p.name} (made up)` : p.name) : null;
+  };
 
   if (catalog.items.length === 0)
     return (
@@ -200,6 +203,7 @@ function ShopTab({
           </h2>
           {byPartner ? (
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              {byPartner.sample && <span className="chip text-foreground">Made up</span>}
               <span>{byPartner.bio}</span>
               <Link
                 to="/store"
@@ -461,7 +465,10 @@ function ItemDetail({
 
         <div className="flex max-w-xl min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <span className="pixel-label">{category?.name ?? item.category}</span>
+            <span className="flex items-center gap-3">
+              <span className="pixel-label">{category?.name ?? item.category}</span>
+              {catalog.sample && <span className="chip">Preview</span>}
+            </span>
             <h1 className="display text-5xl leading-none">{item.name}</h1>
             {partner && (
               <p className="text-sm text-muted-foreground">

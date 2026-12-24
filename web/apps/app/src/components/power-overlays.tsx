@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { playFailed, power, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
@@ -163,7 +164,9 @@ function CommandPalette() {
               ...(prefs.data ?? { show_advanced: false }),
               show_advanced: !prefs.data?.show_advanced,
             },
-          }).then(() => qc.invalidateQueries({ queryKey: powerQueries.prefs().queryKey })),
+          })
+            .then(() => qc.invalidateQueries({ queryKey: powerQueries.prefs().queryKey }))
+            .catch((e: Error) => toast.error("Couldn't change that", e.message)),
       },
     ];
     const inst: Entry[] = (instances.data ?? []).flatMap((i) => [

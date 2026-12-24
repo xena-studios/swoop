@@ -13,10 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import { openPage } from "@/lib/help";
 import { ICONS } from "@/lib/icons";
 import { queries } from "@/lib/queries";
 import { host, raptr, serverVersionFor } from "@/lib/raptr";
-import { call, type Instance, type PackHit } from "@/lib/swoop";
+import type { Instance, PackHit } from "@/lib/swoop";
 
 export type HostStep = "start" | "modpack" | "instance" | "paper" | "finish";
 export interface HostNewSearch {
@@ -569,7 +570,7 @@ function FinishStep({
                 className="font-bold text-brand underline-offset-4 hover:underline"
                 onClick={(e) => {
                   e.preventDefault();
-                  void call("open_url", { url: "https://aka.ms/MinecraftEULA" });
+                  openPage("https://aka.ms/MinecraftEULA");
                 }}
               >
                 Minecraft EULA

@@ -155,10 +155,7 @@ const EXTRAS: {
   {
     id: "essentials",
     title: "Performance mods",
-    body: (legacy) =>
-      legacy
-        ? "Swoop's own optimisations for older versions. Coming soon: on for now, nothing to install yet."
-        : "Sodium, Lithium, FerriteCore and friends: more FPS, less memory.",
+    body: () => "More FPS, less memory.",
     icon: <Gauge />,
   },
   {
@@ -253,7 +250,7 @@ export function Creator() {
   const defaultMb = prefs.data?.default_memory_mb ?? null;
   const startMb = defaultMb !== null && MEMORY_STEPS.includes(defaultMb) ? defaultMb : recommended;
   const memoryStep = c.memoryStep ?? Math.max(0, MEMORY_STEPS.indexOf(startMb));
-  const suggested = c.pack ? c.pack.title : game === "1.8.9" ? "1.8.9 PvP" : `Minecraft ${game}`;
+  const suggested = c.pack ? c.pack.title : game === "1.8.9" ? "PvP 1.8.9" : `Minecraft ${game}`;
   const name = c.named ? c.name : suggested;
 
   // Whether Swoop exists for this version and loader, from the jars the launcher ships.
@@ -272,7 +269,7 @@ export function Creator() {
     icon: c.icon,
     // Only extras this version can use: none on vanilla, no shaders before 1.14, and the
     // HUD only where Swoop's own mod exists for this version and loader.
-    // Swoop instances get the Swoop pack; Modrinth packs come as their author made them;
+    // Swoop instances get the Swoop modpack; Modrinth packs come as their author made them;
     // only Custom picks extras.
     features:
       loader === "vanilla" || c.kind === "modrinth" || c.kind === "import"
@@ -1158,7 +1155,11 @@ function PackVersions({
     const file =
       v.files.find((f) => f.primary && f.filename.endsWith(".mrpack")) ??
       v.files.find((f) => f.filename.endsWith(".mrpack"));
-    if (!file) return;
+    if (!file)
+      return void toast.error(
+        "Swoop can't install that version",
+        `${v.name} has no modpack file. Pick another version.`,
+      );
     onChoose({
       source: {
         kind: "modrinth",
@@ -1656,7 +1657,7 @@ function SummaryStep({
   const [changing, setChanging] = useState(false);
   const toggle = (id: string) =>
     onFeatures(features.includes(id) ? features.filter((f) => f !== id) : [...features, id]);
-  // Extras are a Custom thing; a Swoop instance is the Swoop pack as it is.
+  // Extras are a Custom thing; a Swoop instance is the Swoop modpack as it is.
   const pickExtras = kind === "custom" && !vanilla;
   const avail = useQuery({
     ...packQueries.availability(game, loaderId),
@@ -1686,7 +1687,7 @@ function SummaryStep({
         : vanilla
           ? "None: plain Minecraft"
           : kind === "swoop"
-            ? "The Swoop pack: Swoop, its resource pack and performance mods"
+            ? "The Swoop modpack: Swoop, its resource pack and performance mods"
             : features.length
               ? features.map((f) => EXTRAS.find((x) => x.id === f)?.title ?? f).join(", ")
               : "None yet: add mods after it's made",

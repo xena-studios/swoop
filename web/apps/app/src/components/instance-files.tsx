@@ -28,6 +28,7 @@ import {
   useState,
 } from "react";
 import { Card } from "@/components/card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { LogLines } from "@/components/console";
 import { CrashReportView, ShareLogDialog } from "@/components/crash-report";
 import { Button } from "@/components/ui/button";
@@ -522,10 +523,14 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
     });
     void qc.invalidateQueries({ queryKey: powerQueries.worlds(inst.name).queryKey });
   };
+  const [removing, setRemoving] = useState<string | null>(null);
   const remove = useMutation({
     mutationFn: (file: string) =>
       power("datapack_remove", { name: inst.name, world: world.folder, file }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setRemoving(null);
+      refresh();
+    },
     onError: (e) => toast.error("Couldn't remove it", e.message),
   });
   // Dropped .zip files go into this world's datapacks folder (over the Worlds tab's own
@@ -595,7 +600,7 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
               size="icon-sm"
               variant="ghost"
               aria-label={`Remove ${p.file}`}
-              onClick={() => remove.mutate(p.file)}
+              onClick={() => setRemoving(p.file)}
             >
               <Trash2 />
             </Button>
@@ -610,6 +615,15 @@ function Datapacks({ inst, world }: { inst: Instance; world: World }) {
       >
         <FolderOpen /> Open saves folder
       </Button>
+      <ConfirmDialog
+        open={removing !== null}
+        title={`Remove ${removing ?? "this data pack"}?`}
+        body={`It's deleted from ${world.name}. Anything it added to the world may stop working.`}
+        action="Remove data pack"
+        busy={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing)}
+        onClose={() => setRemoving(null)}
+      />
     </div>
   );
 }
@@ -758,12 +772,7 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
           </div>
           <DialogFooter>
             {viewing && <CopyImage inst={inst} file={viewing} />}
-            <Button
-              variant="secondary"
-              onClick={() =>
-                viewing && power("screenshot_reveal", { name: inst.name, file: viewing })
-              }
-            >
+            <Button variant="secondary" onClick={() => viewing && reveal(viewing)}>
               <ExternalLink /> Show in folder
             </Button>
             <Button

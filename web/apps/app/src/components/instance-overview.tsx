@@ -37,7 +37,7 @@ import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
 
 const SOURCE_LABEL = {
-  swoop: "Swoop pack",
+  swoop: "Swoop modpack",
   modrinth: "Modrinth modpack",
   vanilla: "Vanilla",
   import: "Imported",
@@ -218,8 +218,8 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
         <Row
           title={
             status.data?.update_available
-              ? "An update to the Swoop pack is ready"
-              : `Swoop pack${status.data?.installed_revision ? ` r${status.data.installed_revision}` : ""}`
+              ? "An update to the Swoop modpack is ready"
+              : `Swoop modpack${status.data?.installed_revision ? ` r${status.data.installed_revision}` : ""}`
           }
           body={
             status.data?.update_available
@@ -276,7 +276,7 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
       {source === "custom" && fabricLike && inst.loader !== "legacy-fabric" && (
         <Row
           title="Performance mods"
-          body="The same performance set as the Swoop pack for this version. Adds nothing you already have."
+          body="The same performance mods as the Swoop modpack for this version. Adds nothing you already have."
           action={
             <Button
               variant="secondary"

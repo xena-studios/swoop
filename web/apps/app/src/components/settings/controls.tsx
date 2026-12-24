@@ -18,6 +18,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { RemoveAccountDialog } from "@/components/account-switch";
 import { Mark } from "@/components/brand";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ImportDialog } from "@/components/import-dialog";
 import { PlayerHead } from "@/components/pixel";
 import { Segmented } from "@/components/segmented";
@@ -880,9 +881,13 @@ export function JavaControl() {
     },
     onError: (e) => toast.error("Couldn't install it", e.message),
   });
+  const [removing, setRemoving] = useState<number | null>(null);
   const remove = useMutation({
     mutationFn: (major: number) => power("java_remove", { major }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setRemoving(null);
+      return refresh();
+    },
     onError: (e) => toast.error("Couldn't remove it", e.message),
   });
   const setDefault = useMutation({
@@ -942,7 +947,7 @@ export function JavaControl() {
                   size="icon-sm"
                   variant="ghost"
                   aria-label={`Remove Swoop's Java ${major}`}
-                  onClick={() => remove.mutate(major)}
+                  onClick={() => setRemoving(major)}
                 >
                   <Trash2 />
                 </Button>
@@ -960,6 +965,15 @@ export function JavaControl() {
           );
         })}
       </ul>
+      <ConfirmDialog
+        open={removing !== null}
+        title={`Remove Swoop's Java ${removing ?? ""}?`}
+        body="Swoop downloads it again the next time a version needs it."
+        action="Remove Java"
+        busy={remove.isPending}
+        onConfirm={() => removing !== null && remove.mutate(removing)}
+        onClose={() => setRemoving(null)}
+      />
       {(d?.detected.length ?? 0) > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer rounded-sm font-bold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/45">
@@ -1078,10 +1092,22 @@ export const useHasOwnCurseforgeKey = () =>
 
 export function RemoveCurseforgeKeyControl() {
   const { save } = useCurseforgeKey();
+  const [asking, setAsking] = useState(false);
   return (
-    <Button variant="destructive" disabled={save.isPending} onClick={() => save.mutate("")}>
-      <Trash2 /> Remove key
-    </Button>
+    <>
+      <Button variant="destructive" disabled={save.isPending} onClick={() => setAsking(true)}>
+        <Trash2 /> Remove key
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        title="Remove your CurseForge key?"
+        body="Swoop forgets it. You can paste it again later."
+        action="Remove key"
+        busy={save.isPending}
+        onConfirm={() => save.mutate("", { onSuccess: () => setAsking(false) })}
+        onClose={() => setAsking(false)}
+      />
+    </>
   );
 }
 
