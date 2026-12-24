@@ -23,7 +23,7 @@ struct LogLines {
     lines: Vec<String>,
 }
 
-fn log(app: &AppHandle, instance: &str, lines: Vec<String>) {
+pub(crate) fn log(app: &AppHandle, instance: &str, lines: Vec<String>) {
     crate::runtime::record_log(app, instance, &lines);
     let _ = app.emit(
         "game-log",
@@ -137,7 +137,8 @@ pub async fn prepare_launch(
     for note in &prep.notes {
         log(app, &inst.name, vec![format!("[Swoop] {note}")]);
     }
-    if java != default {
+    let own = &inst.profile.launch;
+    if java != default || own.java_path.is_some() || own.java_major.is_some() {
         log(
             app,
             &inst.name,
@@ -497,17 +498,15 @@ pub async fn java_set_default(
             return Err(format!("That's Java {}, not Java {major}", info.major));
         }
     }
-    let _saving = crate::one_at_a_time();
-    let mut prefs = Prefs::load(&state.dirs);
-    match path {
-        Some(p) => {
-            prefs.java_defaults.insert(major.to_string(), p);
-        }
-        None => {
-            prefs.java_defaults.remove(&major.to_string());
-        }
-    }
-    prefs.save(&state.dirs).map_err(err)
+    Prefs::update(&state.dirs, |prefs| {
+        match path {
+            Some(p) => prefs.java_defaults.insert(major.to_string(), p),
+            None => prefs.java_defaults.remove(&major.to_string()),
+        };
+        Ok(())
+    })
+    .map_err(err)?;
+    Ok(())
 }
 
 // ---------- preferences and the data folder ----------
@@ -520,12 +519,14 @@ pub fn prefs_get(state: State<'_, AppState>) -> Prefs {
 /// Saves preferences. Proxy and download changes apply the next time Swoop starts.
 #[tauri::command(async)]
 pub fn prefs_set(state: State<'_, AppState>, prefs: Prefs) -> Res<()> {
-    let _saving = crate::one_at_a_time();
-    let mut current = Prefs::load(&state.dirs);
-    current.show_advanced = prefs.show_advanced;
-    current.parallel_downloads = prefs.parallel_downloads;
-    current.proxy = prefs.proxy.filter(|p| !p.trim().is_empty());
-    current.save(&state.dirs).map_err(err)
+    Prefs::update(&state.dirs, |current| {
+        current.show_advanced = prefs.show_advanced;
+        current.parallel_downloads = prefs.parallel_downloads;
+        current.proxy = prefs.proxy.filter(|p| !p.trim().is_empty());
+        Ok(())
+    })
+    .map_err(err)?;
+    Ok(())
 }
 
 #[derive(Serialize)]

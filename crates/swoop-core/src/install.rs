@@ -1,14 +1,22 @@
 //! Turns "Minecraft X with loader Y" into files on disk, ready to launch.
 
+use crate::instance::{self, Instance};
 use crate::net::Download;
+use crate::prefs::Prefs;
+use crate::profile::LaunchOverrides;
 use crate::version::{self, Manifest, ResolvedLibrary, VersionJson};
-use crate::{Dirs, Event, Loader, Net, Reporter, components, forge, java, loader};
+use crate::{Dirs, Event, Loader, Net, Reporter, components, forge, hooks, java, loader};
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::time::Duration;
 
 const RESOURCES_URL: &str = "https://resources.download.minecraft.net";
+/// How long Mojang's list of versions is used before asking for a new one, for a version
+/// that's already here. A version it doesn't have yet is always asked for.
+const MANIFEST_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// Everything `launch` needs. All paths are absolute.
 #[derive(Debug, Clone)]
@@ -16,6 +24,8 @@ pub struct Installed {
     pub game_version: String,
     /// The mod loader this was installed with.
     pub loader: crate::Loader,
+    /// The loader's build; none for vanilla.
+    pub loader_version: Option<String>,
     /// Merged version JSON (loader profile applied).
     pub version: VersionJson,
     pub java: PathBuf,
@@ -99,68 +109,95 @@ pub async fn install_version(
 
 /// Install what an instance plays: its version and loader, with its own components
 /// (components.rs: extra libraries, jar mods, version patches) applied. What Play uses.
+///
+/// An instance on the recommended loader build keeps the one it got first (saved in
+/// `instance.json`), so later launches don't look it up and its mods don't meet a new loader
+/// unasked. Choosing "Recommended" again (Version tab) moves it to today's.
 pub async fn install_instance(
     net: &Net,
     dirs: &Dirs,
-    inst: &crate::instance::Instance,
+    inst: &Instance,
     report: &Reporter,
 ) -> Result<Installed> {
     let dir = inst.dir(dirs);
     let components = components::load(&dir)?;
-    install_with(
+    let installed = install_with(
         net,
         dirs,
         &inst.game_version,
         inst.loader(),
         inst.loader_version.as_deref(),
-        Some((&dir, &components)),
+        Some((&dir, &components, &inst.profile.launch)),
         report,
     )
-    .await
+    .await?;
+    if inst.loader_version.is_none()
+        && let Some(v) = &installed.loader_version
+    {
+        keep_loader(dirs, inst, v)?;
+    }
+    Ok(installed)
 }
 
-/// `components`: an instance folder and its components, applied on top of the resolved
-/// version (the one place they're applied).
+/// Save the loader build an instance was installed with. The file is read again: a pack
+/// install or the player may have changed the instance in the meantime.
+fn keep_loader(dirs: &Dirs, inst: &Instance, version: &str) -> Result<()> {
+    let Ok(mut now) = instance::get(dirs, &inst.name) else {
+        return Ok(());
+    };
+    if now.loader_version.is_none()
+        && now.game_version == inst.game_version
+        && now.loader == inst.loader
+    {
+        now.loader_version = Some(version.into());
+        now.profile.recommended_loader = Some(version.into());
+        instance::save(dirs, &now)?;
+    }
+    Ok(())
+}
+
+/// `own`: an instance's folder, its components, applied on top of the resolved version (the
+/// one place they're applied), and its launch settings, for its Java.
 async fn install_with(
     net: &Net,
     dirs: &Dirs,
     game: &str,
     loader: Loader,
     loader_version: Option<&str>,
-    components: Option<(&Path, &components::Components)>,
+    own: Option<(&Path, &components::Components, &LaunchOverrides)>,
     report: &Reporter,
 ) -> Result<Installed> {
     // Shared libraries and Forge's installer steps: one install of a version at a time.
     let mut lock = Some(crate::lock::install(dirs, game, report).await?);
     report(Event::Stage(format!("Resolving Minecraft {game}")));
     let vanilla = vanilla_json(net, dirs, game).await?;
+    let loader_version = match loader_version {
+        _ if loader == Loader::Vanilla => None,
+        Some(v) => Some(v.to_string()),
+        None => Some(loader::default_build(net, loader, game).await?),
+    };
     let mut forge_setup = None;
-    let version = if loader.is_forge_like() {
-        let v = match loader_version {
-            Some(v) => v.to_string(),
-            None => loader::default_build(net, loader, game).await?,
-        };
+    let version = if let Some(v) = loader_version.as_deref().filter(|_| loader.is_forge_like()) {
         report(Event::Stage(format!(
             "Reading the {} installer",
             loader.slug()
         )));
-        let setup = forge::prepare(net, dirs, loader, &v).await?;
+        let setup = forge::prepare(net, dirs, loader, v).await?;
         let merged = version::merge(setup.child.clone(), vanilla);
         forge_setup = Some(setup);
         merged
     } else {
-        match loader::profile(net, dirs, loader, game, loader_version).await? {
+        match loader::profile(net, dirs, loader, game, loader_version.as_deref()).await? {
             Some(profile) => version::merge(profile, vanilla),
             None => vanilla,
         }
     };
-    let version = match components {
-        Some((_, c)) if !c.is_empty() => components::apply_version(version, c)?,
+    let version = match own {
+        Some((_, c, _)) if !c.is_empty() => components::apply_version(version, c)?,
         _ => version,
     };
 
     let java_major = version.java_version.as_ref().map_or(8, |j| j.major_version);
-    let java = java::ensure(net, dirs, java_major, report).await?;
 
     let mut downloads = Vec::new();
 
@@ -282,7 +319,21 @@ async fn install_with(
     }
 
     report(Event::Stage("Downloading game files".into()));
-    net.download_all(downloads, report).await?;
+    // Java comes in alongside; the progress shown is the files'.
+    let (quiet, java_done): (Reporter, _) = (std::sync::Arc::new(|_| {}), AtomicBool::new(false));
+    let get_java = async {
+        let java = java_for(net, dirs, own.map(|(_, _, o)| o), java_major, &quiet).await;
+        java_done.store(true, Relaxed);
+        java
+    };
+    let get_files = async {
+        net.download_all(downloads, report).await?;
+        if !java_done.load(Relaxed) {
+            report(Event::Stage(format!("Installing Java {java_major}")));
+        }
+        Ok(())
+    };
+    let (java, ()) = tokio::try_join!(get_java, get_files)?;
 
     if let Some(setup) = forge_setup.take() {
         // Forge 1.13.2 to 1.14.3 installers end with a DEOBF_REALMS step that reads the vanilla
@@ -335,6 +386,7 @@ async fn install_with(
     let mut installed = Installed {
         game_version: game.to_string(),
         loader,
+        loader_version,
         version,
         java,
         client_jar,
@@ -348,7 +400,7 @@ async fn install_with(
         jvm_args_core,
         jvm_args_off,
     };
-    if let Some((dir, c)) = components
+    if let Some((dir, c, _)) = own
         && !c.is_empty()
     {
         components::apply_installed(dirs, dir, c, &mut installed)?;
@@ -366,14 +418,38 @@ fn check_index(index: &AssetIndex) -> Result<()> {
     Ok(())
 }
 
+/// The Java to run: the instance's own, then the player's default for `major`, then Swoop's,
+/// which is downloaded only when it's the one that's used.
+async fn java_for(
+    net: &Net,
+    dirs: &Dirs,
+    own: Option<&LaunchOverrides>,
+    major: u32,
+    report: &Reporter,
+) -> Result<PathBuf> {
+    if let Some(o) = own
+        && (o.java_major.is_some() || o.java_path.as_deref().is_some_and(|p| !p.trim().is_empty()))
+    {
+        return hooks::resolve_java(net, dirs, o, Path::new(""), report).await;
+    }
+    match Prefs::load(dirs).java_for(major) {
+        Some(path) => Ok(path),
+        None => java::ensure(net, dirs, major, report).await,
+    }
+}
+
+/// A version's JSON. When it's here already and matches Mojang's list, that's all it takes;
+/// the list itself is asked for again after a day.
 async fn vanilla_json(net: &Net, dirs: &Dirs, game: &str) -> Result<VersionJson> {
-    let manifest: Manifest = net
-        .json_cached(
-            version::MANIFEST_URL,
-            &dirs.meta().join("version_manifest_v2.json"),
-            None,
-        )
-        .await?;
+    let list = dirs.meta().join("version_manifest_v2.json");
+    let recent = list
+        .metadata()
+        .and_then(|m| m.modified())
+        .is_ok_and(|t| t.elapsed().is_ok_and(|age| age < MANIFEST_AGE));
+    if recent && let Some(v) = cached_json(dirs, &list, game) {
+        return Ok(v);
+    }
+    let manifest: Manifest = net.json_cached(version::MANIFEST_URL, &list, None).await?;
     let entry = manifest
         .versions
         .iter()
@@ -381,6 +457,17 @@ async fn vanilla_json(net: &Net, dirs: &Dirs, game: &str) -> Result<VersionJson>
         .with_context(|| format!("Minecraft {game} doesn't exist"))?;
     let cache = dirs.meta().join("versions").join(format!("{game}.json"));
     net.json_cached(&entry.url, &cache, Some(&entry.sha1)).await
+}
+
+fn cached_json(dirs: &Dirs, list: &Path, game: &str) -> Option<VersionJson> {
+    let manifest: Manifest = serde_json::from_slice(&std::fs::read(list).ok()?).ok()?;
+    let entry = manifest.versions.iter().find(|v| v.id == game)?;
+    let cache = dirs.meta().join("versions").join(format!("{game}.json"));
+    let bytes = std::fs::read(cache).ok()?;
+    if !crate::net::sha1_hex(&bytes).eq_ignore_ascii_case(&entry.sha1) {
+        return None;
+    }
+    serde_json::from_slice(&bytes).ok()
 }
 
 /// Hard-link (or copy) `from` to `to` unless `to` already has the same size.
@@ -399,4 +486,190 @@ fn copy_if_changed(from: &std::path::Path, to: &std::path::Path) -> Result<()> {
         std::fs::copy(from, to)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::net::sha1_hex;
+    use crate::net::tests::{Reply, serve, temp};
+    use serde_json::json;
+    use std::sync::{Arc, Mutex};
+
+    /// A data folder with a made-up version 1.0-test in Mojang's list, whose files come from a
+    /// test server, and the player's own Java 17. Returns the server's requests too.
+    async fn setup(name: &str) -> (Dirs, Net, Arc<Mutex<Vec<String>>>) {
+        let (base, seen) = serve(|path, _| match path {
+            "/client.jar" => Reply::new(200, "client"),
+            "/lib.jar" => Reply::new(200, "library"),
+            "/index.json" => Reply::new(200, r#"{"objects":{}}"#),
+            "/1.0-test.json" => Reply::new(500, "not asked for"),
+            _ => Reply::new(404, ""),
+        })
+        .await;
+        let dirs = Dirs { root: temp(name) };
+        let file = |path: &str, body: &str| {
+            json!({
+                "url": format!("{base}{path}"),
+                "sha1": sha1_hex(body.as_bytes()),
+                "size": body.len(),
+            })
+        };
+        let mut index = file("/index.json", r#"{"objects":{}}"#);
+        index["id"] = "test".into();
+        let mut lib = file("/lib.jar", "library");
+        lib["path"] = "org/example/lib/1/lib-1.jar".into();
+        let version = json!({
+            "id": "1.0-test",
+            "type": "release",
+            "mainClass": "Main",
+            "javaVersion": { "majorVersion": 17 },
+            "assetIndex": index,
+            "downloads": { "client": file("/client.jar", "client") },
+            "libraries": [{ "name": "org.example:lib:1", "downloads": { "artifact": lib } }],
+        })
+        .to_string();
+        let list = json!({
+            "latest": { "release": "1.0-test", "snapshot": "1.0-test" },
+            "versions": [{
+                "id": "1.0-test",
+                "type": "release",
+                "url": format!("{base}/1.0-test.json"),
+                "releaseTime": "2026-01-01T00:00:00+00:00",
+                "sha1": sha1_hex(version.as_bytes()),
+            }],
+        })
+        .to_string();
+        let write = |path: PathBuf, body: &str| {
+            crate::net::write_atomic(&path, body.as_bytes()).unwrap();
+        };
+        write(dirs.meta().join("version_manifest_v2.json"), &list);
+        write(dirs.meta().join("versions/1.0-test.json"), &version);
+        write(dirs.root.join("own-java"), "java");
+        let own = dirs.root.join("own-java").to_string_lossy().into_owned();
+        Prefs::update(&dirs, |p| {
+            p.java_defaults.insert("17".into(), own);
+            Ok(())
+        })
+        .unwrap();
+        (dirs, Net::new().unwrap(), seen)
+    }
+
+    fn quiet() -> Reporter {
+        Arc::new(|_| {})
+    }
+
+    /// The files arrive checked and in place, Swoop's Java isn't fetched when the player has
+    /// their own, and installing again asks for nothing.
+    #[tokio::test]
+    async fn installs_once() {
+        let (dirs, net, seen) = setup("install-once").await;
+        let i = install(&net, &dirs, "1.0-test", Loader::Vanilla, &quiet())
+            .await
+            .unwrap();
+        assert_eq!(i.java, dirs.root.join("own-java"));
+        assert!(!dirs.java().exists());
+        assert_eq!(std::fs::read(&i.client_jar).unwrap(), b"client");
+        let lib = dirs.libraries().join("org/example/lib/1/lib-1.jar");
+        assert_eq!(std::fs::read(&lib).unwrap(), b"library");
+        assert_eq!(i.classpath, [lib, i.client_jar.clone()]);
+        assert_eq!(i.loader_version, None);
+        let mut asked = seen.lock().unwrap().clone();
+        asked.sort();
+        assert_eq!(asked, ["/client.jar", "/index.json", "/lib.jar"]);
+
+        install(&net, &dirs, "1.0-test", Loader::Vanilla, &quiet())
+            .await
+            .unwrap();
+        assert_eq!(seen.lock().unwrap().len(), 3, "nothing asked for again");
+        let _ = std::fs::remove_dir_all(&dirs.root);
+    }
+
+    /// A file that isn't what Mojang's JSON says stops the install and isn't kept.
+    #[tokio::test]
+    async fn a_wrong_file_stops_the_install() {
+        let (dirs, net, _) = setup("install-wrong").await;
+        let path = dirs.meta().join("versions/1.0-test.json");
+        let body = std::fs::read_to_string(&path).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let sha1 = v["downloads"]["client"]["sha1"].as_str().unwrap();
+        let bad = body.replace(sha1, &"0".repeat(40));
+        std::fs::write(&path, &bad).unwrap();
+        // The list agrees with the changed JSON, so only the jar is wrong.
+        let list = dirs.meta().join("version_manifest_v2.json");
+        let text = std::fs::read_to_string(&list).unwrap();
+        let text = text.replace(&sha1_hex(body.as_bytes()), &sha1_hex(bad.as_bytes()));
+        std::fs::write(&list, text).unwrap();
+
+        let e = install(&net, &dirs, "1.0-test", Loader::Vanilla, &quiet())
+            .await
+            .unwrap_err();
+        assert!(format!("{e:#}").contains("client.jar"), "{e:#}");
+        assert!(!dirs.versions().join("1.0-test/1.0-test.jar").exists());
+        let _ = std::fs::remove_dir_all(&dirs.root);
+    }
+
+    /// The instance's own Java wins, and one that's gone is an error, not a download.
+    #[tokio::test]
+    async fn the_players_java_comes_first() {
+        let (dirs, net, _) = setup("install-java").await;
+        let own = dirs.root.join("instance-java");
+        std::fs::write(&own, "java").unwrap();
+        let mut o = LaunchOverrides {
+            java_path: Some(own.to_string_lossy().into_owned()),
+            ..Default::default()
+        };
+        let java = java_for(&net, &dirs, Some(&o), 17, &quiet()).await;
+        assert_eq!(java.unwrap(), own);
+        std::fs::remove_file(&own).unwrap();
+        let e = java_for(&net, &dirs, Some(&o), 17, &quiet()).await;
+        assert!(e.unwrap_err().to_string().contains("doesn't exist"));
+        o.java_path = Some(" ".into());
+        let java = java_for(&net, &dirs, Some(&o), 17, &quiet()).await;
+        assert_eq!(java.unwrap(), dirs.root.join("own-java"));
+        let _ = std::fs::remove_dir_all(&dirs.root);
+    }
+
+    /// The build an instance was installed with is kept, and still counts as the recommended
+    /// one; a build chosen in the meantime isn't replaced.
+    #[test]
+    fn keeps_the_loader_build() {
+        let dirs = Dirs {
+            root: temp("install-loader"),
+        };
+        let inst = Instance::new("Test", "1.21.4", Loader::Fabric);
+        instance::create(&dirs, &inst).unwrap();
+        keep_loader(&dirs, &inst, "0.16.9").unwrap();
+        let mut saved = instance::get(&dirs, "Test").unwrap();
+        assert_eq!(saved.loader_version.as_deref(), Some("0.16.9"));
+        assert!(!saved.chose_loader_version());
+
+        saved.loader_version = Some("0.16.5".into());
+        instance::save(&dirs, &saved).unwrap();
+        keep_loader(&dirs, &inst, "0.16.9").unwrap();
+        let saved = instance::get(&dirs, "Test").unwrap();
+        assert_eq!(saved.loader_version.as_deref(), Some("0.16.5"));
+        assert!(saved.chose_loader_version());
+
+        // Moved to another version while installing: that build may not exist there.
+        let mut moved = saved.clone();
+        (moved.game_version, moved.loader_version) = ("1.20.1".into(), None);
+        instance::save(&dirs, &moved).unwrap();
+        keep_loader(&dirs, &inst, "0.16.9").unwrap();
+        let saved = instance::get(&dirs, "Test").unwrap();
+        assert_eq!(saved.loader_version, None);
+        let _ = std::fs::remove_dir_all(&dirs.root);
+    }
+
+    #[test]
+    fn asset_hashes_are_checked() {
+        let index = |hash: &str| -> AssetIndex {
+            let v = json!({ "objects": { "a.png": { "hash": hash, "size": 1 } } });
+            serde_json::from_value(v).unwrap()
+        };
+        assert!(check_index(&index(&"a".repeat(40))).is_ok());
+        for bad in ["", "a", "../../../../../../../../../../etc/passwd1"] {
+            assert!(check_index(&index(bad)).is_err(), "{bad}");
+        }
+    }
 }

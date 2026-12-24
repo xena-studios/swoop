@@ -26,13 +26,17 @@ serde_json.workspace = true
 sha1.workspace = true
 sha2.workspace = true
 tar.workspace = true
-tokio = { workspace = true, features = ["net"] }
+tokio = { workspace = true, features = ["net", "signal"] }
 zip.workspace = true
 # Friends' presence socket (presence.rs). TLS through rustls with the OS's certificate
 # checks, the same stack reqwest uses, so nothing new is compiled for TLS.
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "__rustls-tls"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "aws_lc_rs"] }
 rustls-platform-verifier = "0.7"
+
+# Stopping a game with everything it started (process.rs).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 # The OS keychain for sign-in secrets (secrets.rs). Pinned; one native store per OS.
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -42,6 +46,8 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "=3.6.3", features = ["windows-native"] }
+# process.rs too: Job Objects.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring = { version = "=3.6.3", features = ["async-secret-service", "crypto-rust"] }

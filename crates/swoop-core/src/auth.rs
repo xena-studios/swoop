@@ -2,8 +2,10 @@
 //!
 //! Saved Microsoft accounts are listed in `$SWOOP_HOME/accounts.json` (name and UUID only);
 //! each account's refresh token is in the OS keychain (secrets.rs, service
-//! `com.swoopclient.accounts`, keyed by UUID). Minecraft access tokens are fetched fresh at
-//! each launch and never stored. Files from before the keychain are migrated on load.
+//! `com.swoopclient.accounts`, keyed by UUID), and so is its Minecraft access token until it
+//! runs out (`com.swoopclient.minecraft`, msa.rs). Files from before the keychain are migrated
+//! on load. The app and the CLI can both be running: every change goes through
+//! [`AccountStore::update`], which holds a file lock.
 
 use crate::Dirs;
 use anyhow::{Context, Result, ensure};
@@ -33,7 +35,15 @@ impl std::fmt::Debug for Account {
     }
 }
 
+/// The access token of an account that isn't signed in to Minecraft's services.
+pub(crate) const NO_TOKEN: &str = "0";
+
 impl Account {
+    /// Whether it can join online-mode servers: signed in, not playing offline.
+    pub fn is_online(&self) -> bool {
+        self.access_token != NO_TOKEN
+    }
+
     /// Offline account. Joins singleplayer and offline-mode servers only.
     /// The UUID matches what servers compute: Java's
     /// `UUID.nameUUIDFromBytes("OfflinePlayer:" + name)`.
@@ -44,7 +54,7 @@ impl Account {
         Self {
             name: name.to_string(),
             uuid: hex::encode(hash),
-            access_token: "0".into(),
+            access_token: NO_TOKEN.into(),
             user_type: "legacy".into(),
         }
     }
@@ -91,16 +101,39 @@ impl AccountStore {
     /// Load the list and fill in each refresh token from the keychain. A token still in the
     /// file (from before the keychain) is moved into the keychain and the file rewritten.
     pub fn load(dirs: &Dirs) -> Result<Self> {
-        Self::load_with(&Self::path(dirs), &*crate::secrets::store(dirs))
+        Self::load_locked(&Self::path(dirs), &*crate::secrets::store(dirs))
     }
 
-    /// Save the list (no secrets) and each token to the keychain; tokens of accounts that
-    /// were removed are deleted from the keychain.
-    pub fn save(&self, dirs: &Dirs) -> Result<()> {
-        self.save_with(&Self::path(dirs), &*crate::secrets::store(dirs))
+    pub(crate) fn load_locked(
+        path: &Path,
+        secrets: &dyn crate::secrets::SecretStore,
+    ) -> Result<Self> {
+        // Only moving old tokens out of the file changes anything.
+        let old = Self::load_from(path)?.has_owner();
+        let _lock = old.then(|| crate::secrets::file_lock(path)).transpose()?;
+        Self::load_with(path, secrets)
     }
 
-    pub fn load_with(path: &Path, secrets: &dyn crate::secrets::SecretStore) -> Result<Self> {
+    /// Change the saved accounts: read, `change`, write, with the app and the CLI taking turns.
+    /// Saves the list (no secrets) and each token to the keychain; the tokens of accounts that
+    /// were removed are deleted from it.
+    pub fn update<T>(dirs: &Dirs, change: impl FnOnce(&mut Self) -> T) -> Result<T> {
+        Self::update_with(&Self::path(dirs), &*crate::secrets::store(dirs), change)
+    }
+
+    pub(crate) fn update_with<T>(
+        path: &Path,
+        secrets: &dyn crate::secrets::SecretStore,
+        change: impl FnOnce(&mut Self) -> T,
+    ) -> Result<T> {
+        let _lock = crate::secrets::file_lock(path)?;
+        let mut store = Self::load_with(path, secrets)?;
+        let out = change(&mut store);
+        store.save_with(path, secrets)?;
+        Ok(out)
+    }
+
+    fn load_with(path: &Path, secrets: &dyn crate::secrets::SecretStore) -> Result<Self> {
         let mut store = Self::load_from(path)?;
         let mut migrated = false;
         for a in &mut store.accounts {
@@ -119,11 +152,12 @@ impl AccountStore {
         Ok(store)
     }
 
-    pub fn save_with(&self, path: &Path, secrets: &dyn crate::secrets::SecretStore) -> Result<()> {
+    fn save_with(&self, path: &Path, secrets: &dyn crate::secrets::SecretStore) -> Result<()> {
         let before = Self::load_from(path).unwrap_or_default();
         for old in &before.accounts {
             if !self.accounts.iter().any(|a| a.uuid == old.uuid) {
                 secrets.delete(crate::secrets::ACCOUNTS, &old.uuid)?;
+                secrets.delete(crate::secrets::MINECRAFT, &old.uuid)?;
             }
         }
         for a in &self.accounts {
@@ -158,26 +192,7 @@ impl AccountStore {
 
     /// Atomic write, readable by the owner only.
     pub fn save_to(&self, path: &Path) -> Result<()> {
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let tmp = path.with_extension("json.part");
-        let _ = std::fs::remove_file(&tmp);
-        let mut opts = std::fs::OpenOptions::new();
-        opts.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o600);
-        }
-        {
-            use std::io::Write;
-            let mut f = opts.open(&tmp)?;
-            f.write_all(&serde_json::to_vec_pretty(self)?)?;
-            f.sync_all()?;
-        }
-        std::fs::rename(&tmp, path)?;
-        Ok(())
+        crate::secrets::write_private(path, &serde_json::to_vec_pretty(self)?)
     }
 
     /// Whether an account that owns Minecraft is signed in. A name without its token doesn't
@@ -261,7 +276,7 @@ mod tests {
 
     #[test]
     fn tokens_live_in_the_secret_store() {
-        use crate::secrets::{ACCOUNTS, FileStore, SecretStore};
+        use crate::secrets::{ACCOUNTS, FileStore, MINECRAFT, SecretStore};
         let dir = std::env::temp_dir().join(format!("swoop-keychain-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -301,12 +316,48 @@ mod tests {
         assert!(!std::fs::read_to_string(&path).unwrap().contains("t2"));
         assert_eq!(secrets.get(ACCOUNTS, "bbb").unwrap().as_deref(), Some("t2"));
         store.remove("Steve");
+        secrets.set(MINECRAFT, "aaa", "1 mc-token").unwrap();
+        secrets.set(MINECRAFT, "bbb", "1 mc-token").unwrap();
         store.save_with(&path, &secrets).unwrap();
-        assert_eq!(
-            secrets.get(ACCOUNTS, "aaa").unwrap(),
-            None,
-            "removed accounts' tokens are deleted"
-        );
+        for service in [ACCOUNTS, MINECRAFT] {
+            assert_eq!(
+                secrets.get(service, "aaa").unwrap(),
+                None,
+                "removed accounts' tokens are deleted"
+            );
+            assert!(secrets.get(service, "bbb").unwrap().is_some());
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Changes made at the same time (the app and the CLI) all stay, tokens too.
+    #[test]
+    fn updates_dont_undo_each_other() {
+        use crate::secrets::FileStore;
+        let dir = crate::net::tests::temp("accounts-race");
+        let path = dir.join("accounts.json");
+        let secrets = || FileStore::new(dir.join("secrets.json"));
+        std::thread::scope(|s| {
+            for t in 0..4 {
+                let (path, secrets) = (&path, &secrets);
+                s.spawn(move || {
+                    for i in 0..5 {
+                        let id = format!("{t}-{i}");
+                        AccountStore::update_with(path, &secrets(), |store| {
+                            store.upsert(SavedAccount {
+                                name: id.clone(),
+                                uuid: id.clone(),
+                                refresh_token: id,
+                            });
+                        })
+                        .unwrap();
+                    }
+                });
+            }
+        });
+        let store = AccountStore::load_with(&path, &secrets()).unwrap();
+        assert_eq!(store.accounts.len(), 20);
+        assert!(store.accounts.iter().all(|a| a.refresh_token == a.uuid));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

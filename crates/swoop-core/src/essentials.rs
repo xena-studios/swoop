@@ -9,7 +9,8 @@
 use crate::content::{self, Catalog, Kind, Manifest, Target};
 use crate::roles::{self, Roles};
 use crate::{Event, Net, Reporter};
-use anyhow::Result;
+use anyhow::{Result, bail};
+use futures::future::join_all;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -192,6 +193,24 @@ pub async fn plan<C: Catalog>(
         .filter_map(|id| r.slug_of(id).map(str::to_string))
         .collect();
 
+    // Looked up at the same time; an answer counts only for a mod that turns out to be wanted.
+    let mut latest: HashMap<&str, Result<Option<content::Version>>> = join_all(
+        wanted
+            .iter()
+            .filter_map(|slug| r.project(slug))
+            .filter(|p| !present.projects.contains(&p.id))
+            .filter(|p| !p.mac_only || cfg!(target_os = "macos"))
+            .map(|p| async {
+                (
+                    p.id.as_str(),
+                    catalog.latest(&p.id, Kind::Mod, target).await,
+                )
+            }),
+    )
+    .await
+    .into_iter()
+    .collect();
+
     for slug in wanted {
         let Some(project) = r.project(slug) else {
             continue;
@@ -204,7 +223,7 @@ pub async fn plan<C: Catalog>(
         } else if let Some(why) = blocked(r, slug, &taken, present.optifine) {
             State::Skipped(why)
         } else {
-            match catalog.latest(&project.id, Kind::Mod, target).await? {
+            match latest.remove(project.id.as_str()).transpose()?.flatten() {
                 Some(v) => {
                     taken.insert(slug.clone());
                     let number = v.version_number.clone();
@@ -303,54 +322,7 @@ pub async fn apply(
     plan: &Plan,
     report: &Reporter,
 ) -> Result<Vec<String>> {
-    let modrinth = content::Modrinth::new(net);
-    let mut problems = Vec::new();
-    for item in plan.to_add() {
-        let Some(version) = item.version.clone() else {
-            continue;
-        };
-        report(Event::Stage(format!("Adding {}", item.title)));
-        let manifest = Manifest::load(dir);
-        let p = match content::plan(
-            &modrinth,
-            target,
-            &manifest,
-            Kind::Mod,
-            version,
-            &item.title,
-            None,
-        )
-        .await
-        {
-            Ok(p) => p,
-            Err(e) => {
-                problems.push(format!("{}: {e}", item.title));
-                continue;
-            }
-        };
-        if p.already_installed {
-            continue;
-        }
-        if !p.ok() {
-            problems.push(format!(
-                "{}: {}",
-                item.title,
-                p.conflicts
-                    .iter()
-                    .chain(&p.missing)
-                    .cloned()
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ));
-            continue;
-        }
-        let added: Vec<String> = p.items.iter().map(|i| i.project_id.clone()).collect();
-        if let Err(e) = content::apply(net, dir, &p, report).await {
-            problems.push(format!("{}: {e}", item.title));
-            continue;
-        }
-        mark(dir, &added, plan.revision)?;
-    }
+    let problems = add(&content::Modrinth::new(net), net, dir, target, plan, report).await?;
     for file in &plan.remove {
         let _ = content::remove(dir, Kind::Mod, file);
     }
@@ -367,6 +339,100 @@ pub async fn apply(
         crate::swoop_pack::write_default_files(dir, &target.game, loader)?;
     }
     Ok(problems)
+}
+
+/// Download and place the plan's mods with what they need. Returns what couldn't be added.
+async fn add<C: Catalog>(
+    catalog: &C,
+    net: &Net,
+    dir: &Path,
+    target: &Target,
+    plan: &Plan,
+    report: &Reporter,
+) -> Result<Vec<String>> {
+    let mut problems = Vec::new();
+    let mut wanted: Vec<(&Item, &content::Version)> = plan
+        .to_add()
+        .filter_map(|i| Some((i, i.version.as_ref()?)))
+        .collect();
+    if !wanted.is_empty() {
+        report(Event::Stage("Checking what the mods need".into()));
+        // Planning reads each jar, one after the other: this puts them in the cache first.
+        join_all(wanted.iter().map(|(_, v)| catalog.mod_meta(v, target))).await;
+    }
+    // Plan everything, as if each mod was in before the next, then download it together. When
+    // a file doesn't arrive, the mods it's for are left out and the rest is planned again.
+    let mut files: HashMap<String, content::Staged> = HashMap::new();
+    let items = loop {
+        let mut manifest = Manifest::load(dir);
+        let mut plans = Vec::new();
+        for (item, version) in std::mem::take(&mut wanted) {
+            match plan_one(catalog, target, &manifest, item, version).await {
+                Ok(p) => {
+                    for i in &p.items {
+                        manifest.upsert(i.entry(String::new())?);
+                    }
+                    plans.push((item, version, p));
+                }
+                Err(e) => problems.push(format!("{}: {e}", item.title)),
+            }
+        }
+        let todo: Vec<&content::PlanItem> = plans
+            .iter()
+            .flat_map(|(_, _, p)| &p.items)
+            .filter(|i| !files.contains_key(&i.version.id))
+            .collect();
+        let results = content::download(net, dir, todo.clone(), report).await;
+        let mut failed: HashMap<&str, String> = HashMap::new();
+        for (i, r) in todo.iter().zip(results) {
+            match r {
+                Ok(f) => {
+                    files.insert(i.version.id.clone(), f);
+                }
+                Err(e) => {
+                    failed.insert(&i.version.id, format!("{e:#}"));
+                }
+            }
+        }
+        if failed.is_empty() {
+            break plans
+                .into_iter()
+                .flat_map(|(_, _, p)| p.items)
+                .collect::<Vec<_>>();
+        }
+        for (item, version, p) in &plans {
+            let why = p
+                .items
+                .iter()
+                .find_map(|i| failed.get(i.version.id.as_str()));
+            match why {
+                Some(e) => problems.push(format!("{}: {e}", item.title)),
+                None => wanted.push((item, version)),
+            }
+        }
+    };
+    let placed = items
+        .iter()
+        .filter_map(|i| Some((i, files.remove(&i.version.id)?)));
+    content::place(dir, placed, Some((SOURCE, plan.revision)))?;
+    Ok(problems)
+}
+
+/// What adding one Essentials mod takes; an error when it can't go in.
+async fn plan_one<C: Catalog>(
+    catalog: &C,
+    target: &Target,
+    manifest: &Manifest,
+    item: &Item,
+    version: &content::Version,
+) -> Result<content::Plan> {
+    let v = version.clone();
+    let p = content::plan(catalog, target, manifest, Kind::Mod, v, &item.title, None).await?;
+    if !p.ok() && !p.already_installed {
+        let why: Vec<String> = p.conflicts.into_iter().chain(p.missing).collect();
+        bail!("{}", why.join(", "));
+    }
+    Ok(p)
 }
 
 fn mark(dir: &Path, projects: &[String], revision: u32) -> Result<()> {
@@ -715,5 +781,103 @@ mod tests {
         assert_eq!(p.remove, vec!["zoomify.jar".to_string()]);
         assert!(!adds(&p).contains(&"sodium"), "already there");
         assert!(adds(&p).contains(&"lithium"));
+    }
+
+    /// Mods that all need Fabric API, with files from a test server.
+    struct Shop(String);
+
+    impl Shop {
+        fn build(&self, id: &str, needs: &[&str]) -> Version {
+            let sha1 = crate::net::sha1_hex(id.as_bytes());
+            let needs = needs.iter().map(|p| Dependency {
+                project_id: Some(p.to_string()),
+                version_id: None,
+                file_name: None,
+                dependency_type: "required".into(),
+            });
+            Version {
+                id: format!("{id}-v"),
+                project_id: id.into(),
+                name: id.into(),
+                version_number: "1.0".into(),
+                game_versions: vec!["1.21.4".into()],
+                loaders: vec!["fabric".into()],
+                version_type: "release".into(),
+                date_published: "2026-01-01".into(),
+                dependencies: needs.collect(),
+                changelog: None,
+                files: vec![VersionFile {
+                    url: format!("{}/{id}", self.0),
+                    filename: format!("{id}.jar"),
+                    primary: true,
+                    size: 1,
+                    hashes: [("sha1".to_string(), sha1)].into(),
+                }],
+            }
+        }
+    }
+
+    impl Catalog for Shop {
+        async fn version(&self, _id: &str) -> Result<Version> {
+            anyhow::bail!("not needed")
+        }
+        async fn latest(&self, p: &str, _: Kind, _: &Target) -> Result<Option<Version>> {
+            Ok(Some(self.build(p, &[])))
+        }
+        async fn project_kind(&self, p: &str) -> Result<(String, Kind, Option<String>)> {
+            Ok((p.into(), Kind::Mod, None))
+        }
+    }
+
+    /// A mod whose file doesn't arrive is left out. The library it would have brought still
+    /// comes in for the others, and nothing is downloaded twice.
+    #[tokio::test]
+    async fn a_failed_download_only_skips_that_mod() {
+        use crate::net::tests::{Reply, serve, temp};
+        let (base, seen) = serve(|path, _| match path {
+            "/broken" => Reply::new(404, ""),
+            p => Reply::new(200, &p[1..]),
+        })
+        .await;
+        let shop = Shop(base);
+        let item = |id: &str| Item {
+            slug: id.into(),
+            project_id: id.into(),
+            title: id.into(),
+            state: State::Add("1.0".into()),
+            version: Some(shop.build(id, &["library"])),
+        };
+        let plan = Plan {
+            builtin: None,
+            items: vec![item("broken"), item("one"), item("two")],
+            revision: 7,
+            installed_revision: None,
+            covered_by: None,
+            remove: Vec::new(),
+        };
+        let dir = temp("essentials-add");
+        let net = Net::new().unwrap();
+        let report: Reporter = std::sync::Arc::new(|_| {});
+        let t = target("1.21.4", "fabric");
+        let problems = add(&shop, &net, &dir, &t, &plan, &report).await.unwrap();
+        assert_eq!(problems.len(), 1);
+        assert!(problems[0].starts_with("broken: "), "{problems:?}");
+
+        let m = Manifest::load(&dir);
+        let mut got: Vec<_> = m.entries.iter().map(|e| e.file.as_str()).collect();
+        got.sort();
+        assert_eq!(got, ["library.jar", "one.jar", "two.jar"]);
+        assert!(
+            m.entries
+                .iter()
+                .all(|e| { e.revision == Some(7) && e.dependency == (e.project_id == "library") })
+        );
+        assert_eq!(std::fs::read(dir.join("mods/one.jar")).unwrap(), b"one");
+        assert_eq!(std::fs::read_dir(dir.join("mods")).unwrap().count(), 3);
+        let seen = seen.lock().unwrap();
+        for id in ["/library", "/one", "/two"] {
+            assert_eq!(seen.iter().filter(|p| *p == id).count(), 1, "{seen:?}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

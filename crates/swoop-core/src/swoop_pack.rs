@@ -873,8 +873,12 @@ mod tests {
         // The standalone pack carries both of Swoop's jars in overrides/mods.
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes.clone())).unwrap();
         for jar in [
-            "zz-swoop-core-1.8.9-forge-0.1.0.jar",
-            "zz-swoop-1.8.9-forge-0.1.0.jar",
+            concat!(
+                "zz-swoop-core-1.8.9-forge-",
+                env!("CARGO_PKG_VERSION"),
+                ".jar"
+            ),
+            concat!("zz-swoop-1.8.9-forge-", env!("CARGO_PKG_VERSION"), ".jar"),
         ] {
             assert!(
                 zip.by_name(&format!("overrides/mods/{jar}")).is_ok(),

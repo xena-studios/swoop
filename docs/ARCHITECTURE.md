@@ -24,7 +24,7 @@ as events and decides window behaviour; the React app lays things out.
 | Module | What lives there |
 |---|---|
 | Installing | `install` (Minecraft plus a loader to files on disk: `install`, `install_version`, `install_instance`), `version` (Mojang's version JSON, OS rules, merging a loader profile onto vanilla, platform overrides from `overrides/`), `loader` (Fabric, Legacy Fabric, Quilt: builds and profiles), `forge` (Forge and NeoForge installers, legacy and modern), `java` (managed Azul Zulu runtimes), `javas` (the Java manager: managed and found Javas), `net` (HTTP with retries, hashes, parallel downloads, atomic writes), `os`, `lock`. |
-| Launching | `launch` (the command line, per-launch natives), `jvm` (GC flags and memory advice), `hooks` (per-instance overrides: Java, wrapper, env, pre-launch and post-exit commands, window size), `native` (Linux GameMode, MangoHud, GPU and system GLFW/OpenAL switches), `dock` (how a running game shows in the Dock, Cmd-Tab and title bar), `startup` (the watchdog for a game that hangs before its first frame), `safety` (the crash safety net that turns off a Swoop module that crashed). |
+| Launching | `launch` (the command line, per-launch natives), `jvm` (GC flags and memory advice), `hooks` (per-instance overrides: Java, wrapper, env, pre-launch and post-exit commands, window size), `process` (a game or command with everything it started, as one thing to stop), `native` (Linux GameMode, MangoHud, GPU and system GLFW/OpenAL switches), `dock` (how a running game shows in the Dock, Cmd-Tab and title bar), `startup` (the watchdog for a game that hangs before its first frame), `safety` (the crash safety net that turns off a Swoop module that crashed). |
 | Instances | `instance` (`instance.json`), `profile` (group, notes, play time, launch overrides, account, modpack link), `components` (the Version tab: extra libraries, jar mods, version patches), `gamefiles` (worlds, datapacks, screenshots, logs), `servers` (`servers.dat`), `nbt`, `options` (`options.txt` across versions), `trash` (deleting to the system's bin). |
 | Content and packs | `content` (Modrinth mods, resource packs and shaders: planning, installing, updating), `libraries` (library mods named only in a jar's own metadata), `conflicts`, `roles` and `data/roles.json` (what well-known mods do and their equivalents per loader), `essentials` (Swoop Essentials: the performance mods per version and loader), `mrpack` (`.mrpack` install and managed updates), `modpacks/` (CurseForge, FTB, ATLauncher, Technic), `discover` (browsing sites other than Modrinth), `exchange` (importing from and exporting to other launchers), `carryover` (copying a setup to another version, and linked settings), `swoop_pack` (the Swoop modpack), `join` and `ping` (join by address). |
 | Swoop's own jars | `compat` and `compat/` (the Swoop mods and the Java agent, embedded and added at launch), `downloads` (the same jars and packs as downloads for other launchers). |
@@ -102,16 +102,23 @@ Rust; a new command needs an answer in the matching fake.
 `Installed`:
 
 1. Take the install lock for that Minecraft version (`lock::install`).
-2. Read the version JSON from Mojang's manifest (cached under `meta/`). For Fabric, Legacy
-   Fabric and Quilt, fetch the loader profile from its meta server and merge it onto vanilla
-   (`version::merge`); for Forge and NeoForge, read the installer (`forge::prepare`). Then
-   apply the instance's components.
-3. Get the Java the version asks for (`java::ensure`: Azul Zulu, checked against Azul's
-   SHA-256, in `java/zulu-<major>/`).
+2. Read the version JSON from Mojang's manifest (cached under `meta/`; for a version that's
+   already there the manifest is asked for once a day). For Fabric, Legacy Fabric and Quilt,
+   get the loader profile from its meta server (kept, since a build's profile doesn't change)
+   and merge it onto vanilla (`version::merge`); for Forge and NeoForge, read the installer
+   (`forge::prepare`). Then apply the instance's components.
+3. Get the Java to run, alongside the files of step 4. The player's own is used as it is;
+   Swoop's (`java::ensure`: Azul Zulu, checked against Azul's SHA-256, in
+   `java/zulu-<major>/`) is only downloaded when it's the one that runs.
 4. Download the client jar, the libraries (with Apple Silicon and Linux arm64 replacements
    from `version::platform_overrides` and `platform_additions`), the Log4Shell config and the
    assets, all checked by SHA-1, into the shared `versions/`, `libraries/` and `assets/`.
 5. For Forge-style loaders, run the installer's processors, still holding the lock.
+
+An instance without a loader build of its own gets the recommended one, and keeps it:
+`loader_version` is saved in `instance.json` after the first install, along with
+`recommended_loader`, which tells it apart from a build the player chose. Picking
+"Recommended" in the Version tab clears it, and the next launch takes that day's build.
 
 Mod loaders: Legacy Fabric for 1.3.1 to 1.13.2 and Fabric from 1.14 are Swoop's own
 family; Quilt, Forge, NeoForge and vanilla are also supported (`loader.rs`).
@@ -123,7 +130,7 @@ CLI) never extract over each other; `NativesGuard` removes it when the game exit
 hours. Old versions with virtual or `map_to_resources` assets get them copied out.
 
 The desktop's `start_game` (`main.rs`) does the rest: signs the account in
-(`msa::login_saved`, or offline), installs, adds the instance's memory and JVM arguments
+(`msa::account_to_play`, or offline), installs and syncs cosmetics, all at the same time, adds the instance's memory and JVM arguments
 (`profile::memory_mb`, `profile::jvm_args`) and its Swoop layer, applies the overrides
 (`power::prepare_launch`), spawns Java, streams its output as `game-log`, and on exit runs
 the post-exit command, the crash safety net and the startup watchdog's verdict.
@@ -188,7 +195,9 @@ inside the mod jar.
 `crates/swoop-core/src/compat/` and the beacons into `crates/swoop-desktop/assets/`. Run it
 after changing anything in `mods/` or `packs/`. The jars mostly hold the same files, so
 `build.rs` stores each distinct piece once (131 MB of jars becomes about 17 MB) and
-`compat.rs` joins the pieces back into the exact jar; at launch they're written to
+`compat.rs` joins the pieces back into the exact jar. `build.rs` also works out which game
+version and loader each jar is for from its file name; its `COVERS` list has the jars that run
+on more than their own version. At launch they're written to
 `<data>/compat/` and added by JVM argument: `-Dfabric.addMods` (Quilt: `-Dloader.addMods`)
 for Fabric-style loaders, `-javaagent` for the agent. Forge and NeoForge have no `addMods`,
 so the launcher keeps copies in the instance's `mods/` (`sync_mods_folder`). Which jars load
@@ -286,14 +295,23 @@ logs/                  the launcher's logs, diagnostics.txt, raptr-guest.log
 **Secrets** (`secrets.rs`). Microsoft refresh tokens and Swoop API session tokens live in
 the OS keychain (services `com.swoopclient.accounts` and `com.swoopclient.cloud`, keyed by
 UUID). Without one (Linux with no Secret Service), or with `SWOOP_SECRETS_FILE` set, they go
-in the owner-only `secrets.json`. Minecraft access tokens are fetched at each launch and
-never stored.
+in the owner-only `secrets.json`. So does each account's Minecraft access token, with the time
+it runs out (`com.swoopclient.minecraft`): a launch uses it while 12 of its 24 hours are left,
+and otherwise refreshes the sign-in. Removing an account deletes its tokens, and so does a
+refresh Microsoft turns down.
+
+**Playing without a connection** (`msa::account_to_play`). When a refresh gets no answer at
+all, a saved account still starts the game, under its own name and UUID and with no token, so
+only singleplayer and offline-mode servers work. A refused sign-in or an error from the
+service doesn't start the game.
 
 ### Versions and migrations
 
 The data folder has no format number. Changes stay readable by being additive: new fields in
 `instance.json` (and the flattened `profile`), `prefs.json` and `settings.json` are optional
-with defaults. The migrations that exist run on load or at startup:
+with defaults. In `prefs.json` and `settings.json` a value that can't be read falls back by
+itself and stays in the file, and a file that can't be read at all is kept as `<file>.bad`
+(`settings::update_file`). The migrations that exist run on load or at startup:
 
 - **Tokens into the keychain** (`auth.rs`, `cloud.rs`). A refresh token or session token
   still in `accounts.json` or `cloud.json` is moved to the keychain on load, and the file is
@@ -312,6 +330,6 @@ with defaults. The migrations that exist run on load or at startup:
 | A CLI command | A variant of `Cmd` in `crates/swoop-cli/src/main.rs`, or a subcommand in the module for its group. |
 | A modpack site | A module in `modpacks/` that turns a pack version into an `mrpack::Pack`, wired into `modpacks/mod.rs` and, for browsing, `discover.rs`. |
 | A role or Essentials mod | `crates/swoop-core/src/data/roles.json`, then `scripts/verify-roles.py` to check it against Modrinth and refresh `roles-verified.json`. |
-| A Swoop mod version | A node in `mods/modern` (or a legacy folder), copied by `scripts/sync-mods.sh`, with a row in `compat.rs`. |
+| A Swoop mod version | A node in `mods/modern` (or a legacy folder), copied by `scripts/sync-mods.sh`. If it runs on more than its own version, a row in `COVERS` (`crates/swoop-core/build.rs`). |
 | A setting stored on disk | An optional field with a default in `prefs.rs` (core) or `Settings` in the desktop's `main.rs` (app only), so older files still load. |
 | An API route | A file in `web/apps/api/src/routes/`, mounted in `src/index.ts`, and documented in [swoop-api.md](swoop-api.md). |
