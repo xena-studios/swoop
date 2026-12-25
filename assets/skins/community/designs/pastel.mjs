@@ -1242,7 +1242,7 @@ Little Astronomer | c boy night | cocoa #f0c860 starry | hair halo #6a5486 #a68f
 Honey Bee Nap | c animal nature | | pet bee #ffe08a #a87c5a; scarf #fff #ffc46b
 Rose Tutor | s girl flowers | mocha #e88aa0 glasses #f2b0b8 | hair odango #8a5a5e #d89098; jumper #f7c4c8; skirt #d8a0b0 #fff long gingham; socks #fff; shoes #b87a88 bows #fff; back flower #fff #ffe08a
 Sugar Prince | c boy fantasy | petal #88b8e8 cool | hair princely #ffe9b0 #ffd0a8; coat #d0bcf8 #ffe9a8 poms star #ffe08a; bottoms #fff; shoes #b8ccf0 boots; crown #ffe08a #88b8e8; bow #fff neck
-Marshmallow Lamb | c animal | | pet lamb #fff4ec #ffd9e2 #ffb3c6; overalls #98c4ec #ffe08a cloud #fff #fff; bow #b9e4f0 neck; back heart #ffb3c6
+Marshmallow Lamb | c animal | | pet lamb #ffd6dc #fff4ec #f59ab4; overalls #98c4ec #ffe08a cloud #fff #fff; bow #b9e4f0 neck; back heart #ffb3c6
 Mint Chip | c girl food | milk #58b090 | hair bob #b4e8d4 #dff7ee #8a6a5a; jumper #c4f0de #8a6a5a sprinkles big high; skirt #8a6a5a #c4f0de; socks #fff #b4e8d4 stripes tall; shoes #8a6a5a big; cap #c4f0de #fff pom; back cone #ffd0dc #f0c48a
 Honey Toast | c boy food | honey #b07a48 happy | hair fluff #c98f5c #f0c88c; jumper #ffe7b0 big rabbit #fff #ffc4d0; bottoms #d8a878; shoes #fff4dc bunny; scarf #ffb98a #fff; back sun #ffcf70 #fff0c0
 Bluebell Fawn | c animal flowers | | pet fawn #d8b49c #fff4ea #b4a4e8; flowers #b0a4f0 #cfe0ff #fff; bow #b0a4f0 neck; back flower #b0a4f0 #ffe9a8
@@ -1262,7 +1262,7 @@ Lilac Fairy | c girl fantasy | milk #a068d0 sparkle | hair waterfall #d4b8f4 #ff
 Baker Bear | c animal food | | pet cub #d8a880 #fff0dc; apron #fff #ffb0b8 heart #ff9fae; cap #fff #ffe0e4; bow #ffb0b8 neck
 Star Ferry | c boy sky | almond #f0b840 starry | hair swept #7a6cac #b0a0e0; capelet #8890d8 #ffe08a long star #ffe08a; jumper #e4e4fc; bottoms #6c74b8; shoes #ffe08a boots; crown #ffe08a #fff
 Hydrangea | s girl flowers | petal #6888e0 shy | hair cloudy #a8b8f4 #e0c0f4; dress #b8c8fa #e0c8fa #fff petals sleeves mid ribbon; flowers #a8c0ff #d8b8f8 #fff; socks #fff; shoes #8898dc strap
-Mochi | c food neutral | | pet mochi #fdf6f0 #b8dca8; bottoms #98b8e4 wide; collar #ffe490; scarf #ffc8d4 #fff; back rabbit #ffc8d4 #fff
+Mochi | c food neutral | | pet mochi #c8e6b4 #fff4ec; bottoms #98b8e4 wide; collar #ffe490; scarf #ffc8d4 #fff; back rabbit #ffc8d4 #fff
 Ribbon Dancer | c girl dance | almond #d06080 happy | hair pony #a05868 #e898a8 #ffe08a; blouse #fff #ffb8c8; bottoms #ffb8c8 #ff98b0 fade wide; bow #ff98b0 waist; shoes #fff strap; clips #ff98b0 #ffe08a
 Vanilla Knight | c boy fantasy | milk #90a8c8 cool | hair crop #f8e8b8 #fff4d8; coat #fff6e4 #f0d088 long poms; capelet #ffdce4 #fff heart #ff9fb0; bottoms #d8d0e8; shoes #e8d8c0 boots; mitts #fff #f0d088
 Goldfish Bowl | s girl sea | honey #e88848 round | hair twins #ffb878 #ffe4c4 #fff; dress #c8ecfc #fff #ffb078 lace fish #ff9f60 #ffd0a0; socks #fff frill; shoes #ff9f60; back drop #8cd0f0

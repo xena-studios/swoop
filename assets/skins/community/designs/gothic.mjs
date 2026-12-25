@@ -1377,7 +1377,7 @@ Seven Keys | c neutral | grey #d8b050 hollow none | shroud #navy rope key; hood 
 Mushroom Mourner | c girl nature | wan #d06048 weeping sunken | hair #bone blunt; gown #moss #bone mush patched; brim #blood #bone; boots #rust; satchel #fawn
 Badger Judge | c animal job | #b83848 | beast badger #slate #chalk; cloak #blood #bone; shirt #chalk jabot; trousers #ink; boots; emblem bell behind
 Storm Glass Sailor | c boy sea | dusk #58b0c8 stare smirk | hair #ink curls; shirt #bone #navy bars; coat #slate #x short fish; trousers #navy; boots #ink tall; belt #rust keys
-Weeping Statue | c neutral | grey #8898a8 closed weeping | hair #ash curls; shroud #ash; wings #ash feather; halo #smoke; stockings #ash
+Weeping Statue | c neutral | grey #8898a8 closed weeping | hair #ash curls; shroud #ash; wings #ash feather; halo #smoke; stockings #ash; sash #moss; emblem moth #chalk behind; bow #moss
 Cobweb Sister | s girl | pale #9880c0 sunken lips | hair #ink curtain; gown #coal #ash webs spider; boots #ink buckle; bow
 Cobweb Brother | c boy | pale #9880c0 tired thin | hair #ink mop; shirt #bone; waistcoat #coal #ash webs; trousers #coal knee; stockings #bone low; boots buckle; tie #x bow
 Gargoyle Off Duty | c monster | #d89050 | beast gargoyle #ash #smoke; waistcoat #navy bars; trousers #navy patched

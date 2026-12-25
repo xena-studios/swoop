@@ -1017,10 +1017,10 @@ Cave Painter | c boy outdoors | tan #5a3a20 beard #4a2e1c stripe #a84a30 | hair 
 Toy Soldier | c boy | pink #4a6a9a stripe #c86a60 | hair #3c2c22 short; shirt #b03434 high buttons #d0a838; sash #d8d4cc; pants #d8d4cc line #b03434; boots #26262c tall; helmet #26262c plume #d8d4cc; belt #d8d4cc #d0a838; gloves #d8d4cc
 Pumpkin Farmer | c halloween farm | | mob pumpkin #d87a28 #a85418 #5a4a34; overalls #4a5a78; belt #3a2e26; boots #6a4a30; hat #c8a858 #5a7a34; gloves #c8a858
 Tide Priestess | c girl sea fantasy | olive #3a8a9a lashes | hair #3a5a6a long; robe #4a8a98 trim fish #c8c0a0 #c8c0a0; band #c8c0a0; belt #c8c0a0; cape #2e5a6a; boots #c8c0a0 low
-Gold Statue | c monster | | mob golden #d0a838 #a07c20; robe #d0a838 hoops #b89028; crown #d8b848 #a03434; belt #a07c20
+Gold Statue | c monster | | mob golden #d0a838 #a07c20; robe #a03434 hoops #8a2a2c; cape #3a4a80 anchor #d0a838; crown #d8b848 #a03434; belt #a07c20
 Ski Jumper | c boy winter sport | pale #4a80a8 goggle smile | hair #c8a860 short; shirt #d07830 high split #3a5a90; pants #3a5a90 line #d07830; boots #d8d4cc #d07830; gloves #d8d4cc; helmet #d8d4cc #d07830 ridge; belt #26262c
 Village Potter | s girl job art | brown #2c1e18 mud smile | hair #2a1e18 bun; shirt #a89880 rolled; apron #7a5844 crate #a87858 #5a4030; skirt #5a6a70 long; boots #4a3830 low; band #a85838
-Bog Slime | c monster | | mob jelly #7aa050 #5a7c3a; hat #5a4030 #d0b040; belt #5a4030
+Bog Slime | c monster | | mob jelly #7aa050 #5a7c3a; hat #5a4030 #d0b040; belt #5a4030; shirt #7a5a3a ragged short; pack #8a6a3a
 Trail Ranger | c girl outdoors | tan #4a6a3a stern | hair #5a3a24 parted; shirt #b8ac80 buttons #5a4a34; pants #4a5a3c; hat #6a5a3c #3c3024; belt #4a3426 pouches; boots #5a3c28 tall; tie #4a5a3c; pack #6a5a3c
 Street Violinist | c boy music | olive #3a2a1e tired | hair #26201c bowl; shirt #c8c0b0; vest #6a3a3a note #d0b060; pants #3c3a44; boots #4a3428; scarf #8a7a4a; hat #3c3a44 #6a3a3a; bowtie #26201c
 Ice Yeti | c monster winter | | mob yeti #c8d4dc #8aa0b0; belt #5a4a3a; scarf #a84848; boots #5a4a3a
@@ -1045,7 +1045,7 @@ Cheese Trader | c food monster | | mob cheese #d8b048 #b08a28; vest #5a6a80; hat
 Fire Chief | c girl job fire | tan #4a3020 stern | hair #7a3a24 bob; jacket #3a3a3c #d8c848 trim one #d8d8d4; shirt #8a8478 high; pants #3a3a3c; boots #26262c #d8c848; helmet #b83030 #d8c848 ridge rim; gloves #a08858; belt #d8c848
 Wolf Tracker | c animal outdoors | | mob wolf #7a7a80 #b8b4b0; jacket #6a4a34 #b8a888 fleece; pants #4a4438; belt #3a2e26 pouches; boots #3a2e26 tall
 Star Pupil | s girl school | olive #3a2418 specs smile | hair #26201c pigtails #d0a838; shirt #d8d4cc; vest #7a3438 star #d0a838; skirt #4a4a58 lumber #6a6a78 knee; tie #7a3438 stripes #d0a838; socks #d8d4cc high; boots #3c2c26 low; pack #7a3438
-Barnacle Ghost | c monster sea halloween | | mob ghost #b8c8c4 #7a9890; shirt #5a6e74 ragged; bandana #3a4a50; belt #4a4238 #a8a040; sash #7a9890
+Barnacle Ghost | c monster sea halloween | | mob ghost #b8c8c4 #7a9890; shirt #a05a3c ragged; bandana #a83c3c; pants #3a4a68; belt #4a4238 #a8a040; sash #7a9890
 Crate Mimic | c monster | | mob mimic #8a6238 #5a3e24; belt #a0a0a4 #d0a838; helmet #6a4828 ridge #a0a0a4 rim
 Festival Lantern Boy | c boy | tan #3a2418 smile | hair #26201c block; robe #b84838 trim #d8b048; belt #d8b048 #26262c; band #d8d4cc wide; boots #6a4a34 low; wraps #d8d4cc legs
 Mountain Dwarf | c boy fantasy | pink #5a5a3a bigbeard #b0602c stern | hair #b0602c long; mail #8a8a90; tabard #3a5a48 crown #d0a838 #a03434; helmet #8a8a90 horns rim #d0a838; belt #5a3c28 #d0a838; boots #5a3c28 #8a7a5c tall; gloves #5a3c28

@@ -1300,8 +1300,8 @@ Black Sheep | c animal | sheep #4a4450 #c8a898 #e8586a wink bar | collar #e8586a
 Chick First Day | c animal farm | chick #fbe070 #fff4c0 #f08830 worry | bag #5890b8 #fff4e4; bow #e0586a neck
 Rag Doll Sailor | c boy sea | doll #3a70a8 rose button | yarn #e8c878 mop; jumper #f8f4ec #3a70a8 anchor #3a70a8 #3a70a8; trousers #3a5078; cap #f8f4ec #3a70a8; bow #d8484a neck
 Rag Doll Gardener | s girl nature | doll #4a7a48 honey button freckles | yarn #7a4a30 plaits #e8b048; jumper #e8b048 #f4ecd8; dungarees #58885a #e8b048 pocket; straw #e8d088 #d8584a; boots #8a5a3c
-Ghost With A Plaster | c halloween | ghost #f0f0f4 #e0e0ec #e8a878 bead o | patch #e8a878 #f4d0b0 head; patch #a8b0d8 #f0f0f4 gingham; bow #e88040 neck
-Candy Corn Ghost | c halloween food | ghost #f8d070 #f8f0e0 #e87830 happy | scarf #e87830 #f8f0e0 bands; party #e87830 #f8f0e0 ticking
+Ghost With A Plaster | c halloween | ghost #f0f0f4 #e0e0ec #e8a878 bead o | patch #e8a878 #f4d0b0 head; patch #a8b0d8 #f0f0f4 gingham; bow #e88040 neck; motif #e88040 #a8b0d8 heart back
+Candy Corn Ghost | c halloween food | ghost #f8d070 #f8f0e0 #e87830 happy | scarf #e87830 #f8f0e0 bands; party #e87830 #f8f0e0 ticking; motif #e87830 #f8f0e0 star back
 Star Made Of Yellow | c space | star #f8d048 #fff0b0 #e88848 happy cheeks | cape #5868b0 #f8d048 polka #f8f0e0; boots #e88848
 Dog Ate My Homework | c animal school | dog #c89868 #f8ecd8 #7a5038 worry tongue | jumper #3a5a88 #f0c048 x #f0c048; patch #f8f4ec #90a8c0 ticking arm; bag #c84848
 Sheepdog Can't See | c animal farm | sheepdog #b8b8c0 #f8f4f0 #7a7a88 small tongue | collar #3a88a0 #f0c048; bag #3a88a0

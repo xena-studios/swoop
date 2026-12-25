@@ -1021,7 +1021,7 @@ function draw(s, { who, wear }) {
 
 const CAST = `
 Midnight Courier | c boy city night | brown #30e0ff #ff4a9a shades flat | hair swoop; jacket #2a4a8a; front vee; back comet; arms cuff; legs stripe; boots; pack
-Lantern Jelly | c animal sea | jelly #60e0ff #c070ff #2a3a8a #101a4a | front none
+Lantern Jelly | c animal sea | jelly #60e0ff #c070ff #2a3a8a #101a4a | front spot; arms spots; back dots
 Hippo Hologram | c animal | hippo #ff60c0 #50f0e0 #4a2a78 #1c1448 | arms cuff; legs boot; back dots
 Player Two | c girl game | fair #ff5a7a #ffe04a cyber smirk | hair twin #ff5a7a #ffe04a; front pulse; jacket #6a2a5a crop; skirt #ff5a7a; legs bands; on phones; boots
 Deep Angler | c animal sea | angler #a0ff70 #40d0c0 #104a50 #081c2c | front spot; arms spots; legs fin; back spine
@@ -1051,7 +1051,7 @@ Midnight Baker | c boy food night | deep #ffe0a0 #ff7050 #44283c #160e20 calm gr
 Aurora Weaver | c girl sky | brown #50ffa0 #b060ff #143c50 #1a0e3c glow smile | hair long #50ffa0 #b060ff; front wave; skirt #6040a0 long; arms fade; back wave; cape #207060
 Backstage Rigger | c girl music work | deep #ff9030 #a0ff60 #402a24 #161216 tired smirk | hair afro #ff9030; front collar; jacket #5a4a2a; arms glove; legs knee; back number; boots #a0ff60
 Comet Mechanic | c girl space work | tan #ff6040 #50e0ff #32304e #12101e goggles grin | hair bob #ff6040; front tent; arms glove; legs boot; back comet; pads; gloves #50e0ff
-Static Poet | c boy city art | fair #d0d0ff #8080c0 #2e2e48 #0e0e1a tired flat | hair curtain #d0d0ff #8080c0; front none; jacket #44446a long; scarf; legs sole; back target
+Static Poet | c boy city art | fair #d0d0ff #ff70a0 #2e2e48 #0e0e1a tired flat | hair curtain #d0d0ff #8080c0; front eq; jacket #6a3a7a long; scarf; legs sole; back target
 Karaoke Champion | c boy music fun | brown #ffe030 #ff40c0 #4c1c50 #1a0c2c wink grin | hair swoop #ffe030; jacket #a02a80; front flower; back stars; arms cuff; legs dots; boots #ffe030
 Moon Pool Swimmer | s girl sea sport | brown #a0f0ff #5070ff #1c3a70 #0a1238 goggles smile | hair buns #a0f0ff; front collar; arms fin; legs fade; back fin
 Lighthouse Hacker | c girl tech sea | fair #ffff90 #30a0c0 #1a3850 #0a1222 cyber flat | hair short #ffff90 #30a0c0; front eye; jacket #245a6a; back circuit; legs edge; boots

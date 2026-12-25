@@ -287,7 +287,7 @@ const SNOUT = {
   bill: ["........", ".oooooo.", "oKKKKKKo", "oooooooo"],
   beak: ["..oooo..", ".oKKKKo.", "..oooo..", "........"],
   long: [".bbbbbb.", ".bNbbNb.", ".bbbbbb.", ".KKKKKK."],
-  trunk: ["..KaaK..", "..KaaK..", "..KaaK..", "..KKKK.."],
+  trunk: ["...aa...", "..DaaD..", "..DDDD..", "..DaaD.."],
   dog: [".bNNNNb.", ".bbNNbb.", "bbbKKbbb", "bKKRRKKb"],
   none: ["........", "........", "........", "........"],
 };
@@ -1183,11 +1183,11 @@ Bear Bakery Owner | c animal food work | bear #9a5c30 #f0cc98 #e84a4a close smil
 Rabbit Racer | s animal sport | rabbit #f0b8d0 #ffffff #e84a8a angry buck | tee #38c0f0 #ffffff seven sleeves; belt #ffffff #f04040; jeans #38c0f0 piped #ffffff; gloves; shoes #ffffff #f04040; specs #f04040
 Three Eyed Neighbour | c monster fun | eyeball spotted #b060e0 #f0c0ff #60e070 grin | tee #ffd428 #b060e0 smile both; jeans #3a78c8 baggy; shoes #60e070
 Swamp Thingamajig | c monster nature | swamp shaggy #5a8a38 #c8d060 #a0e040 odd saw | braces #8a5a30; shorts #8a5a30; shoes #e8a030 #5a3820; flower #ff70a0
-Red Fiend In Flip Flops | c monster summer | fiend #e83040 #ff9080 #ffd428 aside fangs | shorts #30c0e0 #ffffff dotty; chain; shoes #ffd428 #ffffff; bucket #ffffff #30c0e0
+Red Fiend In Flip Flops | c monster summer | fiend #e83040 #ff9080 #ffd428 aside fangs | shorts #30c0e0 #ffffff dotty; chain; shoes #ffd428 #ffffff; bucket #ffffff #30c0e0; label #ffd428 flame
 Yeti Of The Lost Mittens | c monster winter | yeti shaggy #d8f0ff #a0c8f0 #4a80c0 worried frown | scarf #e84a60 #ffffff; gloves #e84a60; shoes #4a80c0; beanie #e84a60 #ffffff bobble
 Blob With A Job | c monster work | blob #60e0a0 #c0ffe0 #38b078 bored flat | tee #78a8f0 #ffffff hoops sleeves; braces #e83868; jeans #c8a068; shoes #6a3a28; specs; label #e83868 drop
 Doorstep Monster | s monster fun | furry #a040d8 #f0a8ff #ffd428 happy gap spotted | vest #40d0a0 #ffffff smile; bowtie #ffd428; shoes #ffd428 #40d0a0
-Hot Dog Sprinter | c food sport | hotdog wide tongue | limbs #f0b060; band #ffffff; gloves; shoes #ffffff #e83030
+Hot Dog Sprinter | c food sport | hotdog wide tongue | limbs #f0b060; band #ffffff; gloves; shoes #ffffff #e83030; label #d8482c seven
 Egg With Attitude | c food fun | egg cross smirk angry | limbs #fff0d8; shoes #2a2430 #ffb81e high; chain; label #1a1220 zig
 Donut Disturb | c food night | donut lazy flat | limbs #d88a48; gloves #ff7ab8; shoes #8a50e0; nightcap #8a50e0
 Popcorn Critic | c food film | popcorn aside frown raised | limbs #ffeeb0; specs; gloves; shoes #e83838

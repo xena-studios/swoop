@@ -1112,7 +1112,7 @@ Ladybird Day | s girl animal | a wide cheeks | hair arch *ink; top *ink; cloak *
 Slow Post | c animal neutral | | thing snail *butter *rust *brick; satchel *blue *white; shoes *mustard; cap *blue *navy *yellow
 Cactus Pot | c nature neutral | | thing cactus *green *lime *pink; trousers *rust; belt *brown *brown; shoes *brown; print tulip *pink *lime
 Window Cleaner | c boy job | d wide smile | hair cap *cocoa; top *sky *white hem; bib *navy *yellow; beanie *orange; gloves *yellow long; shoes *yellow boots; belt *brown *stone
-Cherry Stone | c girl fruit | e close cheeks *red | hair curl *cocoa; top *white cherries *green *red short; trousers *red; bow *green; shoes *white *red
+Cherry Stone | c girl fruit | e close cheeks *red | hair curl *cocoa; top *white cherries *green *red short; trousers *red; bow *green; shoes *white *red; print cherries *green *red behind
 Night Sleeper | c neutral night | b shut | hair side *rust; top *lilac moon *butter; trousers *lilac *purple spots; tall *purple *butter hoops; shoes *lilac big; print star *butter
 Penguin Suit | c animal neutral winter | | thing penguin *navy *white *orange tummy; bowtie *red; tall *ink *red chest; print fish *sky *blue *ink
 Harbour Pilot | c girl sea | f line | hair tower *ink bun; top *cream; coat *navy anchor *white behind; trousers *white; cap *white *ink *mustard; shoes *ink; buttons *mustard double
@@ -1126,7 +1126,7 @@ Bubble Bath | c neutral | c big cheeks | hair teeth *lilac; top *sky *white spot
 Kite Flyer | c boy weather | d wide smile | hair peak *ink; top *yellow kite *red *blue *ink; trousers *teal shorts; socks *white; shoes *red; scarf *blue behind
 Little Red Hen | c animal farm | | thing chick *brick *mustard *red; apron *white leaf *green *pine; band *white wide; shoes *mustard
 Sun Worshipper | c weather neutral | | thing sunman *yellow *orange *coral; shades *ink; shoes *orange; print sun *orange
-Cellist | c girl music | b shut cheeks | hair long *cocoa waist; top *ink note *mustard; skirt *ink maxi; collar *white big; shoes *ink
+Cellist | c girl music | b shut cheeks | hair long *cocoa waist; top *ink note *mustard; skirt *ink maxi; collar *white big; shoes *ink; print note *mustard behind
 Roundabout | c girl | f wide cheeks | hair block *plum buns; top *mint rings *plum *white *orange mid; trousers *plum *mint bars wide; shoes *orange
 Blue Whale | c animal sea | | thing whale *blue *sky *navy tummy; scarf *yellow *white hoops; bowtie *yellow; shoes *navy; print wave *white
 Road Works | c boy job | a wide chin *cocoa | hair side *brown; top *ink; coat *orange *butter chest short open; trousers *slate patch *orange; hard *yellow *orange; gloves *ink; shoes *tan boots
@@ -1176,7 +1176,7 @@ Snow Day | c winter neutral | | thing snowman *white *orange; scarf *red; tall *
 Spruce | c winter nature | | thing tree *pine *brown; band *yellow; belt *red *yellow; sash *red; shoes *cocoa
 Gold Medal | s girl sport | e wide smile | hair curl *ink bun; top *white *green chest bare number *yellow; trousers *green shorts; band *yellow; socks *white; shoes *yellow; print heart *yellow
 Keeper Of Keys | c boy | f close beard *stone | hair bald *stone; top *brown; coat *mustard maxi key *ink behind; belt *ink *yellow; trousers *ink; shoes *ink
-Koala Nap | c animal | | thing koala *stone *ink; bib *mint *white
+Koala Nap | c animal | | thing koala *stone *ink; bib *mint *white; print moon *mustard behind; trousers *slate
 Swimmer In Stripes | c boy sea | a wide tache *cocoa | hair corner *cocoa; top *red *white hoops mid; trousers *red *white hoops shorts; brim *butter *red; shoes *tan; print anchor *ink
 Moss Giant | c neutral nature | #6fa45a close | hair curl *pine down; top *stone egg *slate *lime; trousers *slate; shoes *green; print leaf *lime *pine
 Ringmaster Lion | c animal | | thing lion *mustard *rust; coat *red *yellow short open trim; trousers *white; shoes *ink high; bowtie *ink; print star *yellow
