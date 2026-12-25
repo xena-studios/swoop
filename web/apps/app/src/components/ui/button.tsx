@@ -11,14 +11,14 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)] hover:bg-brand-strong active:translate-y-[4px] active:shadow-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-[0_4px_0_var(--color-edge)]",
+          "press bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)] hover:bg-brand-strong active:translate-y-[4px] active:shadow-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-[0_4px_0_var(--color-edge)]",
         secondary:
-          "bg-muted text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-muted),var(--color-foreground)_6%)] active:translate-y-[4px] active:shadow-none",
+          "press bg-muted text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-muted),var(--color-foreground)_6%)] active:translate-y-[4px] active:shadow-none",
         outline:
-          "bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:text-foreground hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_5%)] active:translate-y-[4px] active:shadow-none",
+          "press bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:text-foreground hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_5%)] active:translate-y-[4px] active:shadow-none",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         destructive:
-          "bg-danger-wash text-danger-text shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-danger),var(--color-raised)_80%)] active:translate-y-[4px] active:shadow-none",
+          "press bg-danger-wash text-danger-text shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-danger),var(--color-raised)_80%)] active:translate-y-[4px] active:shadow-none",
         link: "text-brand underline-offset-4 hover:underline",
       },
       size: {

@@ -269,7 +269,7 @@ function CategoryPage({
             More
           </button>
           {open && (
-            <div className="-mt-4 flex animate-[popover-in_180ms_var(--ease-out)_both] flex-col gap-8 motion-reduce:animate-none">
+            <div className="-mt-4 flex animate-[reveal_180ms_var(--ease-out)_both] flex-col gap-8 motion-reduce:animate-none">
               <Sections category={category} defs={more} highlight={highlight} />
             </div>
           )}

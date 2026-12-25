@@ -40,6 +40,8 @@ import {
   type Variant,
 } from "@/lib/skins";
 
+/** Skins loaded at a time as the grid scrolls. */
+const PAGE = 24;
 const TAGS = ["pvp", "nature", "dark", "magic", "knight", "desert", "pink"];
 const REASON_LABELS: Record<ReportReason, string> = {
   inappropriate: "Inappropriate",
@@ -82,7 +84,7 @@ export function CommunityTab({ account }: { account: AccountSkin | undefined }) 
           tag: tag ?? undefined,
           q: q || undefined,
           cursor: pageParam ?? undefined,
-          limit: 24,
+          limit: PAGE,
         },
         user?.uuid,
       ),
@@ -159,7 +161,7 @@ export function CommunityTab({ account }: { account: AccountSkin | undefined }) 
         <Grid>
           {Array.from({ length: 8 }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
-            <div key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-raised" />
+            <div key={i} className="skeleton aspect-[3/4] rounded-xl" />
           ))}
         </Grid>
       ) : skins.length === 0 ? (
@@ -169,12 +171,12 @@ export function CommunityTab({ account }: { account: AccountSkin | undefined }) 
       ) : (
         <Grid>
           {skins.map((s, i) => (
-            <GalleryCard key={s.id} skin={s} index={i} onOpen={() => setOpen(s)} />
+            <GalleryCard key={s.id} skin={s} index={i % PAGE} onOpen={() => setOpen(s)} />
           ))}
           {list.isFetchingNextPage &&
             Array.from({ length: 4 }, (_, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
-              <div key={`more-${i}`} className="aspect-[3/4] animate-pulse rounded-xl bg-raised" />
+              <div key={`more-${i}`} className="skeleton aspect-[3/4] rounded-xl" />
             ))}
         </Grid>
       )}
@@ -218,9 +220,9 @@ function GalleryCard({
       onClick={onOpen}
       aria-label={skin.owner ? `${skin.name} by ${skin.owner.name}` : skin.name}
       style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
-      className="chunky group flex animate-[rise_320ms_var(--ease-out)_both] flex-col overflow-hidden text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none motion-reduce:animate-none"
+      className="chunky press group flex animate-[rise_320ms_var(--ease-out)_both] flex-col text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75 motion-reduce:animate-none"
     >
-      <div className="grid aspect-square place-items-center bg-sunken p-3">
+      <div className="grid aspect-square place-items-center overflow-hidden rounded-t-xl bg-sunken p-3">
         <SkinThumb
           src={skin.texture}
           variant={skin.model}

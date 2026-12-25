@@ -331,7 +331,7 @@ function EditForm({
         </button>
 
         {expanded && (
-          <div className="-mt-2 flex animate-[popover-in_180ms_var(--ease-out)_both] flex-col gap-7 motion-reduce:animate-none">
+          <div className="-mt-2 flex animate-[reveal_180ms_var(--ease-out)_both] flex-col gap-7 motion-reduce:animate-none">
             {isLinux && <PerformanceSection o={o} set={set} />}
 
             <Section title="Java and launch">

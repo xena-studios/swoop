@@ -569,44 +569,44 @@ const armour = [92, 78, 61, 34];
     :global([data-module]:hover) .p-behind {
       opacity: 0;
     }
-    :global([data-module]:hover) .p-keys i {
+    :global([data-module][data-play]) .p-keys i {
       animation: p-press 900ms steps(1) both;
     }
-    :global([data-module]:hover) .p-keys i:nth-child(2) {
+    :global([data-module][data-play]) .p-keys i:nth-child(2) {
       animation-delay: 180ms;
     }
-    :global([data-module]:hover) .p-keys i:nth-child(3) {
+    :global([data-module][data-play]) .p-keys i:nth-child(3) {
       animation-delay: 360ms;
     }
-    :global([data-module]:hover) .p-keys i:nth-child(4) {
+    :global([data-module][data-play]) .p-keys i:nth-child(4) {
       animation-delay: 540ms;
     }
-    :global([data-module]:hover) .p-blockhit {
+    :global([data-module][data-play]) .p-blockhit {
       animation: p-swing 420ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) .p-held img:last-child {
+    :global([data-module][data-play]) .p-held img:last-child {
       animation: p-place 600ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) .p-hits img {
+    :global([data-module][data-play]) .p-hits img {
       animation: p-knock 420ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) .p-bust img:last-child {
+    :global([data-module][data-play]) .p-bust img:last-child {
       animation: p-grow-layer 500ms steps(1);
     }
-    :global([data-module]:hover) .p-bust img:first-child {
+    :global([data-module][data-play]) .p-bust img:first-child {
       animation: p-flat 500ms steps(1);
     }
-    :global([data-module]:hover) .p-spark {
+    :global([data-module][data-play]) .p-spark {
       animation: p-burst 500ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) :is(.p-bars, .p-dur) i {
+    :global([data-module][data-play]) :is(.p-bars, .p-dur) i {
       transform-origin: left;
       animation: p-grow 700ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) .p-toast {
+    :global([data-module][data-play]) .p-toast {
       animation: p-arrive 450ms var(--ease-out-quint);
     }
-    :global([data-module]:hover) .p-chunks .is-off {
+    :global([data-module][data-play]) .p-chunks .is-off {
       animation: p-load 600ms steps(1);
     }
   }

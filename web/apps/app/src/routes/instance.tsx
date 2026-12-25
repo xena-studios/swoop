@@ -242,7 +242,7 @@ function MoreTabs({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          "inline-flex h-12 items-center gap-2 rounded-md px-5 text-sm font-extrabold tracking-wide uppercase transition-[background-color,color,translate,box-shadow] duration-100 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none [&_svg]:size-4.5",
+          "press inline-flex h-12 items-center gap-2 rounded-md px-5 text-sm font-extrabold tracking-wide uppercase transition-[background-color,color,translate,box-shadow] duration-100 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none [&_svg]:size-4.5",
           on
             ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)]"
             : "bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_6%)]",

@@ -986,14 +986,14 @@ function FeaturesTab({ status }: { status: Status }) {
                   <span className={cn(off && "text-muted-foreground line-through")}>{m.name}</span>
                   <span
                     className={cn(
-                      "relative h-5 w-9 shrink-0 rounded-sm transition-colors",
+                      "relative h-5 w-9 shrink-0 rounded-sm transition-colors duration-200",
                       off ? "bg-sunken" : "bg-primary",
                     )}
                   >
                     <span
                       className={cn(
-                        "absolute top-1 size-3 rounded-[2px] transition-[left] duration-150",
-                        off ? "left-1 bg-foreground" : "left-5 bg-primary-foreground",
+                        "absolute top-1 left-1 size-3 rounded-[2px] transition-[translate,background-color] duration-200",
+                        off ? "translate-x-0 bg-foreground" : "translate-x-4 bg-primary-foreground",
                       )}
                     />
                   </span>

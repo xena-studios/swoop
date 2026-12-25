@@ -29,7 +29,7 @@ const menu = [
           {
             menu.map((m) => (
               <li>
-                <a href={m.href} aria-current={current === m.key ? "page" : undefined}>
+                <a href={m.href} class="sink" aria-current={current === m.key ? "page" : undefined}>
                   {m.icon ? (
                     <img src={m.icon} alt="" width="32" height="32" class="px" />
                   ) : (
@@ -136,8 +136,9 @@ const menu = [
     }
   }
   .st-menu a:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--edge);
+    transform: translateY(3px);
+    box-shadow: none;
+    transition-duration: 60ms;
   }
 
   /* A stage: where an item stands, lit from above, on a faint pixel grid. */
@@ -236,8 +237,15 @@ const menu = [
     }
   }
   .st-card:active {
-    transform: translateY(2px);
-    box-shadow: 0 3px 0 var(--edge);
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--edge);
+    transition-duration: 60ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-menu a:active,
+    .st-card:active {
+      transform: none;
+    }
   }
 
   /* Coins beside a price: the Coin, then the number. */

@@ -30,14 +30,14 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cn(
-        "relative h-7 w-12 shrink-0 rounded-md shadow-[0_3px_0_var(--color-edge)] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/45 disabled:opacity-45",
+        "relative h-7 w-12 shrink-0 rounded-md shadow-[0_3px_0_var(--color-edge)] transition-[background-color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/45 disabled:opacity-45",
         on ? "bg-primary shadow-[0_3px_0_var(--color-brand-edge)]" : "bg-muted",
       )}
     >
       <span
         className={cn(
-          "absolute top-1 size-5 rounded-[3px] transition-[left] duration-150 ease-[var(--ease-out)]",
-          on ? "left-6 bg-primary-foreground" : "left-1 bg-foreground",
+          "absolute top-1 left-1 size-5 rounded-[3px] transition-[translate,background-color] duration-200",
+          on ? "translate-x-5 bg-primary-foreground" : "translate-x-0 bg-foreground",
         )}
       />
     </button>

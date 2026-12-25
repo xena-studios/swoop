@@ -125,11 +125,11 @@ export function InstallButton({
           if (phase === "ready" && !check.isPending && !install.isPending) check.mutate();
         }}
         className={cn(
-          "group/install relative isolate grid shrink-0 place-items-center overflow-hidden rounded-md font-bold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/45",
+          "group/install relative isolate grid shrink-0 place-items-center rounded-md font-bold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/45",
           "transition-[background-color,color,box-shadow,translate] duration-200 ease-[var(--ease-out)]",
           size === "md" ? "h-10 min-w-28 px-4 text-sm" : "h-8 min-w-24 px-3 text-xs",
           phase === "ready"
-            ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)] hover:bg-brand-strong active:translate-y-[4px] active:shadow-none active:duration-75"
+            ? "press bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)] hover:bg-brand-strong active:translate-y-[4px] active:shadow-none active:duration-75"
             : phase === "done"
               ? "bg-sunken text-ok shadow-[0_4px_0_var(--color-edge)]"
               : "cursor-progress bg-muted text-foreground shadow-[0_4px_0_var(--color-edge)]",
@@ -139,7 +139,7 @@ export function InstallButton({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-0 -z-10 bg-primary transition-opacity duration-300",
+            "absolute inset-0 -z-10 rounded-[inherit] bg-primary transition-opacity duration-300",
             phase === "installing" ? "opacity-100" : "opacity-0",
           )}
           style={{ clipPath: `inset(0 ${100 - fill}% 0 0)` }}
@@ -147,8 +147,10 @@ export function InstallButton({
         {phase === "checking" && (
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 -z-10 w-1/3 animate-[progress-sweep_1.2s_var(--ease-in-out)_infinite] bg-primary/40"
-          />
+            className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+          >
+            <span className="absolute inset-y-0 left-0 w-1/3 animate-[progress-sweep_1.2s_var(--ease-in-out)_infinite] bg-primary/40" />
+          </span>
         )}
         <Label on={phase === "ready"}>
           <Plus className="size-3.5" /> {label}
@@ -203,7 +205,7 @@ function Label({ on, children }: { on: boolean; children: ReactNode }) {
     <span
       aria-hidden={!on || undefined}
       className={cn(
-        "col-start-1 row-start-1 inline-flex items-center gap-1.5 tabular-nums transition-[opacity,transform,filter] duration-200 ease-[var(--ease-out)]",
+        "col-start-1 row-start-1 inline-flex items-center gap-1.5 tabular-nums transition-[opacity,translate,filter] duration-200 ease-[var(--ease-out)]",
         on ? "translate-y-0 opacity-100 blur-0" : "translate-y-1.5 opacity-0 blur-[2px]",
       )}
     >

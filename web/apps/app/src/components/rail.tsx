@@ -128,7 +128,7 @@ export function Rail() {
         <span
           aria-hidden="true"
           className={cn(
-            "absolute top-0 left-0 h-14 w-16 rounded-md bg-primary shadow-[0_4px_0_var(--color-brand-edge)] transition-[transform,opacity] duration-[300ms] ease-[var(--ease-in-out)]",
+            "absolute top-0 left-0 h-14 w-16 rounded-md bg-primary shadow-[0_4px_0_var(--color-brand-edge)] transition-[transform,opacity] duration-[220ms] ease-[var(--ease-out)]",
             index < 0 && "opacity-0",
           )}
           style={{

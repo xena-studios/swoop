@@ -150,8 +150,8 @@ export function PosterCard({
         }}
         style={transitionName ? { viewTransitionName: transitionName } : undefined}
         className={cn(
-          "relative aspect-square overflow-hidden rounded-xl outline-none transition-[translate,box-shadow] duration-200 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45",
-          "shadow-[0_6px_0_var(--color-edge)] hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] active:translate-y-[6px] active:shadow-none active:duration-100",
+          "aspect-square rounded-xl outline-none transition-[translate,box-shadow] duration-200 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45",
+          "press shadow-[0_6px_0_var(--color-edge)] hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] active:translate-y-[6px] active:shadow-none active:duration-100",
           selected &&
             "shadow-[0_0_0_4px_var(--color-brand),0_6px_0_var(--color-edge)] hover:shadow-[0_0_0_4px_var(--color-brand),0_10px_0_var(--color-edge)] active:shadow-[0_0_0_4px_var(--color-brand)]",
         )}
@@ -159,7 +159,7 @@ export function PosterCard({
         {/* Named by `label` first, then what the cover shows (badge, version), so the spoken name
             contains every word on the card. */}
         <span className="sr-only">{label}</span>
-        {cover}
+        <span className="absolute inset-0 overflow-hidden rounded-xl">{cover}</span>
         {badge && <span className="absolute top-2.5 left-2.5">{badge}</span>}
       </button>
       <div className="flex items-center gap-2 px-0.5">
@@ -174,7 +174,7 @@ export function PosterCard({
             title={onPlay ? undefined : "Cancel"}
             // A double-click is one press: its second click would land on Cancel.
             onClick={(e) => e.detail < 2 && (onPlay ?? onCancel)?.()}
-            className="grid size-8 shrink-0 place-items-center rounded-md text-brand outline-none transition-[background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-brand-wash focus-visible:ring-3 focus-visible:ring-ring/45 active:scale-90 active:duration-100"
+            className="grid size-8 shrink-0 place-items-center rounded-md text-brand outline-none transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-brand-wash focus-visible:ring-3 focus-visible:ring-ring/45 active:scale-90 active:duration-100"
           >
             {onPlay ? <Play className="size-4 fill-current" /> : <X className="size-4" />}
           </button>

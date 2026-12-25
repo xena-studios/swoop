@@ -72,7 +72,7 @@ export function PlayButton({
         else if (phase === "ready") onPlay();
       }}
       className={cn(
-        "group/play relative isolate grid shrink-0 place-items-center overflow-hidden font-extrabold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/45",
+        "group/play relative isolate grid shrink-0 place-items-center font-extrabold whitespace-nowrap outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/45",
         "transition-[background-color,color,box-shadow,translate] duration-200 ease-[var(--ease-out)]",
         big
           ? "h-[4.5rem] min-w-64 rounded-lg px-10 display text-4xl"
@@ -89,8 +89,8 @@ export function PlayButton({
             : "shadow-[0_4px_0_var(--color-edge)]",
         !inert &&
           (big
-            ? "active:translate-y-[6px] active:shadow-none active:duration-100"
-            : "active:translate-y-[4px] active:shadow-none active:duration-100"),
+            ? "press active:translate-y-[6px] active:shadow-none active:duration-100"
+            : "press active:translate-y-[4px] active:shadow-none active:duration-100"),
         inert && "cursor-progress",
         className,
       )}
@@ -100,7 +100,7 @@ export function PlayButton({
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 -z-10 bg-primary transition-opacity duration-300",
+          "absolute inset-0 -z-10 rounded-[inherit] bg-primary transition-opacity duration-300",
           phase === "installing" ? "opacity-100" : "opacity-0",
         )}
         style={{ clipPath: `inset(0 ${100 - fill}% 0 0)` }}
@@ -108,8 +108,10 @@ export function PlayButton({
       {pct === null && phase === "installing" && (
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 -z-10 w-1/3 animate-[progress-sweep_1.4s_var(--ease-in-out)_infinite] bg-primary/50"
-        />
+          className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+        >
+          <span className="absolute inset-y-0 left-0 w-1/3 animate-[progress-sweep_1.4s_var(--ease-in-out)_infinite] bg-primary/50" />
+        </span>
       )}
       <Label on={phase === "ready"} big={big}>
         {!big && <Play className="size-4 fill-current" />}
@@ -153,7 +155,7 @@ function Label({ on, big, children }: { on: boolean; big: boolean; children: Rea
     <span
       aria-hidden={!on || undefined}
       className={cn(
-        "col-start-1 row-start-1 inline-flex items-center gap-2 transition-[opacity,transform,filter] duration-200 ease-[var(--ease-out)]",
+        "col-start-1 row-start-1 inline-flex items-center gap-2 transition-[opacity,translate,filter] duration-200 ease-[var(--ease-out)]",
         big && "gap-3",
         on ? "translate-y-0 opacity-100 blur-0" : "translate-y-2 opacity-0 blur-[2px]",
       )}

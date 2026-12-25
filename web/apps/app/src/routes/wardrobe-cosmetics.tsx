@@ -21,7 +21,7 @@ import {
   type Slot,
   slotOf,
 } from "@/lib/cosmetics";
-import { useEntrance } from "@/lib/motion";
+import { prefersCalm, useEntrance } from "@/lib/motion";
 import { signInLink } from "@/lib/player";
 import { skinQueries } from "@/lib/skins";
 
@@ -87,7 +87,7 @@ export function CosmeticsTab({ focus }: { focus?: string }) {
   useEffect(() => {
     if (!focus || !ready) return;
     const el = document.querySelector<HTMLElement>(`[data-cosmetic="${CSS.escape(focus)}"]`);
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    el?.scrollIntoView({ block: "center", behavior: prefersCalm() ? "auto" : "smooth" });
     el?.focus({ preventScroll: true });
   }, [focus, ready]);
 
@@ -255,12 +255,12 @@ function CosmeticCard({
         onClick={() => onToggle(!worn)}
         style={{ "--i": index } as CSSProperties}
         className={cn(
-          "group flex flex-col overflow-hidden rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none disabled:cursor-progress",
+          "press group flex flex-col rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none disabled:cursor-progress",
           worn && "ring-2 ring-primary",
           focused && !worn && "ring-2 ring-ring/60",
         )}
       >
-        <IconWell className="aspect-square">
+        <IconWell className="aspect-square overflow-hidden rounded-t-xl">
           <CosmeticIcon
             item={item}
             className="transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105"

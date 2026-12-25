@@ -13,7 +13,7 @@ const meta = hideKind ? null : kindName[it.category];
 const flag = it.tags.find((t) => t === "animated" || t === "chroma");
 ---
 
-<a href={itemPath(it)} class="st-card" data-tags={it.tags.join(" ")}>
+<a href={itemPath(it)} class="st-card press" data-tags={it.tags.join(" ")}>
   <span class="st-stage">
     <img src={art(it.icon)} alt="" width="32" height="32" loading="lazy" decoding="async" />
   </span>
