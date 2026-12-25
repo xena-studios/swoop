@@ -1,111 +1,76 @@
-// Tebex's webhook (docs/swoop-api.md, "Granting: admins and the store"): purchases happen on
-// Tebex's checkout, and Tebex tells the API what was bought. Every call is signed with the
-// webhook's secret; a completed payment grants the items whose Tebex package was bought, a
-// refund or a lost dispute takes back what that payment gave.
+// PayNow's webhook (docs/swoop-api.md, "Buying"): players pay on PayNow's checkout, and PayNow
+// tells the API. Every call is signed. A completed order grants the item its checkout was
+// opened for, to the player it was opened for (the `purchases` row); a refund or a lost
+// chargeback takes back what that order gave.
 
 import { Hono } from "hono";
 import type { AppEnv } from "../env.ts";
-import { ApiError, hex, normUuid, now, readBytes, sha256 } from "../util.ts";
-import { grant, refund, rowsForPackages } from "./cosmetics.ts";
+import { verifyPaynow } from "../paynow.ts";
+import { ApiError, now, readBytes } from "../util.ts";
+import { grant, refund, rowsFor } from "./cosmetics.ts";
 
 export const webhookRoutes = new Hono<AppEnv>();
 
 /** Webhook bodies over this are refused. */
-export const MAX_WEBHOOK_BODY = 64 * 1024;
+export const MAX_WEBHOOK_BODY = 256 * 1024;
 
-/** Tebex's signature: hex HMAC-SHA256, keyed by the secret, of the body's hex SHA-256. */
-export async function tebexSignature(secret: string, body: Uint8Array): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const digest = hex(await sha256(body));
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(digest));
-  return hex(new Uint8Array(mac));
-}
-
-/** Compares without stopping at the first difference. */
-function sameText(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-interface TebexWebhook {
-  id?: unknown;
-  type?: unknown;
-  subject?: {
-    transaction_id?: unknown;
-    customer?: { username?: { id?: unknown; username?: unknown } };
-    products?: { id?: unknown }[];
+interface PaynowWebhook {
+  event_type?: unknown;
+  event_id?: unknown;
+  body?: {
+    id?: unknown;
+    order_id?: unknown;
+    store_id?: unknown;
+    status?: unknown;
+    transition?: unknown;
+    checkout?: { metadata?: { purchase?: unknown } | null } | null;
+    lines?: { product_id?: unknown }[];
   };
 }
 
-webhookRoutes.post("/tebex", async (c) => {
-  const secret = c.env.TEBEX_WEBHOOK_SECRET;
+const text = (v: unknown): string => (typeof v === "string" ? v.slice(0, 100) : "");
+
+webhookRoutes.post("/paynow", async (c) => {
+  const secret = c.env.PAYNOW_WEBHOOK_SECRET;
   if (!secret) {
     throw new ApiError(503, "store_unavailable", "The store isn't set up yet.");
   }
   const raw = await readBytes(c, MAX_WEBHOOK_BODY);
-  const given = (c.req.header("x-signature") ?? "").trim().toLowerCase();
-  if (!given || !sameText(given, await tebexSignature(secret, raw))) {
+  const signature = (c.req.header("paynow-signature") ?? "").trim();
+  const timestamp = (c.req.header("paynow-timestamp") ?? "").trim();
+  if (!(await verifyPaynow(secret, timestamp, signature, raw))) {
     throw new ApiError(401, "bad_signature", "The signature doesn't match.");
   }
-  let hook: TebexWebhook;
+  let hook: PaynowWebhook;
   try {
-    hook = JSON.parse(new TextDecoder().decode(raw)) as TebexWebhook;
+    hook = JSON.parse(new TextDecoder().decode(raw)) as PaynowWebhook;
   } catch {
     throw new ApiError(400, "bad_request", "The request body isn't valid JSON.");
   }
   if (typeof hook !== "object" || hook === null) {
     throw new ApiError(400, "bad_request", "The request body must be a JSON object.");
   }
-  const id = typeof hook.id === "string" || typeof hook.id === "number" ? String(hook.id) : "";
-  const type = typeof hook.type === "string" ? hook.type : "";
-
-  // How Tebex confirms the endpoint: answer with the webhook's id.
-  if (type === "validation.webhook") return c.json({ id: hook.id });
+  const id = text(hook.event_id);
   if (!id) throw new ApiError(400, "bad_request", "The webhook has no id.");
-
   const seen = await c.env.DB.prepare("SELECT 1 AS x FROM webhook_events WHERE id = ?")
     .bind(id)
     .first();
   if (seen) return c.json({ ok: true, duplicate: true });
 
-  const subject = hook.subject ?? {};
-  const transaction =
-    typeof subject.transaction_id === "string" ? subject.transaction_id.slice(0, 100) : null;
-
-  if (type === "payment.completed") {
-    const uuid = normUuid(subject.customer?.username?.id);
-    const refunded = await c.env.DB.prepare("SELECT 1 AS x FROM refunded_payments WHERE ref = ?")
-      .bind(transaction)
-      .first();
-    if (!uuid || !transaction) {
-      console.warn(`tebex: payment ${transaction ?? "?"} without a buyer UUID; nothing granted`);
-    } else if (refunded) {
-      console.warn(`tebex: payment ${transaction} was already refunded; nothing granted`);
-    } else {
-      const packages = (Array.isArray(subject.products) ? subject.products : [])
-        .map((p) => p?.id)
-        .filter((p): p is number => typeof p === "number" && Number.isSafeInteger(p));
-      const rows = await rowsForPackages(c.env, [...new Set(packages)]);
-      for (const p of packages) {
-        if (!rows.some((r) => r.tebex_package === p)) {
-          console.warn(`tebex: package ${p} in payment ${transaction} names no item; skipped`);
-        }
-      }
-      // Paid for, so granted even if the item was retired since.
-      await grant(c, uuid, rows, "tebex", transaction, null);
-    }
-  } else if (type === "payment.refunded" || type === "payment.dispute.lost") {
-    if (transaction) await refund(c, transaction);
+  const body = hook.body ?? {};
+  const type = text(hook.event_type);
+  if (body.store_id !== c.env.PAYNOW_STORE_ID) {
+    console.warn(`paynow: ${type} from another store; ignored`);
+  } else if (type === "ON_ORDER_COMPLETED") {
+    await completed(c, body);
+  } else if (
+    type === "ON_REFUND" ||
+    (type === "ON_CHARGEBACK_LIFECYCLE" && body.transition === "lost")
+  ) {
+    const order = text(body.order_id);
+    if (order) await refund(c, order);
   }
-  // Other types are acknowledged so Tebex doesn't retry them.
+  // Anything else is acknowledged so PayNow doesn't retry it.
 
   await c.env.DB.prepare(
     "INSERT INTO webhook_events (id, received_at) VALUES (?, ?) ON CONFLICT DO NOTHING",
@@ -114,3 +79,34 @@ webhookRoutes.post("/tebex", async (c) => {
     .run();
   return c.json({ ok: true });
 });
+
+/** Grants what a paid order's checkout was opened for. */
+async function completed(
+  c: Parameters<typeof grant>[0],
+  body: NonNullable<PaynowWebhook["body"]>,
+): Promise<void> {
+  const order = text(body.id);
+  const purchase = text(body.checkout?.metadata?.purchase);
+  const row = await c.env.DB.prepare(
+    "SELECT uuid, cosmetic_id, product, order_id FROM purchases WHERE id = ?",
+  )
+    .bind(purchase)
+    .first<{ uuid: string; cosmetic_id: string; product: string; order_id: string | null }>();
+  const products = (Array.isArray(body.lines) ? body.lines : []).map((l) => l?.product_id);
+  if (!order || body.status !== "completed") {
+    console.warn(`paynow: order ${order || "?"} isn't completed; nothing granted`);
+  } else if (!row) {
+    console.warn(`paynow: order ${order} wasn't opened here; nothing granted`);
+  } else if (row.order_id !== null && row.order_id !== order) {
+    console.warn(`paynow: order ${order} reuses a paid checkout; nothing granted`);
+  } else if (!products.includes(row.product)) {
+    console.warn(`paynow: order ${order} isn't for ${row.cosmetic_id}; nothing granted`);
+  } else {
+    await c.env.DB.prepare("UPDATE purchases SET order_id = ? WHERE id = ?")
+      .bind(order, purchase)
+      .run();
+    // Paid for, so granted even if the item was retired since. `grant` gives nothing for an
+    // order already refunded.
+    await grant(c, row.uuid, await rowsFor(c.env, [row.cosmetic_id]), "paynow", order, null);
+  }
+}

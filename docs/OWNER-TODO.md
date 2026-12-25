@@ -92,7 +92,8 @@ Then, by hand:
   audit log and Worker logs; duties for user content (reports, appeals, a contact under the EU's
   Digital Services Act, copyright takedowns).
 - **Before the store opens:** decide with the lawyer what deleting an account does to bought
-  cosmetics (today they go too, without a refund), and add Tebex to the privacy page.
+  cosmetics (today they go too, without a refund), and have them read what the privacy page says
+  about PayNow.
 
 ## 9. CurseForge API key
 

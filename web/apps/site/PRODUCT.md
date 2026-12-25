@@ -48,7 +48,7 @@ and servers will be able to publish a client pack.
 - In development: Microsoft sign-in (waiting on Mojang's app approval), the Host tab (powered
   by Raptr; needs Raptr's Swoop release).
 - In 0.1, and need Microsoft sign-in to use in full: Friends, the community skin gallery (browsing
-  is open to everyone) and cosmetics. The Store is a preview, not for sale, until Tebex is set up.
+  is open to everyone) and cosmetics. The Store is a preview, not for sale, until PayNow is set up.
 - Performance numbers: from docs/perf.md and docs/bench-modern.md, with the machine and date
   they were measured on. Don't name the other launcher or modpack in a comparison on the site;
   the repository's benchmark notes name them.

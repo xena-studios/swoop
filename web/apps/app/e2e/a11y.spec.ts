@@ -33,7 +33,7 @@ const ROUTES: [string, string][] = [
   ["wardrobe", "/#/wardrobe"],
   ["skin editor", "/#/wardrobe/new"],
   ["store", "/#/store"],
-  ["store: item", "/#/store/item/cape-alabaster"],
+  ["store: item", "/#/store/item/cape-aurora"],
   ["wardrobe: cosmetics", "/#/wardrobe?tab=cosmetics"],
   ["settings", "/#/settings"],
   ["settings: accounts", "/#/settings?category=accounts"],

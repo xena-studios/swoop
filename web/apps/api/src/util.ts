@@ -215,6 +215,8 @@ export const LIMITS = {
   presence: { bucket: "presence", max: 60, window: 600 },
   /** Equipping and unequipping cosmetics, per player. */
   cosmetics: { bucket: "cosmetics", max: 120, window: 600 },
+  /** Checkouts opened per player an hour (each is a few calls to PayNow). */
+  checkout: { bucket: "checkout", max: 20, window: 3600 },
 } satisfies Record<string, Limit>;
 
 /** A download is counted once per address per skin a day (the counter, not a refusal). */

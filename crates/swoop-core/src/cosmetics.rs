@@ -4,9 +4,7 @@
 //!
 //! Nothing is for sale yet. Ownership and Coins live on Swoop's service later; until then the
 //! locker is a local file, `$SWOOP_HOME/cosmetics/locker.json`, seeded with a few sample items
-//! so there is something to equip. Checkout requests for Tebex are built in `tebex`.
-
-pub mod tebex;
+//! so there is something to equip. Buying is the service's (`POST /v1/me/checkout`).
 
 use crate::{Account, Dirs};
 use anyhow::{Context, Result, bail};
@@ -230,9 +228,13 @@ impl Locker {
         }
     }
 
-    /// The saved locker, or a sample one. A sample locker whose items are all gone from a
+    /// The saved locker, or a sample one while the catalog is a preview. Once things are sold,
+    /// only the service says who owns what: nobody owns anything here. A sample locker whose items are all gone from a
     /// non-empty catalog (the catalog was replaced) is seeded again.
     pub fn load(dirs: &Dirs, catalog: &Catalog) -> Self {
+        if !catalog.sample {
+            return Locker::default();
+        }
         let saved: Option<Locker> = std::fs::read(locker_path(dirs))
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok());
@@ -491,7 +493,7 @@ pub fn write_test_folder(game_dir: &Path, account: &Account, folder: &Path) -> R
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Owned {
     pub id: String,
-    /// "admin", "event", "plan" or "tebex".
+    /// "admin", "event", "plan" or "paynow".
     pub source: String,
     /// Unix seconds.
     pub granted: u64,
@@ -908,6 +910,9 @@ mod tests {
         let reseeded = Locker::load(&dirs, &other);
         assert_eq!(reseeded.owned, ["cape-new"]);
         assert_eq!(reseeded.coins, SAMPLE_COINS);
+        // On sale: a locker file on this computer gives nothing away.
+        let on_sale = Catalog { sample: false, ..c };
+        assert_eq!(Locker::load(&dirs, &on_sale), Locker::default());
         let _ = std::fs::remove_dir_all(root);
     }
 
@@ -1126,7 +1131,7 @@ mod tests {
             move |r: &Seen| {
                 let body = match r.path.as_str() {
                     "/v1/me/cosmetics" => {
-                        r#"{"owned":[{"id":"cape-new","source":"tebex","granted":5},
+                        r#"{"owned":[{"id":"cape-new","source":"paynow","granted":5},
                         {"id":"wings-test","source":"admin","granted":6}],
                         "equipped":{"cape":"cape-new","hat":"Bad Id"}}"#
                             .to_string()

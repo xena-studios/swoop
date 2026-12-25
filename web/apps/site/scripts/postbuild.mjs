@@ -41,6 +41,6 @@ for (const f of await readdir(dist)) {
   }
 }
 
-for (const file of ["index.html", "404.html", "robots.txt", "sitemap-index.xml", "docs/index.html", "og.png", "download/index.html", "legal/index.html", "legal/privacy/index.html", "legal/rules/index.html", "news/index.html", "news.json", "news.xml", "store/index.html", "store/coins/index.html", "store/item/cape-alabaster/index.html", "store/art/icons/cape-alabaster.png", "store/art/textures/capes/cape-alabaster.png", "cosmetics/index.html"]) {
+for (const file of ["index.html", "404.html", "robots.txt", "sitemap-index.xml", "docs/index.html", "og.png", "download/index.html", "legal/index.html", "legal/privacy/index.html", "legal/rules/index.html", "news/index.html", "news.json", "news.xml", "store/index.html", "store/coins/index.html", "store/item/cape-aurora/index.html", "store/art/icons/cape-aurora.png", "store/art/textures/capes/cape-aurora.png", "cosmetics/index.html"]) {
   if (!existsSync(join(dist, file))) throw new Error(`postbuild: dist/${file} is missing`);
 }

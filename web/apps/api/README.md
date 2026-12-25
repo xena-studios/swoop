@@ -4,7 +4,7 @@ Swoop's API at `api.swoopclient.com`: signing in with a Minecraft account (throu
 session handshake, so Swoop never sees the player's Mojang token) and the community skin
 gallery, and friends: requests, presence, direct messages and party invites, and a CurseForge
 proxy so players don't need a CurseForge API key, and cosmetics: what each player owns and
-wears, granted by admins and Tebex's webhook. AGPL-3.0, and
+wears, granted by admins and PayNow's webhook. AGPL-3.0, and
 self-hostable on your own Cloudflare account.
 
 - Cloudflare Workers + Hono; D1 for players, sessions, skins, likes and reports; R2 for the
@@ -26,19 +26,19 @@ pnpm api                         # the API on http://localhost:8787 (copy .dev.v
 
 Point the launcher at a local API with `SWOOP_API_URL=http://localhost:8787`.
 
-| Path                       | What                                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/index.ts`             | the Worker: CORS, errors, health, the hourly cleanup                                                 |
-| `src/auth.ts`              | sessions (bearer tokens), and asking Mojang `hasJoined`                                              |
-| `src/routes/auth.ts`       | challenge, verify, me, sign out                                                                      |
-| `src/routes/skins.ts`      | the gallery: list, get, upload, like, download, report, delete, textures                             |
-| `src/routes/account.ts`    | deleting an account                                                                                  |
-| `src/routes/friends.ts`    | friends: the list, requests, blocking, privacy, messages, invites                                    |
-| `src/routes/presence.ts`   | the launcher's presence WebSocket, handed to its player's object                                     |
-| `src/presence/`            | `PlayerPresence` (object.ts) and its logic without the runtime (logic.ts)                            |
-| `src/routes/admin.ts`      | moderation for `ADMIN_UUIDS`: the review queue, restore, remove, bans, deletion                      |
-| `src/routes/cosmetics.ts`  | cosmetics: catalog, textures, owning and wearing, the public lookup, admin grants                    |
-| `src/routes/webhooks.ts`   | Tebex's webhook: grants on payment, takes back on refund                                             |
-| `src/routes/curseforge.ts` | the CurseForge proxy: read-only calls with Swoop's key, cached and rate limited                      |
-| `src/png.ts`               | a strict PNG reader and writer: every stored skin is the Worker's own re-encoding                    |
-| `migrations/`              | D1 schema (`0001_v0_1.sql`, `0002_friends.sql`, `0003_cosmetics.sql`, `0004_privacy_moderation.sql`) |
+| Path                       | What                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`             | the Worker: CORS, errors, health, the hourly cleanup                                                                    |
+| `src/auth.ts`              | sessions (bearer tokens), and asking Mojang `hasJoined`                                                                 |
+| `src/routes/auth.ts`       | challenge, verify, me, sign out                                                                                         |
+| `src/routes/skins.ts`      | the gallery: list, get, upload, like, download, report, delete, textures                                                |
+| `src/routes/account.ts`    | deleting an account                                                                                                     |
+| `src/routes/friends.ts`    | friends: the list, requests, blocking, privacy, messages, invites                                                       |
+| `src/routes/presence.ts`   | the launcher's presence WebSocket, handed to its player's object                                                        |
+| `src/presence/`            | `PlayerPresence` (object.ts) and its logic without the runtime (logic.ts)                                               |
+| `src/routes/admin.ts`      | moderation for `ADMIN_UUIDS`: the review queue, restore, remove, bans, deletion                                         |
+| `src/routes/cosmetics.ts`  | cosmetics: catalog, textures, owning and wearing, the public lookup, admin grants                                       |
+| `src/routes/webhooks.ts`   | PayNow's webhook: grants on payment, takes back on refund                                                               |
+| `src/routes/curseforge.ts` | the CurseForge proxy: read-only calls with Swoop's key, cached and rate limited                                         |
+| `src/png.ts`               | a strict PNG reader and writer: every stored skin is the Worker's own re-encoding                                       |
+| `migrations/`              | D1 schema (`0001_v0_1.sql`, `0002_friends.sql`, `0003_cosmetics.sql`, `0004_privacy_moderation.sql`, `0005_paynow.sql`) |

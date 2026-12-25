@@ -16,8 +16,10 @@ export default defineConfig(async () => {
             APP_ORIGIN: "http://localhost:4321",
             // A stand-in for Swoop's CurseForge key: the tests check it never leaks.
             CURSEFORGE_API_KEY: "test-curseforge-key-0123456789",
-            // Tebex's webhook secret, for the webhook tests' signatures.
-            TEBEX_WEBHOOK_SECRET: "test-tebex-secret",
+            // PayNow's store, key and webhook secret (test/helpers/paynow.ts).
+            PAYNOW_STORE_ID: "411486491630370816",
+            PAYNOW_API_KEY: "test-paynow-key",
+            PAYNOW_WEBHOOK_SECRET: "test-paynow-secret",
           },
           // A small per-address CurseForge limit, so the test can reach it. The global one is
           // out of the way here; its test passes a stand-in limiter.

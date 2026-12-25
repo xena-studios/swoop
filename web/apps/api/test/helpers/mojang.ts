@@ -3,6 +3,7 @@
 // Mojang; `hasJoined` answers from that, as Mojang does.
 import { vi } from "vitest";
 import { answerCurseforge } from "./curseforge.ts";
+import { answerPaynow } from "./paynow.ts";
 
 export interface Profile {
   uuid: string;
@@ -52,6 +53,7 @@ export function installMojang(): void {
       return Response.json({ id: p.uuid, name: p.name });
     }
     if (url.origin === "https://api.curseforge.com") return answerCurseforge(url, init);
+    if (url.origin === "https://api.paynow.gg") return answerPaynow(url, init);
     throw new Error(`unexpected fetch in tests: ${url}`);
   });
 }

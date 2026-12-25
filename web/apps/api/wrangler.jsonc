@@ -21,7 +21,9 @@
     // `wrangler dev` adds http://localhost:4321 (the site) in .dev.vars.
     "APP_ORIGIN": "",
     // Reports from different players that hide a skin until an admin looks at it.
-    "REPORT_HIDE_THRESHOLD": "3"
+    "REPORT_HIDE_THRESHOLD": "3",
+    // Swoop's store on PayNow. Public: an identifier, not a secret.
+    "PAYNOW_STORE_ID": "640022320403972096"
   },
   // Secrets: set with `wrangler secret put <NAME>`, never written here. A deploy leaves them as
   // they are.
@@ -31,8 +33,9 @@
   //                "vars": a deploy would put that value back over the real one.
   //   CURSEFORGE_API_KEY  Swoop's CurseForge API key, for /v1/curseforge. Optional: without
   //                       it that route answers 503 and the launcher uses its own fallbacks.
-  //   TEBEX_WEBHOOK_SECRET  The secret from Tebex's webhook settings, for /v1/webhooks/tebex.
-  //                         Optional: without it that route answers 503.
+  //   PAYNOW_API_KEY         PayNow's API key, for opening checkouts (/v1/me/checkout).
+  //   PAYNOW_WEBHOOK_SECRET  The signing secret of PayNow's webhook, for /v1/webhooks/paynow.
+  //                          Both optional: without them nothing can be bought.
   // Limits on /v1/curseforge (src/routes/curseforge.ts): requests per address, and calls on
   // to CurseForge (cache misses) for everyone together, under one constant key, so many
   // addresses can't use up Swoop's key between them. Workers rate limits are counted per

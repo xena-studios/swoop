@@ -14,7 +14,7 @@ const ROUTES = [
   "/#/wardrobe",
   "/#/wardrobe/new",
   "/#/store",
-  "/#/store/item/cape-alabaster",
+  "/#/store/item/cape-aurora",
   "/#/wardrobe?tab=cosmetics",
   "/#/host",
   "/#/settings",

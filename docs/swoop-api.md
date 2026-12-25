@@ -332,29 +332,32 @@ that picks the route, in this order:
 What each player owns and wears, keyed by Minecraft UUID like everything else here. The
 catalog's ids are the ones in `assets/cosmetics/catalog.json` ([cosmetics.md](cosmetics.md));
 the service holds the items that can be granted, who owns what, and what each player has
-equipped. Nothing is bought through the API or the launcher: ownership is granted by an admin
-or by Tebex's webhook after a purchase on the website.
+equipped. Ownership is granted by an admin, or by PayNow's webhook once a checkout this service
+opened has been paid ("Buying" below).
 
-**Tables** (`migrations/0003_cosmetics.sql`):
+**Tables** (`migrations/0003_cosmetics.sql`, `0005_paynow.sql`):
 
-- `cosmetics (id, kind, name, asset_hash, tebex_package, retired, updated_at)`: `kind` is a
+- `cosmetics (id, kind, name, asset_hash, paynow_product, retired, updated_at)`: `kind` is a
   slot (`cape`, `wings`, `pet`, `body`, `hat`, `emote`) or `bundle`. `asset_hash` is the
   SHA-256 of the texture as the Worker re-encoded it, stored in R2 under
   `cosmetics/<sha256>.png` (the skins bucket, its own prefix), or null for items without one.
-  `tebex_package` is the Tebex package that grants it. A `retired` item can't be granted any
+  `paynow_product` is the PayNow product that sells it, or null: not for sale. A `retired` item can't be granted any
   more; players who own it keep it.
 - `cosmetic_bundle_items (bundle_id, item_id)`: what a bundle hands out.
 - `cosmetic_ownership (uuid, cosmetic_id, source, ref, granted_at)`: `source` is `admin`,
-  `event`, `plan` or `tebex`; `ref` is the Tebex transaction id (or an event's name), so a
-  refund takes back exactly what that payment gave. A UUID can own things before it has ever
-  signed in (a purchase on the website).
+  `event`, `plan` or `paynow`; `ref` is the PayNow order's id (or an event's name), so a
+  refund takes back exactly what that order gave. A UUID can own things before it has ever
+  signed in (an admin's grant).
 - `cosmetic_equipped (uuid, slot, cosmetic_id)`: one item per slot.
 - `players.badge` (`migrations/0004_privacy_moderation.sql`): whether other players' games may
   show this player as a Swoop user (0, the default). `players.show_badge`, which was on by
   default, isn't read any more.
-- `refunded_payments (ref, at)` (0004): Tebex transaction ids that were refunded or lost to a
-  dispute.
-- `webhook_events (id, received_at)`: Tebex webhook ids already handled, kept 30 days.
+- `purchases (id, uuid, cosmetic_id, product, order_id, created_at)` (0005): the checkouts this
+  service opened, who each is for and what it buys. `order_id` is set once it's paid; unpaid
+  ones go after 30 days, and all of a player's go with their account.
+- `refunded_payments (ref, at)` (0004): PayNow orders that were refunded or lost to a
+  chargeback.
+- `webhook_events (id, received_at)`: PayNow webhook ids already handled, kept 30 days.
 
 **Item**, as the routes describe it:
 
@@ -362,7 +365,8 @@ or by Tebex's webhook after a purchase on the website.
 { "id": "cape-alabaster", "kind": "cape", "name": "Swoop",
   "texture": "https://api.swoopclient.com/v1/cosmetics/assets/<sha256>.png",  // or null
   "items": ["cape-alabaster", "hat-cap"],   // bundles only
-  "retired": false }
+  "retired": false,
+  "forSale": true }                         // a player can buy it now
 ```
 
 ### Routes
@@ -374,6 +378,7 @@ or by Tebex's webhook after a purchase on the website.
 | `GET /v1/me/cosmetics` | signed in | `{ owned: [{ id, source, granted }], equipped: { <slot>: <id> } }`. Bundles are listed with the items inside them. |
 | `POST /v1/me/cosmetics/equip { item }` | signed in | Wears an owned item in its slot, replacing what was there. `{ equipped }`. Errors: `404 no_such_item`, `403 not_owned`, `400 not_wearable` (a bundle). |
 | `POST /v1/me/cosmetics/unequip { slot }` | signed in | Empties a slot. `{ equipped }`. |
+| `POST /v1/me/checkout { item }` | signed in | Opens PayNow's checkout for one item: `{ url }` ("Buying" below). |
 | `GET /v1/me/settings`, `POST /v1/me/settings { showBadge }` | signed in | `{ showBadge }`: whether other players' games may show you as a Swoop user; `false` until the player turns it on. A POST without `showBadge` answers the current setting. |
 | `GET /v1/players/cosmetics?uuids=<uuid>,<uuid>,…` | anyone | Other players' cosmetics and badges, 1 to 64 UUIDs (see below). |
 | `GET /v1/players/:uuid/cosmetics` | anyone | The same for one player: `{ uuid, badge, equipped, items }`. A player who shows nothing, or whom Swoop doesn't know, gets `badge: false` and empty maps (still `200`, still cacheable). |
@@ -427,34 +432,44 @@ Admins (`ADMIN_UUIDS`):
 
 | Method and path | What |
 |---|---|
-| `GET /v1/admin/cosmetics` | Every item with `tebexPackage` and `owners` (how many players own it). |
-| `POST /v1/admin/cosmetics { id, kind, name, png?, items?, tebexPackage?, retired? }` | Adds or changes an item, answering it with `tebexPackage`. `id` is kebab-case (up to 64 characters) and matches the catalog. `png` is the texture in base64: a cape or wings texture is 2:1 (64x32, or a larger multiple up to 1024x512), anything else up to 256x256; at most 46 KiB (so the base64 fits the 64 KiB request limit). It's read strictly and re-encoded like a skin (`src/png.ts`); a replaced texture is removed from R2 when no other item uses it. `items` lists a bundle's items, which can't be bundles. An item's `kind` can't change (`400`); two items can't share a `tebexPackage` (`409 conflict`). `201` when new, `200` when changed. |
+| `GET /v1/admin/cosmetics` | Every item with `paynowProduct` and `owners` (how many players own it). |
+| `POST /v1/admin/cosmetics { id, kind, name, png?, items?, paynowProduct?, retired? }` | Adds or changes an item, answering it with `paynowProduct`. `id` is kebab-case (up to 64 characters) and matches the catalog. `png` is the texture in base64: a cape or wings texture is 2:1 (64x32, or a larger multiple up to 1024x512), anything else up to 256x256; at most 46 KiB (so the base64 fits the 64 KiB request limit). It's read strictly and re-encoded like a skin (`src/png.ts`); a replaced texture is removed from R2 when no other item uses it. `items` lists a bundle's items, which can't be bundles. An item's `kind` can't change (`400`); two items can't share a `paynowProduct` (`409 conflict`). `201` when new, `200` when changed. |
 | `POST /v1/admin/cosmetics/grant { uuid, items, source?, ref? }` | Gives a player items (a bundle gives what's in it too). `source` is `admin` (the default), `event` or `plan`. Owning something already is fine and keeps the first grant's source and ref. `{ granted }`. Retired items: `400 retired`. |
 | `POST /v1/admin/cosmetics/revoke { uuid, items }` | Takes them back; anything equipped from them comes off. `{ revoked }`. |
 
 Grants and revokes go to the audit table.
 
-**Tebex** (`POST /v1/webhooks/tebex`). Purchases happen on Tebex's checkout; its webhook tells
-the API what was bought. Set the webhook's secret as `TEBEX_WEBHOOK_SECRET`; without it the
-route answers `503 store_unavailable`.
+#### Buying
 
-- Every call is checked first: `X-Signature` must be the HMAC-SHA256, keyed by the secret, of
-  the hex SHA-256 of the raw body (Tebex's scheme). Anything else is `401 bad_signature`.
-  Bodies over 64 KiB are `413`.
-- `validation.webhook` is answered with `{ "id": <its id> }`, which is how Tebex confirms the
-  endpoint.
-- Each webhook `id` is handled once; a repeat gets `200 { ok: true, duplicate: true }` and
-  does nothing. The id is recorded after the payment is handled, so a retry after a failure is
-  handled again; granting and taking back are safe to repeat.
-- `payment.completed`: each product whose `id` is an item's `tebexPackage` is granted to
-  `subject.customer.username.id` (the buyer's UUID), with source `tebex` and `ref` the
-  payment's `subject.transaction_id`. Retired items are still granted (they were paid for).
-  An item the player already owns keeps its first grant, so a refund only takes back what
-  that payment gave. Packages no item names are logged and skipped.
-- `payment.refunded` and `payment.dispute.lost`: everything granted with that transaction id
-  is taken back (and comes off if equipped), and the id is remembered: Tebex's webhooks can
-  arrive in any order, so a `payment.completed` for it that comes later grants nothing.
-- Other types are acknowledged with `200` and ignored, so Tebex doesn't retry them.
+Players pay on PayNow's checkout (PayNow is the merchant of record). Two routes are involved, and
+both answer `503 store_unavailable` until PayNow is set up ("Deploying", step 5).
+
+**Opening a checkout** (`POST /v1/me/checkout { item }`). The player must be signed in, which
+means Mojang vouched for the account. The service makes a PayNow checkout for that player and the
+item's `paynowProduct`, stores a `purchases` row for it, and answers `{ url }`: always an https
+page of paynow.gg. The price is the one set in PayNow and is never sent by the caller. Errors:
+`404 no_such_item`, `400 not_for_sale`, `409 already_owned`, `403 store_closed` (the store is in
+PayNow's test mode, where a test card pays for anything; admins may go on, to try it),
+`502 store_down`. 20 per hour per player.
+
+**The webhook** (`POST /v1/webhooks/paynow`):
+
+- Every call is checked first: `PayNow-Signature` must be the base64 HMAC-SHA256, keyed by the
+  secret, of `<PayNow-Timestamp>.<raw body>`, and the timestamp within 5 minutes of now. Anything
+  else is `401 bad_signature`. Bodies over 256 KiB are `413`.
+- Each `event_id` is handled once; a repeat gets `200 { ok: true, duplicate: true }`. The id is
+  recorded after the work is done, so a retry after a failure is handled again; granting and
+  taking back are safe to repeat.
+- `ON_ORDER_COMPLETED` grants the item of the `purchases` row named in the checkout's metadata, to
+  that row's player, with source `paynow` and `ref` the order's id. It grants nothing unless the
+  order is completed, comes from our store, contains that row's product, and the row hasn't been
+  paid by another order. An order that didn't start at `/v1/me/checkout` grants nothing. Retired
+  items are still granted (they were paid for).
+- `ON_REFUND` and `ON_CHARGEBACK_LIFECYCLE` with the transition `lost` take back what that order
+  gave (it comes off if equipped), except what another order of the player's also paid for. The
+  order is remembered: webhooks can arrive in any order, so an `ON_ORDER_COMPLETED` for it that
+  comes later grants nothing.
+- Other types are acknowledged with `200` and ignored, so PayNow doesn't retry them.
 
 Coins (the store's other currency) aren't on the service yet.
 
@@ -491,9 +506,11 @@ add, so the Worker that's live keeps working in between). To set one up from not
    console.curseforge.com) to turn on `/v1/curseforge`; until then it answers `503`. The
    `CURSEFORGE_LIMIT` and `CURSEFORGE_GLOBAL_LIMIT` rate limiters are made on deploy from
    `wrangler.jsonc`, and so are `PLAYERS_LIMIT` (the public cosmetics lookup), `GALLERY_LIMIT` and `TEXTURE_LIMIT`. For the store,
-   `wrangler secret put TEBEX_WEBHOOK_SECRET` with the secret from Tebex's webhook settings,
-   and point the webhook at `https://api.swoopclient.com/v1/webhooks/tebex`; until then that
-   route answers `503`. Items are added with `POST /v1/admin/cosmetics`.
+   set the var `PAYNOW_STORE_ID`, then `wrangler secret put PAYNOW_API_KEY` (an API key that
+   can read and make customers and make checkouts, nothing more) and
+   `wrangler secret put PAYNOW_WEBHOOK_SECRET` (PayNow → Webhooks). Point the webhook at
+   `https://api.swoopclient.com/v1/webhooks/paynow` with Order Completed, Refund Completed and
+   Chargeback Lifecycle; until all three are set the store's routes answer `503`. Items are added with `POST /v1/admin/cosmetics`.
 6. `pnpm --filter @swoop/api exec wrangler deploy`, then attach `api.swoopclient.com` to the
    `swoop-api` Worker by hand (Workers → swoop-api → Domains). The zone must be on the same
    Cloudflare account.

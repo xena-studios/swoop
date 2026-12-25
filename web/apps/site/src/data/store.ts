@@ -92,7 +92,7 @@ export const kindName: Record<CategoryId, string> = {
   bodywear: "Bodywear",
   hats: "Hat",
   emotes: "Emote",
-  bundles: "Bundle",
+  bundles: "Set",
 };
 /** The slot each kind is worn in (docs/cosmetics.md). Bundles have none. */
 export const slotName: Partial<Record<CategoryId, string>> = {
@@ -110,14 +110,12 @@ export const tagLabel: Record<string, string> = {
   swoop: "Swoop",
 };
 /** The item whose icon stands for each kind in the store's menu. */
-export const categoryIcon: Record<CategoryId, string> = {
-  capes: "cape-alabaster",
-  wings: "wings-feather",
-  pets: "pet-pebble",
-  bodywear: "body-hoodie",
-  hats: "hat-beanie",
-  emotes: "emote-wave",
-  bundles: "bundle-quarry",
+export const categoryIcon: Partial<Record<CategoryId, string>> = {
+  capes: "cape-aurora",
+  wings: "wings-aurora",
+  bundles: "bundle-aurora",
 };
 /** The collection the store's home page leads with: a bundle and what's in it. */
-export const FEATURED = "bundle-quarry";
+export const FEATURED = "bundle-winter";
+/** The few of its items that stand on the home page's capture. */
+export const FEATURED_SHOWN = ["cape-cabin", "wings-aurora", "cape-aurora", "wings-snow-owl"];
