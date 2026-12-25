@@ -62,7 +62,7 @@ Everything a server sets is forgotten when the player leaves.
 | PvP and visual | `togglesprint`, `zoom`, `crosshair`, `hitcolor`, `lowfire`, `particles`, `clearwater`, `nofog`, `fullbright`, `hitboxes`, `itemmodel` |
 | Other | `waypoints`, `cosmetics`, `badges`, `friendtoasts` |
 
-Servers can't turn off `fps`, `clock`, `memory`, `session`, `stopwatch`, `oldanimations` or the performance modules (`perf.*`); a policy naming them has no effect. Ids a client doesn't have are ignored. `freelook` and `minimap` are reserved: Swoop doesn't have these modules, but would follow your policy if they were added.
+Servers can't turn off `fps`, `clock`, `memory`, `session`, `stopwatch`, `oldanimations` or the performance modules (`perf.*`); a policy naming them has no effect. Turning off `coords` also turns off `nethercoords`. Ids a client doesn't have are ignored. `freelook` and `minimap` are reserved: Swoop doesn't have these modules, but would follow your policy if they were added.
 
 Where a server sets the `reducedDebugInfo` game rule, Swoop hides coordinates and waypoint distances too.
 

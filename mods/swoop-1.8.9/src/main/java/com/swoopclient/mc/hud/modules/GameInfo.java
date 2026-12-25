@@ -2,8 +2,8 @@ package com.swoopclient.mc.hud.modules;
 
 import com.swoopclient.common.hud.InfoSource;
 import com.swoopclient.mc.core.Mc;
+import com.swoopclient.mc.waypoints.Waypoints;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ServerInfo;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -93,8 +93,7 @@ final class GameInfo implements InfoSource {
 
 	@Override
 	public String server() {
-		ServerInfo server = client().getServer() != null ? null : client().getCurrentServerEntry();
-		return server == null ? null : server.address;
+		return Waypoints.serverAddress(client());
 	}
 
 	@Override

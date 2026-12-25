@@ -606,6 +606,7 @@ public final class DevShots {
 		switch (step) {
 			case 0:
 				for (HudModule m : Hud.all()) {
+					m.resetLayout();
 					m.setUserEnabled(true);
 				}
 				// Something for the counting elements to count (when the player is an operator).

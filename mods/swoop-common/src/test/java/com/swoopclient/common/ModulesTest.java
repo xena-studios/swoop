@@ -71,4 +71,12 @@ class ModulesTest {
 		new SwoopConfig(file).load(modules);
 		assertTrue(fps.isUserEnabled());
 	}
+
+	@Test
+	void blockingCoordinatesBlocksNetherCoordinatesToo() {
+		ServerPolicy p = new ServerPolicy(java.util.Collections.singleton("coords"));
+		assertTrue(p.isDisabled("nethercoords"));
+		assertFalse(p.isDisabled("compass"));
+		assertFalse(new ServerPolicy(java.util.Collections.singleton("nethercoords")).isDisabled("coords"));
+	}
 }

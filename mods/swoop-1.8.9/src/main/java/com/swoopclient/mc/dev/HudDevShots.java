@@ -71,7 +71,7 @@ public final class HudDevShots {
 			case 36: cmd(c, "/replaceitem entity @p slot.armor.feet diamond_boots 1 10"); break;
 			case 38: cmd(c, "/replaceitem entity @p slot.hotbar.0 diamond_sword"); break;
 			case 40: cmd(c, "/effect @p 1 95 1"); break;
-			case 41: cmd(c, "/give @p arrow 70"); break;
+			case 41: cmd(c, "/give @p arrow 64"); break;
 			case 42: cmd(c, "/effect @p 5 50 0"); break;
 			case 44: cmd(c, "/effect @p 12 300 0"); break;
 			case 46: Shots.clearPopups(c); cmd(c, "/summon Pig ~1 ~ ~2 {NoAI:1,Health:200f,Attributes:[{Name:generic.maxHealth,Base:200}]}"); break;
@@ -80,7 +80,9 @@ public final class HudDevShots {
 			case 70: case 82: case 94: hit(c); break;
 			case 120:
 				com.swoopclient.common.hud.Stopwatch.INSTANCE.press(System.nanoTime() / 1000000L);
+				Hud.STYLE.settings.kind.set("swoop");
 				for (HudModule m : Hud.all()) {
+					m.resetLayout(); // an earlier run saved its own
 					m.setUserEnabled(true);
 				}
 				break;
@@ -107,9 +109,9 @@ public final class HudDevShots {
 			case 184:
 				Theme.set(UiTheme.SWOOP);
 				SwoopMod.MODULES.applyPolicy(ServerPolicy.NONE);
-				c.setScreen(new SwoopSettingsScreen(null, com.swoopclient.common.Category.PVP));
+				c.setScreen(new SwoopSettingsScreen(null, com.swoopclient.common.Category.HUD));
 				break;
-			case 192: shot(c, "hud-6-settings-pvp-tab"); break;
+			case 192: shot(c, "hud-6-settings-hud-tab"); break;
 			case 194:
 				Hud.CLOCK.setUserEnabled(true);
 				editor = new HudEditorScreen(null);

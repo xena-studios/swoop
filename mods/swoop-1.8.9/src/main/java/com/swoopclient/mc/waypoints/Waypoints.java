@@ -121,7 +121,7 @@ public final class Waypoints {
 		} else {
 			ServerInfo entry = client.getCurrentServerEntry();
 			owner = entry;
-			name = entry != null && entry.address != null ? entry.address : lastConnectAddress;
+			name = serverAddress(client);
 		}
 		// Asked every frame while drawing: built again only when what it's made of changes.
 		if (scope == null || owner != scopeOwner || name != scopeName || dim != scopeDimension) {
@@ -192,6 +192,15 @@ public final class Waypoints {
 	}
 
 	// ---------- the game ----------
+
+	/** The joined server's address, or null in singleplayer. */
+	public static String serverAddress(MinecraftClient client) {
+		if (client.getServer() != null) {
+			return null;
+		}
+		ServerInfo entry = client.getCurrentServerEntry();
+		return entry != null && entry.address != null ? entry.address : lastConnectAddress;
+	}
 
 	/** Every connection attempt (mixin); not for other callers. */
 	public static void onConnect(String host, int port) {

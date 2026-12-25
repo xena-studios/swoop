@@ -203,6 +203,8 @@ turned off by servers: a `policy` naming them has no effect.
 them does nothing today, but the ids are taken and a server may already list
 them: the modules will follow its policy if they're ever added.
 
+Turning off `coords` turns off `nethercoords` too.
+
 Swoop shows blocked modules as "Disabled by server" in its
 settings, and a toast on join lists what the server turned off.
 
