@@ -2,7 +2,6 @@
 // The picture on a highlight (/features/): the feature in miniature, in the launcher's own
 // pieces. Decorative, with made-up names; the card's text says what it does.
 import { COIN_ICON, art, items } from "../data/store";
-import { type Pixel, players } from "../data/pixels";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -12,7 +11,9 @@ const { name } = Astro.props;
 const pick = (icon: string) => items.find((i) => i.icon.endsWith(`/${icon}.png`));
 const worn = ["cape-aurora", "wings-frost", "cape-cabin"];
 const sold = pick("cape-fair-isle");
-const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`).join("");
+// Skins from our own collection (assets/skins/community), drawn in 3D once.
+const skins = ["snowberry-knit", "ember-knight", "waddle-penguin", "violet-static"];
+const faces = ["marigold-braids", "lantern-mage", "fox-hoodie"];
 ---
 
 <div class="ha" data-look={name} aria-hidden="true">
@@ -98,7 +99,7 @@ const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" widt
         ["Juniper", "Online"],
       ].map(([friend, where], i) => (
         <span class="ha-row">
-          <svg viewBox="2 0 8 6" shape-rendering="crispEdges" class="ha-face" set:html={rects(players[i])} />
+          <img src={`/skins/${faces[i]}-face.png`} alt="" width="8" height="8" loading="lazy" class="ha-face" />
           <b>{friend}</b>
           <span class="ha-end">{where}</span>
         </span>
@@ -135,7 +136,7 @@ const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" widt
       </Fragment>
     )
   }
-  {name === "Skins" && players.map((p) => <svg viewBox="0 0 12 18" shape-rendering="crispEdges" class="ha-skin" set:html={rects(p)} />)}
+  {name === "Skins" && skins.map((s) => <img src={`/skins/${s}.webp`} alt="" height="360" loading="lazy" decoding="async" class="ha-skin" />)}
 </div>
 
 <style>
@@ -170,9 +171,9 @@ const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" widt
     border-radius: 0.45rem;
     object-fit: cover;
   }
-  .ha-face {
-    height: 1.45rem;
+  .ha-row .ha-face {
     border-radius: 0.2rem;
+    image-rendering: pixelated;
   }
   .ha-row.is-on {
     background: var(--swoop-accent);
@@ -300,8 +301,8 @@ const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" widt
     gap: 1.25rem;
   }
   .ha-item {
-    width: 5.25rem;
-    height: 5.25rem;
+    width: 6rem;
+    height: 6rem;
     image-rendering: pixelated;
     filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.28));
     transition: translate 400ms var(--ease-out-quint);
@@ -362,10 +363,13 @@ const rects = (p: Pixel[]) => p.map(([x, y, c]) => `<rect x="${x}" y="${y}" widt
 
   [data-look="Skins"] {
     align-items: flex-end;
-    padding: 0 1.25rem;
+    gap: 0.6rem;
+    padding: 0;
   }
   .ha-skin {
-    width: 6rem;
+    width: auto;
+    height: 10.75rem;
+    margin-bottom: -0.75rem;
     transition: translate 400ms var(--ease-out-quint);
   }
 

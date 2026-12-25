@@ -37,7 +37,7 @@ Shared pieces are in src/styles/site.css and src/components.
   80px of scroll it gathers into a centred ink pill. Other pages get the pill from the start.
 - **Home, in order:** hero (capture behind a big centred headline, one paragraph, two
   buttons, the status line; the launcher window rising from the bottom with the bird hovering
-  over it) → versions scene (pinned "Every version", covers fly out) → performance (measured bars) → Forge
+  over it) → the version browser (a strip of captures, the chosen one large with what it runs on) → performance (measured, both numbers counting up) → Forge
   and Fabric (an instance of each) → feature tiles
   (captures with a piece of UI rising from the bottom; `/features/` has the rest: picture tiles, then the searchable module grid) → the band (stepped edges, `--band`): the live launcher and the open-source cards →
   questions → download card → footer (stepped top edge, same band colour).
@@ -52,8 +52,8 @@ Shared pieces are in src/styles/site.css and src/components.
   plinths. The kinds are a bento: capes big, emotes and bundles wide.
 - The art is pixel art from assets/cosmetics/art.mjs, always `image-rendering: pixelated`.
   Item art may carry colour; the store's own chrome stays monotone.
-- Capes get a 3D preview (skinview3d, loaded only on a cape's page, on a plain default skin);
-  everything else shows its icon. Reduced motion: the player stands still.
+- Capes, wings and cape-and-wings sets get a 3D preview (skinview3d and `@swoop/wings3d`, loaded
+  only on their pages, on a plain default skin); everything else shows its icon. Reduced motion: the player stands still.
 
 ## Type scale
 `h-huge` clamp(3.5rem, 13vw, 11rem) · `h-display` clamp(2.75rem, 8vw, 6.5rem) ·
@@ -67,8 +67,8 @@ padding. Reduced motion shows every end state and stops every loop.
 - **Hero entrance, once:** the headline lines rise in turn, the paragraph and buttons follow,
   the capture settles from 1.05, the launcher window rises, and the bird swoops in from the
   upper left, dips and rises into its place over the window.
-- **Versions scene:** CSS scroll-driven on a view timeline: the title holds while the covers
-  fly out from behind it in turn. Without scroll timelines the covers simply sit in place.
+- **Version browser:** the first time it's seen it goes through the years on seven stops to the
+  newest; touching it stops that. A picture wipes in (420ms) from the side its version is on.
 - **Feature tiles:** the piece of UI comes up out of the tile's bottom edge as it scrolls in.
 - **Features page:** pointing at a module's card plays what the module does, once (keys press,
   fog clears, a sword swings). Choosing a kind slides the cards that stay to their new places
