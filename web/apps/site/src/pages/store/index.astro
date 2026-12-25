@@ -2,6 +2,7 @@
 // The store's home: what the store is, the Winter collection on a capture, every item by kind,
 // the Coin packs and how cosmetics work. From assets/cosmetics/catalog.json.
 import Arrow from "../../components/Arrow.astro";
+import Icon from "../../components/Icon.astro";
 import CoinPackCard from "../../components/store/CoinPackCard.astro";
 import ItemCard from "../../components/store/ItemCard.astro";
 import Store from "../../layouts/Store.astro";
@@ -96,6 +97,18 @@ const rules = [
     </div>
   </section>
 
+  <section class="wrap pt-6" aria-labelledby="support-title">
+    <div class="card st-support">
+      <span class="icon-box"><Icon name="heart" size={22} /></span>
+      <div>
+        <h2 id="support-title" class="st-support-title">Buying cosmetics supports Swoop</h2>
+        <p class="mt-1 text-text-muted">
+          Swoop is free and open source, with no ads. Cosmetics are the only way it makes money, so what you buy here helps keep it going.
+        </p>
+      </div>
+    </div>
+  </section>
+
   {
     categories.map((c, i) => (
       <section class:list={["section", i > 0 && "pt-0"]} aria-labelledby={`${c.id}-title`}>
@@ -182,6 +195,18 @@ const rules = [
     letter-spacing: -0.05em;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  .st-support {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+  .st-support-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   /* The featured collection. Dark in both themes, over a capture. */

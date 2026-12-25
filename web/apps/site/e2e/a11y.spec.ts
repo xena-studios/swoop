@@ -6,8 +6,9 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   "/",
   "/download/",
+  "/features/",
   "/news/",
-  "/news/hud-and-styles/",
+  "/news/in-development/",
   "/changelog/",
   "/store/",
   "/store/capes/",
@@ -25,6 +26,11 @@ const PAGES = [
   "/docs/getting-started/",
   "/docs/supported-versions/",
   "/docs/instances/",
+  "/docs/mods/",
+  "/docs/servers/",
+  "/docs/friends/",
+  "/docs/modules/",
+  "/docs/cosmetics/",
   "/docs/profiles/",
   "/docs/import/",
   "/docs/other-launchers/",
@@ -34,7 +40,6 @@ const PAGES = [
   "/docs/server-api/",
   "/docs/troubleshooting/",
   "/docs/faq/",
-  "/news/renderer-1-8-9/",
   "/404.html",
 ];
 

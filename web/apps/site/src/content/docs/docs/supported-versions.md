@@ -3,7 +3,18 @@ title: Supported versions
 description: Which Minecraft versions and mod loaders Swoop runs, where Swoop's in-game features are, and which systems it has been tested on.
 ---
 
-Swoop isn't released yet. Everything on this page is about development builds, and each table says what has actually been tested.
+The launcher plays every version of Minecraft. Swoop's in-game client runs on most versions from 1.8 to 26.4, and a lighter build on 1.7.10.
+
+| Your version | What you get |
+| --- | --- |
+| 1.16 to 26.4 | The Swoop client, with performance mods for your loader |
+| 1.14, 1.15 | The Swoop client, with Swoop's own performance modules |
+| 1.8 to 1.13.2 | The Swoop client |
+| 1.8.9 | The Swoop client with the most features, including Swoop's renderer |
+| 1.7.10 | Swoop Core: settings, cosmetics and server features, without the HUD |
+| Everything older | Minecraft as it was, set up for you |
+
+The rest of this page has the details, and says what has been tested.
 
 ## Minecraft versions and loaders
 
@@ -14,7 +25,7 @@ Swoop installs every version of Minecraft: releases, snapshots, Beta, Alpha and 
 | [Fabric](https://fabricmc.net) | 1.14 and newer | The default for 1.14 and newer. |
 | [Legacy Fabric](https://legacyfabric.net) | 1.3.1 to 1.13.2 | The default for older versions. |
 | [Quilt](https://quiltmc.org) | Versions Quilt publishes builds for | Runs most Fabric mods. Quilt has no build for 26.4, so Swoop doesn't offer it there. |
-| [Forge](https://minecraftforge.net) | 1.7.10 and newer | Launched from 1.8.9 to 1.20.1 (see below). |
+| [Forge](https://minecraftforge.net) | 1.7.10 and newer | Runs [Forge mods](/docs/mods/). Launched from 1.8.9 to 1.20.1 (see below). |
 | [NeoForge](https://neoforged.net) | Versions NeoForge publishes builds for | Tested on 26.4. |
 | Vanilla | Every version | No mod loader. |
 

@@ -1,7 +1,7 @@
-// Every picture in the cosmetics store, drawn from code: a 32x32 pixel-art icon for each item in
-// catalog.json (later.json's designs are here too, drawn once they move to the catalog), the
-// textures the game renders (capes 64x32 in Minecraft's cape layout, wings 64x32 as
-// docs/cosmetics.md describes), the Coin and the coin packs, and the plain default skin the
+// Every picture in the cosmetics store, drawn from code: a pixel-art icon for each item in
+// catalog.json (96x96 for capes, wings and sets; later.json's designs are here too, drawn once
+// they move to the catalog), the textures the game renders (capes 256x128 in Minecraft's cape
+// layout, wings 128x64 as docs/cosmetics.md describes; winter.mjs paints them), the Coin and the coin packs, and the plain default skin the
 // store's 3D preview wears.
 //
 //   node assets/cosmetics/art.mjs
@@ -23,6 +23,7 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
+import * as winter from "./winter.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(readFileSync(join(here, "catalog.json"), "utf8"));
@@ -520,288 +521,82 @@ function capeDesigns() {
     },
   });
   d["cape-prism"] = (u, v) => [prism, 0];
-  return { ...d, ...winterCapes(d["cape-frost"]) };
+  return d;
 }
 
-/** A cape drawn pixel by pixel: sixteen rows of ten characters, each a material (or a function
- *  of the point, for a gradient sky), with an optional nudge down the cloth. */
-function pictureCape(rows, map, nudge = (v) => (v / 16) * 0.4) {
-  if (rows.length !== 16 || rows.some((r) => r.length !== 10)) throw new Error("a cape is 10 x 16");
-  return (u, v) => {
-    const x = Math.max(0, Math.min(9, Math.floor(u)));
-    const y = Math.max(0, Math.min(15, Math.floor(v)));
-    const m = map[rows[y][x]];
-    return [m, m.flat === undefined ? nudge(v) : 0];
-  };
+/** An older design (a function of a point) painted at the size of the new ones. */
+function paintDesign(design, w, h, du, dv) {
+  const px = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const at = design((x + 0.5) * du, (y + 0.5) * dv);
+      if (!at) {
+        px.push(null);
+        continue;
+      }
+      const [m, n] = at;
+      const step = Math.max(0, Math.min(4, 2 + (m.tex ? m.tex(x * du, y * dv) : 0) + n));
+      px.push(m.color ? m.color(x * du, y * dv, step) : m.ramp[Math.round(step)]);
+    }
+  return { w, h, px };
 }
-// The Winter collection.
-const W = {
-  snow: ramp("#FFFFFF", "#FFFFFF", "#F1F7FC", "#D3E2EF", "#A9C0D6"),
-  ice: ramp("#FFFFFF", "#DDF3FD", "#A9DDF5", "#69B4DD", "#3C7FAE"),
-  deep: ramp("#4F7FA8", "#33618D", "#234A73", "#193759", "#10243D"),
-  night: ramp("#3E4F86", "#2C3A6B", "#1F2A52", "#161E3D", "#0D1229"),
-  pine: ramp("#6FA98A", "#45805F", "#2C5F45", "#1E4632", "#122D20"),
-  berry: ramp("#EE8A84", "#D2504E", "#AE3336", "#832428", "#57161B"),
-  owl: ramp("#FFFFFF", "#FBF8F2", "#EFEAE0", "#D6CFC2", "#AFA698"),
-  bar: ramp("#A79C8D", "#857A6C", "#665C51", "#4B433B", "#322C27"),
-  log: ramp("#B98A5E", "#95683F", "#744D2D", "#563720", "#382314"),
-};
-function winterCapes(frost) {
-  const snow = mat(W.snow);
-  const lit = flat("#FFD27A");
-  const glow = flat("#FFF1C2");
-  const star = flat("#F4F8FF");
-  return {
-    "cape-frost": frost,
-    // Snow coming down on a clear night, settling at the hem.
-    "cape-snowfall": pictureCape(
-      [
-        "nnnnnnnnnn",
-        "nnsnnnnnsn",
-        "nnnnnnnnnn",
-        "nnnnnsnnnn",
-        "snnnnnnnnn",
-        "nnnnnnnsnn",
-        "nnnsnnnnnn",
-        "nnnnnnnnns",
-        "nsnnnnsnnn",
-        "nnnnnnnnnn",
-        "nnnnsnnnsn",
-        "snnnnnnnnn",
-        "nnnnnnsnnn",
-        "nnwwnnnnww",
-        "wwwwwnwwww",
-        "wwwwwwwwww",
-      ],
-      { n: mat(W.night), s: star, w: snow },
-      (v) => 0.9 - (v / 16) * 1.6,
-    ),
-    // Snow on the pines.
-    "cape-evergreen": pictureCape(
-      [
-        "dddddddddd",
-        "ddddsddddd",
-        "dddddddddd",
-        "dddddddsdd",
-        "ddwddddddd",
-        "dwpwdddddd",
-        "ddpdddwddd",
-        "wwpwwwpwdd",
-        "dpppddpddd",
-        "wpppwwppwd",
-        "pppppdppdd",
-        "ddtddwpppw",
-        "ddtddppppp",
-        "wwwwdddtdd",
-        "wwwwwwwtww",
-        "wwwwwwwwww",
-      ],
-      { d: mat(W.deep), s: star, w: snow, p: mat(W.pine), t: mat(W.log) },
-      (v) => 0.6 - (v / 16) * 0.9,
-    ),
-    // The northern lights over a white ridge.
-    "cape-aurora": pictureCape(
-      [
-        "nnnnnnnnnn",
-        "nsnnnnnngg",
-        "nnnnngggGG",
-        "nnnggGGGvv",
-        "gggGGGvvvn",
-        "GGGGvvvnnn",
-        "vvvvnnnngg",
-        "nnnnnngggG",
-        "snngggGGGv",
-        "gggGGGvvvn",
-        "GGvvvvnnnn",
-        "vvnnnnnwnn",
-        "nnnwnnwwwn",
-        "nnwwwwwwww",
-        "wwwbwwwbbw",
-        "wbbbbwbbbb",
-      ],
-      {
-        n: mat(W.night),
-        s: star,
-        g: flat("#7FE8B5"),
-        G: flat("#45C79A"),
-        v: flat("#7F6FD0"),
-        w: snow,
-        b: mat(W.deep),
-      },
-      (v) => 0.6 - (v / 16) * 0.8,
-    ),
-    // A knitted jumper's pattern.
-    "cape-fair-isle": pictureCape(
-      [
-        "rrrrrrrrrr",
-        "wrwrwrwrwr",
-        "rrrrrrrrrr",
-        "wwwwwwwwww",
-        "pwwpwwpwwp",
-        "ppwppwppwp",
-        "wwwwwwwwww",
-        "rrrrrrrrrr",
-        "rrrwrrwrrr",
-        "rwrrwwrrwr",
-        "rrwwrrwwrr",
-        "rwrrwwrrwr",
-        "rrrwrrwrrr",
-        "rrrrrrrrrr",
-        "wwwwwwwwww",
-        "rwrwrwrwrw",
-      ],
-      { r: mat(W.berry), w: snow, p: mat(W.pine) },
-    ),
-    // Icicles hanging from the shoulders.
-    "cape-icicle": pictureCape(
-      [
-        "wwwwwwwwww",
-        "wwwwwwwwww",
-        "wiwwiwwiww",
-        "iiwiiwiiwi",
-        "iibiiiibii",
-        "iibiibibib",
-        "ibbiibibib",
-        "ibbbibbbib",
-        "ibbbibbbbb",
-        "bbbbibbbbb",
-        "bbbbbbbbbb",
-        "bbbbbbbsbb",
-        "bbsbbbbbbb",
-        "bbbbbbbbbb",
-        "bbbbbsbbbb",
-        "bbbbbbbbbb",
-      ],
-      { w: snow, i: mat(W.ice), b: mat(W.deep), s: star },
-      (v) => (v / 16) * 0.9 - 0.2,
-    ),
-    // Someone's home.
-    "cape-cabin": pictureCape(
-      [
-        "nnnnnnnnnn",
-        "nnsnnnnnnn",
-        "nnnnnnnsnn",
-        "nnnnnnnnnn",
-        "nsnnnnkknn",
-        "nnnnnnkknn",
-        "nnnnwwwwnn",
-        "nnnwwwwwwn",
-        "nnwwwwwwww",
-        "nnnlllllln",
-        "nnnlyyllln",
-        "pnnlyglddn",
-        "ppnlllhddn",
-        "wpwwwwwwww",
-        "wwwwwwwwww",
-        "wwwwwwwwww",
-      ],
-      {
-        n: mat(W.night),
-        s: star,
-        k: mat(P.slate),
-        w: snow,
-        l: mat(W.log),
-        y: lit,
-        g: glow,
-        h: mat(W.log),
-        d: mat(P.leather, { flat: 4 }),
-        p: mat(W.pine),
-      },
-      (v) => 0.6 - (v / 16) * 0.8,
-    ),
-    // A snowy owl's back: white, barred with grey.
-    "cape-snow-owl": pictureCape(
-      [
-        "oooooooooo",
-        "oooooooooo",
-        "bobooboboo",
-        "oboooobooo",
-        "oooooooooo",
-        "booboboobo",
-        "ooooboooob",
-        "oooooooooo",
-        "bobooboboo",
-        "oboooobooo",
-        "oooooooooo",
-        "booboboobo",
-        "ooooboooob",
-        "oooooooooo",
-        "bobooboboo",
-        "oboooobooo",
-      ],
-      { o: mat(W.owl), b: mat(W.bar) },
-    ),
-  };
-}
+const shadeBy = (c, k) => (k >= 0 ? mix(c, [6, 8, 18], k) : mix(c, [255, 255, 255], -k));
 
-/** The cape's texture, 64x32 in Minecraft's layout: the 10x16x1 box from (0, 0). */
-function capeTexture(design) {
-  const img = blank(64, 32);
-  const paint = (x0, y0, w, h, at) => {
+/** The cape's texture in Minecraft's layout (the 10x16x1 box from (0, 0)), four texels to a model
+ *  pixel: 256x128. */
+function capeTexture(p) {
+  const k = p.h / 16;
+  const img = blank(64 * k, 32 * k);
+  const paint = (x0, y0, w, h, at, shade) => {
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        const [m, n] = at(x, y);
-        const step = Math.max(0, Math.min(4, 2 + (m.tex ? m.tex(x, y) : 0) + n));
-        setPx(img, x0 + x, y0 + y, m.color ? m.color(x, y, step) : m.ramp[Math.round(step)]);
+        const [u, v] = at(x, y);
+        setPx(img, x0 * k + x, y0 * k + y, shadeBy(p.px[v * p.w + u], shade));
       }
   };
-  // The outside, seen from behind the player: (1, 1), 10x16.
-  paint(1, 1, 10, 16, (x, y) => {
-    const [m, n] = design(x + 0.5, y + 0.5);
-    return [m, n + (y === 0 ? -0.6 : 0) + (y === 15 ? 0.6 : 0)];
-  });
-  // The inside, against the player's back (mirrored, as the box's back face is): a step darker.
-  paint(12, 1, 10, 16, (x, y) => {
-    const [m, n] = design(9.5 - x, y + 0.5);
-    return [m, n + 1];
-  });
-  // The edges: top (1, 0), bottom (11, 0), sides (0, 1) and (11, 1).
-  paint(1, 0, 10, 1, (x) => {
-    const [m, n] = design(x + 0.5, 0.5);
-    return [m, n - 0.5];
-  });
-  paint(11, 0, 10, 1, (x) => {
-    const [m, n] = design(x + 0.5, 15.5);
-    return [m, n + 1.2];
-  });
-  paint(0, 1, 1, 16, (_, y) => {
-    const [m, n] = design(0.5, y + 0.5);
-    return [m, n + 1];
-  });
-  paint(11, 1, 1, 16, (_, y) => {
-    const [m, n] = design(9.5, y + 0.5);
-    return [m, n + 1.4];
-  });
+  const [w, h] = [p.w, p.h];
+  // The outside, seen from behind the player: (1, 1), 10x16. The inside, against the player's
+  // back, is its mirror and darker. Then the edges: top, bottom and the two sides.
+  paint(1, 1, w, h, (x, y) => [x, y], 0);
+  paint(12, 1, w, h, (x, y) => [w - 1 - x, y], 0.35);
+  paint(1, 0, w, k, (x) => [x, 0], 0.1);
+  paint(11, 0, w, k, (x) => [x, h - 1], 0.4);
+  paint(0, 1, k, h, (_, y) => [0, y], 0.25);
+  paint(11, 1, k, h, (_, y) => [w - 1, y], 0.4);
   return img;
 }
 
-/** The cape's icon: the cape hanging from the shoulders, a little wider at the hem, with soft
- *  folds and a collar. */
-function capeIcon(design) {
-  const g = new Grid(32, 32);
-  const top = 3;
-  const bottom = 28;
-  const half = (y) => 8 + ((y - top) / (bottom - top)) * 2.6;
-  for (let y = top; y <= bottom + 1; y++) {
-    const hw = half(y);
-    for (let x = 0; x < 32; x++) {
-      const cx = x + 0.5 - 16;
-      if (Math.abs(cx) > hw) continue;
-      // A gently waving hem.
-      if (y > bottom - 1 && y + 0.5 > bottom + 0.6 + Math.sin(x * 0.9) * 1.1) continue;
-      const u = ((cx + hw) / (hw * 2)) * 10;
-      const v = ((y - top) / (bottom - top)) * 16;
-      const [m, n] = design(u, v);
-      // Folds: soft columns of shadow down the cloth, deeper towards the hem.
-      const fold = Math.sin(((cx + hw) / (hw * 2)) * Math.PI * 3.2 + 0.6) * (0.25 + ((y - top) / (bottom - top)) * 0.55);
-      g.put(x, y, m, n - fold);
+/** The cape's icon, 96x96: the cape hanging from the shoulders, a little wider at the hem, with
+ *  soft folds, a hem that waves and a clasp at each shoulder. */
+function capeIcon(p) {
+  const S = 96;
+  const img = blank(S, S);
+  const [top, bottom] = [8, 85];
+  const inside = (x, y) => {
+    const t = (y - top) / (bottom - top);
+    const hw = 24 + t * 8;
+    const cx = x + 0.5 - S / 2;
+    return y >= top && Math.abs(cx) <= hw && y <= bottom + Math.sin((cx / hw) * 8 + 0.8) * 1.8 ? { t: Math.min(0.999, t), s: Math.min(0.999, (cx + hw) / (hw * 2)) } : null;
+  };
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const at = inside(x, y);
+      if (!at) {
+        if (inside(x, y - 1) || inside(x, y + 1) || inside(x - 1, y) || inside(x + 1, y)) setPx(img, x, y, [16, 16, 24]);
+        continue;
+      }
+      // Folds: columns of light and shade, deeper towards the hem, in flat steps.
+      const fold = Math.sin(at.s * Math.PI * 5 + 0.7) * (0.07 + at.t * 0.13) + (at.s - 0.5) * 0.1;
+      const collar = y < top + 5 ? 0.22 : 0;
+      setPx(img, x, y, shadeBy(p.px[Math.floor(at.t * p.h) * p.w + Math.floor(at.s * p.w)], Math.round((fold + collar) * 16) / 16));
     }
-  }
-  // The collar: two rows darker, with a clasp at each shoulder.
-  for (let x = 0; x < 32; x++) for (const y of [top, top + 1]) if (g.at(x, y)) g.nudge(x, y, y === top ? 0.4 : 1.2);
-  const clasp = mat(P.stone);
-  g.rect(9, top, 2, 2, clasp).rect(21, top, 2, 2, clasp);
-  return render(g, { gradient: 0.7 });
+  for (const cx of [28, 67])
+    for (let y = -4; y <= 4; y++)
+      for (let x = -4; x <= 4; x++) {
+        const d = Math.hypot(x, y);
+        if (d < 4.3) setPx(img, cx + x, top + 4 + y, d > 3.2 ? [38, 34, 30] : P.stone[x + y < -2 ? 0 : x + y < 2 ? 1 : 3]);
+      }
+  return img;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -858,57 +653,34 @@ function wingDesigns() {
   });
   d["wings-prism"] = ({ covert, seam }) => [prism, seam ? 1.4 : covert ? -0.5 : 0];
 
-  // Winter: a snowy owl's barred feathers.
-  const owl = mat(W.owl);
-  const bar = mat(W.bar);
-  d["wings-snow-owl"] = ({ covert, seam, tip, k }) => {
-    const barred = !covert && !seam && Math.floor((tip + (k % 2) * 0.14) * 7) % 3 === 1;
-    return [barred ? bar : owl, barred ? 0 : seam ? 1.5 : covert ? -0.5 : tip * 0.3];
-  };
-  // The northern lights: green at the shoulder, violet at the tips, on a night sky.
-  const lights = [ramp("#D8FFE9", "#9DF2C8", "#5FD9A6", "#36AC83", "#1F7560"), ramp("#CDF3F7", "#86D3E6", "#519FCB", "#3773A3", "#234D75"), ramp("#E0D6FF", "#AF9BEE", "#7F6BD0", "#5B49A5", "#3B2F74")];
-  const aurora = gradientMat(lights, () => 0);
-  const byReach = [0, 0.2, 0.4, 0.6, 0.8, 1].map((r) => ({ ...aurora, color: gradientMat(lights, () => r).color, ramp: lights[Math.min(2, Math.floor(r * 3))] }));
-  d["wings-aurora"] = ({ covert, seam, tip }) => {
-    const r = covert ? 0 : Math.min(5, 1 + Math.floor(Math.max(0, tip) * 5));
-    return [byReach[r], seam ? 1.5 : covert ? -0.6 : -0.2];
-  };
-  // Shards of ice: each feather a crystal, one face lit and one in shade.
-  const ice = mat(W.ice);
-  d["wings-icebound"] = ({ covert, seam, tip, k }) => {
-    if (seam) return [white, 0];
-    return [ice, covert ? 1.2 - (k % 2) * 0.8 : (k % 2 ? -0.6 : 0.7) + tip * 0.9 - 0.3];
-  };
   return d;
 }
-function wingTexture(design) {
-  const img = blank(64, 32);
-  for (const [ox, inside] of [[0, false], [32, true]])
-    for (let y = 0; y < 32; y++)
-      for (let x = 0; x < 32; x++) {
-        // Root on the right of the outside face; the inside face is its mirror.
-        const s = inside ? (x + 0.5) / 32 : (31.5 - x) / 32;
-        const r = wingShape(s, (y + 0.5) / 32, design);
-        if (!r) continue;
-        const [m, n] = r;
-        const step = Math.max(0, Math.min(4, 2 + n + (inside ? 0.8 : 0) + (m.tex ? m.tex(x, y) : 0)));
-        setPx(img, ox + x, y, m.color ? m.color(ox + x, y, step) : m.ramp[Math.round(step)]);
-      }
+/** The wing's texture: its outside, then its inside (the mirror, a little darker). */
+function wingTexture(p) {
+  const img = blank(p.w * 2, p.h);
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) {
+      const c = p.px[y * p.w + x];
+      if (!c) continue;
+      setPx(img, x, y, c);
+      setPx(img, p.w * 2 - 1 - x, y, shadeBy(c, 0.22));
+    }
   return img;
 }
-function wingIcon(design) {
-  const g = new Grid(32, 32);
-  const W = 15;
-  const H = 19;
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const r = wingShape((W - 0.5 - x) / W, (y + 0.5) / H, design);
-      if (!r) continue;
-      // Sample patterns at texture scale so the icon matches the texture.
-      g.put(x + 1, y + 6, r[0], r[1]);
+/** The pair, seen from behind, 96x96, with an outline. */
+function wingIcon(p) {
+  const S = 96;
+  const img = blank(S, S);
+  const size = 46;
+  const tall = 66;
+  for (let y = 0; y < tall; y++)
+    for (let x = 0; x < size; x++) {
+      const c = p.px[Math.floor((y / tall) * p.h) * p.w + Math.floor((x / size) * p.w)];
+      if (!c) continue;
+      setPx(img, 1 + x, 15 + y, c);
+      setPx(img, S - 2 - x, 15 + y, shadeBy(c, 0.06));
     }
-  g.mirrorX();
-  return render(g, { gradient: 0.6 });
+  return reoutline(img, [16, 16, 24]);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1247,14 +1019,15 @@ const emotes = {
 // Bundles: their items at half size on a 2x2 grid (three items: two over one; two: side by side, centred).
 
 function bundleIcon(memberIcons) {
-  const img = blank(32, 32);
+  const s = memberIcons[0].w / 2;
+  const img = blank(s * 2, s * 2);
   const smalls = memberIcons.map((m) => reoutline(half(m)));
   const spots =
     smalls.length >= 4
-      ? [[0, 0], [16, 0], [0, 16], [16, 16]]
+      ? [[0, 0], [s, 0], [0, s], [s, s]]
       : smalls.length === 2
-        ? [[0, 8], [16, 8]]
-        : [[0, 1], [16, 1], [8, 15]];
+        ? [[0, s / 2], [s, s / 2]]
+        : [[0, 1], [s, 1], [s / 2, s - 1]];
   smalls.slice(0, 4).forEach((s, i) => blit(img, s, spots[i][0], spots[i][1]));
   return img;
 }
@@ -1358,13 +1131,15 @@ let count = 0;
 for (const item of catalog.items.filter((i) => i.category !== "bundles")) {
   let icon;
   if (item.category === "capes") {
-    const design = capes[item.id];
+    const design = winter.capes[item.id]?.() ?? (capes[item.id] && paintDesign(capes[item.id], winter.CAPE_W, winter.CAPE_H, 0.25, 0.25));
     if (!design) throw new Error(`no cape design for ${item.id}`);
     icon = capeIcon(design);
     save(item.texture, capeTexture(design));
     count++;
   } else if (item.category === "wings") {
-    const design = wings[item.id];
+    const n = winter.WING;
+    const old = wings[item.id];
+    const design = winter.wings[item.id]?.() ?? (old && paintDesign((x, y) => wingShape(1 - x / 32, y / 32, old), n, n, 32 / n, 32 / n));
     if (!design) throw new Error(`no wing design for ${item.id}`);
     icon = wingIcon(design);
     save(item.texture, wingTexture(design));

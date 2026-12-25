@@ -8,10 +8,6 @@ You don't need Swoop's launcher to play with Swoop. The [download page](/downloa
 - **The Swoop modpack**: a new instance with Swoop and the performance mods Swoop picks for that version. It's a `.mrpack` file, or a Prism instance `.zip` for Legacy Fabric.
 - **The Swoop mod**: two jars, Swoop Core and Swoop, to add to an instance you already have. On a few versions only Swoop Core exists so far.
 
-:::note[Not released yet]
-These files arrive with Swoop 0.1. Until then the download page lists them without links.
-:::
-
 ## Pick the right files
 
 Choose the loader your instance uses (Fabric and Quilt share the same jars) and its Minecraft version. The page only offers combinations that exist, and its full list shows every file. [Supported versions](/docs/supported-versions/) has the same versions for Swoop's launcher.

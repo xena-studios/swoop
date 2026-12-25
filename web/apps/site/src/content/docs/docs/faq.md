@@ -7,9 +7,13 @@ description: Common questions about Swoop.
 
 Yes, and open source. The launcher, the in-game mod and the server plugin are developed in the open on [GitHub](https://github.com/xena-studios/swoop).
 
+## How does Swoop make money?
+
+Only from cosmetics: the capes and wings in the [store](/store/). They change how you look and nothing else. Swoop has no ads.
+
 ## Is it out yet?
 
-No. Swoop 0.1 is being finished. Everything in these docs works in development builds unless a page says otherwise, and you can [build it from source](/docs/getting-started/#build-from-source).
+No. Swoop 0.1 is being finished. Until then you can [build it from source](/docs/getting-started/#build-from-source).
 
 ## Will I get banned for using it?
 
@@ -34,6 +38,10 @@ Yes, natively, without Rosetta. The narrator (text-to-speech) is unavailable on 
 ## Does it run on Windows and Linux?
 
 It's built for both. Linux has had a first test run (headless, in Docker); Windows hasn't been run yet. Both are tested before 0.1 ships.
+
+## Can I use Forge and Fabric mods?
+
+Yes, both. Each instance has one loader, so you can keep a Forge instance and a Fabric instance side by side with Swoop on each. See [Forge and Fabric mods](/docs/mods/).
 
 ## Can I use my own mods and modpacks?
 

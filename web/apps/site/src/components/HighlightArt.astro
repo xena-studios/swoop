@@ -1,0 +1,393 @@
+---
+// The picture on a highlight (/features/): the feature in miniature, in the launcher's own
+// pieces. Decorative, with made-up names; the card's text says what it does.
+import { COIN_ICON, art, items } from "../data/store";
+import Icon from "./Icon.astro";
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const pick = (icon: string) => items.find((i) => i.icon.endsWith(`/${icon}.png`));
+const worn = ["cape-aurora", "wings-frost", "cape-cabin"];
+const sold = pick("cape-fair-isle");
+// Skins from our own collection (assets/skins/community), drawn in 3D once.
+const skins = ["snowberry-knit", "ember-knight", "waddle-penguin", "violet-static"];
+const faces = ["marigold-braids", "lantern-mage", "fox-hoodie"];
+---
+
+<div class="ha" data-look={name} aria-hidden="true">
+  {
+    name === "Every version" &&
+      ["1.4", "1.8", "1.12", "1.20", "26.4"].map((v, i) => (
+        <span class="ha-cover" style={`--n:${i - 2}`}>
+          <img src={`/covers/${v}.webp`} alt="" width="280" height="280" decoding="async" />
+          <span>{v}</span>
+        </span>
+      ))
+  }
+  {
+    name === "Forge and Fabric" &&
+      [
+        ["Forge", "1.8.9", "1.8"],
+        ["Fabric", "26.4", "26.4"],
+      ].map(([loader, version, cover]) => (
+        <span class="ha-inst">
+          <img src={`/covers/${cover}.webp`} alt="" width="280" height="280" decoding="async" />
+          <b>{loader}</b>
+          <span>Minecraft {version}</span>
+          <span class="ha-play">Play</span>
+        </span>
+      ))
+  }
+  {
+    name === "Modpacks and mods" &&
+      [
+        ["Quiet Valley", "1.21"],
+        ["Stone Age", "1.20"],
+        ["Soft Light", "1.18"],
+      ].map(([pack, cover]) => (
+        <span class="ha-row">
+          <img src={`/covers/${cover}.webp`} alt="" width="280" height="280" loading="lazy" decoding="async" />
+          <b>{pack}</b>
+          <span class="ha-pill">Install</span>
+        </span>
+      ))
+  }
+  {
+    name === "Import" &&
+      [
+        ["Prism Launcher", "6"],
+        ["CurseForge", "3"],
+        ["MultiMC", "2"],
+      ].map(([launcher, n]) => (
+        <span class="ha-row">
+          <Icon name="folder" size={18} />
+          <b>{launcher}</b>
+          <span class="ha-end">{n} found</span>
+        </span>
+      ))
+  }
+  {
+    name === "Performance" && (
+      <span class="ha-bars">
+        <span>
+          <b>551 FPS</b> Swoop
+        </span>
+        <i />
+        <span class="is-other">
+          <b>84 FPS</b> Vanilla 1.8.9
+        </span>
+        <i class="is-other" style="width:15.2%" />
+      </span>
+    )
+  }
+  {
+    name === "Profiles" &&
+      ["PvP", "SkyBlock", "Survival"].map((p, i) => (
+        <span class:list={["ha-row", i === 0 && "is-on"]}>
+          <b>{p}</b>
+          <span class="ha-end">{i === 0 ? "pvp.example.net" : i === 1 ? "Pick by hand" : "Singleplayer"}</span>
+        </span>
+      ))
+  }
+  {
+    name === "Friends" &&
+      [
+        ["Ada", "Playing 1.8.9"],
+        ["Mossy", "On play.example.net"],
+        ["Juniper", "Online"],
+      ].map(([friend, where], i) => (
+        <span class="ha-row">
+          <img src={`/skins/${faces[i]}-face.png`} alt="" width="8" height="8" loading="lazy" class="ha-face" />
+          <b>{friend}</b>
+          <span class="ha-end">{where}</span>
+        </span>
+      ))
+  }
+  {
+    name === "Cosmetics" && worn.map((i) => <img src={art(`icons/${i}.png`)} alt="" width="32" height="32" loading="lazy" class="ha-item" />)
+  }
+  {
+    name === "Store" && sold && (
+      <span class="ha-sale">
+        <img src={art("icons/cape-fair-isle.png")} alt="" width="32" height="32" loading="lazy" class="ha-item" />
+        <span>
+          <b>{sold.name}</b>
+          <span>${sold.priceUsd.toFixed(2)}</span>
+          <span class="ha-coins">
+            <img src={COIN_ICON} alt="" width="16" height="16" loading="lazy" />
+            {sold.coins}
+          </span>
+        </span>
+      </span>
+    )
+  }
+  {
+    name === "Join by address" && (
+      <Fragment>
+        <span class="ha-join">
+          <span>play.example.net</span>
+          <b>Join</b>
+        </span>
+        <span class="ha-found">
+          <Icon name="badge-check" size={16} /> 1.21.11, with the server's pack
+        </span>
+      </Fragment>
+    )
+  }
+  {name === "Skins" && skins.map((s) => <img src={`/skins/${s}.webp`} alt="" height="360" loading="lazy" decoding="async" class="ha-skin" />)}
+</div>
+
+<style>
+  .ha {
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .ha b {
+    font-weight: 700;
+  }
+  .ha-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.9rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 0.8rem;
+    background: var(--swoop-raised);
+    box-shadow: 0 2px 0 var(--edge);
+    white-space: nowrap;
+  }
+  .ha-row img,
+  .ha-face {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 0.45rem;
+    object-fit: cover;
+  }
+  .ha-row .ha-face {
+    border-radius: 0.2rem;
+    image-rendering: pixelated;
+  }
+  .ha-row.is-on {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  .ha-end {
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    color: var(--swoop-text-muted);
+  }
+  .is-on .ha-end {
+    color: inherit;
+  }
+  .ha-pill,
+  .ha-play {
+    margin-left: auto;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--swoop-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--swoop-on-accent);
+  }
+
+  /* Covers in a fan, coming up out of the bottom edge. */
+  [data-look="Every version"] {
+    position: relative;
+    padding: 0;
+  }
+  .ha-cover {
+    position: absolute;
+    left: 50%;
+    top: 1.5rem;
+    width: clamp(6.5rem, 30%, 9.5rem);
+    padding: 0.4rem 0.4rem 0;
+    border-radius: 0.8rem;
+    background: #181715;
+    color: #f3efe7;
+    box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.7);
+    transform-origin: 50% 160%;
+    transform: translateX(calc(-50% + var(--n) * 46%)) rotate(calc(var(--n) * 6deg));
+    transition: transform 500ms var(--ease-out-quint);
+  }
+  .ha-cover img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+  .ha-cover span {
+    display: block;
+    padding: 0.4rem 0.2rem 0.5rem;
+    font-family: var(--swoop-font-pixel);
+    font-size: 0.875rem;
+  }
+
+  [data-look="Forge and Fabric"] {
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+    justify-content: center;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem 0;
+  }
+  .ha-inst {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.7rem 0.7rem 1rem;
+    border-radius: 1.1rem;
+    background: #181715;
+    color: #f3efe7;
+    box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.7);
+    transition: translate 500ms var(--ease-out-quint);
+  }
+  .ha-inst img {
+    width: 100%;
+    height: 5.5rem;
+    margin-bottom: 0.6rem;
+    border-radius: 0.7rem;
+    object-fit: cover;
+  }
+  .ha-inst b {
+    font-size: 1.125rem;
+  }
+  .ha-inst > span {
+    font-size: 0.875rem;
+    color: #a8a196;
+  }
+  .ha-inst .ha-play {
+    margin: 0.6rem 0 0;
+    padding: 0.45rem;
+    text-align: center;
+    background: #f3efe7;
+    color: #14120f;
+  }
+
+  .ha-bars {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--swoop-text-muted);
+  }
+  .ha-bars b {
+    margin-right: 0.35rem;
+    font-size: 1.25rem;
+    color: var(--swoop-text);
+  }
+  .ha-bars i {
+    display: block;
+    height: 0.9rem;
+    border-radius: 0.3rem;
+    background: var(--swoop-accent);
+    transform-origin: left;
+  }
+  .ha-bars span.is-other {
+    margin-top: 0.6rem;
+  }
+  .ha-bars i.is-other {
+    background: var(--swoop-text-muted);
+  }
+
+  :is([data-look="Cosmetics"], [data-look="Skins"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .ha-item {
+    width: 6rem;
+    height: 6rem;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.28));
+    transition: translate 400ms var(--ease-out-quint);
+  }
+  .ha-sale {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .ha-sale > span {
+    display: grid;
+    gap: 0.3rem;
+    color: var(--swoop-text-muted);
+  }
+  .ha-sale b {
+    font-size: 1.125rem;
+    color: var(--swoop-text);
+  }
+  .ha-sale .ha-coins {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ha-coins img {
+    width: 1.1rem;
+    height: 1.1rem;
+    image-rendering: pixelated;
+  }
+
+  .ha-join {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: var(--swoop-raised);
+    box-shadow: 0 2px 0 var(--edge);
+    font-family: var(--swoop-font-mono);
+    font-size: 0.875rem;
+  }
+  .ha-join > * {
+    padding: 0.9rem 1rem;
+  }
+  .ha-join b {
+    margin-left: auto;
+    background: var(--swoop-accent);
+    font-family: var(--swoop-font-sans);
+    color: var(--swoop-on-accent);
+  }
+  .ha-found {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-left: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--swoop-text-muted);
+  }
+
+  [data-look="Skins"] {
+    align-items: flex-end;
+    gap: 0.6rem;
+    padding: 0;
+  }
+  .ha-skin {
+    width: auto;
+    height: 10.75rem;
+    margin-bottom: -0.75rem;
+    transition: translate 400ms var(--ease-out-quint);
+  }
+
+  /* Pointing at the card moves the pieces a little, together. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(a:hover) .ha-cover {
+      transform: translateX(calc(-50% + var(--n) * 58%)) rotate(calc(var(--n) * 8deg));
+    }
+    :global(a:hover) :is(.ha-inst, .ha-item, .ha-skin) {
+      translate: 0 -0.4rem;
+    }
+    :global(a:hover) .ha-bars i {
+      animation: ha-grow 800ms var(--ease-out-quint);
+    }
+  }
+  @keyframes ha-grow {
+    from {
+      transform: scaleX(0.04);
+    }
+  }
+</style>

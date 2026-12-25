@@ -81,12 +81,17 @@ export function WardrobeScreen() {
   useEffect(() => {
     if (search.tab) setTab(search.tab);
   }, [search.tab, search.item]);
-  // On Cosmetics, the player wears the Swoop cape that's equipped.
+  // On Cosmetics, the player wears the Swoop cape and wings that are equipped.
   const locker = useQuery({ ...cosmeticQueries.locker(), enabled: tab === "cosmetics" });
   const swoopCapeId = tab === "cosmetics" ? locker.data?.equipped.cape : undefined;
   const swoopCape = useQuery({
     ...cosmeticQueries.texture(swoopCapeId ?? ""),
     enabled: Boolean(swoopCapeId),
+  });
+  const wingsId = tab === "cosmetics" ? locker.data?.equipped.wings : undefined;
+  const wings = useQuery({
+    ...cosmeticQueries.texture(wingsId ?? ""),
+    enabled: Boolean(wingsId),
   });
   const [picked, setPicked] = useState<string | null>(null);
   /** undefined: the account's current cape; null: no cape; else a cape id. */
@@ -145,6 +150,7 @@ export function WardrobeScreen() {
               skin={skin}
               variant={variant}
               cape={shownCape}
+              wings={wingsId ? (wings.data ?? null) : null}
               animation={animation}
               background={scene?.src ?? null}
               autoRotate={tab === "capes" || tab === "cosmetics"}

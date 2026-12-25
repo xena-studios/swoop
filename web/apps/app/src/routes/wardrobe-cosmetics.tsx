@@ -23,14 +23,16 @@ import {
 import { useEntrance } from "@/lib/motion";
 import { skinQueries } from "@/lib/skins";
 
-/** The player in 3D, in their own skin, with a cape (a data: URL) or none. Turned to show
+/** The player in 3D, in their own skin, with a cape and wings (data: URLs) or none. Turned to show
  *  their back, where capes and wings go; drag to turn them around. */
 export function PlayerPreview({
-  cape,
+  cape = null,
+  wings = null,
   label,
   className,
 }: {
-  cape: string | null;
+  cape?: string | null;
+  wings?: string | null;
   label: string;
   className?: string;
 }) {
@@ -59,6 +61,7 @@ export function PlayerPreview({
         skin={account.data?.skin ?? null}
         variant={account.data?.variant ?? "classic"}
         cape={cape}
+        wings={wings}
         animation="idle"
         zoom={0.72}
         label={label}

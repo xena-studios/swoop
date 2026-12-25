@@ -211,6 +211,9 @@ importers:
       '@swoop/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@swoop/wings3d':
+        specifier: workspace:*
+        version: link:../../packages/wings3d
       '@tanstack/react-query':
         specifier: 5.108.6
         version: 5.108.6(@types/react@19.3.3)(react@19.3.1)
@@ -320,6 +323,9 @@ importers:
       '@swoop/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@swoop/wings3d':
+        specifier: workspace:*
+        version: link:../../packages/wings3d
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -375,6 +381,19 @@ importers:
       '@fontsource/dm-mono':
         specifier: 5.3.1
         version: 5.3.1
+
+  packages/wings3d:
+    dependencies:
+      skinview3d:
+        specifier: 3.4.2
+        version: 3.4.2
+      three:
+        specifier: 0.156.1
+        version: 0.156.1
+    devDependencies:
+      '@types/three':
+        specifier: 0.156.0
+        version: 0.156.0
 
 packages:
 

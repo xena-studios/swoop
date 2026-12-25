@@ -11,7 +11,7 @@ Development builds of Swoop and the beacons speak version 1. Swoop isn't release
 
 ## Before joining: the status field
 
-When a player types your address, Swoop pings the server the way the multiplayer screen does. The beacon adds an `swoop` object to the status reply, which vanilla clients and other launchers ignore:
+When a player types your address, Swoop pings the server the way the multiplayer screen does. The beacon adds a `swoop` object to the status reply, which vanilla clients and other launchers ignore:
 
 ```json
 "swoop": {

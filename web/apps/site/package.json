@@ -17,6 +17,7 @@
     "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.2",
     "@swoop/tokens": "workspace:*",
+    "@swoop/wings3d": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
     "skinview3d": "3.4.2",

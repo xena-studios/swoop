@@ -36,8 +36,8 @@ them there, with each one's texture and PayNow product from `paynow.json`). Shap
       "coins": 299,
       "partner": null,                  // a partner id for partner collections
       "tags": ["animated"],             // free-form filters: animated, chroma, winter, ...
-      "icon": "icons/cape-aurora.png",  // 32x32 pixel-art icon, relative to assets/cosmetics/
-      "texture": "textures/capes/cape-aurora.png",   // capes: 64x32 like Minecraft's; wings: see below
+      "icon": "icons/cape-aurora.png",  // 96x96 pixel-art icon (32x32 for Coins), relative to assets/cosmetics/
+      "texture": "textures/capes/cape-aurora.png",   // capes: Minecraft's layout; wings: see below
       "items": []                       // bundles only: the item ids inside
     }
   ]
@@ -45,8 +45,14 @@ them there, with each one's texture and PayNow product from `paynow.json`). Shap
 ```
 
 - `icon` is drawn for every item (the Store and the Wardrobe show it). `texture` exists for the
-  kinds the game renders so far: capes (64x32, Minecraft's cape layout) and wings (64x32: the
-  left wing's outside at (0,0) 32x32, the inside at (32,0); the right wing mirrors the left).
+  kinds the game renders so far: capes (Minecraft's 64x32 cape layout, or a larger multiple of it)
+  and wings (2:1: the left half is the left wing's outside, the right half its inside; the right
+  wing mirrors the left). Ours are pixel art at four texels to a model pixel: capes 256x128, wings
+  128x64, painted by `assets/cosmetics/winter.mjs` and laid out by `art.mjs`. A picture works too:
+  any PNG in the same layout up to 1024x512 (46 KiB for the service), with no change to the game,
+  the launcher or the service.
+- The website's item pages and the launcher show capes and wings on a player in 3D. The wings are
+  `web/packages/wings3d`, a copy of the game's shape and pose (`WingMesh`, `WingFlap`).
 - `sample: true` also fills the local locker with sample items. Set it to `false` when the store
   opens: from then on the locker holds only what the service says a player owns.
 - `partners` is empty: there are no partner collections for now, and the site has no pages for

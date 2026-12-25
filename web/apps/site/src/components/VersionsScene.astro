@@ -1,148 +1,315 @@
 ---
-// "Every version", set huge and held in place while version covers (our own in-game
-// captures, one per version family) fly out from behind it to the edges as the section
-// scrolls past. CSS scroll-driven (a view timeline on the section), so no script. Without
-// scroll timelines, or with reduced motion, the covers simply sit in their places.
+// "Every version": a browser for them. A strip with a capture from each version, and the chosen
+// one large beside what it runs on. The first time it's seen it goes forward through the years to
+// the newest; after that, and as soon as it's touched, it's the visitor's. The strip is a radio
+// group, so arrow keys work. Without a script the newest version is shown and the strip isn't.
+import { versions } from "../data/versions";
+import Arrow from "./Arrow.astro";
+import Icon from "./Icon.astro";
 
-// Each cover: its family, where it lands (% of the stage from the centre), its tilt.
-const cards: [family: string, x: number, y: number, r: number][] = [
-  ["26.4", -36, -30, -6],
-  ["1.21", 34, -32, 5],
-  ["1.8", -42, 4, 4],
-  ["1.20", 40, 2, -5],
-  ["1.12", -30, 34, -3],
-  ["1.16", 30, 36, 6],
-  ["1.7", -12, -40, 3],
-  ["1.18", 13, 41, -4],
-  ["1.4", 16, -42, -7],
-  ["1.13", -15, 42, 5],
-];
+const at = versions.length - 1;
+const now = versions[at];
+const loaders = (l: string[]) => (l.length ? l.join(", ") : "Vanilla only");
 ---
 
-<section class="versions" aria-labelledby="versions-title">
-  <div class="versions-stage">
-    <div class="versions-copy wrap">
-      <h2 id="versions-title" class="h-huge">Every version</h2>
-      <p class="lede mx-auto mt-6">
-        Releases, snapshots, Beta, Alpha and Classic, each with the Java it needs, and Fabric, Legacy Fabric, Quilt, Forge or
-        NeoForge wherever they run. Swoop's own mods run on 1.7.10 and newer.
-      </p>
-      <a href="/docs/supported-versions/" class="link-quiet mt-5">
-        Supported versions
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"
-          ><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2"></path></svg
-        >
-      </a>
+<section id="versions" class="section scroll-mt-24" aria-labelledby="versions-title">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <h2 id="versions-title" class="h-section">Every version</h2>
+      <a href="/docs/supported-versions/" class="link-quiet">Supported versions <Arrow /></a>
     </div>
-    {
-      cards.map(([family, x, y, r], i) => (
-        <figure class:list={["vcard", Math.abs(y) < 20 && "vcard-side"]} style={`--x:${x};--y:${y};--r:${r}deg;--i:${i}`} aria-hidden="true">
-          <img src={`/covers/${family}.webp`} alt="" width="280" height="280" loading="lazy" decoding="async" />
-          <figcaption>{family}</figcaption>
-        </figure>
-      ))
-    }
+    <p class="lede mt-6">
+      From 1.0 to 26.4, plus snapshots, Beta, Alpha and Classic. Pick one and Swoop gets the Java and the mod loader it needs.
+    </p>
+
+    <div class="vs card mt-10" data-versions data-list={JSON.stringify(versions)}>
+      <fieldset class="vs-strip" data-strip hidden>
+        <legend class="sr-only">Minecraft version</legend>
+        {
+          versions.map((v, i) => (
+            <label class="vs-stop">
+              <input type="radio" name="version" value={i} checked={i === at} class="sr-only" />
+              <img src={`/covers/${v.id}-160.webp`} alt="" width="160" height="160" loading="lazy" decoding="async" />
+              <span>{v.id}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="vs-main">
+        <div class="vs-view">
+          <img src={`/covers/${now.id}.webp`} alt="" width="560" height="560" loading="lazy" decoding="async" data-picture />
+        </div>
+        <div class="vs-info" data-info>
+          <p class="vs-year" data-year>{now.year}</p>
+          <p class="vs-id" data-id>{now.id}</p>
+          <p class="vs-name" data-name>{now.name ?? "Minecraft"}</p>
+          <dl class="vs-facts">
+            <div>
+              <dt><Icon name="cpu" size={18} /> Java</dt>
+              <dd data-java>{now.java}</dd>
+            </div>
+            <div>
+              <dt><Icon name="puzzle" size={18} /> Mod loaders</dt>
+              <dd data-loaders>{loaders(now.loaders)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="layers" size={18} /> Swoop in game</dt>
+              <dd data-swoop>{now.swoop}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<style>
-  .versions {
-    position: relative;
-    height: 260vh;
-    view-timeline-name: --versions;
-  }
-  .versions-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    display: grid;
-    place-items: center;
-    overflow: clip;
-  }
-  .versions-copy {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-  }
-  .versions-copy .lede {
-    color: var(--swoop-text-muted);
-  }
+<script>
+  import type { GameVersion } from "../data/versions";
 
-  /* A cover: a small instant photo with the version in the pixel face. Final place by default. */
-  .vcard {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 1;
-    width: clamp(6.5rem, 13vw, 11rem);
-    margin: 0;
-    padding: 0.45rem 0.45rem 0;
-    border-radius: 0.9rem;
-    background: var(--swoop-raised);
-    box-shadow:
-      0 6px 0 var(--edge),
-      0 24px 40px -24px rgb(20 18 15 / 0.45);
-    transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw * 1.1), calc(var(--y) * 1svh)) rotate(var(--r));
+  const root = document.querySelector<HTMLElement>("[data-versions]");
+  if (root) {
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s) as T;
+    const list = JSON.parse(root.dataset.list as string) as GameVersion[];
+    const strip = one("[data-strip]");
+    const view = one(".vs-view");
+    const radios = [...strip.querySelectorAll<HTMLInputElement>("input")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const pictures = new Map<number, HTMLImageElement>();
+    const picture = (i: number) => {
+      let img = pictures.get(i);
+      if (!img) {
+        img = Object.assign(new Image(560, 560), { alt: "", src: `/covers/${list[i].id}.webp` });
+        pictures.set(i, img);
+      }
+      return img;
+    };
+    let at = list.length - 1;
+
+    const show = async (i: number) => {
+      if (i === at) return;
+      const forward = i > at;
+      at = i;
+      const v = list[i];
+      radios[i].checked = true;
+      one("[data-year]").textContent = String(v.year);
+      one("[data-id]").textContent = v.id;
+      one("[data-name]").textContent = v.name ?? "Minecraft";
+      one("[data-java]").textContent = v.java;
+      one("[data-loaders]").textContent = v.loaders.length ? v.loaders.join(", ") : "Vanilla only";
+      one("[data-swoop]").textContent = v.swoop;
+      // The strip keeps the chosen one in the middle; only the strip scrolls, never the page.
+      const stop = radios[i].parentElement as HTMLElement;
+      strip.scrollTo({ left: stop.offsetLeft - (strip.clientWidth - stop.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
+
+      // The new picture comes in over the old one, from the side its version is on.
+      const next = picture(i);
+      return next
+        .decode()
+        .catch(() => {})
+        .then(() => {
+          if (at !== i) return;
+          for (const a of next.getAnimations()) a.cancel();
+          view.append(next);
+          if (still.matches) return view.replaceChildren(next);
+          const [left, right] = forward ? [100, 0] : [0, 100];
+          next
+            .animate([{ clipPath: `inset(0 ${right}% 0 ${left}%)`, transform: `translateX(${forward ? 12 : -12}%)` }, { clipPath: "inset(0)", transform: "none" }], {
+              duration: 420,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            })
+            .finished.then(
+              () => {
+                while (view.contains(next) && view.firstElementChild !== next) view.firstElementChild?.remove();
+              },
+              () => {},
+            );
+        });
+    };
+
+    strip.hidden = false;
+    strip.scrollLeft = strip.scrollWidth;
+
+    // Once, when it's first seen: through the years, on seven stops.
+    let timer = 0;
+    let owned = false;
+    const own = () => {
+      owned = true;
+      clearTimeout(timer);
+    };
+    for (const e of ["pointerdown", "keydown", "wheel"]) root.addEventListener(e, own, { passive: true });
+    strip.addEventListener("change", (e) => {
+      own();
+      show(Number((e.target as HTMLInputElement).value));
+    });
+    if (!still.matches) {
+      const tour = ["1.0", "1.4", "1.8", "1.12", "1.16", "1.20", "26.4"].map((id) => list.findIndex((v) => v.id === id));
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          seen.disconnect();
+          let n = 0;
+          const step = async () => {
+            await show(tour[n++]);
+            if (n < tour.length && !owned) timer = window.setTimeout(step, 620);
+          };
+          // Its pictures first, so none comes in late.
+          for (const i of tour) picture(i);
+          if (!owned) timer = window.setTimeout(step, 400);
+        },
+        { threshold: 0.45 },
+      );
+      seen.observe(root);
+    }
   }
-  .vcard img {
-    display: block;
+</script>
+
+<style>
+  .vs {
+    padding: 0.75rem;
+  }
+  .vs-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .vs-view {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--swoop-sunken);
+  }
+  .vs-view :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    aspect-ratio: 1;
-    border-radius: 0.55rem;
+    height: 100%;
     object-fit: cover;
   }
-  .vcard figcaption {
-    padding: 0.4rem 0.2rem 0.5rem;
+  .vs-info {
+    align-self: center;
+    padding: 0 0.75rem 0.5rem;
+  }
+  .vs-year {
     font-family: var(--swoop-font-pixel);
-    font-size: 0.8rem;
+    font-size: 1.125rem;
+    color: var(--swoop-text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .vs-id {
+    font-family: var(--swoop-font-display);
+    font-size: clamp(4rem, 11vw, 8.5rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Room for the longest name, so the facts never move. */
+  .vs-name {
+    min-height: 1.4em;
+    margin-top: 0.4rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .vs-facts {
+    display: grid;
+    margin-top: 1.5rem;
+  }
+  .vs-facts > div {
+    display: grid;
+    gap: 0.15rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--swoop-rule);
+  }
+  .vs-facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     color: var(--swoop-text-muted);
   }
-
-  /* With scroll timelines: the covers start stacked behind the title and fly out in turn. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .vcard {
-        animation: vcard-out linear both;
-      }
-      .vcard {
-        animation-timeline: --versions;
-        animation-range: contain calc(var(--i) * 2.5%) contain calc(45% + var(--i) * 2.5%);
-      }
-      .versions-copy {
-        animation: copy-in linear both;
-      }
-      .versions-copy {
-        animation-timeline: --versions;
-        animation-range: entry 40% contain 15%;
-      }
-    }
+  .vs-facts dd {
+    font-weight: 700;
   }
-  @keyframes vcard-out {
-    from {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
-    }
-    30% {
+
+  .vs-strip {
+    position: relative;
+    /* A fieldset won't get narrower than what's in it unless told. */
+    min-width: 0;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 1rem;
+    background: var(--swoop-sunken);
+  }
+  .vs-strip[hidden] {
+    display: none;
+  }
+  .vs-stop {
+    position: relative;
+    flex: none;
+    width: 5rem;
+    padding: 0.3rem 0.3rem 0;
+    border-radius: 0.8rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out-quint);
+  }
+  .vs-stop img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.55rem;
+    opacity: 0.62;
+    transition: opacity 160ms ease-out;
+  }
+  .vs-stop span {
+    display: block;
+    padding: 0.35rem 0 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .vs-stop:has(:checked) {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  .vs-stop:has(:checked) img {
+    opacity: 1;
+  }
+  .vs-stop:has(:focus-visible) {
+    outline: 2px solid var(--swoop-accent);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .vs-stop:hover img {
       opacity: 1;
     }
-  }
-  @keyframes copy-in {
-    from {
-      opacity: 0;
-      transform: scale(0.94);
+    .vs-stop:not(:has(:checked)):hover {
+      background: var(--swoop-muted);
     }
   }
-
-  @media (max-width: 47.99rem) {
-    .versions {
-      height: 200vh;
+  @media (min-width: 30rem) {
+    .vs-facts > div {
+      grid-template-columns: 11rem 1fr;
     }
-    .vcard-side {
-      display: none;
+  }
+  @media (min-width: 64rem) {
+    .vs-main {
+      grid-template-columns: 1.15fr 1fr;
+      gap: 3rem;
     }
-    .vcard {
-      width: 5.5rem;
-      transform: translate(-50%, -50%) translate(calc(var(--x) * 1vw * 0.95), calc(var(--y) * 1.05svh)) rotate(var(--r));
+    .vs-info {
+      padding: 1rem 2rem 1rem 0;
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .vs-name {
+      min-height: 2.8em;
     }
   }
 </style>

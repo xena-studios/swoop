@@ -110,6 +110,10 @@ it only runs from a `v*` tag); it still drafts nothing.
 On macOS, with the notarisation secrets, the disk image is notarised and stapled too, and
 Gatekeeper checks it and the app before anything is attached.
 
+Once the release is out, publish its news post: `web/apps/site/src/content/news/swoop-0-1.md` is
+written and waiting. Check its lists against what shipped, set `date`, remove `draft`, then build
+and deploy the site. The docs' "not released yet" banner goes by itself on that build.
+
 ## Settings to create in the GitHub repo
 
 Under Settings → Secrets and variables → Actions, except the signing secrets, which belong

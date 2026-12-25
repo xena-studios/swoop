@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@swoop/tokens": "workspace:*",
+    "@swoop/wings3d": "workspace:*",
     "@base-ui/react": "1.9.0",
     "@raptr/protocol": "workspace:*",
     "@tanstack/react-query": "5.108.6",

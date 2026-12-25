@@ -48,7 +48,10 @@ export default defineConfig({
       disable404Route: true,
       customCss: ["./src/styles/starlight.css"],
       // Download beside GitHub in the docs header, as on every other page.
-      components: { SocialIcons: "./src/components/docs/SocialIcons.astro" },
+      components: {
+        SocialIcons: "./src/components/docs/SocialIcons.astro",
+        Banner: "./src/components/docs/Banner.astro",
+      },
       head: [
         { tag: "meta", attrs: { property: "og:image", content: "https://swoopclient.com/og.png" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
@@ -67,27 +70,25 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/xena-studios/swoop/edit/main/web/apps/site/" },
       plugins: [
         starlightLinksValidator({
-          exclude: ["/", "/download", "/download/", "/download/#other-launchers", "/legal", "/legal/", "/legal/privacy", "/legal/privacy/", "/legal/rules/", "/#features", "/#servers", "/news/*/"],
+          exclude: ["/", "/download", "/download/", "/download/#other-launchers", "/legal", "/legal/", "/legal/privacy", "/legal/privacy/", "/legal/rules/", "/changelog/", "/features/", "/#performance", "/news/*/", "/store/", "/store/coins/"],
         }),
       ],
       sidebar: [
         {
-          label: "Getting started",
-          items: [{ label: "Welcome", link: "/docs/" }, "docs/getting-started", "docs/supported-versions"],
+          label: "Start here",
+          items: [{ label: "Find a page", link: "/docs/" }, "docs/getting-started"],
         },
         {
-          label: "Using Swoop",
-          items: [
-            "docs/instances",
-            "docs/profiles",
-            "docs/import",
-            "docs/other-launchers",
-            "docs/copy-setup",
-            "docs/performance",
-          ],
+          label: "Play",
+          items: ["docs/mods", "docs/instances", "docs/servers", "docs/friends"],
         },
-        { label: "Server owners", items: ["docs/beacon", "docs/server-api"] },
-        { label: "Help", items: ["docs/troubleshooting", "docs/faq"] },
+        { label: "Make it yours", items: ["docs/profiles", "docs/modules", "docs/cosmetics"] },
+        { label: "Move your setup", items: ["docs/import", "docs/copy-setup", "docs/other-launchers"] },
+        {
+          label: "Look something up",
+          items: ["docs/supported-versions", "docs/performance", "docs/troubleshooting", "docs/faq"],
+        },
+        { label: "Run a server", items: ["docs/beacon", "docs/server-api"] },
       ],
     }),
   ],
