@@ -1,15 +1,19 @@
 package com.swoopclient.mc.hud;
 
 import com.swoopclient.mc.core.SwoopCore;
+import com.swoopclient.common.hud.InfoElement;
+import com.swoopclient.common.hud.Stopwatch;
 import com.swoopclient.common.motion.Motion;
 import com.swoopclient.common.motion.Tween;
 import com.swoopclient.mc.gui.Draw;
 import com.swoopclient.mc.hud.modules.ArmorModule;
 import com.swoopclient.mc.hud.modules.ClockModule;
 import com.swoopclient.mc.hud.modules.ComboModule;
+import com.swoopclient.mc.hud.modules.CompassModule;
 import com.swoopclient.mc.hud.modules.CoordsModule;
 import com.swoopclient.mc.hud.modules.CpsModule;
 import com.swoopclient.mc.hud.modules.FpsModule;
+import com.swoopclient.mc.hud.modules.InfoModule;
 import com.swoopclient.mc.hud.modules.KeystrokesModule;
 import com.swoopclient.mc.hud.modules.PingModule;
 import com.swoopclient.mc.hud.modules.PotionsModule;
@@ -36,6 +40,8 @@ public final class Hud {
 	public static final ClockModule CLOCK = new ClockModule();
 	public static final ComboModule COMBO = new ComboModule();
 	public static final ReachModule REACH = new ReachModule();
+	public static final CompassModule COMPASS = new CompassModule();
+	private static final List<InfoModule> INFO = new ArrayList<InfoModule>();
 
 	private static final List<HudModule> ALL = new ArrayList<HudModule>();
 	/** Each element's presence, 0..1: switching one on fades and grows it in; off, the reverse. */
@@ -43,11 +49,15 @@ public final class Hud {
 
 	/** Opens the HUD editor. Listed under "Swoop" in Controls; unbound until the player picks a key. */
 	public static final KeyMapping EDIT_KEY = Mc.key("Edit HUD", -1);
+	/** Starts, stops and clears the Stopwatch element; unbound until the player picks a key. */
+	public static final KeyMapping STOPWATCH_KEY = Mc.key("Stopwatch", -1);
 
 	static {
-		for (HudModule m : new HudModule[] {FPS, CPS, KEYSTROKES, ARMOR, POTIONS, COORDS, PING, CLOCK, COMBO, REACH}) {
-			m.initStyle();
-			ALL.add(SwoopCore.MODULES.register(m));
+		for (HudModule m : new HudModule[] {FPS, CPS, KEYSTROKES, ARMOR, POTIONS, COORDS, PING, CLOCK, COMBO, REACH, COMPASS}) {
+			add(m);
+		}
+		for (InfoElement e : InfoElement.values()) {
+			INFO.add(add(new InfoModule(e)));
 		}
 	}
 
@@ -71,6 +81,12 @@ public final class Hud {
 
 	public static void tick(Minecraft client) {
 		Combat.tick(client, ComboModule.TIMEOUT_MS);
+		while (STOPWATCH_KEY.consumeClick()) {
+			Stopwatch.INSTANCE.press(System.nanoTime() / 1000000L);
+		}
+		for (int i = 0; i < INFO.size(); i++) {
+			INFO.get(i).tick();
+		}
 		while (EDIT_KEY.consumeClick()) {
 			if (!(Mc.screen() instanceof HudEditorScreen)) {
 				Mc.setScreen(new HudEditorScreen(Mc.screen()));

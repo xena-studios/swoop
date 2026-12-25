@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.swoopclient.common.hud.InfoElement;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +33,9 @@ class ServerProtocolDocTest {
 			Set<String> not = new TreeSet<String>();
 			for (Path p : sources(new File("../" + tree + "/src/main/java/com/swoopclient/mc"))) {
 				modules(new String(Files.readAllBytes(p), StandardCharsets.UTF_8), blockable, not);
+			}
+			for (InfoElement e : InfoElement.values()) { // made from the shared list, not by name
+				(e.serverBlockable ? blockable : not).add(e.id);
 			}
 			Set<String> missing = new TreeSet<String>(listed);
 			missing.removeAll(blockable);

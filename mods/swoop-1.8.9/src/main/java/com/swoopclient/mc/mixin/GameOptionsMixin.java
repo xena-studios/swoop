@@ -21,7 +21,7 @@ public abstract class GameOptionsMixin {
 		// A key that was renamed keeps the binding saved under its old name.
 		com.swoopclient.common.KeyRenames.apply(new java.io.File(dir, "options.txt"));
 		com.swoopclient.mc.SwoopMod.load();
-		for (KeyBinding key : new KeyBinding[] {com.swoopclient.mc.hud.Hud.EDIT_KEY}) {
+		for (KeyBinding key : new KeyBinding[] {com.swoopclient.mc.hud.Hud.EDIT_KEY, com.swoopclient.mc.hud.Hud.STOPWATCH_KEY}) {
 			if (!ArrayUtils.contains(allKeys, key)) {
 				allKeys = ArrayUtils.add(allKeys, key);
 			}

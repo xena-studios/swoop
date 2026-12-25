@@ -30,6 +30,7 @@ public final class SwoopMod {
 		com.swoopclient.mc.skins.Skins3D.register(SwoopCore.MODULES);
 		Hud.add(new com.swoopclient.mc.tweaks.SprintStatusModule()); // its status comes from Toggle Sprint
 		SwoopCore.addKey(Hud.EDIT_KEY);
+		SwoopCore.addKey(Hud.STOPWATCH_KEY);
 		SwoopCore.onOptionsReady(SwoopPack::applyFirstRun);
 		SwoopCore.onTick(SwoopPack::tick);
 		SwoopCore.onTick(Hud::tick);

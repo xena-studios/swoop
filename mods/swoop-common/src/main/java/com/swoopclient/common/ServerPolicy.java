@@ -19,7 +19,8 @@ public final class ServerPolicy {
 	}
 
 	public boolean isDisabled(String moduleId) {
-		return disabled.contains(moduleId);
+		// Nether coordinates are the same position divided by eight: hiding one hides both.
+		return disabled.contains(moduleId) || "nethercoords".equals(moduleId) && disabled.contains("coords");
 	}
 
 	public Set<String> disabled() {

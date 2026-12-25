@@ -21,6 +21,26 @@ Drag, resize and restyle these in edit mode. There are seven styles, for all of 
 | **Clock** | The time | Off |
 | **Combo** | Hits in a row the server confirmed | Off |
 | **Reach** | The distance of your last confirmed hit | Off |
+| **Compass** | The compass points in a strip across the screen | Off |
+| **Speed** | How fast you're moving, in blocks per second | Off |
+| **Rotation** | The exact direction you're looking | Off |
+| **Nether coordinates** | Where a portal here would lead | Off |
+| **Light level** | The light where you stand | Off |
+| **World time** | The time of day in the world | Off |
+| **Day counter** | How many days the world has seen | Off |
+| **Saturation** | The hidden food value under your hunger bar | Off |
+| **XP to next level** | How much more XP you need | Off |
+| **Arrow count** | How many arrows you're carrying | Off |
+| **Held item count** | How many of the held item you have in total | Off |
+| **Totem count** | Totems of undying you're carrying. From 1.11 | Off |
+| **Free slots** | How many inventory slots are empty | Off |
+| **Server address** | The server you're on | Off |
+| **Players online** | How many players are on the server | Off |
+| **Session time** | How long the game has been running | Off |
+| **Stopwatch** | Start, stop and clear it with one key | Off |
+| **Memory** | How much of the game's memory is in use | Off |
+
+The stopwatch needs a key: pick one in **Options → Controls**, under Swoop. Pressing it starts the stopwatch, then stops it, then clears it.
 
 ## PvP
 

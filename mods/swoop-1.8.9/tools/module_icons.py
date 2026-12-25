@@ -375,6 +375,152 @@ def friendtoasts(i):  # a note in the corner with a person on it
     i.rect(9, 9, 3, 1, M)
 
 
+def compass(i):
+    i.circle(8, 8, 6.5)
+    i.line(8, 8, 10, 3, R)
+    i.line(8, 8, 5, 12, A)
+    i.line(9, 8, 10, 4, R)
+
+
+def ram(i):  # a memory stick
+    i.rect(1, 4, 14, 6)
+    for x in (3, 7, 11):
+        i.rect(x, 5, 2, 3, A)
+    for x in range(2, 14, 2):
+        i.p(x, 11, M)
+
+
+def session(i):  # an hourglass
+    i.rect(3, 1, 10, 2)
+    i.rect(3, 13, 10, 2)
+    i.line(4, 3, 7, 7)
+    i.line(11, 3, 8, 7)
+    i.line(7, 8, 4, 12)
+    i.line(8, 8, 11, 12)
+    i.rect(6, 4, 4, 2, A)
+    i.rect(5, 11, 6, 2, A)
+
+
+def stopwatch(i):
+    i.rect(6, 0, 4, 1, A)
+    i.rect(7, 1, 2, 2)
+    i.circle(8, 9, 5.7)
+    i.line(8, 9, 10, 6, A)
+    i.p(13, 3, A)
+
+
+def server(i):  # a rack with its lights on
+    for y in (2, 6, 10):
+        i.box(2, y, 12, 4)
+        i.p(4, y + 1, G)
+        i.p(4, y + 2, G)
+        i.rect(8, y + 1, 4, 1, M)
+
+
+def online(i):  # two people
+    i.circle(11, 5, 2.2, M, fill=True)
+    i.rect(9, 9, 5, 5, M)
+    i.circle(6, 5, 2.6, A, fill=True)
+    i.rect(2, 9, 8, 5, A)
+
+
+def worldtime(i):  # the sun coming up
+    i.circle(8, 10, 4, A, fill=True)
+    i.rect(0, 11, 16, 5, (0, 0, 0, 0))
+    i.rect(1, 11, 14, 1)
+    i.rect(3, 13, 10, 1, M)
+    for x, y in [(8, 3), (3, 5), (12, 5), (1, 8), (14, 8)]:
+        i.p(x, y, A)
+
+
+def day(i):  # a calendar page
+    i.box(2, 3, 12, 11)
+    i.rect(2, 3, 12, 3)
+    i.rect(4, 1, 2, 3, M)
+    i.rect(10, 1, 2, 3, M)
+    i.rect(7, 8, 3, 3, A)
+
+
+def light(i):  # a torch
+    i.rect(7, 7, 2, 8, M)
+    i.rect(6, 4, 4, 3, A)
+    i.rect(7, 2, 2, 2, S)
+    for x, y in [(3, 3), (12, 3), (3, 7), (12, 7)]:
+        i.p(x, y, A)
+
+
+def speed(i):  # a double arrow
+    for x in (2, 7):
+        c = A if x == 7 else W
+        for k in range(2):
+            i.line(x + k, 3, x + k + 5, 8, c)
+            i.line(x + k, 13, x + k + 5, 8, c)
+
+
+def rotation(i):  # a turning arrow
+    i.circle(8, 8, 5.5)
+    i.rect(8, 1, 7, 6, (0, 0, 0, 0))
+    i.rect(8, 2, 2, 2)
+    i.line(10, 0, 13, 3, A)
+    i.line(10, 6, 13, 3, A)
+    i.rect(10, 2, 3, 3, A)
+    i.rect(7, 7, 2, 2, A)
+
+
+def nethercoords(i):  # a portal frame
+    i.rect(3, 1, 10, 14, M)
+    i.rect(5, 3, 6, 10, A)
+    i.line(6, 11, 9, 5, W)
+
+
+def saturation(i):  # a drumstick
+    i.circle(9.5, 6.5, 4.4, W, fill=True)
+    i.circle(10, 6, 2.6, A, fill=True)
+    i.line(6, 10, 3, 13)
+    i.line(5, 10, 3, 12)
+    i.p(2, 13, A)
+    i.p(3, 14, A)
+
+
+def xp(i):  # an experience orb
+    i.circle(8, 8, 5.5, G, fill=True)
+    i.circle(8, 8, 3, A, fill=True)
+    i.p(5, 5, S)
+
+
+def arrows(i):
+    i.line(3, 12, 12, 3)
+    i.rect(9, 2, 5, 1, A)
+    i.rect(13, 2, 1, 5, A)
+    i.rect(11, 3, 2, 2, A)
+    i.rect(1, 11, 2, 1, M)
+    i.rect(4, 13, 1, 2, M)
+    i.p(2, 13, M)
+
+
+def helditems(i):  # a pile of blocks
+    i.box(5, 2, 6, 6, A)
+    i.box(1, 8, 7, 6)
+    i.box(8, 8, 7, 6)
+    i.rect(7, 4, 2, 2, A)
+
+
+def totems(i):  # a little figure with its arms out
+    i.rect(5, 1, 6, 5, A)
+    i.p(6, 3, K)
+    i.p(9, 3, K)
+    i.rect(2, 6, 12, 2)
+    i.rect(5, 8, 6, 4, A)
+    i.rect(6, 12, 4, 3)
+
+
+def freeslots(i):  # inventory slots, one taken
+    for y in (2, 8):
+        for x in (2, 8):
+            i.box(x, y, 6, 6)
+    i.rect(4, 4, 2, 2, A)
+
+
 ICONS = [
     ("fps", fps), ("cps", cps), ("keystrokes", keystrokes), ("armor", armor),
     ("potions", potions), ("coords", coords), ("ping", ping), ("clock", clock),
@@ -385,6 +531,11 @@ ICONS = [
     ("perf.entityculling", entityculling), ("perf.chunks", chunks), ("perf.memory", memory), ("perf.renderer", renderer),
     ("betterf3", betterf3), ("debugpins", debugpins), ("hudstyle", hudstyle), ("interface", interface),
     ("menus", menus), ("cosmetics", cosmetics), ("badges", badges), ("friendtoasts", friendtoasts),
+    ("compass", compass), ("memory", ram), ("session", session), ("stopwatch", stopwatch),
+    ("server", server), ("online", online), ("worldtime", worldtime), ("day", day),
+    ("light", light), ("speed", speed), ("rotation", rotation), ("nethercoords", nethercoords),
+    ("saturation", saturation), ("xp", xp), ("arrows", arrows), ("helditems", helditems),
+    ("totems", totems), ("freeslots", freeslots),
 ]
 
 

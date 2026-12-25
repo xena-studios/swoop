@@ -20,31 +20,38 @@ public final class ModNames {
 
 	static {
 		//      Badlion name        Lunar id             Swoop id
-		both("Zoom",               "zoom",              "zoom");
-		both("Perspective",        "freelook",          "freelook");
-		both("MiniMap",            "minimap",           "minimap");
-		both("Waypoints",          "waypoints",         "waypoints");
-		both("Hitboxes",           "hitbox",            "hitboxes");
-		both("FPS",                "fps",               "fps");
-		both("CPS",                "cps",               "cps");
-		both("Keystrokes",         "keystrokes",        "keystrokes");
-		both("Armor Status",       "armorstatus",       "armor");
-		both("Potion Status",      "potioneffects",     "potions");
-		both("Coordinates",        "coordinates",       "coords");
-		both("Ping",               "ping",              "ping");
-		both("Clock",              "clock",             "clock");
-		both("Combo Counter",      "combo",             "combo");
-		both("Reach Display",      "reachdisplay",      "reach");
-		both("Crosshair",          "crosshair",         "crosshair");
-		both("Hit Color",          "hitcolor",          "hitcolor");
-		both("Animations",         "onesevenvisuals",   "oldanimations");
-		both("Particles",          "particlechanger",   "particles");
-		both("Fog Customizer",     "fog",               "nofog");
-		both("Fullbright",         "lighting",          "fullbright");
-		both("ToggleSprint",       "togglesneak",       "togglesprint");
-		both("Motion Blur",        "motionblur",        "motionblur");
-		both("Item Physics",       "itemphysics",       "itemphysics");
+		both("Zoom",              "zoom",             "zoom");
+		both("Perspective",       "freelook",         "freelook");
+		both("MiniMap",           "minimap",          "minimap");
+		both("Waypoints",         "waypoints",        "waypoints");
+		both("Hitboxes",          "hitbox",           "hitboxes");
+		both("FPS",               "fps",              "fps");
+		both("CPS",               "cps",              "cps");
+		both("Keystrokes",        "keystrokes",       "keystrokes");
+		both("Armor Status",      "armorstatus",      "armor");
+		both("Potion Status",     "potion-effects",   "potions");
+		both("Coordinates",       "coordinates",      "coords");
+		both("Ping",              "ping",             "ping");
+		both("Clock",             "clock",            "clock");
+		both("Combo Counter",     "combo",            "combo");
+		both("Reach Display",     "reach-display",    "reach");
+		both("Crosshair",         "crosshair",        "crosshair");
+		both("Hit Color",         "hit-color",        "hitcolor");
+		both("Animations",        "one-seven-visuals","oldanimations");
+		both("Particles",         "particle-changer", "particles");
+		both("Fog Customizer",    "fog",              "nofog");
+		both("Fullbright",        "lighting",         "fullbright");
+		both("ToggleSprint",      "toggle-sneak",     "togglesprint");
+		both("Motion Blur",       "motion-blur",      "motionblur");
+		both("Item Physics",      "item-physics",     "itemphysics");
 		BADLION.put(key("Item Size"), "itemmodel");
+		LUNAR.put(key("day-counter"), "day");
+		LUNAR.put(key("direction-hud"), "compass");
+		LUNAR.put(key("item-counter"), "helditems");
+		LUNAR.put(key("momentum"), "speed");
+		LUNAR.put(key("saturation"), "saturation");
+		LUNAR.put(key("server-address"), "server");
+		LUNAR.put(key("view-angles"), "rotation");
 	}
 
 	private static void both(String badlion, String lunar, String swoop) {
@@ -52,9 +59,9 @@ public final class ModNames {
 		LUNAR.put(key(lunar), swoop);
 	}
 
-	/** Case- and space-insensitive: "Armor Status", "armorstatus" and "ArmorStatus" are the same. */
+	/** Only letters and digits count: "Armor Status", "armorstatus" and "armor-status" are the same. */
 	private static String key(String name) {
-		return name.replace(" ", "").replace("_", "").toLowerCase(Locale.ROOT);
+		return name.replace(" ", "").replace("_", "").replace("-", "").toLowerCase(Locale.ROOT);
 	}
 
 	/** The Swoop module id for a Badlion mod name, or null. */

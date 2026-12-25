@@ -1,6 +1,8 @@
 package com.swoopclient.mc.hud;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.swoopclient.common.hud.InfoElement;
+import com.swoopclient.common.hud.Stopwatch;
 import com.swoopclient.common.motion.Motion;
 import com.swoopclient.common.motion.Tween;
 import com.swoopclient.mc.gui.Draw;
@@ -8,9 +10,11 @@ import com.swoopclient.mc.SwoopMod;
 import com.swoopclient.mc.hud.modules.ArmorModule;
 import com.swoopclient.mc.hud.modules.ClockModule;
 import com.swoopclient.mc.hud.modules.ComboModule;
+import com.swoopclient.mc.hud.modules.CompassModule;
 import com.swoopclient.mc.hud.modules.CoordsModule;
 import com.swoopclient.mc.hud.modules.CpsModule;
 import com.swoopclient.mc.hud.modules.FpsModule;
+import com.swoopclient.mc.hud.modules.InfoModule;
 import com.swoopclient.mc.hud.modules.KeystrokesModule;
 import com.swoopclient.mc.hud.modules.PingModule;
 import com.swoopclient.mc.hud.modules.PotionsModule;
@@ -37,6 +41,8 @@ public final class Hud {
 	public static final ClockModule CLOCK = new ClockModule();
 	public static final ComboModule COMBO = new ComboModule();
 	public static final ReachModule REACH = new ReachModule();
+	public static final CompassModule COMPASS = new CompassModule();
+	private static final List<InfoModule> INFO = new ArrayList<InfoModule>();
 
 	private static final List<HudModule> ALL = new ArrayList<HudModule>();
 	/** Each element's presence, 0..1: switching one on fades and grows it in; off, the reverse. */
@@ -44,11 +50,20 @@ public final class Hud {
 
 	/** Opens the HUD editor. Listed under "Swoop" in Controls; unbound until the player picks a key. */
 	public static final KeyBinding EDIT_KEY = new KeyBinding("Edit HUD", Keyboard.KEY_NONE, "Swoop");
+	/** Starts, stops and clears the Stopwatch element; unbound until the player picks a key. */
+	public static final KeyBinding STOPWATCH_KEY = new KeyBinding("Stopwatch", Keyboard.KEY_NONE, "Swoop");
 
 	static {
-		for (HudModule m : new HudModule[] {FPS, CPS, KEYSTROKES, ARMOR, POTIONS, COORDS, PING, CLOCK, COMBO, REACH}) {
-			m.initStyle();
-			ALL.add(SwoopMod.MODULES.register(m));
+		for (HudModule m : new HudModule[] {FPS, CPS, KEYSTROKES, ARMOR, POTIONS, COORDS, PING, CLOCK, COMBO, REACH, COMPASS}) {
+			add(m);
+		}
+		for (InfoElement e : InfoElement.values()) {
+			//? if <1.11 {
+			if (e == InfoElement.TOTEMS) {
+				continue; // totems came with 1.11
+			}
+			//?}
+			INFO.add(add(new InfoModule(e)));
 		}
 	}
 
@@ -73,6 +88,12 @@ public final class Hud {
 	public static void tick(MinecraftClient client) {
 		Combat.tick(client, ComboModule.TIMEOUT_MS);
 		if (com.swoopclient.mc.core.BuildFlags.DEV) com.swoopclient.mc.dev.HudDevShots.tick(client);
+		while (STOPWATCH_KEY.wasPressed()) {
+			Stopwatch.INSTANCE.press(System.nanoTime() / 1000000L);
+		}
+		for (int i = 0; i < INFO.size(); i++) {
+			INFO.get(i).tick();
+		}
 		while (EDIT_KEY.wasPressed()) {
 			if (!(client.currentScreen instanceof HudEditorScreen)) {
 				client.setScreen(new HudEditorScreen(client.currentScreen));
