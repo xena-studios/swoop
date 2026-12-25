@@ -1,7 +1,6 @@
 // Settings: categories, search across all of them, and deep links to a category or a setting.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { focusIsVisible, settle } from "./helpers";
+import { axe, focusIsVisible, settle } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -167,7 +166,7 @@ for (const scheme of ["dark", "light"] as const) {
     await settle(page);
     await page.getByRole("searchbox", { name: "Search settings" }).fill("show");
     await page.waitForTimeout(300);
-    const results = await new AxeBuilder({ page })
+    const results = await (await axe(page))
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
       .analyze();
     const serious = results.violations.filter(

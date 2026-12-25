@@ -4,6 +4,7 @@ import type { Kind, Sort } from "@/lib/content";
 import { LOADERS, PROJECT_TABS, type ProjectTab, SOURCES, type Source } from "@/lib/discover";
 
 export type InstanceTab =
+  | "playing"
   | "overview"
   | "console"
   | "content"
@@ -13,6 +14,7 @@ export type InstanceTab =
   | "logs"
   | "version";
 export const INSTANCE_TABS: InstanceTab[] = [
+  "playing",
   "overview",
   "console",
   "content",

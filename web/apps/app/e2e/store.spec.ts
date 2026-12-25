@@ -1,8 +1,7 @@
 // Buying in the Store, on the stand-in backend: a checkout there counts as paid the second time
 // the launcher asks (lib/fake/cosmetics.ts).
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { settle } from "./helpers";
+import { axe, settle } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -23,9 +22,7 @@ test("Coins ask first, then buy", async ({ page }) => {
   await page.getByRole("button", { name: "Use 299 Coins" }).click();
   const dialog = page.getByRole("dialog", { name: "Buy Aurora?" });
   await expect(dialog).toContainText("You'll have 951 left.");
-  const { violations } = await new AxeBuilder({ page })
-    .exclude("[data-base-ui-focus-guard]")
-    .analyze();
+  const { violations } = await (await axe(page)).exclude("[data-base-ui-focus-guard]").analyze();
   expect(violations).toEqual([]);
   await dialog.getByRole("button", { name: "Use 299 Coins" }).click();
   await expect(page.getByRole("button", { name: "Wear it" })).toBeVisible();

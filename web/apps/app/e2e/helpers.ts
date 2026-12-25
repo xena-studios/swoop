@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 /** Wait for a screen to be ready to check. */
@@ -9,6 +10,20 @@ export async function settle(page: Page) {
   await page.waitForFunction(() => !document.getElementById("splash"), null, { timeout: 15_000 });
   // The fake backend answers after a short delay; then entrance animations and skeletons.
   await page.waitForTimeout(1200);
+}
+
+/** An accessibility check of the page as it looks once nothing is moving: a dialog that's still
+ *  fading in fails on contrast. Animations that never end (a spinner) don't count. */
+export async function axe(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+        .map((a) => a.finished.catch(() => null)),
+    ),
+  );
+  return new AxeBuilder({ page });
 }
 
 /** Whether focusing the current element changes how it (or its nearest wrappers) looks: a ring,

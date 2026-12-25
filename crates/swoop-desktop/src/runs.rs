@@ -9,9 +9,18 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager};
 use tokio::sync::oneshot;
 
+/// A game that's up.
+#[derive(Clone, Copy)]
+pub(crate) struct Game {
+    /// Its process; `None` if it ended at once.
+    pub(crate) pid: Option<u32>,
+    /// Unix seconds.
+    pub(crate) started: u64,
+}
+
 struct Run {
-    /// The game is up; else it's still installing or starting.
-    playing: bool,
+    /// The game, once it's up; before that it's installing or starting.
+    game: Option<Game>,
     /// Ends the game or cancels the install; taken once used.
     stop: Option<oneshot::Sender<()>>,
 }
@@ -25,12 +34,16 @@ impl Runs {
     fn claim(&self, name: &str) -> Res<Claim> {
         let mut runs = self.0.lock().unwrap();
         if let Some(run) = runs.get(name) {
-            let doing = if run.playing { "running" } else { "installing" };
+            let doing = if run.game.is_some() {
+                "running"
+            } else {
+                "installing"
+            };
             return Err(format!("{name} is already {doing}"));
         }
         let (stop, stopped) = oneshot::channel();
         let run = Run {
-            playing: false,
+            game: None,
             stop: Some(stop),
         };
         runs.insert(name.to_string(), run);
@@ -43,10 +56,10 @@ impl Runs {
     }
 
     /// The game is up: from now on Stop ends it.
-    pub(crate) fn playing(&self, name: &str) -> oneshot::Receiver<()> {
+    pub(crate) fn playing(&self, name: &str, game: Game) -> oneshot::Receiver<()> {
         let (stop, stopped) = oneshot::channel();
         let run = Run {
-            playing: true,
+            game: Some(game),
             stop: Some(stop),
         };
         self.0.lock().unwrap().insert(name.to_string(), run);
@@ -74,6 +87,11 @@ impl Runs {
         self.0.lock().unwrap().contains_key(name)
     }
 
+    /// The instance's game, if it's up.
+    pub(crate) fn game(&self, name: &str) -> Option<Game> {
+        self.0.lock().unwrap().get(name)?.game
+    }
+
     pub(crate) fn len(&self) -> usize {
         self.0.lock().unwrap().len()
     }
@@ -84,14 +102,18 @@ impl Runs {
 
     /// Whether any game is up (installs don't count).
     pub(crate) fn any_playing(&self) -> bool {
-        self.0.lock().unwrap().values().any(|run| run.playing)
+        self.0
+            .lock()
+            .unwrap()
+            .values()
+            .any(|run| run.game.is_some())
     }
 
-    /// Every busy instance, and whether its game is up.
-    pub(crate) fn all(&self) -> Vec<(String, bool)> {
+    /// Every busy instance, and its game if that's up.
+    pub(crate) fn all(&self) -> Vec<(String, Option<Game>)> {
         let runs = self.0.lock().unwrap();
         runs.iter()
-            .map(|(name, run)| (name.clone(), run.playing))
+            .map(|(name, run)| (name.clone(), run.game))
             .collect()
     }
 }
@@ -205,6 +227,11 @@ impl Drop for Work {
 mod tests {
     use super::*;
 
+    const GAME: Game = Game {
+        pid: None,
+        started: 0,
+    };
+
     #[test]
     fn one_thing_at_a_time_per_instance() {
         let runs = Runs::default();
@@ -214,7 +241,7 @@ mod tests {
         assert_eq!(runs.len(), 1, "B was let go at once");
         assert!(!runs.any_playing());
         drop(held);
-        let _stop = runs.playing("A");
+        let _stop = runs.playing("A", GAME);
         assert!(runs.any_playing());
         assert!(runs.claim("A").is_err_and(|e| e.contains("running")));
         runs.remove("A");
@@ -233,7 +260,7 @@ mod tests {
         drop(claim);
         assert!(!runs.contains("A"));
 
-        let stopped = runs.playing("A");
+        let stopped = runs.playing("A", GAME);
         assert!(runs.stop("A"));
         assert!(stopped.await.is_ok());
     }
@@ -257,7 +284,7 @@ mod tests {
         let game = runs.clone();
         let started = claim.run(async move {
             // Dropping the receiver here would end nothing: only `remove` frees a game.
-            let _stop = game.playing("A");
+            let _stop = game.playing("A", GAME);
             Ok(())
         });
         assert_eq!(started.await, Ok(()));

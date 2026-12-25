@@ -227,7 +227,8 @@ export const SETTINGS: SettingDef[] = [
     category: "game",
     section: "While you play",
     label: "Keep the launcher open",
-    description: "Off: Swoop closes while the game runs, so the game gets that memory.",
+    description:
+      "Shows how the game is doing while you play. Off: Swoop closes, so the game gets that memory.",
     keywords: ["close", "minimize", "hide", "launch"],
     control: game.KeepOpenControl,
   },

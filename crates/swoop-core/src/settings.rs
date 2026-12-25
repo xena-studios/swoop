@@ -37,8 +37,9 @@ pub struct Settings {
     pub discord_off: bool,
     /// Hide the server address from Discord presence.
     pub discord_hide_server: bool,
-    /// Keep the launcher window open while a game runs (by default it closes to free memory).
-    pub keep_launcher_open: bool,
+    /// Close the launcher window while a game runs, to give the game its memory (by default it
+    /// stays, on the game's page).
+    pub close_launcher: bool,
     pub update_channel: Channel,
     /// Settings → Appearance: "system" (empty), "dark" or "light". The page keeps its own copy
     /// to draw without a flash; this one colours the window before the page loads.

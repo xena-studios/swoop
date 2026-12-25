@@ -13,6 +13,7 @@ import type {
   LoaderChoice,
   NewInstance,
   PackHit,
+  PlayStats,
 } from "../swoop";
 import type { UpdateStatus } from "../updates";
 import { cosmeticsFake } from "./cosmetics";
@@ -174,6 +175,38 @@ let recent = worst
   ? ["a-very-long-server-address.play.minecraft-community-network.example.org:25570"]
   : ["play.example.net", "pvp.example.org:25570"];
 const running = new Set<string>();
+let fakeCpu = 0;
+// What the instances above were played, spread over the last weeks: [days ago, hour, minutes].
+const session = (instance: string, daysAgo: number, hour: number, minutes: number) => {
+  const d = new Date();
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - daysAgo, hour).getTime();
+  return { instance, start: start / 1000, end: start / 1000 + minutes * 60 };
+};
+const fakeStats: PlayStats = {
+  sessions: [
+    session("PvP 1.8.9", 27, 19, 65),
+    session("PvP 1.8.9", 25, 20, 40),
+    session("Survival", 23, 16, 58),
+    session("PvP 1.8.9", 20, 21, 110),
+    session("PvP 1.8.9", 19, 18, 35),
+    session("PvP 1.8.9", 14, 19, 95),
+    session("PvP 1.8.9", 13, 20, 72),
+    session("Fabulously Optimized", 9, 17, 10),
+    session("PvP 1.8.9", 8, 19, 50),
+    session("PvP 1.8.9", 6, 20, 84),
+    session("Survival", 3, 15, 65),
+    session("PvP 1.8.9", 2, 19, 46),
+    session("PvP 1.8.9", 1, 20, 100),
+  ],
+  worlds: {
+    worlds: instances.length ? 3 : 0,
+    blocks_mined: 18_412,
+    mobs_killed: 1_306,
+    deaths: 41,
+    jumps: 22_950,
+    distance_m: 214_300,
+  },
+};
 
 const RELEASES = [
   "1.21.4",
@@ -467,7 +500,17 @@ export const fake = {
         instances = instances.filter((i) => i.name !== args.name);
         return null;
       case "running":
-        return [...running].map((name) => ({ name, state: "running" }));
+        return [...running].map((name) => ({ name, state: "running", started: now - 60 }));
+      case "game_usage":
+        if (!running.has(String(args.name))) return null;
+        fakeCpu += 2000 * 8 * (0.16 + 0.05 * Math.sin(fakeCpu / 9000));
+        return {
+          memory_mb: Math.round(2150 + 180 * Math.sin(fakeCpu / 7000)),
+          cpu_ms: Math.round(fakeCpu),
+          cores: 8,
+        };
+      case "play_stats":
+        return instances.length === 0 || worst ? { ...fakeStats, sessions: [] } : fakeStats;
       case "play": {
         if (running.has(String(args.name))) throw new Error(`${args.name} is already installing`);
         if (playFails) {

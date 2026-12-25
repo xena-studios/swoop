@@ -19,6 +19,9 @@ export interface Live {
   error: string | null;
   /** Whether the game came up before it stopped, so `error` is a crash and not a failed start. */
   ran: boolean;
+  /** When the game came up, and when it closed, in unix seconds. */
+  startedAt: number | null;
+  endedAt: number | null;
   /** The player cancelled the install, so it ended without a problem and without a game. */
   cancelled: boolean;
   log: string[];
@@ -33,6 +36,8 @@ const idle: Live = {
   total: null,
   error: null,
   ran: false,
+  startedAt: null,
+  endedAt: null,
   cancelled: false,
   log: [],
   received: 0,
@@ -93,6 +98,8 @@ export function startLive(client: QueryClient = queryClient) {
           total: null,
           error: null,
           ran: false,
+          startedAt: null,
+          endedAt: null,
           cancelled: false,
           log: [],
           received: 0,
@@ -104,6 +111,8 @@ export function startLive(client: QueryClient = queryClient) {
           stage: null,
           done: null,
           total: null,
+          startedAt: Date.now() / 1000,
+          endedAt: null,
           cancelled: false,
         };
       const crashed =
@@ -117,14 +126,20 @@ export function startLive(client: QueryClient = queryClient) {
         error: p.error ?? crashed,
         // An exit code also means it ran, when the window opened too late to see it start.
         ran: prev.state === "running" || p.code !== null,
+        endedAt: prev.startedAt === null ? null : Date.now() / 1000,
       };
     });
   });
-  // Games started before the window opened: the launcher closes while a game runs, and
+  // Games started before the window opened: the launcher can close while a game runs, and
   // opens again when it exits or from the Dock.
   void call("running")
     .then((games) => {
-      for (const g of games) update(g.name, (prev) => ({ ...prev, state: g.state }));
+      for (const g of games)
+        update(g.name, (prev) => ({
+          ...prev,
+          state: g.state,
+          startedAt: g.started,
+        }));
     })
     // Nothing to show: no game is marked running, and its events still arrive.
     .catch(() => {});

@@ -1,24 +1,14 @@
 // An instance's console, crash reports, worlds, servers and screenshots, on the fake backend:
 // axe on each, the keyboard paths, and the console staying usable at 100,000 lines.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { settle } from "./helpers";
+import { axe, settle } from "./helpers";
 
 const INSTANCE = "/#/instances/PvP%201.8.9";
 const shots = process.env.SWOOP_SHOTS;
 
 async function scan(page: Page) {
   // Let fades finish: axe mid-fade reads a low contrast. Spinners never end, so they don't count.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          (a.playState !== "running" && !a.pending) ||
-          a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
-      ),
-  );
-  const results = await new AxeBuilder({ page })
+  const results = await (await axe(page))
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     // The instance's side column (settings, the advanced profile card) isn't what's tested here.
     .exclude(".xl\\:grid-cols-\\[1fr_22rem\\] > div:nth-child(2)")
@@ -35,7 +25,7 @@ async function scan(page: Page) {
 
 /** What's wrong on the page. Looks again before failing: on a slow machine a fade can still start
  * under the first look. A real problem stays. */
-async function axe(page: Page) {
+async function problems(page: Page) {
   const first = await scan(page);
   if (first.length === 0) return first;
   await page.waitForTimeout(1000);
@@ -130,7 +120,7 @@ for (const scheme of ["dark", "light"] as const) {
       await expect(log.getByText("Texture missing")).toHaveCount(0);
       // Let the level buttons finish their colour change: axe mid-fade reads a low contrast.
       await page.waitForTimeout(300);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
 
       await page.getByRole("button", { name: "Clear" }).click();
       await expect(log.getByText("The game's log shows here")).toBeVisible();
@@ -146,7 +136,7 @@ for (const scheme of ["dark", "light"] as const) {
       await expect(notice.getByRole("button", { name: "Share" })).toBeEnabled();
       await expect(notice.getByRole("button", { name: "Show in folder" })).toBeVisible();
       await snap(page, `crash-notice-report-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
       await notice.getByRole("button", { name: "Done" }).click();
 
       await openInstance(page);
@@ -158,7 +148,7 @@ for (const scheme of ["dark", "light"] as const) {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await snap(page, `logs-crash-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
     });
 
     test("logs: drawn like the console, search, copy", async ({ page, browserName }) => {
@@ -177,7 +167,7 @@ for (const scheme of ["dark", "light"] as const) {
         await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: "Copy", exact: true }).click();
       await expect(page.getByText("Log copied")).toBeVisible();
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
     });
 
     test("worlds: details, seed, rename", async ({ page }) => {
@@ -189,7 +179,7 @@ for (const scheme of ["dark", "light"] as const) {
       await expect(page.getByRole("button", { name: "Export as .zip" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Add from .zip" })).toBeVisible();
       await snap(page, `worlds-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
 
       await page.getByRole("button", { name: "Rename Creative build" }).click();
       const field = page.getByRole("textbox", { name: "World name" });
@@ -219,7 +209,7 @@ for (const scheme of ["dark", "light"] as const) {
       await tab(page, "Servers");
       await expect(page.getByText("mc.hypixel.net")).toBeVisible();
       await snap(page, `servers-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
 
       await page.getByRole("button", { name: "Add server" }).click();
       const dialog = page.getByRole("dialog");
@@ -229,7 +219,7 @@ for (const scheme of ["dark", "light"] as const) {
       // The submit button fades in from disabled.
       await page.waitForTimeout(400);
       await snap(page, `servers-add-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
       await dialog.getByRole("button", { name: "Add server" }).click();
       await expect(page.getByText("test.example.net")).toBeVisible();
 
@@ -256,7 +246,7 @@ for (const scheme of ["dark", "light"] as const) {
       await expect(dialog.getByRole("button", { name: "Copy image" })).toBeVisible();
       await expect(dialog.getByRole("button", { name: "Show in folder" })).toBeVisible();
       await snap(page, `screenshot-viewer-${scheme}`);
-      expect(await axe(page)).toEqual([]);
+      expect(await problems(page)).toEqual([]);
     });
   });
 }

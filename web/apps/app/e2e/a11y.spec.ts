@@ -1,8 +1,7 @@
 // axe-core on every screen, in dark and light. Fails on serious or critical issues; moderate
 // ones are listed in the output (docs/a11y.md says which are known).
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { settle } from "./helpers";
+import { axe, settle } from "./helpers";
 
 /** [label, path after the origin]. `?empty` is a first run (no instances). */
 const ROUTES: [string, string][] = [
@@ -16,6 +15,7 @@ const ROUTES: [string, string][] = [
   ["new: summary", "/#/instances/new?step=customize"],
   ["copy setup", "/#/instances/copy"],
   ["instance", "/#/instances/PvP%201.8.9"],
+  ["stats", "/#/stats"],
   ["discover", "/#/mods"],
   ["discover: mods", "/#/mods?type=mod&for=*"],
   ["discover: FTB", "/#/mods?source=ftb"],
@@ -57,7 +57,7 @@ for (const scheme of ["dark", "light"] as const) {
       await page.addInitScript(() => localStorage.setItem("swoop-theme", "system"));
       await page.goto(path);
       await settle(page);
-      const results = await new AxeBuilder({ page })
+      const results = await (await axe(page))
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
         // Base UI's focus guards: they move focus on at once, and only Safari gets a role on them.
         .exclude("[data-base-ui-focus-guard]")

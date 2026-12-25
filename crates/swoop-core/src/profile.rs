@@ -184,6 +184,10 @@ pub fn record_session(dirs: &Dirs, name: &str, started: u64, ended: u64) -> Resu
     inst.profile.play_time_secs += ended.saturating_sub(started);
     inst.profile.last_played = Some(started);
     instance::save(dirs, &inst)?;
+    // The play time itself is saved; a missing line only leaves a gap in the Stats chart.
+    if let Err(e) = crate::stats::add_session(dirs, name, started, ended) {
+        eprintln!("couldn't note the session: {e:#}");
+    }
     Ok(inst)
 }
 
@@ -224,6 +228,7 @@ pub fn rename(dirs: &Dirs, from: &str, to: &str) -> Result<Instance> {
     // What's kept by name outside the folder follows it.
     crate::carryover::rename_in_links(dirs, from, to)?;
     crate::settings::rename_approval(dirs, from, Some(to))?;
+    crate::stats::rename(dirs, from, to)?;
     Ok(inst)
 }
 

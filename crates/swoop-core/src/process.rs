@@ -95,10 +95,187 @@ pub(crate) async fn output(
     }
 }
 
+/// What a process is using right now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Usage {
+    pub memory_mb: u64,
+    /// Processor time used since it started, over all cores, in milliseconds.
+    pub cpu_ms: u64,
+}
+
+/// `None` once it has ended, or where the system won't say.
+pub fn usage(pid: u32) -> Option<Usage> {
+    usage::of(pid)
+}
+
 /// Ends when Ctrl-C is pressed, the terminal closes or the system asks this process to quit.
 pub async fn interrupted() -> std::io::Result<()> {
     imp::Signals::listen()?.next().await;
     Ok(())
+}
+
+#[cfg(target_os = "macos")]
+mod usage {
+    use super::Usage;
+
+    /// Memory as Activity Monitor counts it.
+    pub(super) fn of(pid: u32) -> Option<Usage> {
+        let pid = pid.try_into().ok()?;
+        // SAFETY: plain numbers, for which all zeroes is a value.
+        let mut info: libc::rusage_info_v4 = unsafe { std::mem::zeroed() };
+        // SAFETY: `info` is the struct this flavour fills in, and outlives the call.
+        let failed = unsafe {
+            libc::proc_pid_rusage(
+                pid,
+                libc::RUSAGE_INFO_V4,
+                (&raw mut info).cast::<libc::rusage_info_t>(),
+            )
+        };
+        if failed != 0 {
+            return None;
+        }
+        let ticks = u128::from(info.ri_user_time) + u128::from(info.ri_system_time);
+        let (numer, denom) = timebase();
+        Some(Usage {
+            memory_mb: info.ri_phys_footprint / 1024 / 1024,
+            cpu_ms: (ticks * u128::from(numer) / u128::from(denom) / 1_000_000) as u64,
+        })
+    }
+
+    /// The system counts processor time in ticks of its own clock: 1 ns on Intel, 125/3 ns on
+    /// Apple silicon.
+    fn timebase() -> (u32, u32) {
+        #[repr(C)]
+        struct Timebase {
+            numer: u32,
+            denom: u32,
+        }
+        unsafe extern "C" {
+            fn mach_timebase_info(info: *mut Timebase) -> libc::c_int;
+        }
+        let mut base = Timebase { numer: 0, denom: 0 };
+        // SAFETY: `base` has the layout of the system's struct and outlives the call.
+        let failed = unsafe { mach_timebase_info(&raw mut base) };
+        if failed != 0 || base.denom == 0 {
+            return (1, 1);
+        }
+        (base.numer, base.denom)
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod usage {
+    use super::Usage;
+
+    pub(super) fn of(pid: u32) -> Option<Usage> {
+        let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+        let kb: u64 = status
+            .lines()
+            .find_map(|l| l.strip_prefix("VmRSS:"))?
+            .split_whitespace()
+            .next()?
+            .parse()
+            .ok()?;
+        let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+        // The name, in brackets, can hold spaces and brackets; the numbers follow it. User and
+        // system time are fields 14 and 15, and the first one after the name is 3.
+        let mut fields = stat[stat.rfind(')')? + 1..].split_whitespace().skip(11);
+        let user: u64 = fields.next()?.parse().ok()?;
+        let system: u64 = fields.next()?.parse().ok()?;
+        // SAFETY: a plain system call, with no pointers.
+        let per_second = u64::try_from(unsafe { libc::sysconf(libc::_SC_CLK_TCK) }).ok()?;
+        Some(Usage {
+            memory_mb: kb / 1024,
+            cpu_ms: (user + system) * 1000 / per_second.max(1),
+        })
+    }
+}
+
+#[cfg(windows)]
+mod usage {
+    use super::Usage;
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::ProcessStatus::{
+        K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
+    };
+    use windows_sys::Win32::System::Threading::{
+        GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+
+    pub(super) fn of(pid: u32) -> Option<Usage> {
+        // SAFETY: a plain system call, with no pointers.
+        let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if process.is_null() {
+            return None;
+        }
+        // SAFETY: a handle this just opened, owned by nobody else.
+        let process = unsafe { OwnedHandle::from_raw_handle(process) };
+        let size = size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+        // SAFETY: plain numbers, for which all zeroes is a value.
+        let mut memory: PROCESS_MEMORY_COUNTERS = unsafe { std::mem::zeroed() };
+        memory.cb = size;
+        // SAFETY: the handle is open, and `memory` is as big as `size` says.
+        if unsafe { K32GetProcessMemoryInfo(process.as_raw_handle(), &raw mut memory, size) } == 0 {
+            return None;
+        }
+        let zero = FILETIME {
+            dwLowDateTime: 0,
+            dwHighDateTime: 0,
+        };
+        let (mut made, mut ended, mut kernel, mut user) = (zero, zero, zero, zero);
+        // SAFETY: the handle is open, and the four times outlive the call.
+        let told = unsafe {
+            GetProcessTimes(
+                process.as_raw_handle(),
+                &raw mut made,
+                &raw mut ended,
+                &raw mut kernel,
+                &raw mut user,
+            )
+        };
+        if told == 0 {
+            return None;
+        }
+        // In units of 100 ns.
+        let ticks = |t: FILETIME| (u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime);
+        Some(Usage {
+            memory_mb: memory.WorkingSetSize as u64 / 1024 / 1024,
+            cpu_ms: (ticks(kernel) + ticks(user)) / 10_000,
+        })
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
+mod usage {
+    pub(super) fn of(_pid: u32) -> Option<super::Usage> {
+        None
+    }
+}
+
+#[cfg(test)]
+mod usage_tests {
+    use super::usage;
+
+    #[test]
+    fn this_process_uses_memory_and_time() {
+        let before = usage(std::process::id()).expect("this process is running");
+        assert!(before.memory_mb > 0 && before.memory_mb < 100_000);
+        // Busy for a while: the time used goes up by about as much.
+        let start = std::time::Instant::now();
+        let mut n = 0u64;
+        while start.elapsed().as_millis() < 300 {
+            n = std::hint::black_box(n.wrapping_mul(31).wrapping_add(7));
+        }
+        let used = usage(std::process::id()).unwrap().cpu_ms - before.cpu_ms;
+        assert!(used >= 50, "only {used} ms");
+        assert!(used < 60_000, "{used} ms is in the wrong unit");
+    }
+
+    #[test]
+    fn a_process_that_is_not_there_uses_nothing() {
+        assert_eq!(usage(u32::MAX - 1), None);
+    }
 }
 
 #[cfg(unix)]

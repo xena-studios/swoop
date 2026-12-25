@@ -1,7 +1,6 @@
 // The Wardrobe's background: a scene behind your player, picked from all of them and kept.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { settle } from "./helpers";
+import { axe, settle } from "./helpers";
 
 test("wardrobe: pick a scene by mouse or keyboard, and it stays", async ({ page }) => {
   await page.goto("/#/wardrobe");
@@ -11,7 +10,7 @@ test("wardrobe: pick a scene by mouse or keyboard, and it stays", async ({ page 
   await button.click();
   const scenes = page.getByRole("radiogroup", { name: "Background" });
   await expect(scenes.getByRole("radio")).toHaveCount(28);
-  const { violations } = await new AxeBuilder({ page })
+  const { violations } = await (await axe(page))
     .include("[role=radiogroup][aria-labelledby]")
     .analyze();
   expect(violations).toEqual([]);

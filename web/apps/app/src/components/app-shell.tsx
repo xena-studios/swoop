@@ -13,7 +13,7 @@ import { TitleBar } from "@/components/title-bar";
 import { UpdateBanner } from "@/components/update-banner";
 import { describeDrop, dropFor, dropTarget } from "@/lib/drop-target";
 import { useSetupOver } from "@/lib/first-setup";
-import { useConsoleOnLaunch, useMenuCommands } from "@/lib/menu";
+import { useFollowGame, useMenuCommands } from "@/lib/menu";
 import { handoffWhenReady } from "@/lib/splash";
 import { inDesktop } from "@/lib/swoop";
 
@@ -39,7 +39,7 @@ export function AppShell() {
 function Shell() {
   const [dragging, setDragging] = useState<string[] | null>(null);
   useMenuCommands();
-  useConsoleOnLaunch();
+  useFollowGame();
 
   useEffect(() => {
     if (!inDesktop) return;

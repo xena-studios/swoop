@@ -43,6 +43,7 @@ const HostServer = lazyRouteComponent(() => import("@/routes/host-server"), "Hos
 const WardrobeScreen = lazyRouteComponent(() => import("@/routes/wardrobe"), "WardrobeScreen");
 const StoreScreen = lazyRouteComponent(() => import("@/routes/store"), "StoreScreen");
 const ItemScreen = lazyRouteComponent(() => import("@/routes/store"), "ItemScreen");
+const StatsScreen = lazyRouteComponent(() => import("@/routes/stats"), "StatsScreen");
 const SettingsScreen = lazyRouteComponent(() => import("@/routes/settings"), "SettingsScreen");
 
 /** Load the other screens' code, one at a time, so opening one never waits for it. */
@@ -60,6 +61,7 @@ export async function preloadScreens() {
     HostScreen,
     HostCreator,
     HostServer,
+    StatsScreen,
   ])
     await screen.preload?.();
 }
@@ -145,6 +147,7 @@ const instance = createRoute({
       ? { tab: s.tab as InstanceTab }
       : {},
 });
+const stats = createRoute({ getParentRoute: () => root, path: "/stats", component: StatsScreen });
 const mods = createRoute({
   getParentRoute: () => root,
   path: "/mods",
@@ -260,6 +263,7 @@ export const router = createRouter({
     creator,
     carryRoute,
     instance,
+    stats,
     mods,
     host,
     hostNew,

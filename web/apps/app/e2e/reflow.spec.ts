@@ -10,6 +10,7 @@ const ROUTES = [
   "/#/instances/new?step=version",
   "/#/instances/new?step=customize",
   "/#/instances/PvP%201.8.9",
+  "/#/stats",
   "/#/mods",
   "/#/wardrobe",
   "/#/wardrobe/new",
