@@ -5,14 +5,12 @@ Each style is drawn as if by a different person. Every artist has their own file
 creatures. They share `uv.mjs` and nothing else: where the pixels of a skin are, colour
 arithmetic, and writing the files. None of them is based on a real artist.
 
-## Who they're by
+## In the gallery
 
-Every skin has an `author`, one of three pen names for its style (one for the small cookie set; 34 in all, in `styles.mjs`;
-`authors.mjs` says whose each skin is). The gallery shows them as "Juniper Vale for Swoop". These
-are Swoop's own skins, drawn for Swoop: we don't say or suggest that players uploaded them, and the
-names never come with made-up biographies, likes or download counts. A pen name is two words with a
-space, which a Minecraft account can't have, and isn't the name of a real artist or skin maker.
-`check.mjs` checks the rest.
+These are Swoop's own skins, and the gallery shows them with no name under them: we don't say or
+suggest that players uploaded them, and they never get made-up likes or downloads.
+`web/apps/api/scripts/skins.mjs` puts them there. The ones in `held.json` stay out: people in
+traditional or religious dress, until someone who knows the clothes has looked at them.
 
 ## 1. painterly
 

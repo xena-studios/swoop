@@ -18,6 +18,7 @@
 import { type Context, Hono } from "hono";
 import { me, requireAuth } from "../auth.ts";
 import type { AppEnv, Env, Principal } from "../env.ts";
+import { HOUSE_UUID } from "../house.ts";
 import { lookupPlayer } from "../players.ts";
 import {
   cleanText,
@@ -210,8 +211,10 @@ friendRoutes.post("/requests", async (c) => {
   if (typeof body.uuid === "string") {
     const uuid = body.uuid.toLowerCase().replace(/-/g, "");
     if (!UUID_RE.test(uuid)) throw new ApiError(400, "bad_request", "That isn't a player id.");
-    const row = await c.env.DB.prepare("SELECT uuid, name FROM players WHERE uuid = ?")
-      .bind(uuid)
+    const row = await c.env.DB.prepare(
+      "SELECT uuid, name FROM players WHERE uuid = ? AND uuid <> ?",
+    )
+      .bind(uuid, HOUSE_UUID)
       .first<{ uuid: string; name: string }>();
     if (!row) throw new ApiError(404, "not_on_swoop", "That player hasn't used Swoop yet.");
     other = row;

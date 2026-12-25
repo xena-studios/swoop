@@ -112,6 +112,10 @@ dashes, up to 20 characters).
 }
 ```
 
+`owner` is null for Swoop's own skins (`assets/skins/community`), which
+`node web/apps/api/scripts/skins.mjs --remote` puts in the gallery. In D1 they belong to the UUID of
+32 zeros, which nobody can sign in as.
+
 | Method and path | Who | What |
 |---|---|---|
 | `GET /v1/skins?sort=&tag=&q=&owner=&cursor=&limit=` | anyone | A page: `{ skins, next }`. `sort` is `newest` (default), `popular` (all-time likes) or `trending` (likes in the last 7 days). `q` matches names; `owner` is a UUID. `limit` 1 to 60 (24). `next` is the cursor for the following page, or null. |

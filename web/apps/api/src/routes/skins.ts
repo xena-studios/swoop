@@ -4,6 +4,7 @@
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { me, optionalAuth, requireAuth } from "../auth.ts";
 import type { AppEnv, Env } from "../env.ts";
+import { HOUSE_UUID } from "../house.ts";
 import { PngError, sanitizeSkin } from "../png.ts";
 import {
   ApiError,
@@ -68,7 +69,8 @@ export interface Skin {
   tags: string[];
   width: number;
   height: number;
-  owner: { uuid: string; name: string };
+  /** Who shared it. Null for Swoop's own skins. */
+  owner: { uuid: string; name: string } | null;
   created: number;
   likes: number;
   downloads: number;
@@ -82,6 +84,10 @@ export interface Skin {
 
 export function textureUrl(env: Env, hash: string): string {
   return `${env.API_URL.replace(/\/$/, "")}/v1/textures/${hash}.png`;
+}
+
+export function skinOwner(uuid: string, name: string): Skin["owner"] {
+  return uuid === HOUSE_UUID ? null : { uuid, name };
 }
 
 /** Fills in tags (and `liked` for a signed-in viewer) for rows from one query. */
@@ -117,7 +123,7 @@ async function present(
     tags: byId.get(r.id) ?? [],
     width: r.width,
     height: r.height,
-    owner: { uuid: r.owner_uuid, name: r.owner_name },
+    owner: skinOwner(r.owner_uuid, r.owner_name),
     created: r.created_at,
     likes: r.likes,
     downloads: r.downloads,

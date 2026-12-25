@@ -91,7 +91,8 @@ pub struct Skin {
     pub tags: Vec<String>,
     pub width: u32,
     pub height: u32,
-    pub owner: Owner,
+    /// Who shared it; none for Swoop's own skins.
+    pub owner: Option<Owner>,
     pub created: u64,
     pub likes: u64,
     pub downloads: u64,
@@ -972,11 +973,14 @@ pub(crate) mod tests {
         let skin = r#"{"id":"skn_1","name":"Knight","model":"slim","tags":["pvp"],"width":64,"height":64,
             "owner":{"uuid":"u","name":"N"},"created":1,"likes":2,"downloads":3,
             "texture":"TEX","liked":true}"#;
+        let house = skin.replace(r#"{"uuid":"u","name":"N"}"#, "null");
         let (api, seen) = mock(Arc::new(move |r| {
             match (r.method.as_str(), r.path.as_str()) {
-                ("GET", p) if p.starts_with("/v1/skins?") => {
-                    (200, vec![], format!(r#"{{"skins":[{skin}],"next":"c2"}}"#))
-                }
+                ("GET", p) if p.starts_with("/v1/skins?") => (
+                    200,
+                    vec![],
+                    format!(r#"{{"skins":[{skin},{house}],"next":"c2"}}"#),
+                ),
                 ("POST", "/v1/skins") => (
                     409,
                     vec![("x-skin-id".into(), "skn_old".into())],
@@ -1009,6 +1013,8 @@ pub(crate) mod tests {
         assert_eq!(page.next.as_deref(), Some("c2"));
         assert_eq!(page.skins[0].model, "slim");
         assert_eq!(page.skins[0].liked, Some(true));
+        assert_eq!(page.skins[0].owner.as_ref().unwrap().name, "N");
+        assert_eq!(page.skins[1].owner, None);
         {
             let s = seen.lock().unwrap();
             assert_eq!(s[0].path, "/v1/skins?sort=popular&tag=pvp&q=dark%20knight");

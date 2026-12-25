@@ -38,7 +38,8 @@ export interface GallerySkin {
   width: number;
   /** 64, or 32 for an old-style skin. */
   height: number;
-  owner: { uuid: string; name: string };
+  /** Who shared it. Null for Swoop's own skins, shown with no name. */
+  owner: { uuid: string; name: string } | null;
   /** Unix seconds. */
   created: number;
   likes: number;
