@@ -106,6 +106,15 @@ const faces = ["marigold-braids", "lantern-mage", "fox-hoodie"];
       ))
   }
   {
+    name === "Emotes" &&
+      ["Wave", "Dance", "Shrug"].map((emote, i) => (
+        <span class:list={["ha-row", i === 1 && "is-on"]}>
+          <Icon name="smile" size={18} />
+          <b>{emote}</b>
+        </span>
+      ))
+  }
+  {
     name === "Cosmetics" && worn.map((i) => <img src={art(`icons/${i}.png`)} alt="" width="32" height="32" loading="lazy" class="ha-item" />)
   }
   {
@@ -381,7 +390,7 @@ const faces = ["marigold-braids", "lantern-mage", "fox-hoodie"];
     :global(a:hover) :is(.ha-inst, .ha-item, .ha-skin) {
       translate: 0 -0.4rem;
     }
-    :global(a:hover) .ha-bars i {
+    :global(a[data-play]) .ha-bars i {
       animation: ha-grow 800ms var(--ease-out-quint);
     }
   }

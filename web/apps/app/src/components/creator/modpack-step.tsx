@@ -121,7 +121,7 @@ function PackCard({
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        "chunky flex gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
+        "chunky press flex gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75",
         selected && "ring-3 ring-brand",
       )}
     >
@@ -148,9 +148,7 @@ function PackGrid({ pending, children }: { pending: boolean; children: ReactNode
     <div className="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-5">
       {children}
       {pending &&
-        ["a", "b", "c", "d", "e", "f"].map((k) => (
-          <div key={k} className="chunky h-24 animate-pulse" />
-        ))}
+        ["a", "b", "c", "d", "e", "f"].map((k) => <div key={k} className="chunky skeleton h-24" />)}
     </div>
   );
 }

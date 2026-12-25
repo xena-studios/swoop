@@ -15,11 +15,22 @@ import { skinQueries } from "@/lib/skins";
  * the visible text, which voice control relies on). */
 export function AccountPopover({ children, hint }: { children: ReactNode; hint: string }) {
   const [open, setOpen] = useState(false);
+  // Stays in the page while it fades out.
+  const [mounted, setMounted] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const account = useQuery({ ...skinQueries.account(), enabled: open });
   const { needsSignIn } = usePlayer();
   const a = account.data;
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const t = setTimeout(() => setMounted(false), 150);
+    return () => clearTimeout(t);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,14 +67,16 @@ export function AccountPopover({ children, hint }: { children: ReactNode; hint: 
         {children}
         <span className="sr-only">{hint}</span>
       </button>
-      {open && (
+      {(open || mounted) && (
         <div
           role="dialog"
+          inert={!open}
           data-player=""
           aria-label="Your player"
           className={cn(
             "chunky absolute top-[calc(100%+0.75rem)] right-0 z-40 w-72 origin-top-right overflow-hidden",
-            "animate-[popover-in_180ms_var(--ease-out)_both] motion-reduce:animate-none",
+            "transition-[opacity,scale] duration-150 starting:opacity-0 motion-safe:starting:scale-95",
+            !open && "opacity-0 motion-safe:scale-95",
           )}
         >
           <SkinViewer

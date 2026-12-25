@@ -214,7 +214,7 @@ function StartStep({ onPick }: { onPick: (kind: Kind) => void }) {
           key={card.kind}
           type="button"
           onClick={() => onPick(card.kind)}
-          className="chunky group flex flex-col items-start gap-4 p-6 text-left outline-none transition-[translate,box-shadow] duration-100 ease-out hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none"
+          className="chunky press group flex flex-col items-start gap-4 p-6 text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75"
         >
           <span className="grid size-20 place-items-center rounded-lg bg-sunken shadow-[0_4px_0_var(--color-edge)] transition-transform duration-200 group-hover:scale-105">
             <PixelArt
@@ -326,7 +326,7 @@ function ModpackStep({
             onClick={() => setProject(hit)}
             aria-pressed={project?.project_id === hit.project_id}
             className={cn(
-              "chunky flex gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
+              "chunky press flex gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75",
               project?.project_id === hit.project_id && "ring-3 ring-brand",
             )}
           >
@@ -354,7 +354,7 @@ function ModpackStep({
         ))}
         {results.isPending &&
           ["a", "b", "c", "d", "e", "f"].map((k) => (
-            <div key={k} className="chunky h-24 animate-pulse" />
+            <div key={k} className="chunky skeleton h-24" />
           ))}
       </div>
     </div>
@@ -400,7 +400,7 @@ function InstanceStep({
             aria-pressed={inst?.name === i.name}
             onClick={() => onChange({ instance: i, version: null })}
             className={cn(
-              "chunky flex items-center gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45",
+              "chunky press flex items-center gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45",
               inst?.name === i.name && "ring-3 ring-brand",
             )}
           >

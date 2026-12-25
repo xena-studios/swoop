@@ -234,7 +234,7 @@ function ShopTab({
                   key={p.id}
                   to="/store"
                   search={{ partner: p.id }}
-                  className="chunky group flex items-start gap-4 p-5 outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none"
+                  className="chunky press group flex items-start gap-4 p-5 outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none"
                 >
                   <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-sunken text-muted-foreground">
                     <Users className="size-5" />
@@ -298,11 +298,16 @@ function FeatureCard({
         to="/store/item/$id"
         params={{ id: item.id }}
         className={cn(
-          "chunky group flex overflow-hidden outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
+          "chunky press group flex outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
           big ? "min-h-[22rem] flex-col" : "min-h-[10.5rem] flex-row",
         )}
       >
-        <IconWell className={big ? "min-h-52 flex-1" : "w-[42%] shrink-0"}>
+        <IconWell
+          className={cn(
+            "overflow-hidden",
+            big ? "min-h-52 flex-1 rounded-t-xl" : "w-[42%] shrink-0 rounded-l-xl",
+          )}
+        >
           <CosmeticIcon
             item={item}
             className={cn(

@@ -12,7 +12,7 @@ export function SkinViewer(props: SkinViewerProps) {
     <Suspense
       fallback={
         <div className={cn("grid place-items-center", props.className)}>
-          <div className="h-3/5 w-1/4 animate-pulse rounded-md bg-muted/60" />
+          <div className="skeleton h-3/5 w-1/4 rounded-md bg-muted/60" />
         </div>
       }
     >

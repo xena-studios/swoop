@@ -734,7 +734,7 @@ function ToolButton({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "grid size-11 place-items-center rounded-md outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none [&_svg]:size-5",
+        "press grid size-11 place-items-center rounded-md outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none [&_svg]:size-5",
         on
           ? "bg-primary text-primary-foreground shadow-[0_3px_0_var(--color-brand-edge)]"
           : "bg-raised text-muted-foreground shadow-[0_3px_0_var(--color-edge)] hover:text-foreground",
@@ -974,7 +974,7 @@ function LibraryPick({
       onClick={onPick}
       title={name}
       aria-label={`Start from ${name}`}
-      className="grid aspect-[3/4] place-items-center rounded-md bg-sunken p-2 outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-0"
+      className="press grid aspect-[3/4] place-items-center rounded-md bg-sunken p-2 outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-0"
     >
       <SkinThumb src={img.data} variant={variant} />
     </button>
@@ -997,7 +997,7 @@ function StartCard({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="chunky flex flex-col items-start gap-2 p-5 text-left outline-none transition-[translate,box-shadow] duration-100 hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none disabled:opacity-60"
+      className="chunky press flex flex-col items-start gap-2 p-5 text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75 disabled:opacity-60"
     >
       <span className="display text-2xl">{title}</span>
       <span className="text-sm text-muted-foreground">{body}</span>

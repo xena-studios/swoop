@@ -492,7 +492,7 @@ function ContentRow({
           type="button"
           disabled={running || updating}
           onClick={() => onUpdate(update.project_id)}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-brand-wash px-2.5 text-xs font-bold text-brand transition-[translate] duration-100 active:translate-y-[2px] disabled:opacity-50"
+          className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-brand-wash px-2.5 text-xs font-bold text-brand transition-[translate] duration-100 active:translate-y-[2px] disabled:opacity-50"
           title={`Update to ${update.to}`}
         >
           <ArrowUpCircle className="size-3.5" />

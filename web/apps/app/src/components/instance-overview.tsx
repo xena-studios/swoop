@@ -97,7 +97,7 @@ export function InstanceOverview({
                 type="button"
                 disabled={running}
                 onClick={() => onJoin(a)}
-                className="rounded-md bg-sunken px-3 py-1.5 font-mono text-xs font-semibold shadow-[0_3px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+                className="press rounded-md bg-sunken px-3 py-1.5 font-mono text-xs font-semibold shadow-[0_3px_0_var(--color-edge)] outline-none transition-[background-color,translate,box-shadow] duration-100 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
               >
                 {a}
               </button>
@@ -148,7 +148,7 @@ function NextStep({
     <button
       type="button"
       onClick={onClick}
-      className="chunky group flex items-center gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-100 [&_svg]:size-5"
+      className="chunky press group flex items-center gap-4 p-4 text-left outline-none transition-[translate,box-shadow] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[0_8px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-150 [&_svg]:size-5"
     >
       <span className="grid size-11 shrink-0 place-items-center rounded-md bg-sunken text-brand">
         {icon}
@@ -258,14 +258,16 @@ function SourceCard({ inst, running }: { inst: Instance; running: boolean }) {
             >
               <span
                 className={cn(
-                  "relative block h-6 w-11 rounded-sm transition-colors",
+                  "relative block h-6 w-11 rounded-sm transition-colors duration-200",
                   layer !== "off" ? "bg-primary" : "bg-sunken",
                 )}
               >
                 <span
                   className={cn(
-                    "absolute top-1 size-4 rounded-[2px] transition-[left] duration-150 ease-[var(--ease-out)]",
-                    layer !== "off" ? "left-6 bg-primary-foreground" : "left-1 bg-foreground",
+                    "absolute top-1 left-1 size-4 rounded-[2px] transition-[translate,background-color] duration-200",
+                    layer !== "off"
+                      ? "translate-x-5 bg-primary-foreground"
+                      : "translate-x-0 bg-foreground",
                   )}
                 />
               </span>

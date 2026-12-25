@@ -1029,7 +1029,7 @@ function LinksTab({ project }: { project: DiscoverProject }) {
           <button
             type="button"
             onClick={() => openLink(l.url)}
-            className="chunky flex w-full items-center gap-3 p-4 text-left outline-none transition-[translate,box-shadow,background-color] duration-150 ease-[var(--ease-out)] hover:bg-[color-mix(in_oklab,var(--color-raised),var(--color-foreground)_3%)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-[0_2px_0_var(--color-edge)]"
+            className="chunky press flex w-full items-center gap-3 p-4 text-left outline-none transition-[translate,box-shadow,background-color] duration-150 ease-[var(--ease-out)] hover:bg-[color-mix(in_oklab,var(--color-raised),var(--color-foreground)_3%)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-[0_2px_0_var(--color-edge)]"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-md bg-sunken [&_svg]:size-4.5">
               <l.icon />

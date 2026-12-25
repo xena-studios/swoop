@@ -474,7 +474,7 @@ function WorldDetails({ inst, world }: { inst: Instance; world: World }) {
     ],
   ];
   return (
-    <div className="mx-2.5 mb-2 ml-16 flex animate-[popover-in_160ms_var(--ease-out)_both] flex-col gap-2 rounded-md bg-sunken p-3 motion-reduce:animate-none">
+    <div className="mx-2.5 mb-2 ml-16 flex animate-[reveal_160ms_var(--ease-out)_both] flex-col gap-2 rounded-md bg-sunken p-3 motion-reduce:animate-none">
       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-xs">
         <dt className="text-muted-foreground">Seed</dt>
         <dd className="flex min-w-0 items-center gap-1.5">
@@ -710,9 +710,9 @@ export function ScreenshotsTab({ inst }: { inst: Instance }) {
               style={{ "--i": i } as CSSProperties}
               onClick={() => setViewing(s.file)}
               aria-label={`Screenshot from ${taken(s.taken)}`}
-              className="group/shot overflow-hidden rounded-lg bg-sunken text-left outline-none ring-brand transition-[transform,box-shadow] duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5 focus-visible:ring-3 active:translate-y-0"
+              className="press group/shot rounded-lg bg-sunken text-left outline-none ring-brand transition-[translate,box-shadow] duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5 focus-visible:ring-3 active:translate-y-0"
             >
-              <Thumb inst={inst} file={s.file} className="aspect-video w-full" />
+              <Thumb inst={inst} file={s.file} className="aspect-video w-full rounded-t-lg" />
               <span className="block truncate px-2 py-1.5 text-[0.6875rem] text-muted-foreground">
                 {taken(s.taken)}
               </span>

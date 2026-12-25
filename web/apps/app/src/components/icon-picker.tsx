@@ -43,7 +43,7 @@ export function IconPicker({
           onClick={() => onIcon(id)}
           className={cn(
             tile,
-            "grid place-items-center rounded-md outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none",
+            "press grid place-items-center rounded-md outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none",
             icon === id
               ? "bg-primary shadow-[0_4px_0_var(--color-brand-edge)]"
               : "bg-sunken shadow-[0_4px_0_var(--color-edge)] hover:bg-muted",

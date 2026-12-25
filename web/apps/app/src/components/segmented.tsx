@@ -70,7 +70,7 @@ export function Segmented<T extends string>({
                 : "h-10 px-4 font-bold",
               on
                 ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)]"
-                : "bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_6%)] active:translate-y-[4px] active:shadow-none",
+                : "press bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_6%)] active:translate-y-[4px] active:shadow-none",
             )}
           >
             {o.icon}

@@ -90,16 +90,48 @@ const released = (await latestRelease()) !== null;
     gap: 0.75rem;
     margin-top: 1.25rem;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .st-dialog {
-      transition:
-        opacity 160ms var(--ease-out-quint),
-        transform 160ms var(--ease-out-quint);
+  /* It and the page's shade fade in and out; the box also grows a touch. A browser that can't
+     hold a closing dialog on screen (allow-discrete) just closes it. */
+  .st-dialog {
+    transition:
+      opacity 160ms var(--ease-out-quint),
+      transform 160ms var(--ease-out-quint),
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+  .st-dialog::backdrop {
+    transition:
+      opacity 160ms ease-out,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+  .st-dialog:not([open]) {
+    opacity: 0;
+    transform: scale(0.97);
+    pointer-events: none;
+  }
+  .st-dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  .st-dialog[open] {
+    transition-duration: 220ms;
+  }
+  @starting-style {
+    .st-dialog[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    .st-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-dialog:not([open]) {
+      transform: none;
     }
     @starting-style {
       .st-dialog[open] {
-        opacity: 0;
-        transform: scale(0.97);
+        transform: none;
       }
     }
   }

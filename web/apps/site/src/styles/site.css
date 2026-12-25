@@ -225,6 +225,30 @@
       transform 120ms var(--ease-out-quint),
       box-shadow 120ms var(--ease-out-quint);
   }
+  /* Things that sink when pressed or lift on hover keep their click area where it was, edge
+     included. Otherwise a press near the top slides out from under the pointer and is lost,
+     and a card lifting off a pointer on its bottom edge bounces. An overflow: hidden on the
+     element itself would cut the area off: clip a child instead. */
+  .btn,
+  .sink,
+  .press {
+    position: relative;
+  }
+  .btn::before,
+  .sink::before,
+  .press::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -6px;
+  }
+  .press:hover::before {
+    bottom: -10px;
+  }
+  .btn:active::before,
+  .sink:active::before,
+  .press:active::before {
+    inset: -10px 0 0;
+  }
   .btn-primary {
     --btn-edge: var(--edge-accent);
     background: var(--swoop-accent);
@@ -375,65 +399,10 @@
     }
   }
 
-  /* News cards are links: the colour steps, the card rises 2px on its edge, the arrow
-     nudges. Pointer devices only; reduced motion keeps the colour step alone. */
-  .news-card {
-    color: var(--swoop-text);
-    text-decoration: none;
-    transition:
-      background-color 160ms var(--ease-out-quint),
-      transform 160ms var(--ease-out-quint),
-      box-shadow 160ms var(--ease-out-quint);
-  }
-  .news-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-weight: 800;
-    font-size: 0.9375rem;
-  }
-  .news-more svg {
-    color: var(--swoop-accent);
-    transition: transform 160ms var(--ease-out-quint);
-  }
-  .news-cover {
-    transition: transform 400ms var(--ease-out-quint);
-  }
-  .news-card:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--swoop-accent),
-      0 6px 0 var(--edge-accent);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .news-card:hover {
-      background: var(--swoop-muted);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 0 var(--edge);
-    }
-    .news-card:hover .news-more svg {
-      transform: translateX(3px);
-    }
-    .news-card:hover .news-cover {
-      transform: scale(1.03);
-    }
-    /* The back arrow is rotated with `rotate`; it nudges back the way it points. */
+  /* The back arrow is rotated with `rotate`; it nudges back the way it points. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .news-back:hover svg {
       transform: translateX(-3px);
-    }
-  }
-  .news-card:active {
-    transform: translateY(2px);
-    box-shadow: 0 3px 0 var(--edge);
-    transition-duration: 60ms;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .news-card,
-    .news-card:hover,
-    .news-card:active,
-    .news-card:hover .news-more svg,
-    .news-card:hover .news-cover,
-    .news-back:hover svg {
-      transform: none;
     }
   }
 

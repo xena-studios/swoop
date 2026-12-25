@@ -219,7 +219,7 @@ export function SummaryStep({
       </div>
 
       {changing && (
-        <div className="flex animate-[popover-in_200ms_var(--ease-out)_both] flex-col gap-6 motion-reduce:animate-none">
+        <div className="flex animate-[reveal_200ms_var(--ease-out)_both] flex-col gap-6 motion-reduce:animate-none">
           {pickExtras && (
             <div className="grid gap-4 sm:grid-cols-3">
               {EXTRAS.map((x) => {
@@ -239,7 +239,7 @@ export function SummaryStep({
                     disabled={off}
                     onClick={() => toggle(x.id)}
                     className={cn(
-                      "flex flex-col items-start gap-3 rounded-xl p-5 text-left outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none disabled:opacity-45 [&_svg]:size-6",
+                      "press flex flex-col items-start gap-3 rounded-xl p-5 text-left outline-none transition-[background-color,translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none disabled:opacity-45 [&_svg]:size-6",
                       on
                         ? "bg-brand-wash shadow-[0_6px_0_var(--color-brand-edge)] ring-2 ring-brand"
                         : "bg-raised shadow-[0_6px_0_var(--color-edge)]",
@@ -292,14 +292,14 @@ function Switch({ on }: { on: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative h-6 w-11 shrink-0 rounded-sm transition-colors",
+        "relative h-6 w-11 shrink-0 rounded-sm transition-colors duration-200",
         on ? "bg-primary" : "bg-sunken",
       )}
     >
       <span
         className={cn(
-          "absolute top-1 size-4 rounded-[2px] bg-foreground transition-[left] duration-150 ease-[var(--ease-out)]",
-          on ? "left-6 bg-primary-foreground" : "left-1",
+          "absolute top-1 left-1 size-4 rounded-[2px] transition-[translate,background-color] duration-200",
+          on ? "translate-x-5 bg-primary-foreground" : "translate-x-0 bg-foreground",
         )}
       />
     </span>

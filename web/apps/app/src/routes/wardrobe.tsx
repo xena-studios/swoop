@@ -532,11 +532,11 @@ function SkinCard({
       aria-pressed={picked}
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
+        "press group flex flex-col rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
         picked && "ring-2 ring-primary",
       )}
     >
-      <div className="relative grid aspect-[3/4] place-items-center bg-[radial-gradient(70%_60%_at_50%_40%,var(--color-muted),var(--color-sunken))] p-5">
+      <div className="relative grid aspect-[3/4] place-items-center overflow-hidden rounded-t-xl bg-[radial-gradient(70%_60%_at_50%_40%,var(--color-muted),var(--color-sunken))] p-5">
         {image.data ? (
           <SkinThumb
             src={image.data}
@@ -801,11 +801,11 @@ function CapeCard({
       aria-pressed={on}
       style={{ "--i": index } as React.CSSProperties}
       className={cn(
-        "flex flex-col overflow-hidden rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
+        "press flex flex-col rounded-xl bg-raised text-left shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none",
         on && "ring-2 ring-primary",
       )}
     >
-      <div className="relative grid aspect-[5/6] place-items-center bg-sunken p-5">
+      <div className="relative grid aspect-[5/6] place-items-center overflow-hidden rounded-t-xl bg-sunken p-5">
         {image ? (
           <CapeThumb src={image} />
         ) : (

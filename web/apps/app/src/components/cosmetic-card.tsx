@@ -115,9 +115,9 @@ export function ItemCard({
         to="/store/item/$id"
         params={{ id: item.id }}
         style={{ "--i": index } as CSSProperties}
-        className="group flex flex-col overflow-hidden rounded-xl bg-raised shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none"
+        className="press group flex flex-col rounded-xl bg-raised shadow-[0_6px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none"
       >
-        <IconWell className="aspect-square">
+        <IconWell className="aspect-square overflow-hidden rounded-t-xl">
           <CosmeticIcon
             item={item}
             className="transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105"

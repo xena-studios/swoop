@@ -360,7 +360,7 @@ function QuickChip({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex items-center gap-2 rounded-md bg-raised px-3.5 py-2 text-sm font-extrabold shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none disabled:opacity-60"
+      className="press flex items-center gap-2 rounded-md bg-raised px-3.5 py-2 text-sm font-extrabold shadow-[0_4px_0_var(--color-edge)] outline-none transition-[background-color,translate,box-shadow] duration-100 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none disabled:opacity-60"
     >
       {busy ? "Setting up…" : label} <ArrowRight className="size-4 text-brand" />
     </button>

@@ -21,7 +21,7 @@ import { cn } from "@/lib/cn";
 import { loaderLabel, percent } from "@/lib/format";
 import { openPage } from "@/lib/help";
 import { useLive } from "@/lib/live";
-import { useEntrance } from "@/lib/motion";
+import { prefersCalm, useEntrance } from "@/lib/motion";
 import { newsDate, newsQuery } from "@/lib/news";
 import { signInLink, usePlayer } from "@/lib/player";
 import { playFailed } from "@/lib/power";
@@ -34,7 +34,7 @@ function focusJoin() {
   const inputs = document.querySelectorAll<HTMLInputElement>('input[aria-label="Server address"]');
   const visible = [...inputs].find((i) => i.offsetParent !== null);
   visible?.focus();
-  visible?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  visible?.scrollIntoView({ block: "nearest", behavior: prefersCalm() ? "auto" : "smooth" });
 }
 
 export function Home() {
@@ -112,7 +112,7 @@ function AccountChip() {
   const { player } = usePlayer();
   return (
     <AccountPopover hint=", your player">
-      <span className="flex items-center gap-3 rounded-lg bg-raised/90 py-2 pr-4 pl-2 shadow-[0_4px_0_var(--color-edge)] backdrop-blur transition-transform duration-100 active:translate-y-[4px] active:shadow-none">
+      <span className="press flex items-center gap-3 rounded-lg bg-raised/90 py-2 pr-4 pl-2 shadow-[0_4px_0_var(--color-edge)] backdrop-blur transition-[translate,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none">
         <PlayerHead uuid={player?.uuid} className="size-9" />
         <span className="flex flex-col">
           <span className="text-sm font-extrabold">{player?.name ?? "Player"}</span>
@@ -158,7 +158,7 @@ function PlayPanel({
     <div className="flex max-w-2xl flex-col gap-5">
       <InstanceContextMenu inst={current}>
         <Menu.Root>
-          <Menu.Trigger className="group flex w-fit max-w-full items-center gap-4 rounded-lg bg-raised/90 py-3 pr-5 pl-3 text-left shadow-[0_4px_0_var(--color-edge)] backdrop-blur outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none">
+          <Menu.Trigger className="press group flex w-fit max-w-full items-center gap-4 rounded-lg bg-raised/90 py-3 pr-5 pl-3 text-left shadow-[0_4px_0_var(--color-edge)] backdrop-blur outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none">
             <span className="grid size-14 place-items-center rounded-md bg-sunken">
               <InstanceIcon inst={current} className="size-9" />
             </span>

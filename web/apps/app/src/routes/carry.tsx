@@ -133,7 +133,7 @@ function SourcePicker({
               type="button"
               onClick={() => onPick(inst.name)}
               style={{ "--i": i } as CSSProperties}
-              className="group flex items-center gap-3 rounded-lg bg-sunken p-3 text-left shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow,background-color] duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none"
+              className="press group flex items-center gap-3 rounded-lg bg-sunken p-3 text-left shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow,background-color] duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none"
             >
               <InstanceCover inst={inst} className="size-12 shrink-0 rounded-md" />
               <span className="min-w-0">
@@ -199,7 +199,7 @@ function TargetPicker({
             onClick={() => onGame(v)}
             aria-pressed={game === v}
             className={cn(
-              "h-10 rounded-md px-4 text-base font-bold shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none",
+              "press h-10 rounded-md px-4 text-base font-bold shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow,background-color,color] duration-150 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none",
               game === v
                 ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)]"
                 : "bg-sunken hover:bg-muted",
@@ -450,7 +450,7 @@ function PlanRow({
         disabled={disabled}
         onClick={onToggle}
         className={cn(
-          "mt-0.5 grid size-6 shrink-0 place-items-center rounded-[4px] shadow-[0_3px_0_var(--color-edge)] outline-none transition-[background-color,translate,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:active:translate-y-0",
+          "press mt-0.5 grid size-6 shrink-0 place-items-center rounded-[4px] shadow-[0_3px_0_var(--color-edge)] outline-none transition-[background-color,translate,box-shadow] duration-150 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:active:translate-y-0",
           item.selected && !covered ? "bg-primary text-primary-foreground" : "bg-sunken",
         )}
       >
@@ -542,8 +542,8 @@ function CreatePanel({ plan, source }: { plan: CarryPlan; source: Instance }) {
           >
             <span
               className={cn(
-                "absolute top-1 size-4 rounded-[2px] transition-[left,background-color] duration-200 ease-[var(--ease-out)]",
-                link ? "left-6 bg-primary-foreground" : "left-1 bg-foreground",
+                "absolute top-1 left-1 size-4 rounded-[2px] transition-[translate,background-color] duration-200 ease-[var(--ease-out)]",
+                link ? "translate-x-5 bg-primary-foreground" : "translate-x-0 bg-foreground",
               )}
             />
           </span>

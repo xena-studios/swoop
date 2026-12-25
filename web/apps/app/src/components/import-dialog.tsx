@@ -56,7 +56,7 @@ export function ImportOffer() {
   };
   return (
     <>
-      <div className="mx-8 mb-6 flex animate-[popover-in_220ms_var(--ease-out)_both] flex-wrap items-center gap-4 rounded-xl bg-brand-wash p-4 pl-5 ring-1 ring-brand/30 motion-reduce:animate-none">
+      <div className="mx-8 mb-6 flex animate-[reveal_220ms_var(--ease-out)_both] flex-wrap items-center gap-4 rounded-xl bg-brand-wash p-4 pl-5 ring-1 ring-brand/30 motion-reduce:animate-none">
         <FolderSearch className="size-6 shrink-0 text-brand" />
         <div className="min-w-[min(100%,14rem)] flex-1">
           <p className="font-bold">

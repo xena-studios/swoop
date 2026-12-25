@@ -260,7 +260,7 @@ export function Library() {
               style={{ "--i": list.length } as CSSProperties}
               to="/instances/new"
               className={cn(
-                "grid place-items-center rounded-xl border-2 border-dashed border-rule text-muted-foreground transition-[color,border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-brand hover:text-brand focus-visible:border-brand active:scale-[0.98] active:duration-100",
+                "grid place-items-center rounded-xl border-2 border-dashed border-rule text-muted-foreground transition-[color,border-color,scale] duration-150 ease-[var(--ease-out)] hover:border-brand hover:text-brand focus-visible:border-brand active:scale-[0.98] active:duration-100",
                 view === "grid" && list.length > 0 ? "h-24" : "aspect-[3/1] max-w-sm",
               )}
             >

@@ -292,6 +292,11 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
   .st-item-stage > .st-item-icon {
     width: min(52%, 22rem);
   }
+  /* The icon fades out as the 3D player fades in over it. */
+  .st-item-stage > :is(.st-item-icon, .st-set-art),
+  .st-item-stage::after {
+    transition: opacity 500ms var(--ease-out-quint);
+  }
   /* A set: its items at full size, two by two. */
   .st-set-art {
     display: grid;
@@ -328,7 +333,7 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
     opacity: 0;
   }
   [data-ready]::after {
-    display: none;
+    opacity: 0;
   }
   .st-view-hint {
     margin-top: 0.9rem;

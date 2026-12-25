@@ -422,11 +422,17 @@ const text = (n: number, unit: string) =>
     color: #f7f4ee;
     background: rgb(247 244 238 / 0.14);
     transition:
-      background-color 160ms ease,
-      scale 160ms ease;
+      background-color 160ms var(--ease-out-quint),
+      color 160ms var(--ease-out-quint),
+      scale 160ms var(--ease-out-quint);
   }
   .pf-tab:active {
     scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-tab:active {
+      scale: none;
+    }
   }
   .pf-tab[aria-pressed="true"] {
     color: #171411;
