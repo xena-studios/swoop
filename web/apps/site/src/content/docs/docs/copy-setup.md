@@ -5,10 +5,6 @@ description: Build the same setup on another Minecraft version (mods, settings, 
 
 **Copy setup** takes an instance you've tuned and builds the same setup on another Minecraft version or loader: mods, key bindings, video and sound settings, resource packs, shader packs, Swoop's HUD and menus, the server list and, if you want them, worlds. The instance you copy from isn't changed.
 
-:::note[Development builds]
-This works in development builds. It has been tried from 26.4 with Fabulously Optimized to 1.20.1, and to 1.12.2 (Legacy Fabric and Forge) and 1.8.9.
-:::
-
 ## How to use it
 
 1. On an instance's page, choose **Copy this setup** (or **Copy setup** in its settings). From **New instance**, **Copy an instance** under **Start with** starts the same way.

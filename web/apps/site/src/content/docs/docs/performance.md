@@ -3,30 +3,15 @@ title: Performance
 description: What Swoop does for frame rates on 1.8.9 and on modern versions, how it's checked, and the measured results.
 ---
 
-:::note[About these numbers]
-Measured on an Apple Silicon Mac (M1 Pro) on 17 December 2026, with nothing else heavy running, in development builds. Your numbers depend on your computer; the comparisons are what matter.
-:::
-
-## Modern versions
-
-From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the Sodium family on Fabric and Quilt, Sodium's NeoForge builds on NeoForge from 1.21 (Embeddium before that), and Embeddium or Rubidium (with Oculus for shaders) on Forge 1.16.5 to 1.20.2. Swoop's own mod doesn't change rendering on these versions.
-
-1.14 and 1.15 have no Sodium or entity culling mod, so there Swoop has [its own performance modules](#114-and-115).
-
-### Compared with another launcher and modpack
-
-Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of each, medians. The other column is a popular Sodium-based modpack in another open-source launcher, with that launcher's own Java and memory settings; [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md) names both.
-
-| | Swoop pack, Swoop launcher | Other pack and launcher |
+| | Without Swoop | With Swoop |
 | --- | --- | --- |
-| Average FPS (town) | 359 | 359 |
-| 1% lows (town) | 122.5 FPS | 122.1 FPS |
-| Average FPS (open terrain) | 356 | 353 |
-| Start to title screen | 11.9 s | 13.8 s |
-| Loading the world's chunks | 8.4 s | 9.3 s |
-| Peak memory used | 947 MB | 1,323 MB |
+| 1.8.9, busy town | 84 FPS | 551 to 573 FPS |
+| 1.8.9, open terrain | 131 FPS | 361 to 376 FPS |
+| 1.15.2, busy town | 108 FPS | 221 FPS |
 
-In game, the two are level: both use the Sodium family, and this Mac's graphics card sets the frame rate. Swoop starts about 2 seconds sooner, loads chunks faster and peaks about 28% lower in memory. How the comparison is set up is in [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md).
+On modern versions Swoop installs the Sodium family, so frame rates are level with other Sodium packs. It [starts sooner and uses less memory](#compared-with-another-launcher-and-modpack) than the one we compared it with.
+
+These were measured on one Apple Silicon Mac (M1 Pro) with nothing else heavy running, in a small 854×480 window, in December 2026. Your numbers depend on your computer; the comparison is what matters.
 
 ## 1.8.9
 
@@ -66,6 +51,42 @@ A town scene built to look like a server lobby: 99 closed houses with chests, vi
 In open terrain there's less for entity culling to skip, so most of the gain there is the renderer. On PCs where the processor is the limit rather than the graphics card, the CPU time saved shows up even more in FPS.
 
 How the benchmark works, and every run, is in [docs/perf.md](https://github.com/xena-studios/swoop/blob/main/docs/perf.md) in the repository.
+
+## Modern versions
+
+From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the Sodium family on Fabric and Quilt, Sodium's NeoForge builds on NeoForge from 1.21 (Embeddium before that), and Embeddium or Rubidium (with Oculus for shaders) on Forge 1.16.5 to 1.20.2. Swoop's own mod doesn't change rendering on these versions.
+
+1.14 and 1.15 have no Sodium or entity culling mod, so there Swoop has [its own performance modules](#114-and-115).
+
+### Compared with another launcher and modpack
+
+Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of each, medians. The other column is a popular Sodium-based modpack in another open-source launcher, with that launcher's own Java and memory settings; [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md) names both.
+
+| | Swoop pack, Swoop launcher | Other pack and launcher |
+| --- | --- | --- |
+| Average FPS (town) | 359 | 359 |
+| 1% lows (town) | 122.5 FPS | 122.1 FPS |
+| Average FPS (open terrain) | 356 | 353 |
+| Start to title screen | 11.9 s | 13.8 s |
+| Loading the world's chunks | 8.4 s | 9.3 s |
+| Peak memory used | 947 MB | 1,323 MB |
+
+In game, the two are level: both use the Sodium family, and this Mac's graphics card sets the frame rate. Swoop starts about 2 seconds sooner, loads chunks faster and peaks about 28% lower in memory. How the comparison is set up is in [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md).
+
+### Compared with another client
+
+A newer build on Minecraft 26.4.1, next to another popular client on the same Mac: the same scenes, six runs of each, medians.
+
+| | Swoop | Other client |
+| --- | --- | --- |
+| Average FPS (town) | 890 | 912 |
+| 1% lows (town) | 402 FPS | 365 FPS |
+| Average FPS (open terrain) | 733 | 545 |
+| 1% lows (open terrain) | 384 FPS | 326 FPS |
+| Peak memory used | 916 MB | 1,438 MB |
+| Loading the world's chunks | 7.3 s | 6.7 s |
+
+The town is level: runs of one client differ by more than those 2%. These frame rates are higher than in the table above because both clients include Slipstream, a mod that lifts a macOS display limit. It only does something on Macs.
 
 ## 1.14 and 1.15
 

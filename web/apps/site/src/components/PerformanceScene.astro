@@ -1,0 +1,445 @@
+---
+// What Swoop does for frame rates, as measured (docs/perf.md, docs/bench-modern.md; the docs'
+// Performance page has every table). Both numbers of a comparison count up together with their
+// bars, then the next one takes over. Every scene shares one scale, and where runs differed
+// Swoop's worst is shown. The first scene is in the HTML, so it stands without a script.
+import Arrow from "./Arrow.astro";
+import Bird from "./Bird.astro";
+
+const vanilla = { other: "Vanilla", cover: "/covers/1.8.webp" };
+const scenes = [
+  { tab: "Busy town", where: "A busy town on 1.8.9", ...vanilla, swoop: [551, 178, 1.2, 233], without: [84, 56, 11, 594] },
+  { tab: "Open terrain", where: "Open terrain on 1.8.9", ...vanilla, swoop: [361, 140, 2, 234], without: [131, 80, 6.7, 577] },
+  { tab: "1.15.2", where: "A busy town on 1.15.2", other: "Without its modules", cover: "/covers/1.15.webp", swoop: [221, 64, 3.8, 375], without: [108, 40, 8.3, 1737] },
+];
+// The values after the frame rate, in the same order.
+const rows = [
+  { label: "Slowest 1% of frames", unit: "FPS", digits: 0 },
+  { label: "CPU time per frame", unit: "ms", digits: 1 },
+  { label: "New memory per frame", unit: "KB", digits: 0 },
+];
+const MAX = 551;
+const first = scenes[0];
+
+const show = (n: number, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const modern = [
+  { title: "Open terrain", text: "Average frame rate. Higher is better.", unit: "FPS", values: [733, 545] },
+  { title: "Memory", text: "Peak while playing. Lower is better.", unit: "MB", values: [916, 1438] },
+];
+---
+
+<section id="performance" class="section scroll-mt-24" aria-labelledby="performance-title">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <h2 id="performance-title" class="h-section">Performance</h2>
+      <a href="/docs/performance/" class="link-quiet">Every number <Arrow /></a>
+    </div>
+
+    <div class="pf theme-dark mt-12" data-perf data-max={MAX}>
+      <img src="/backgrounds/temple-dawn-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" class="pf-photo" />
+
+      <p class="pf-where" data-swap data-where>{first.where}</p>
+      <div class="pf-pair" data-pair>
+        <div class="pf-side is-swoop">
+          <Bird class="pf-mark" />
+          <p class="pf-name">Swoop</p>
+          <p class="pf-num"><span aria-hidden="true" data-count="swoop">{first.swoop[0]}</span><span class="sr-only" data-final="swoop">{first.swoop[0]}</span> <small>FPS</small></p>
+          <span class="pf-track" aria-hidden="true"><i data-bar="swoop" style={`transform:scaleX(${first.swoop[0] / MAX})`} /></span>
+        </div>
+        <p class="pf-vs" aria-hidden="true">vs</p>
+        <div class="pf-side">
+          <img src={first.cover} alt="" width="280" height="280" loading="lazy" decoding="async" class="pf-mark" data-swap data-cover />
+          <p class="pf-name" data-swap data-other>{first.other}</p>
+          <p class="pf-num"><span aria-hidden="true" data-count="without">{first.without[0]}</span><span class="sr-only" data-final="without">{first.without[0]}</span> <small>FPS</small></p>
+          <span class="pf-track" aria-hidden="true"><i data-bar="without" style={`transform:scaleX(${first.without[0] / MAX})`} /></span>
+        </div>
+      </div>
+
+      <table class="pf-more">
+        <caption class="sr-only">More from the same run</caption>
+        <thead class="sr-only">
+          <tr><th scope="col">Swoop</th><th scope="col">Measure</th><th scope="col" data-other>{first.other}</th></tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row, i) => (
+              <tr data-row={i + 1} data-digits={row.digits}>
+                <td><span data-swoop>{show(first.swoop[i + 1], row.digits)}</span> {row.unit}</td>
+                <th scope="row">{row.label}</th>
+                <td><span data-without>{show(first.without[i + 1], row.digits)}</span> {row.unit}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <div class="pf-pick" role="group" aria-label="Comparison">
+        {
+          scenes.map((s, i) => (
+            <button type="button" class="pf-tab" aria-pressed={i === 0 ? "true" : "false"} data-scene={JSON.stringify(s)}>
+              {s.tab}
+            </button>
+          ))
+        }
+        <button type="button" class="pf-tab pf-pause" data-pause hidden>Pause</button>
+      </div>
+    </div>
+
+    <div class="card mt-5 grid gap-8 p-6 sm:p-8 lg:grid-cols-3 lg:gap-12">
+      <div>
+        <h3 class="font-display text-[1.6rem] leading-tight font-extrabold tracking-[-0.045em]">On 26.4</h3>
+        <p class="mt-2 text-text-muted">
+          Next to another popular client on the same Mac, the busy town is level at about 900 FPS. Swoop is faster over open terrain and
+          uses less memory.
+        </p>
+      </div>
+      {
+        modern.map((m) => (
+          <div>
+            <h4 class="font-extrabold">{m.title}</h4>
+            <p class="text-[0.9375rem] text-text-muted">{m.text}</p>
+            <dl class="pf-small">
+              {m.values.map((v, i) => (
+                <div class:list={[i === 0 && "is-swoop"]} style={`--w:${(v / Math.max(...m.values)) * 100}%`}>
+                  <dt>{i === 0 ? "Swoop" : "Other client"}</dt>
+                  <dd>
+                    {show(v)} {m.unit}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-6 max-w-3xl text-sm text-text-muted">
+      Measured on one M1 Pro Mac in December 2026 with development builds, in an 854 × 480 window. Your numbers depend on your computer.
+    </p>
+  </div>
+</section>
+
+<script>
+  type Scene = { where: string; other: string; cover: string; without: number[]; swoop: number[] };
+  const COUNT = 1800;
+  const STAY = 5200;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-perf]")) {
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s) as T;
+    const max = Number(root.dataset.max);
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-scene]")];
+    const scenes = tabs.map((t) => JSON.parse(t.dataset.scene as string) as Scene);
+    const swaps = [...root.querySelectorAll<HTMLElement>("[data-swap]")];
+    const pair = one("[data-pair]");
+    const pause = one<HTMLButtonElement>("[data-pause]");
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const sides = (["swoop", "without"] as const).map((key) => ({
+      key,
+      count: one(`[data-count=${key}]`),
+      final: one(`[data-final=${key}]`),
+      bar: one(`[data-bar=${key}]`),
+    }));
+
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")].flatMap((row) =>
+      (["swoop", "without"] as const).map((key) => ({
+        key,
+        i: Number(row.dataset.row),
+        digits: Number(row.dataset.digits),
+        el: row.querySelector(`[data-${key}]`) as HTMLElement,
+      })),
+    );
+
+    let at = 0;
+    let frame = 0;
+    let timer = 0;
+    let seen = false;
+    let playing = !still.matches;
+
+    const draw = (scene: Scene, part: number) => {
+      for (const s of sides) {
+        s.count.textContent = String(Math.round(scene[s.key][0] * part));
+        s.bar.style.transform = `scaleX(${(scene[s.key][0] / max) * part})`;
+      }
+    };
+
+    const show = (i: number) => {
+      const before = scenes[at];
+      const scene = scenes[i];
+      at = i;
+      cancelAnimationFrame(frame);
+      tabs.forEach((t, n) => t.setAttribute("aria-pressed", String(n === i)));
+      one("[data-where]").textContent = scene.where;
+      for (const el of root.querySelectorAll("[data-other]")) el.textContent = scene.other;
+      one<HTMLImageElement>("[data-cover]").src = scene.cover;
+      for (const s of sides) s.final.textContent = String(scene[s.key][0]);
+      for (const { el, key, i: n, digits } of rows)
+        el.textContent = scene[key][n].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      if (still.matches) return draw(scene, 1);
+
+      // Only what differs from the last scene comes in anew.
+      for (const el of swaps) {
+        const same = (el.hasAttribute("data-cover") && before.cover === scene.cover) || (el.hasAttribute("data-other") && before.other === scene.other);
+        if (same) continue;
+        for (const a of el.getAnimations()) a.cancel();
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(1.25rem)", filter: "blur(6px)" },
+            { opacity: 1, transform: "none", filter: "blur(0)" },
+          ],
+          { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
+      // The rows swap together, just behind the frame rate.
+      for (const { el } of rows) {
+        for (const a of el.getAnimations()) a.cancel();
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 150, easing: "ease-out", fill: "backwards" });
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, now - start) / COUNT);
+        draw(scene, t === 1 ? 1 : 1 - 2 ** (-10 * t));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      draw(scene, 0);
+      frame = requestAnimationFrame(step);
+    };
+
+    const queue = () => {
+      clearTimeout(timer);
+      if (!playing || !seen) return;
+      timer = window.setTimeout(() => {
+        show((at + 1) % scenes.length);
+        queue();
+      }, STAY);
+    };
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      pause.textContent = on ? "Pause" : "Play";
+      queue();
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => {
+        // Chosen by hand: it stays, and a screen reader hears it.
+        pair.setAttribute("aria-live", "polite");
+        setPlaying(false);
+        show(i);
+      });
+    });
+    pause.addEventListener("click", () => {
+      pair.removeAttribute("aria-live");
+      setPlaying(!playing);
+    });
+    pause.hidden = still.matches;
+    still.addEventListener("change", () => {
+      pause.hidden = still.matches;
+      cancelAnimationFrame(frame);
+      draw(scenes[at], 1);
+      setPlaying(!still.matches);
+    });
+
+    let started = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        seen = entry.isIntersecting;
+        if (seen && !started) {
+          started = true;
+          if (playing) show(at);
+        }
+        queue();
+      },
+      { threshold: 0.35 },
+    ).observe(root);
+  }
+</script>
+
+<style>
+  .pf {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.75rem, 4vw, 2.75rem);
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+    overflow: hidden;
+    border-radius: 1.75rem;
+    color: #f7f4ee;
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .pf-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pf::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(14 12 10 / 0.74);
+  }
+  .pf-where {
+    min-height: 1.5em;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    font-weight: 700;
+    text-align: center;
+  }
+  .pf-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.75rem, 4vw, 3.5rem);
+    width: 100%;
+    max-width: 52rem;
+  }
+  .pf-side {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+  }
+  .pf :global(.pf-mark) {
+    width: clamp(4.5rem, 11vw, 8rem);
+    height: clamp(4.5rem, 11vw, 8rem);
+    border-radius: 1.4rem;
+    object-fit: cover;
+  }
+  .pf-name {
+    margin-top: 1rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    color: rgb(247 244 238 / 0.88);
+  }
+  .pf-num {
+    font-family: var(--swoop-font-display);
+    font-size: clamp(2.5rem, 8vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pf-num small {
+    font-size: 0.3em;
+    letter-spacing: -0.02em;
+  }
+  .pf-side:not(.is-swoop) .pf-num {
+    color: rgb(247 244 238 / 0.7);
+  }
+  .pf-vs {
+    font-family: var(--swoop-font-display);
+    font-size: clamp(1.25rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .pf-track {
+    display: block;
+    width: 100%;
+    max-width: 18rem;
+    height: 0.75rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+    background: rgb(247 244 238 / 0.16);
+  }
+  .pf-track i {
+    display: block;
+    height: 100%;
+    background: rgb(247 244 238 / 0.55);
+    transform-origin: left;
+  }
+  .is-swoop .pf-track i {
+    background: #f7f4ee;
+  }
+  .pf-more {
+    width: 100%;
+    max-width: 46rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-more tbody tr + tr {
+    border-top: 1px solid rgb(247 244 238 / 0.16);
+  }
+  .pf-more tbody :is(td, th) {
+    padding-block: 0.7rem;
+    text-align: center;
+  }
+  .pf-more th {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: rgb(247 244 238 / 0.85);
+  }
+  .pf-more td {
+    width: 32%;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .pf-more td:last-child {
+    font-weight: 600;
+    color: rgb(247 244 238 / 0.8);
+  }
+  .pf-pick {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .pf-tab {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 0.8rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #f7f4ee;
+    background: rgb(247 244 238 / 0.14);
+    transition:
+      background-color 160ms ease,
+      scale 160ms ease;
+  }
+  .pf-tab:active {
+    scale: 0.97;
+  }
+  .pf-tab[aria-pressed="true"] {
+    color: #171411;
+    background: #f7f4ee;
+  }
+  .pf-pause {
+    min-width: 5rem;
+    background: none;
+  }
+  @media (hover: hover) {
+    .pf-tab:not([aria-pressed="true"]):hover {
+      background: rgb(247 244 238 / 0.24);
+    }
+  }
+
+  .pf-small {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+  .pf-small > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--swoop-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-small > div::after {
+    content: "";
+    grid-column: span 2;
+    height: 0.75rem;
+    border-radius: 0.3rem;
+    background: linear-gradient(var(--swoop-text-muted), var(--swoop-text-muted)) left / var(--w) 100% no-repeat var(--swoop-sunken);
+  }
+  .pf-small > .is-swoop {
+    font-weight: 800;
+    color: var(--swoop-text);
+  }
+  .pf-small > .is-swoop::after {
+    background-image: linear-gradient(var(--swoop-accent), var(--swoop-accent));
+  }
+</style>

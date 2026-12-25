@@ -5,7 +5,9 @@ import FeatureTiles from "../components/FeatureTiles.astro";
 import JoinScene from "../components/JoinScene.astro";
 import LiveDemo from "../components/LiveDemo.astro";
 import Bird from "../components/Bird.astro";
+import LoadersScene from "../components/LoadersScene.astro";
 import OsDetect from "../components/OsDetect.astro";
+import PerformanceScene from "../components/PerformanceScene.astro";
 import ServersScene from "../components/ServersScene.astro";
 import VersionsScene from "../components/VersionsScene.astro";
 import { REPO_URL, latestRelease } from "../data/release";
@@ -29,6 +31,10 @@ const questions: [string, string][] = [
   [
     "Do I need a Microsoft account?",
     "Yes, the one that owns Minecraft: Java Edition. Once you've signed in, you can play offline too. Sign-in is built and waiting on Mojang's approval of Swoop's app.",
+  ],
+  [
+    "Can I use Forge and Fabric mods?",
+    "Yes. An instance has one loader, so you'd have a Forge instance for Forge mods and a Fabric one for Fabric mods, side by side in one launcher. Swoop's client runs on both.",
   ],
   [
     "Will it change my other launchers?",
@@ -97,6 +103,10 @@ const questions: [string, string][] = [
   </section>
 
   <VersionsScene />
+
+  <PerformanceScene />
+
+  <LoadersScene />
 
   <JoinScene />
 

@@ -1,0 +1,66 @@
+---
+// Forge and Fabric from one launcher: an instance of each, side by side, with the mods that need
+// that loader and Swoop's client on both. One instance has one loader, and the copy says so.
+import Arrow from "./Arrow.astro";
+
+const sides = [
+  { loader: "Forge", game: "1.8.9", cover: "/covers/1.8.webp", mods: ["SkyHanni", "NotEnoughUpdates", "PolyPatcher"] },
+  { loader: "Fabric", game: "26.4", cover: "/covers/26.4.webp", mods: ["Sodium", "Lithium", "Entity Culling"] },
+];
+---
+
+<section id="mods" class="section scroll-mt-24 pt-0" aria-labelledby="loaders-title">
+  <div class="wrap grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+    <div>
+      <h2 id="loaders-title" class="h-section">Forge and Fabric</h2>
+      <p class="lede mt-6">
+        Most mods are made for one mod loader or the other. Swoop runs both: keep a Forge instance and a Fabric instance side by side, and use
+        Swoop's HUD, menu and cosmetics on each.
+      </p>
+      <p class="mt-4 text-text-muted">
+        Swoop installs the loader and shows you which mods run on it. NeoForge, Quilt and Legacy Fabric work the same way.
+      </p>
+      <a href="/docs/mods/" class="link-quiet mt-6">How mods and loaders work <Arrow /></a>
+    </div>
+    <ul class="grid gap-5 sm:grid-cols-2">
+      {
+        sides.map((s) => (
+          <li class="card p-5 sm:p-6">
+            <div class="flex items-center gap-4">
+              <img src={s.cover} alt="" width="280" height="280" loading="lazy" decoding="async" class="ld-cover" />
+              <div>
+                <h3 class="font-display text-[1.6rem] leading-none font-extrabold tracking-[-0.05em]">{s.loader}</h3>
+                <p class="mt-1.5 text-text-muted">Minecraft {s.game}</p>
+              </div>
+            </div>
+            <ul class="mt-5 grid gap-2" aria-label={`Mods in the ${s.loader} instance`}>
+              <li class="ld-mod ld-swoop">Swoop</li>
+              {s.mods.map((m) => (
+                <li class="ld-mod">{m}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ld-cover {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 0.9rem;
+    object-fit: cover;
+  }
+  .ld-mod {
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.8rem;
+    background: var(--swoop-sunken);
+    font-weight: 700;
+  }
+  .ld-swoop {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+</style>

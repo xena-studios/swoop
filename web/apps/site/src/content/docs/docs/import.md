@@ -5,10 +5,6 @@ description: Bring instances into Swoop from Prism Launcher, MultiMC, CurseForge
 
 Swoop copies instances from other launchers. It only reads their files, so the other launcher keeps working as before.
 
-:::note[Development builds]
-Import and export work in development builds. Swoop isn't released yet.
-:::
-
 ## What Swoop can import
 
 | From | What comes across |

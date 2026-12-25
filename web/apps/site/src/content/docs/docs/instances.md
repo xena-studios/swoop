@@ -5,10 +5,6 @@ description: Where an instance comes from, what the Swoop modpack contains on ea
 
 An **instance** is one Minecraft setup: a version, a mod loader, its mods, settings and worlds, in a folder of its own. Nothing in one instance affects another.
 
-:::note[Development builds]
-Swoop isn't released yet. This page describes today's development builds.
-:::
-
 ## Where an instance comes from
 
 The first time you open Swoop, it sets up the newest Minecraft with the Swoop modpack for you. To add another, press **New instance** and pick where it starts from:

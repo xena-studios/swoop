@@ -35,7 +35,8 @@ Shared pieces are in src/styles/site.css and src/components.
   80px of scroll it gathers into a centred ink pill. Other pages get the pill from the start.
 - **Home, in order:** hero (capture behind a big centred headline, one paragraph, two
   buttons, the status line; the launcher window rising from the bottom with the bird hovering
-  over it) → versions scene (pinned "Every version", covers fly out) → join demo → feature tiles
+  over it) → versions scene (pinned "Every version", covers fly out) → performance (measured bars) → Forge
+  and Fabric (an instance of each) → join demo → feature tiles
   (captures with a piece of UI rising from the bottom, then small cards) → server owners
   (split) → the band (stepped edges, `--band`): the live launcher and the open-source cards →
   questions → download card → footer (stepped top edge, same band colour).

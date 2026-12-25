@@ -5,11 +5,7 @@ sidebar:
 description: Swoop's in-game menu, edit mode for the HUD, and profiles that save your Swoop settings and switch them per server.
 ---
 
-Press **Right Shift** in game to open Swoop. You can change the key in **Controls** ("Open Swoop settings").
-
-:::note[Development builds]
-This is in development builds, on every version that has Swoop Core. See [supported versions](/docs/supported-versions/#where-swoops-in-game-features-are).
-:::
+Press **Right Shift** in game to open Swoop. You can change the key in **Controls** ("Open Swoop settings"). Every module is described in [HUD and modules](/docs/modules/).
 
 ## What Right Shift opens
 

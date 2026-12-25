@@ -1,0 +1,27 @@
+---
+// The docs' banner: says once, on every page, that Swoop isn't out yet (until a release has
+// every download), then a page's own banner if it has one.
+import Default from "@astrojs/starlight/components/Banner.astro";
+import { latestRelease } from "../../data/release";
+
+const released = (await latestRelease()) !== null;
+---
+
+{
+  !released && (
+    <p class="docs-unreleased">
+      Swoop isn't released yet. These docs describe today's development builds.
+    </p>
+  )
+}
+<Default />
+
+<style>
+  .docs-unreleased {
+    padding: 0.6rem var(--sl-nav-pad-x);
+    background: var(--swoop-raised);
+    color: var(--swoop-text-muted);
+    font-size: var(--sl-text-sm);
+    text-align: center;
+  }
+</style>
