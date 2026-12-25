@@ -193,7 +193,7 @@ and moderation" and "Deleting an account".
 | Method and path | What |
 |---|---|
 | `GET /v1/friends` | `{ friends: [{ uuid, name, since, presence }], incoming, outgoing, blocked, me }`. `incoming`/`outgoing`/`blocked` are `[{ uuid, name, since }]`; `me` is your own presence as friends see it. Someone who blocked you isn't listed at all. |
-| `POST /v1/friends/requests { name }` (or `{ uuid }`) | Asks a player. The name goes to Mojang (`api.mojang.com/users/profiles/minecraft/<name>`) for the UUID; they must have signed in to Swoop once (`404 not_on_swoop`). `201 { uuid, name, state: "pending" }`; asking again is `200` with the same; asking someone who already asked you accepts them (`state: "accepted"`). Errors: `no_such_player`, `already_friends`, `blocked` (you blocked them), `not_accepting` (their settings, or they blocked you: the same answer, so a block isn't revealed), `friend_limit` (300 friends and outgoing requests), `self`, `502 mojang_unavailable`. |
+| `POST /v1/friends/requests { name }` (or `{ uuid }`) | Asks a player. The name goes to PlayerDB (`playerdb.co`) for the UUID, since Mojang refuses its own lookup to Cloudflare Workers; they must have signed in to Swoop once (`404 not_on_swoop`). `201 { uuid, name, state: "pending" }`; asking again is `200` with the same; asking someone who already asked you accepts them (`state: "accepted"`). Errors: `no_such_player`, `already_friends`, `blocked` (you blocked them), `not_accepting` (their settings, or they blocked you: the same answer, so a block isn't revealed), `friend_limit` (300 friends and outgoing requests), `self`, `502 lookup_unavailable`. |
 | `POST /v1/friends/:uuid/accept` | Their request. Both objects then exchange presence. `friend_limit` if it would take you past 300. |
 | `POST /v1/friends/:uuid/decline` | Their request goes away; they aren't told. |
 | `POST /v1/friends/:uuid/cancel` | Your own request. |
@@ -335,17 +335,18 @@ the service holds the items that can be granted, who owns what, and what each pl
 equipped. Ownership is granted by an admin, or by PayNow's webhook once a checkout this service
 opened has been paid ("Buying" below).
 
-**Tables** (`migrations/0003_cosmetics.sql`, `0005_paynow.sql`):
+**Tables** (`migrations/0003_cosmetics.sql`, `0005_paynow.sql`, `0006_coins.sql`):
 
-- `cosmetics (id, kind, name, asset_hash, paynow_product, retired, updated_at)`: `kind` is a
+- `cosmetics (id, kind, name, asset_hash, paynow_product, coins, retired, updated_at)`: `kind` is a
   slot (`cape`, `wings`, `pet`, `body`, `hat`, `emote`) or `bundle`. `asset_hash` is the
   SHA-256 of the texture as the Worker re-encoded it, stored in R2 under
   `cosmetics/<sha256>.png` (the skins bucket, its own prefix), or null for items without one.
-  `paynow_product` is the PayNow product that sells it, or null: not for sale. A `retired` item can't be granted any
+  `paynow_product` is the PayNow product that sells it, or null: not for sale. `coins` is the
+  price in Coins, or null: not for Coins. A `retired` item can't be granted any
   more; players who own it keep it.
 - `cosmetic_bundle_items (bundle_id, item_id)`: what a bundle hands out.
 - `cosmetic_ownership (uuid, cosmetic_id, source, ref, granted_at)`: `source` is `admin`,
-  `event`, `plan` or `paynow`; `ref` is the PayNow order's id (or an event's name), so a
+  `event`, `plan`, `paynow` or `coins`; `ref` is the PayNow order's id (for `coins`, the ledger row; or an event's name), so a
   refund takes back exactly what that order gave. A UUID can own things before it has ever
   signed in (an admin's grant).
 - `cosmetic_equipped (uuid, slot, cosmetic_id)`: one item per slot.
@@ -357,6 +358,10 @@ opened has been paid ("Buying" below).
   ones go after 30 days, and all of a player's go with their account.
 - `refunded_payments (ref, at)` (0004): PayNow orders that were refunded or lost to a
   chargeback.
+- `coin_packs (id, coins, paynow_product)` (0006): the packs, bonus included.
+- `coin_purchases` (0006): checkouts opened for a pack, like `purchases`.
+- `coin_ledger (id, uuid, amount, reason, ref, item, at)` (0006): every change to a player's
+  Coins; the balance is the sum. `reason` is `pack`, `refund`, `item` or `returned`.
 - `webhook_events (id, received_at)`: PayNow webhook ids already handled, kept 30 days.
 
 **Item**, as the routes describe it:
@@ -366,19 +371,22 @@ opened has been paid ("Buying" below).
   "texture": "https://api.swoopclient.com/v1/cosmetics/assets/<sha256>.png",  // or null
   "items": ["cape-alabaster", "hat-cap"],   // bundles only
   "retired": false,
-  "forSale": true }                         // a player can buy it now
+  "forSale": true,                          // a player can buy it now
+  "coins": 299 }                            // its price in Coins, or null
 ```
 
 ### Routes
 
 | Method and path | Who | What |
 |---|---|---|
-| `GET /v1/cosmetics` | anyone | `{ items }`: every item the service knows. Cacheable for 5 minutes. |
+| `GET /v1/cosmetics` | anyone | `{ items, coinPacks }`: every item the service knows, and the packs of Coins as `{ id, coins, forSale }`. Cacheable for 5 minutes. |
 | `GET /v1/cosmetics/assets/<sha256>.png` | anyone | A texture, while an item has it. Served like skin pictures: `public, max-age=31536000, immutable`, CORS `*`, `Content-Security-Policy: default-src 'none'; sandbox`. |
-| `GET /v1/me/cosmetics` | signed in | `{ owned: [{ id, source, granted }], equipped: { <slot>: <id> } }`. Bundles are listed with the items inside them. |
+| `GET /v1/me/cosmetics` | signed in | `{ owned: [{ id, source, granted }], equipped: { <slot>: <id> }, coins }`. Bundles are listed with the items inside them. |
 | `POST /v1/me/cosmetics/equip { item }` | signed in | Wears an owned item in its slot, replacing what was there. `{ equipped }`. Errors: `404 no_such_item`, `403 not_owned`, `400 not_wearable` (a bundle). |
 | `POST /v1/me/cosmetics/unequip { slot }` | signed in | Empties a slot. `{ equipped }`. |
-| `POST /v1/me/checkout { item }` | signed in | Opens PayNow's checkout for one item: `{ url }` ("Buying" below). |
+| `POST /v1/me/checkout { item }` or `{ pack }` | signed in | Opens PayNow's checkout for one item or a pack of Coins: `{ url }` ("Buying" below). |
+| `POST /v1/checkout { username, item }` or `{ username, pack }` | anyone | The same for whoever has that Minecraft name (the website's Buy buttons; it can be a present). `404 no_such_player`. |
+| `POST /v1/me/cosmetics/buy { item }` | signed in | Buys an item with Coins ("Coins" below). Answers like `GET /v1/me/cosmetics`. |
 | `GET /v1/me/settings`, `POST /v1/me/settings { showBadge }` | signed in | `{ showBadge }`: whether other players' games may show you as a Swoop user; `false` until the player turns it on. A POST without `showBadge` answers the current setting. |
 | `GET /v1/players/cosmetics?uuids=<uuid>,<uuid>,…` | anyone | Other players' cosmetics and badges, 1 to 64 UUIDs (see below). |
 | `GET /v1/players/:uuid/cosmetics` | anyone | The same for one player: `{ uuid, badge, equipped, items }`. A player who shows nothing, or whom Swoop doesn't know, gets `badge: false` and empty maps (still `200`, still cacheable). |
@@ -433,7 +441,7 @@ Admins (`ADMIN_UUIDS`):
 | Method and path | What |
 |---|---|
 | `GET /v1/admin/cosmetics` | Every item with `paynowProduct` and `owners` (how many players own it). |
-| `POST /v1/admin/cosmetics { id, kind, name, png?, items?, paynowProduct?, retired? }` | Adds or changes an item, answering it with `paynowProduct`. `id` is kebab-case (up to 64 characters) and matches the catalog. `png` is the texture in base64: a cape or wings texture is 2:1 (64x32, or a larger multiple up to 1024x512), anything else up to 256x256; at most 46 KiB (so the base64 fits the 64 KiB request limit). It's read strictly and re-encoded like a skin (`src/png.ts`); a replaced texture is removed from R2 when no other item uses it. `items` lists a bundle's items, which can't be bundles. An item's `kind` can't change (`400`); two items can't share a `paynowProduct` (`409 conflict`). `201` when new, `200` when changed. |
+| `POST /v1/admin/cosmetics { id, kind, name, png?, items?, paynowProduct?, coins?, retired? }` | Adds or changes an item, answering it with `paynowProduct`. `id` is kebab-case (up to 64 characters) and matches the catalog. `png` is the texture in base64: a cape or wings texture is 2:1 (64x32, or a larger multiple up to 1024x512), anything else up to 256x256; at most 46 KiB (so the base64 fits the 64 KiB request limit). It's read strictly and re-encoded like a skin (`src/png.ts`); a replaced texture is removed from R2 when no other item uses it. `items` lists a bundle's items, which can't be bundles. An item's `kind` can't change (`400`); two items can't share a `paynowProduct` (`409 conflict`). `201` when new, `200` when changed. |
 | `POST /v1/admin/cosmetics/grant { uuid, items, source?, ref? }` | Gives a player items (a bundle gives what's in it too). `source` is `admin` (the default), `event` or `plan`. Owning something already is fine and keeps the first grant's source and ref. `{ granted }`. Retired items: `400 retired`. |
 | `POST /v1/admin/cosmetics/revoke { uuid, items }` | Takes them back; anything equipped from them comes off. `{ revoked }`. |
 
@@ -444,13 +452,13 @@ Grants and revokes go to the audit table.
 Players pay on PayNow's checkout (PayNow is the merchant of record). Two routes are involved, and
 both answer `503 store_unavailable` until PayNow is set up ("Deploying", step 5).
 
-**Opening a checkout** (`POST /v1/me/checkout { item }`). The player must be signed in, which
-means Mojang vouched for the account. The service makes a PayNow checkout for that player and the
-item's `paynowProduct`, stores a `purchases` row for it, and answers `{ url }`: always an https
-page of paynow.gg. The price is the one set in PayNow and is never sent by the caller. Errors:
-`404 no_such_item`, `400 not_for_sale`, `409 already_owned`, `403 store_closed` (the store is in
-PayNow's test mode, where a test card pays for anything; admins may go on, to try it),
-`502 store_down`. 20 per hour per player.
+**Opening a checkout** (`POST /v1/me/checkout`, or `/v1/checkout` from the website). In the
+launcher it's for the signed-in player; on the website, for the player whose name was typed in,
+looked up with PlayerDB. The service makes a PayNow checkout for that player and the
+`paynowProduct`, stores a `purchases` (or `coin_purchases`) row for it, and answers `{ url }`:
+always an https page of paynow.gg. The price is the one set in PayNow and is never sent by the
+caller. Errors: `404 no_such_item`, `400 not_for_sale`, `409 already_owned`, `502 store_down`, `502
+lookup_unavailable`. 20 per hour per player, or per address on the website.
 
 **The webhook** (`POST /v1/webhooks/paynow`):
 
@@ -463,7 +471,9 @@ PayNow's test mode, where a test card pays for anything; admins may go on, to tr
 - `ON_ORDER_COMPLETED` grants the item of the `purchases` row named in the checkout's metadata, to
   that row's player, with source `paynow` and `ref` the order's id. It grants nothing unless the
   order is completed, comes from our store, contains that row's product, and the row hasn't been
-  paid by another order. An order that didn't start at `/v1/me/checkout` grants nothing. Retired
+  paid by another order. An order that didn't start at the service grants nothing. In PayNow's test
+  mode, where orders complete without real money, only admins are given anything; when PayNow can't
+  say which mode it's in, the webhook fails and is sent again. Retired
   items are still granted (they were paid for).
 - `ON_REFUND` and `ON_CHARGEBACK_LIFECYCLE` with the transition `lost` take back what that order
   gave (it comes off if equipped), except what another order of the player's also paid for. The
@@ -471,7 +481,15 @@ PayNow's test mode, where a test card pays for anything; admins may go on, to tr
   comes later grants nothing.
 - Other types are acknowledged with `200` and ignored, so PayNow doesn't retry them.
 
-Coins (the store's other currency) aren't on the service yet.
+#### Coins
+
+Packs are bought like items; the webhook adds the pack's Coins to the ledger once per order.
+`POST /v1/me/cosmetics/buy` takes the item's `coins` and grants it (source `coins`) in one
+transaction that checks the balance, so requests at the same time can't spend the same Coins.
+Errors: `404 no_such_item`, `400 not_for_sale`, `402 not_enough_coins`, `409 already_owned`.
+
+A refund or lost chargeback of a pack takes its Coins back. If they were spent, what they bought
+goes too, newest first, each returning its price, until the balance isn't below zero.
 
 ### In the launcher
 
@@ -507,10 +525,13 @@ add, so the Worker that's live keeps working in between). To set one up from not
    `CURSEFORGE_LIMIT` and `CURSEFORGE_GLOBAL_LIMIT` rate limiters are made on deploy from
    `wrangler.jsonc`, and so are `PLAYERS_LIMIT` (the public cosmetics lookup), `GALLERY_LIMIT` and `TEXTURE_LIMIT`. For the store,
    set the var `PAYNOW_STORE_ID`, then `wrangler secret put PAYNOW_API_KEY` (an API key that
-   can read and make customers and make checkouts, nothing more) and
+   can read and make customers and make checkouts, nothing more: `customer_read`,
+   `customer_create`, `order_create`) and
    `wrangler secret put PAYNOW_WEBHOOK_SECRET` (PayNow → Webhooks). Point the webhook at
    `https://api.swoopclient.com/v1/webhooks/paynow` with Order Completed, Refund Completed and
-   Chargeback Lifecycle; until all three are set the store's routes answer `503`. Items are added with `POST /v1/admin/cosmetics`.
+   Chargeback Lifecycle; until all three are set the store's routes answer `503`. Items and packs are added with
+   `node web/apps/api/scripts/cosmetics.mjs --remote`, which reads `assets/cosmetics/catalog.json` and
+   the PayNow product ids in `paynow.json`; single items with `POST /v1/admin/cosmetics`.
 6. `pnpm --filter @swoop/api exec wrangler deploy`, then attach `api.swoopclient.com` to the
    `swoop-api` Worker by hand (Workers → swoop-api → Domains). The zone must be on the same
    Cloudflare account.

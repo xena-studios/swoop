@@ -1,0 +1,17 @@
+---
+// Buys an item or a pack of Coins: opens the Buy dialog (BuyDialog.astro, in every store page).
+import { price } from "../../data/store";
+
+interface Props {
+  kind: "item" | "pack";
+  id: string;
+  name: string;
+  priceUsd: number;
+  class?: string;
+}
+const { kind, id, name, priceUsd, class: className } = Astro.props;
+---
+
+<button type="button" class:list={["btn btn-primary", className]} data-buy={kind} data-id={id} data-name={name} data-price={price(priceUsd)}>
+  Buy for {price(priceUsd)}
+</button>

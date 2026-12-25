@@ -2,15 +2,13 @@
 // its Management API, whether the store is live, and checking its webhooks' signatures.
 
 import type { Env } from "./env.ts";
-import { ApiError, now } from "./util.ts";
+import { ApiError } from "./util.ts";
 
 export const PAYNOW_API = "https://api.paynow.gg/v1";
 /** How long PayNow gets to answer one call. */
 const TIMEOUT_MS = 8000;
 /** A webhook older (or newer) than this is refused, so a captured one can't be sent again. */
 export const TOLERANCE_MS = 5 * 60 * 1000;
-/** How long the store's live or test state is remembered, in seconds. */
-const LIVE_TTL = 60;
 
 const down = () => new ApiError(502, "store_down", "The store isn't answering. Try again soon.");
 
@@ -46,27 +44,28 @@ async function manage(env: Env, method: string, path: string, body?: unknown) {
   return (await res.json()) as Record<string, unknown>;
 }
 
-let known: { store: string; live: boolean; at: number } | undefined;
-/** Forgets the remembered live state (tests). */
-export function forgetLive(): void {
-  known = undefined;
+/** Whether checkouts can be opened: the store's id and both secrets are set. */
+export function storeReady(env: Env): boolean {
+  return Boolean(env.PAYNOW_STORE_ID && env.PAYNOW_API_KEY && env.PAYNOW_WEBHOOK_SECRET);
 }
 
-/** Whether the store takes real payments. In PayNow's test mode anyone can pay with a test
- *  card, so nothing may be sold to players until this is true. False when it can't be told. */
+let wentLive = "";
+/** Forgets that the store is live (tests). */
+export function forgetLive(): void {
+  wentLive = "";
+}
+
+/** Whether the store takes real payments. PayNow's test mode completes orders nobody paid for,
+ *  so those mustn't give players anything. Throws when it can't be told: PayNow sends the
+ *  webhook again. Only "live" is remembered, so going live counts at once. */
 export async function storeLive(env: Env): Promise<boolean> {
-  const store = env.PAYNOW_STORE_ID;
-  if (!store || !env.PAYNOW_API_KEY || !env.PAYNOW_WEBHOOK_SECRET) return false;
-  if (known?.store === store && now() - known.at < LIVE_TTL) return known.live;
-  try {
-    const res = await call(`${PAYNOW_API}/store`, { headers: { "x-paynow-store-id": store } });
-    if (!res.ok) return false;
-    const live = ((await res.json()) as { live_mode?: unknown }).live_mode === true;
-    known = { store, live, at: now() };
-    return live;
-  } catch {
-    return false;
-  }
+  const { store } = account(env);
+  if (wentLive === store) return true;
+  const res = await call(`${PAYNOW_API}/store`, { headers: { "x-paynow-store-id": store } });
+  if (!res.ok) throw down();
+  if (((await res.json()) as { live_mode?: unknown }).live_mode !== true) return false;
+  wentLive = store;
+  return true;
 }
 
 const dashed = (u: string) =>

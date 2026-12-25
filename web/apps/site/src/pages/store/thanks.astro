@@ -1,8 +1,10 @@
 ---
-// Where a finished PayNow checkout comes back to (web/apps/api/src/paynow.ts). Nothing is for sale yet, so nobody lands here
-// from a real payment; the page exists so the link isn't dead when the store opens.
+// Where a finished PayNow checkout comes back to (web/apps/api/src/paynow.ts).
 import Mark from "../../components/Mark.astro";
+import { latestRelease } from "../../data/release";
 import Base from "../../layouts/Base.astro";
+
+const released = (await latestRelease()) !== null;
 ---
 
 <Base title="Thanks · Store" description="After a checkout in the Swoop store." noindex>
@@ -10,8 +12,8 @@ import Base from "../../layouts/Base.astro";
     <Mark class="size-16" />
     <h1 class="h-page enter mt-8">Thanks</h1>
     <p class="lede enter mt-5" style="--d: 80ms">
-      When the store opens, this is where you land after paying. What you bought shows up in your cosmetics in the launcher's Wardrobe,
-      ready to wear. <span class="chip text-[0.8125rem]">Preview</span> Nothing is for sale yet.
+      Your order is in. What you bought is added to the Minecraft account you named, usually within a minute. Sign in to Swoop with
+      that account to find it in the Wardrobe.{!released && " Swoop isn't out yet; it waits on the account until then."}
     </p>
     <div class="mt-8 flex flex-wrap gap-3">
       <a href="/store/" class="btn btn-primary">Back to the store</a>

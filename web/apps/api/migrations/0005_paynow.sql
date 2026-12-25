@@ -1,5 +1,5 @@
 -- Purchases go through PayNow (docs/swoop-api.md, "Buying"). Only adds, so the Worker that's
--- live keeps working while this is applied. cosmetics.tebex_package isn't read any more.
+-- live keeps working while this is applied.
 
 -- The PayNow product that sells an item (PayNow's ids are strings), or null: not for sale.
 ALTER TABLE cosmetics ADD COLUMN paynow_product TEXT;

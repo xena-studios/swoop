@@ -3,9 +3,10 @@
 # with the hashes of the few inline scripts Starlight and Astro emit
 # (scripts/postbuild.mjs), so nothing else inline can run. Search in the docs
 # (Pagefind) runs as WebAssembly, hence 'wasm-unsafe-eval'. The home page frames the live
-# demo from /demo/, hence frame-src 'self'. The site loads nothing from anywhere else.
+# demo from /demo/, hence frame-src 'self'. The store's Buy buttons ask
+# api.swoopclient.com for a checkout. The site loads nothing from anywhere else.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' __INLINE_SCRIPTS__; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' __INLINE_SCRIPTS__; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.swoopclient.com; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

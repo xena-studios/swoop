@@ -1,5 +1,5 @@
 ---
-// Swoop Coins: the packs, and how Coins work. Buying is off until the store opens.
+// Swoop Coins: the packs, and how Coins work.
 import CoinPackCard from "../../components/store/CoinPackCard.astro";
 import Store from "../../layouts/Store.astro";
 import { COIN_ICON, coinPacks, coins, price } from "../../data/store";
@@ -11,15 +11,15 @@ const questions: [string, string][] = [
     "Why buy Coins and not the item?",
     `You don't have to. Coins are there if you'd like to buy once and pick items later. Bigger packs come with bonus Coins: the ${coins(best.coins)} pack adds ${coins(best.bonus)}.`,
   ],
-  ["Where will my Coins live?", "On your Minecraft account, like your items, so they're the same on every computer you play on."],
-  ["Can I buy Coins now?", "No. Nothing is for sale yet. Coins come after the store opens, and the prices here can still change."],
+  ["Where are my Coins kept?", "On your Minecraft account, like your items, so they're the same on every computer you play on."],
+  ["How do I spend them?", "In the launcher's Store: pick an item and choose to pay with Coins. It's in your Wardrobe right away."],
 ];
 ---
 
 <Store
   title="Swoop Coins · Store"
   current="coins"
-  description="Swoop Coins: another way to pay for items in the Swoop store, at 100 Coins for each dollar, with bonus Coins on bigger packs. Nothing is for sale yet."
+  description="Swoop Coins: another way to pay for items in the Swoop store, at 100 Coins for each dollar, with bonus Coins on bigger packs."
 >
   <section class="wrap pt-10 pb-6">
     <div class="st-chead">
@@ -39,14 +39,11 @@ const questions: [string, string][] = [
   <section class="wrap pt-6 pb-16" aria-labelledby="packs-title">
     <h2 id="packs-title" class="sr-only">Packs</h2>
     <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-      {coinPacks.map((p) => <CoinPackCard pack={p} reason="coins-reason" />)}
+      {coinPacks.map((p) => <CoinPackCard pack={p} />)}
     </ul>
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
-      <p id="coins-reason">Preview: nothing is for sale yet, so the Buy buttons are off.</p>
-      <p>
+    <p class="mt-6 text-sm text-text-muted">
         Packs: {coinPacks.map((p) => `${coins(p.coins + p.bonus)} for ${price(p.priceUsd)}`).join(" · ")}
-      </p>
-    </div>
+    </p>
   </section>
 
   <section class="section pt-6" aria-labelledby="coin-faq">

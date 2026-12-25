@@ -28,7 +28,7 @@ CREATE TABLE kept_blocks (
 );
 CREATE INDEX kept_blocks_blocker ON kept_blocks(blocker);
 
--- Payments that were refunded or lost to a dispute (Tebex transaction ids). Tebex's webhooks
+-- Payments that were refunded or lost to a dispute (PayNow orders). Webhooks
 -- can arrive in any order; a payment listed here never grants anything.
 CREATE TABLE refunded_payments (
   ref TEXT PRIMARY KEY,

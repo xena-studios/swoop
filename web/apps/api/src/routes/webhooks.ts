@@ -1,12 +1,13 @@
 // PayNow's webhook (docs/swoop-api.md, "Buying"): players pay on PayNow's checkout, and PayNow
-// tells the API. Every call is signed. A completed order grants the item its checkout was
+// tells the API. Every call is signed. A completed order grants the item or Coins its checkout was
 // opened for, to the player it was opened for (the `purchases` row); a refund or a lost
 // chargeback takes back what that order gave.
 
 import { Hono } from "hono";
+import { creditPack } from "../coins.ts";
 import type { AppEnv } from "../env.ts";
-import { verifyPaynow } from "../paynow.ts";
-import { ApiError, now, readBytes } from "../util.ts";
+import { storeLive, verifyPaynow } from "../paynow.ts";
+import { ApiError, isAdmin, now, readBytes } from "../util.ts";
 import { grant, refund, rowsFor } from "./cosmetics.ts";
 
 export const webhookRoutes = new Hono<AppEnv>();
@@ -87,11 +88,20 @@ async function completed(
 ): Promise<void> {
   const order = text(body.id);
   const purchase = text(body.checkout?.metadata?.purchase);
-  const row = await c.env.DB.prepare(
+  type Bought = { uuid: string; product: string; order_id: string | null };
+  const item = await c.env.DB.prepare(
     "SELECT uuid, cosmetic_id, product, order_id FROM purchases WHERE id = ?",
   )
     .bind(purchase)
-    .first<{ uuid: string; cosmetic_id: string; product: string; order_id: string | null }>();
+    .first<Bought & { cosmetic_id: string }>();
+  const pack = item
+    ? null
+    : await c.env.DB.prepare(
+        "SELECT uuid, pack_id, coins, product, order_id FROM coin_purchases WHERE id = ?",
+      )
+        .bind(purchase)
+        .first<Bought & { pack_id: string; coins: number }>();
+  const row = item ?? pack;
   const products = (Array.isArray(body.lines) ? body.lines : []).map((l) => l?.product_id);
   if (!order || body.status !== "completed") {
     console.warn(`paynow: order ${order || "?"} isn't completed; nothing granted`);
@@ -100,13 +110,19 @@ async function completed(
   } else if (row.order_id !== null && row.order_id !== order) {
     console.warn(`paynow: order ${order} reuses a paid checkout; nothing granted`);
   } else if (!products.includes(row.product)) {
-    console.warn(`paynow: order ${order} isn't for ${row.cosmetic_id}; nothing granted`);
-  } else {
+    console.warn(
+      `paynow: order ${order} isn't for ${item?.cosmetic_id ?? pack?.pack_id}; nothing granted`,
+    );
+  } else if (!isAdmin(c.env, row.uuid) && !(await storeLive(c.env))) {
+    console.warn(`paynow: order ${order} was made in test mode; nothing granted`);
+  } else if (pack) {
+    await creditPack(c.env, { id: purchase, uuid: pack.uuid, coins: pack.coins }, order);
+  } else if (item) {
     await c.env.DB.prepare("UPDATE purchases SET order_id = ? WHERE id = ?")
       .bind(order, purchase)
       .run();
     // Paid for, so granted even if the item was retired since. `grant` gives nothing for an
     // order already refunded.
-    await grant(c, row.uuid, await rowsFor(c.env, [row.cosmetic_id]), "paynow", order, null);
+    await grant(c, item.uuid, await rowsFor(c.env, [item.cosmetic_id]), "paynow", order, null);
   }
 }

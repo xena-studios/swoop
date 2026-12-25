@@ -17,8 +17,8 @@ them off with Swoop Beacon (module id `cosmetics`).
 ## The catalog: `assets/cosmetics/catalog.json`
 
 One file, copied into the site (`web/apps/site/src/data/cosmetics.json` at build) and the
-launcher (bundled snapshot). The service holds the same ids (`POST /v1/admin/cosmetics` adds
-each item with its texture and PayNow product). Shape:
+launcher (bundled snapshot). The service holds the same ids (`web/apps/api/scripts/cosmetics.mjs` puts
+them there, with each one's texture and PayNow product from `paynow.json`). Shape:
 
 ```jsonc
 {
@@ -82,7 +82,8 @@ only the service has, from the service (checked against their hash).
 
 Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and checked with
 Mojang's session server, like the skin gallery ([swoop-api.md](swoop-api.md), "Cosmetics").
-The service opens a PayNow checkout for a signed-in player and grants the item when PayNow's
+The service opens a PayNow checkout for a signed-in player (or, from the website, for a Minecraft
+name) and grants the item when PayNow's
 signed webhook says that checkout was paid; a refund or a lost chargeback takes it back
 ([swoop-api.md](swoop-api.md), "Buying"). Admins can grant items for events and plans.
 
@@ -91,11 +92,12 @@ What keeps it honest:
 - Who owns what is only ever decided on the service. Equipping checks it there, and other players'
   games ask the service, so an edited file or a modified launcher changes nothing for anyone else.
   On your own screen a client can draw whatever it's told to; no client can prevent that.
-- Only a checkout the service opened, for a player Mojang vouched for, can grant anything.
+- Only a checkout the service opened, for a real Minecraft account, can grant anything.
 - The price is PayNow's. Nothing a player sends sets it.
-- While the store is in PayNow's test mode, players can't open checkouts.
+- While the store is in PayNow's test mode, an order gives players nothing.
+- Coins are a ledger on the service, spent and granted in one transaction
+  ([swoop-api.md](swoop-api.md), "Coins").
 
-- Coins aren't on the service yet; the Store's Coins are still sample Coins.
 - The launcher keeps the local sample "owned" list for offline players and accounts not signed
   in to Swoop.
 - Deleting a Swoop account deletes what it owns, bought items too ([swoop-api.md](swoop-api.md),

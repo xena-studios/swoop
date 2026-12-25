@@ -30,7 +30,8 @@ import {
 import { presenceOf, settingsOf } from "../presence/object.ts";
 import { ApiError, isConstraintError, LIMITS, newId, now, rateLimit, readBody } from "../util.ts";
 
-export const PROFILE_URL = "https://api.mojang.com/users/profiles/minecraft/";
+/** PlayerDB: Mojang refuses its own name lookup to Cloudflare Workers. */
+export const PROFILE_URL = "https://playerdb.co/api/player/minecraft/";
 /** Friends and your own outstanding requests, together. */
 export const MAX_FRIENDS = 300;
 
@@ -99,26 +100,38 @@ async function requireFriends(env: Env, p: Principal, other: string): Promise<vo
   if (row?.state !== "accepted") throw notFriends();
 }
 
-/** Asks Mojang who has `name` now. Null when nobody does. */
+/** Asks PlayerDB who has `name` now. Null when nobody does. */
 export async function lookupName(name: string): Promise<{ uuid: string; name: string } | null> {
-  let res: Response;
+  const down = () =>
+    new ApiError(
+      502,
+      "lookup_unavailable",
+      "Player names can't be looked up right now. Try again.",
+    );
+  type Answer = { code?: unknown; data?: { player?: { raw_id?: unknown; username?: unknown } } };
+  let body: Answer | null;
   try {
-    res = await fetch(`${PROFILE_URL}${encodeURIComponent(name)}`, {
+    const res = await fetch(`${PROFILE_URL}${encodeURIComponent(name)}`, {
+      headers: { "User-Agent": "minecraft-name-lookup" },
       signal: AbortSignal.timeout(10_000),
     });
+    body = (await res.json()) as Answer | null;
   } catch {
-    throw new ApiError(502, "mojang_unavailable", "Mojang didn't answer. Try again.");
+    throw down();
   }
-  if (res.status === 204 || res.status === 404) return null;
-  if (!res.ok) throw new ApiError(502, "mojang_unavailable", "Mojang didn't answer. Try again.");
-  const body = (await res.json().catch(() => null)) as { id?: unknown; name?: unknown } | null;
-  if (typeof body?.id !== "string" || !UUID_RE.test(body.id.toLowerCase())) {
-    throw new ApiError(502, "mojang_unavailable", "Mojang sent something odd.");
+  if (body?.code === "minecraft.invalid_username") return null;
+  const player = body?.data?.player;
+  const uuid = typeof player?.raw_id === "string" ? player.raw_id.toLowerCase() : "";
+  // The name has to be the one asked for: it's who gets what's bought.
+  if (
+    body?.code !== "player.found" ||
+    !UUID_RE.test(uuid) ||
+    typeof player?.username !== "string" ||
+    player.username.toLowerCase() !== name.toLowerCase()
+  ) {
+    throw down();
   }
-  return {
-    uuid: body.id.toLowerCase(),
-    name: typeof body.name === "string" ? body.name.slice(0, 16) : name,
-  };
+  return { uuid, name: player.username };
 }
 
 /** Whether x and y have a friend in common. */
