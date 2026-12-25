@@ -103,8 +103,11 @@ for (const e of list) {
 }
 
 // How many skins a style has, and how many of them are slim. Most have regular arms, with a few
-// slim ones in each of the first ten styles and none in the everyday one.
-const COUNTS = { everyday: { skins: 157, slim: [0, 0] } };
+// slim ones in each of the first ten styles and none in the last two.
+const COUNTS = {
+  everyday: { skins: 157, slim: [0, 0] },
+  cookie: { skins: 12, slim: [0, 0], pens: 1 },
+};
 const USUAL = { skins: 100, slim: [10, 20] };
 for (const style of STYLES) {
   const {
@@ -127,7 +130,8 @@ for (const pen of pens) {
   if (!list.some((e) => e.author === pen)) fail(pen, "has no skins");
 }
 for (const style of STYLES) {
-  if (AUTHORS[style].length !== 3) fail(style, "doesn't have three authors");
+  const pens = COUNTS[style]?.pens ?? 3;
+  if (AUTHORS[style].length !== pens) fail(style, `doesn't have ${pens} pen names`);
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.

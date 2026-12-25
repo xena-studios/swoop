@@ -1,5 +1,5 @@
 // The styles, in gallery order. Each has a file under designs/ that exports its skins, and three
-// pen names. The names are Swoop's own (the gallery shows "Juniper Vale for Swoop"): two words
+// pen names (the small cookie set has one). The names are Swoop's own (the gallery shows "Juniper Vale for Swoop"): two words
 // with a space, so none can be a Minecraft account, and none is a real artist. authors.mjs says
 // whose each skin is.
 
@@ -17,6 +17,7 @@ export const AUTHORS = {
   neon: ["Abeni Vanterholm", "Ilya Quickmire", "Lemon Substation"],
   comic: ["Gus Tamarind", "Yesenia Blott", "Loud Marmalade"],
   everyday: ["Tobiah Wrenfield", "Marisol Quayle", "Corduroy Station"],
+  cookie: ["Hazel Crumbwright"],
 };
 export const STYLES = Object.keys(AUTHORS);
 

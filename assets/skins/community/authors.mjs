@@ -284,4 +284,9 @@ export const BY = {
     emperor-of-the-ice-cream-van mouse-out-on-the-town owl-of-the-night-class dragon-between-hoards
     skeleton-in-streetwear pumpkin-head-percy scarecrow-at-harvest
   `.trim(),
+  "Hazel Crumbwright": `
+    plain-cookie cookie-in-a-suit cookie-in-a-tuxedo cookie-in-a-hoodie cookie-the-baker
+    cookie-in-a-winter-coat cookie-in-space cookie-the-knight cookie-the-wizard cookie-the-pirate
+    cookie-on-match-day cookie-in-pyjamas
+  `.trim(),
 };

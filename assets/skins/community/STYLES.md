@@ -1,4 +1,4 @@
-# The eleven artists
+# The twelve artists
 
 Each style is drawn as if by a different person. Every artist has their own file (or folder) in
 `designs/`, with their own way of picking colours, shading, and drawing faces, hair, clothes and
@@ -7,7 +7,7 @@ arithmetic, and writing the files. None of them is based on a real artist.
 
 ## Who they're by
 
-Every skin has an `author`, one of three pen names for its style (33 in all, in `styles.mjs`;
+Every skin has an `author`, one of three pen names for its style (one for the small cookie set; 34 in all, in `styles.mjs`;
 `authors.mjs` says whose each skin is). The gallery shows them as "Juniper Vale for Swoop". These
 are Swoop's own skins, drawn for Swoop: we don't say or suggest that players uploaded them, and the
 names never come with made-up biographies, likes or download counts. A pen name is two words with a
@@ -94,7 +94,14 @@ strand with a band of shine. Clothes come in layers (tee, hoodie, jacket, scarf,
 on top casts a shadow on what's under it. Two-pixel eyes with a white and an iris. Favourite
 subjects: streetwear, school, jobs, winter coats, knights and mages, animals in good jackets.
 
+## 12. cookie
+
+One character in twelve outfits: a chocolate-chip cookie. The head is the same every time, with
+golden dough baked darker at the rim, which stands up off the face in the outer layer. Every chip
+is placed by hand, on the back, arms and legs too. Two dark eyes, toasted cheeks and a smile.
+Clothes are cut simply so the cookie is what you look at.
+
 ## How many
 
-The first ten styles have 100 skins each, 10 to 20 of them slim. everyday has 157, all with regular
-arms. That's 1,157 altogether, and `check.mjs` holds every style to its numbers.
+The first ten styles have 100 skins each, 10 to 20 of them slim. everyday has 157 and cookie has 12,
+all with regular arms. That's 1,169 altogether, and `check.mjs` holds every style to its numbers.

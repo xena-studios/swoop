@@ -9254,5 +9254,101 @@
     "model": "classic",
     "style": "everyday",
     "tags": ["autumn", "farm", "monster"]
+  },
+  {
+    "id": "plain-cookie",
+    "name": "Plain Cookie",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food"]
+  },
+  {
+    "id": "cookie-in-a-suit",
+    "name": "Cookie In A Suit",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "fancy"]
+  },
+  {
+    "id": "cookie-in-a-tuxedo",
+    "name": "Cookie In A Tuxedo",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "fancy"]
+  },
+  {
+    "id": "cookie-in-a-hoodie",
+    "name": "Cookie In A Hoodie",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "casual"]
+  },
+  {
+    "id": "cookie-the-baker",
+    "name": "Cookie The Baker",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "work"]
+  },
+  {
+    "id": "cookie-in-a-winter-coat",
+    "name": "Cookie In A Winter Coat",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "winter"]
+  },
+  {
+    "id": "cookie-in-space",
+    "name": "Cookie In Space",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "space"]
+  },
+  {
+    "id": "cookie-the-knight",
+    "name": "Cookie The Knight",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "knight", "fantasy"]
+  },
+  {
+    "id": "cookie-the-wizard",
+    "name": "Cookie The Wizard",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "magic", "fantasy"]
+  },
+  {
+    "id": "cookie-the-pirate",
+    "name": "Cookie The Pirate",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "pirate", "sea"]
+  },
+  {
+    "id": "cookie-on-match-day",
+    "name": "Cookie On Match Day",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "sport"]
+  },
+  {
+    "id": "cookie-in-pyjamas",
+    "name": "Cookie In Pyjamas",
+    "author": "Hazel Crumbwright",
+    "model": "classic",
+    "style": "cookie",
+    "tags": ["cookie", "food", "night", "cosy"]
   }
 ]
