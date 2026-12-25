@@ -2798,5 +2798,705 @@
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "space", "job"]
+  },
+  {
+    "id": "rooftop-lunch",
+    "name": "Rooftop Lunch",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "school"]
+  },
+  {
+    "id": "fire-fist",
+    "name": "Fire Fist",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "hero"]
+  },
+  {
+    "id": "shrine-bell",
+    "name": "Shrine Bell",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "shrine"]
+  },
+  {
+    "id": "library-prince",
+    "name": "Library Prince",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "school"]
+  },
+  {
+    "id": "neon-idol",
+    "name": "Neon Idol",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "white-fox-courier",
+    "name": "White Fox Courier",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["spirit", "neutral"]
+  },
+  {
+    "id": "winter-swordless-knight",
+    "name": "Winter Swordless Knight",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "hero"]
+  },
+  {
+    "id": "track-star",
+    "name": "Track Star",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "cat-cafe-shift",
+    "name": "Cat Cafe Shift",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "cat", "job"]
+  },
+  {
+    "id": "slime-sage",
+    "name": "Slime Sage",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["monster", "neutral"]
+  },
+  {
+    "id": "study-session",
+    "name": "Study Session",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "school"]
+  },
+  {
+    "id": "kendo-captain",
+    "name": "Kendo Captain",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "sport"]
+  },
+  {
+    "id": "duchess-mouse",
+    "name": "Duchess Mouse",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "big-lunch-hippo",
+    "name": "Big Lunch Hippo",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "food"]
+  },
+  {
+    "id": "glasshouse-botanist",
+    "name": "Glasshouse Botanist",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "nature"]
+  },
+  {
+    "id": "rival-goalkeeper",
+    "name": "Rival Goalkeeper",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "sport"]
+  },
+  {
+    "id": "midnight-baker-cat",
+    "name": "Midnight Baker Cat",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "food"]
+  },
+  {
+    "id": "rain-dance",
+    "name": "Rain Dance",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "weather"]
+  },
+  {
+    "id": "capybara-bathhouse",
+    "name": "Capybara Bathhouse",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "mecha-cadet",
+    "name": "Mecha Cadet",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "space"]
+  },
+  {
+    "id": "red-panda-delivery",
+    "name": "Red Panda Delivery",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "thunder-drummer",
+    "name": "Thunder Drummer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "class-president",
+    "name": "Class President",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "school"]
+  },
+  {
+    "id": "shiba-on-patrol",
+    "name": "Shiba On Patrol",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "snow-flute",
+    "name": "Snow Flute",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "winter", "music"]
+  },
+  {
+    "id": "bubble-witch",
+    "name": "Bubble Witch",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "otter-lifeguard",
+    "name": "Otter Lifeguard",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "street-dancer-kai",
+    "name": "Street Dancer Kai",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "ink-calligrapher",
+    "name": "Ink Calligrapher",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "art"]
+  },
+  {
+    "id": "tiger-boxer",
+    "name": "Tiger Boxer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "after-school-band",
+    "name": "After School Band",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "music", "school"]
+  },
+  {
+    "id": "ocean-courier",
+    "name": "Ocean Courier",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "owl-librarian",
+    "name": "Owl Librarian",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "school"]
+  },
+  {
+    "id": "paper-talisman",
+    "name": "Paper Talisman",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["spirit", "neutral"]
+  },
+  {
+    "id": "lotus-warrior",
+    "name": "Lotus Warrior",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "hero"]
+  },
+  {
+    "id": "lone-wanderer",
+    "name": "Lone Wanderer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy"]
+  },
+  {
+    "id": "tanuki-trader",
+    "name": "Tanuki Trader",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "winter-festival",
+    "name": "Winter Festival",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "spring-rabbit",
+    "name": "Spring Rabbit",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "crimson-alchemist",
+    "name": "Crimson Alchemist",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "koi-pond",
+    "name": "Koi Pond",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "volleyball-ace",
+    "name": "Volleyball Ace",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "vending-machine-hero",
+    "name": "Vending Machine Hero",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["robot"]
+  },
+  {
+    "id": "quiet-oni",
+    "name": "Quiet Oni",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["monster"]
+  },
+  {
+    "id": "moonlit-butler",
+    "name": "Moonlit Butler",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "penguin-skater",
+    "name": "Penguin Skater",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "winter", "sport"]
+  },
+  {
+    "id": "sky-pirate-mei",
+    "name": "Sky Pirate Mei",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "sky"]
+  },
+  {
+    "id": "bookworm-drake",
+    "name": "Bookworm Drake",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["dragon", "animal"]
+  },
+  {
+    "id": "lantern-runner",
+    "name": "Lantern Runner",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "night"]
+  },
+  {
+    "id": "cherry-cola",
+    "name": "Cherry Cola",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "bear-judo-coach",
+    "name": "Bear Judo Coach",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "star-catcher",
+    "name": "Star Catcher",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "night"]
+  },
+  {
+    "id": "clockwork-doll",
+    "name": "Clockwork Doll",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "robot"]
+  },
+  {
+    "id": "badger-blacksmith",
+    "name": "Badger Blacksmith",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "eclipse-idol",
+    "name": "Eclipse Idol",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "sleepy-healer",
+    "name": "Sleepy Healer",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "hedgehog-racer",
+    "name": "Hedgehog Racer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "demon-prince",
+    "name": "Demon Prince",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "popcorn-matinee",
+    "name": "Popcorn Matinee",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "frog-prince-again",
+    "name": "Frog Prince Again",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "harbour-ghost",
+    "name": "Harbour Ghost",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["halloween"]
+  },
+  {
+    "id": "archer-of-dawn",
+    "name": "Archer Of Dawn",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "hero"]
+  },
+  {
+    "id": "skate-ramen",
+    "name": "Skate Ramen",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "crow-tailor",
+    "name": "Crow Tailor",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "sunday-market",
+    "name": "Sunday Market",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl"]
+  },
+  {
+    "id": "glacier-swimmer",
+    "name": "Glacier Swimmer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "sport", "sea"]
+  },
+  {
+    "id": "snow-leopard-monk",
+    "name": "Snow Leopard Monk",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "hologram-host",
+    "name": "Hologram Host",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy"]
+  },
+  {
+    "id": "seal-weatherman",
+    "name": "Seal Weatherman",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "miso-grandma",
+    "name": "Miso Grandma",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "dune-racer",
+    "name": "Dune Racer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "desert"]
+  },
+  {
+    "id": "honey-badger-punk",
+    "name": "Honey Badger Punk",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "music"]
+  },
+  {
+    "id": "daruma-lucky",
+    "name": "Daruma Lucky",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "duck-on-his-day-off",
+    "name": "Duck On His Day Off",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal"]
+  },
+  {
+    "id": "violet-phantom",
+    "name": "Violet Phantom",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "hero"]
+  },
+  {
+    "id": "fox-bride-lantern",
+    "name": "Fox Bride Lantern",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "wolf-bassist",
+    "name": "Wolf Bassist",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "animal", "music"]
+  },
+  {
+    "id": "ram-shepherd",
+    "name": "Ram Shepherd",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "animal"]
+  },
+  {
+    "id": "deer-ballerina",
+    "name": "Deer Ballerina",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "animal", "dance"]
+  },
+  {
+    "id": "panda-tea-master",
+    "name": "Panda Tea Master",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "tea"]
+  },
+  {
+    "id": "baseball-summer",
+    "name": "Baseball Summer",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "sport"]
+  },
+  {
+    "id": "mint-magician",
+    "name": "Mint Magician",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "gym-hippo",
+    "name": "Gym Hippo",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "rose-swordsmith-mouse",
+    "name": "Rose Swordsmith Mouse",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "festival-goldfish",
+    "name": "Festival Goldfish",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl"]
+  },
+  {
+    "id": "corgi-conductor",
+    "name": "Corgi Conductor",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "music"]
+  },
+  {
+    "id": "ice-hockey-bear",
+    "name": "Ice Hockey Bear",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "winter", "sport"]
+  },
+  {
+    "id": "potion-intern",
+    "name": "Potion Intern",
+    "model": "slim",
+    "style": "anime",
+    "tags": ["girl", "fantasy", "job"]
+  },
+  {
+    "id": "rooster-at-dawn",
+    "name": "Rooster At Dawn",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "farm"]
+  },
+  {
+    "id": "last-train-home",
+    "name": "Last Train Home",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy"]
+  },
+  {
+    "id": "hippo-sushi-chef",
+    "name": "Hippo Sushi Chef",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "food"]
+  },
+  {
+    "id": "tiny-detective-mouse",
+    "name": "Tiny Detective Mouse",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "comet-pilot",
+    "name": "Comet Pilot",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "space"]
+  },
+  {
+    "id": "snail-mail-girl",
+    "name": "Snail Mail Girl",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "raccoon-phantom-thief",
+    "name": "Raccoon Phantom Thief",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "basketball-giraffe",
+    "name": "Basketball Giraffe",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "tofu-shop-twin",
+    "name": "Tofu Shop Twin",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "maple-sentinel",
+    "name": "Maple Sentinel",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["boy", "hero", "autumn"]
+  },
+  {
+    "id": "rainy-day-frog",
+    "name": "Rainy Day Frog",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["animal", "weather"]
+  },
+  {
+    "id": "night-shift-nurse-bat",
+    "name": "Night Shift Nurse Bat",
+    "model": "classic",
+    "style": "anime",
+    "tags": ["girl", "animal", "job"]
   }
 ]

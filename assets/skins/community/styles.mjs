@@ -1,6 +1,6 @@
 // The styles, in gallery order. Each has a file under designs/ that exports its skins.
 
-export const STYLES = ["painterly", "flat", "pastel", "retro"];
+export const STYLES = ["painterly", "flat", "pastel", "retro", "anime"];
 
 /** Every design of every style, each marked with its style. */
 export async function all() {
