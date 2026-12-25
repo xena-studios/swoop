@@ -39,18 +39,10 @@ throwaway updater key and needs no approval. A release fails without the updater
 
 ## 5. Updater key
 
-Generate it **outside the repo**:
-
-```sh
-mkdir -p ~/.tauri
-pnpm --dir web exec tauri signer generate -w ~/.tauri/swoop-updater.key
-```
-
-Put the private key (`~/.tauri/swoop-updater.key`) and its password in the `release`
-environment secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and
-the public key (`~/.tauri/swoop-updater.key.pub`) in the variable `SWOOP_UPDATER_PUBKEY`.
-Keep an offline copy of the private key and password: losing them means installed copies can't
-update. Never put the key in the repo (`.gitignore` ignores `*.key`, but don't rely on it).
+Done on 2026-12-24. The private key and its password are in the owner's 1Password ("Swoop updater
+signing key") and in the `release` environment secrets `TAURI_SIGNING_PRIVATE_KEY` and
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the public key is in the variable `SWOOP_UPDATER_PUBKEY`.
+Don't make a new one: installed copies only take updates signed with this key.
 
 ## 6. Code signing
 
