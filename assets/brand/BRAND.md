@@ -25,6 +25,7 @@ node assets/brand/swoop/swoop.mjs
 | `swoop/swoop-pixel.svg` | 16×16 pixel version, drawn by hand, for in-game and other pixel-art places. |
 | `swoop/icon-1024.png` | The app icon at 1024px (`swoop-tile.svg`, rendered), the source for `icons/`. |
 | `icons/` | The desktop app's icons, made with `pnpm --dir web exec tauri icon ../assets/brand/swoop/icon-1024.png -o ../assets/brand/icons`. |
+| `listings/` | The downloads' icons: the mark with a box below that says Client, Core, Modpack, UI or Beacon (`listings.mjs`). |
 | `pixel-icons.json` → `logo` | The pixel mark as rows, in the text colour. The launcher's fallback icon and the Dock badge use it. |
 
 - Change the shapes in `swoop.mjs`, not in the output files.

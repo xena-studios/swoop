@@ -14,6 +14,7 @@
 //!   is unlisted. Textures are served from the same port, by hash.
 //! - The bridge welcomes the game as the observer, with the friend online in the launcher (so the
 //!   Friends page lists them with an invite button).
+//! - When the game plays an emote, the friend plays the same one.
 //! - When the game invites the friend, the stub plays the friend: they join `--server`, send a
 //!   message, and invite the game back to it. Accepting that invite answers `join`; a reply is
 //!   answered `ok`.
@@ -180,6 +181,14 @@ async fn main() -> Result<()> {
         let answer = match &req {
             Request::Invite { to } if to.replace('-', "").eq_ignore_ascii_case(&friend_uuid) => {
                 play_friend(friend_uuid.clone(), friend_name.clone(), server.clone());
+                Answer::Ok
+            }
+            Request::Emote(id) => {
+                // The friend joins in.
+                send(ToGame::Emote {
+                    uuid: friend_uuid.clone(),
+                    id: id.clone(),
+                });
                 Answer::Ok
             }
             Request::AcceptInvite { id } if id == INVITE_ID => Answer::Join(server.clone()),

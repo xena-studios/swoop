@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
-use tokio::sync::watch;
+use tokio::sync::{mpsc, watch};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::header::{AUTHORIZATION, HeaderValue, USER_AGENT};
 use tokio_tungstenite::tungstenite::protocol::CloseFrame;
@@ -92,6 +92,11 @@ pub enum PresenceEvent {
     Invite {
         invite: Invite,
     },
+    /// A friend played an emote in game.
+    Emote {
+        uuid: String,
+        id: String,
+    },
     /// A request arrived, was accepted, a friend was removed…: fetch the list again.
     FriendsChanged,
     Error {
@@ -122,6 +127,10 @@ enum Frame {
     Invite {
         invite: Invite,
     },
+    Emote {
+        uuid: String,
+        id: String,
+    },
     Friends,
     Error {
         error: String,
@@ -144,6 +153,7 @@ pub fn parse_frame(text: &str) -> Option<PresenceEvent> {
         Frame::Presence { uuid, presence } => PresenceEvent::Presence { uuid, presence },
         Frame::Message { message } => PresenceEvent::Message { message },
         Frame::Invite { invite } => PresenceEvent::Invite { invite },
+        Frame::Emote { uuid, id } => PresenceEvent::Emote { uuid, id },
         Frame::Friends => PresenceEvent::FriendsChanged,
         Frame::Error { error, message } => PresenceEvent::Error {
             code: error,
@@ -194,6 +204,7 @@ fn jitter() -> f64 {
 /// A running presence connection. Dropping it disconnects.
 pub struct PresenceHandle {
     status: watch::Sender<Status>,
+    emotes: mpsc::Sender<String>,
     stop: watch::Sender<bool>,
 }
 
@@ -205,6 +216,11 @@ impl PresenceHandle {
             *s = status;
             changed
         });
+    }
+
+    /// Shows friends an emote. One that can't go out now is dropped: it would be late.
+    pub fn emote(&self, id: String) {
+        let _ = self.emotes.try_send(id);
     }
 
     pub fn status(&self) -> Status {
@@ -236,10 +252,14 @@ pub fn connect(
 ) -> PresenceHandle {
     let (status_tx, status_rx) = watch::channel(status);
     let (stop_tx, stop_rx) = watch::channel(false);
+    let (emotes_tx, emotes_rx) = mpsc::channel(8);
     let emit: Emit = Arc::new(on_event);
-    tokio::spawn(run(url, token, status_rx, stop_rx, options, emit));
+    tokio::spawn(run(
+        url, token, status_rx, emotes_rx, stop_rx, options, emit,
+    ));
     PresenceHandle {
         status: status_tx,
+        emotes: emotes_tx,
         stop: stop_tx,
     }
 }
@@ -254,6 +274,7 @@ async fn run(
     url: String,
     token: String,
     mut status: watch::Receiver<Status>,
+    mut emotes: mpsc::Receiver<String>,
     mut stop: watch::Receiver<bool>,
     options: Options,
     emit: Emit,
@@ -270,7 +291,7 @@ async fn run(
                 Ok(ws) => {
                     attempt = 0;
                     emit(connection(Connection::Connected, None));
-                    session(ws, &mut status, &mut stop, &options, &emit).await
+                    session(ws, &mut status, &mut emotes, &mut stop, &options, &emit).await
                 }
                 Err(Fail::SignedOut) => Outcome::SignedOut,
                 Err(Fail::Other(_)) => Outcome::Retry,
@@ -299,6 +320,7 @@ async fn run(
 async fn session(
     ws: WebSocketStream<MaybeTlsStream<tokio::net::TcpStream>>,
     status: &mut watch::Receiver<Status>,
+    emotes: &mut mpsc::Receiver<String>,
     stop: &mut watch::Receiver<bool>,
     options: &Options,
     emit: &Emit,
@@ -308,6 +330,8 @@ async fn session(
     if sink.send(WsMessage::text(first)).await.is_err() {
         return Outcome::Retry;
     }
+    // Emotes played while disconnected are over by now.
+    while emotes.try_recv().is_ok() {}
     let mut ping = tokio::time::interval(options.ping_every);
     ping.tick().await;
     let mut heard = Instant::now();
@@ -336,6 +360,12 @@ async fn session(
                     return Outcome::Stopped;
                 }
                 let frame = status.borrow_and_update().frame();
+                if sink.send(WsMessage::text(frame)).await.is_err() {
+                    return Outcome::Retry;
+                }
+            }
+            Some(id) = emotes.recv() => {
+                let frame = serde_json::json!({ "type": "emote", "id": id }).to_string();
                 if sink.send(WsMessage::text(frame)).await.is_err() {
                     return Outcome::Retry;
                 }
@@ -621,6 +651,20 @@ mod tests {
             })
         );
         wait_for(&events, |e| e.contains(&PresenceEvent::FriendsChanged)).await;
+        // An emote goes out as it's played.
+        handle.emote("wave".into());
+        let (_, emote) = srv.got.recv().await.unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&emote).unwrap(),
+            serde_json::json!({ "type": "emote", "id": "wave" })
+        );
+        assert_eq!(
+            parse_frame(r#"{"type":"emote","uuid":"u1","id":"wave"}"#),
+            Some(PresenceEvent::Emote {
+                uuid: "u1".into(),
+                id: "wave".into()
+            })
+        );
         // The same status twice isn't sent twice; quitting the game is.
         handle.set_status(Status::InGame {
             version: "1.8.9".into(),

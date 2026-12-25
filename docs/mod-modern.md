@@ -283,6 +283,13 @@ the dev driver and captures the game's own window (by PID) at each step. It neve
 any app, and opens the game window without focus (SDL hints on 26.x; GLFW hints in dev builds on
 1.20.1 and older), so keys typed into other apps never reach a check.
 
+The `listing:host:port` walk takes the pictures for Swoop's pages on Modrinth (`ListingShots`). It
+needs you opped on a server with a normal generated world, and `SWOOP_LISTING_AT="x z yaw pitch"` for
+where to stand. The game saves its own screenshots, without the window, as
+`screenshots/listing-*.png` in the instance (1.21.5 and later). Start from a new instance so Swoop
+looks as it does on a first launch. On a server whose Swoop Beacon turns modules off, it takes Beacon's
+two pictures instead.
+
 `scripts/modern-refcheck.sh <node> <game version>...` checks a Fabric node's jars against other
 game versions without starting them (what's missing there: members, mixin targets, shadows,
 injector signatures, `@At` calls). It's how the older nodes' patch-release ranges were chosen.

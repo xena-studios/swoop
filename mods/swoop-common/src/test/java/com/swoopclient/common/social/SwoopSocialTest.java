@@ -84,6 +84,23 @@ class SwoopSocialTest {
 	}
 
 	@Test
+	void friendsEmotesPlay() {
+		BridgeClient bridge = new BridgeClient(tmp, "test");
+		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge);
+		bridge.offer(SocialEvent.parse(new com.google.gson.JsonParser().parse(
+				"{\"type\":\"emote\",\"uuid\":\"" + ROOK + "\",\"id\":\"wave\"}").getAsJsonObject()));
+		// One this version doesn't know (a newer Swoop's) is left out.
+		bridge.offer(SocialEvent.emote(USER, "moonwalk"));
+		s.tick(1000);
+		assertTrue(s.emotes().isPlaying(id(ROOK)));
+		assertFalse(s.emotes().isPlaying(id(USER)));
+		assertNull(s.nextToast());
+		// Yours plays without the launcher too, just not for anyone else.
+		assertTrue(s.emote(id(ME), com.swoopclient.common.emote.Emote.CLAP, 1000));
+		assertTrue(s.emotes().isPlaying(id(ME)));
+	}
+
+	@Test
 	void friendToastsAndNoBridge() {
 		BridgeClient bridge = new BridgeClient(tmp, "test");
 		SwoopSocial s = new SwoopSocial(new RemoteCosmetics("https://api.example.test", tmp, answering("{}")), bridge);

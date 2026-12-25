@@ -24,7 +24,7 @@ import net.minecraft.entity.player.PlayerEntity;
  * operator), and checks in order: the subject's cape and wings from the cosmetics lookup, the
  * badge on their name tag and in the tab list, the Friends page (an invite from it), friend
  * toasts held while playing and shown once chat opens, accepting the invite by clicking its toast
- * (the prompt, the join), and a reply from the Friends page. It then leaves the server, so the
+ * (the prompt, the join), a reply from the Friends page, and an emote they both play. It then leaves the server, so the
  * bridge hears both "server" reports, and quits. Run it against crates/swoop-core/examples/social_stub.rs,
  * which stands up the launcher's bridge and a stub of the cosmetics lookup, and plays the subject
  * as the observer's friend when the observer invites them.
@@ -94,7 +94,8 @@ public final class SocialDevShots {
 		SwoopSocial s = Social.get();
 		if (client.world != null && client.player != null && step != 90 && step != 99) {
 			if (client.currentScreen != null && !(client.currentScreen instanceof ConfirmScreen || client.currentScreen instanceof ChatScreen
-					|| client.currentScreen instanceof SwoopSettingsScreen)) {
+					|| client.currentScreen instanceof SwoopSettingsScreen
+					|| client.currentScreen instanceof com.swoopclient.mc.cosmetics.EmoteScreen)) {
 				client.setScreen(null); // focus changes open the pause menu
 			}
 			clearChat(client);
@@ -302,6 +303,35 @@ public final class SocialDevShots {
 				if (ticks == 84) {
 					Social.holdWhilePlaying.set(false);
 					client.setScreen(null);
+					step = 83;
+					ticks = 0;
+				}
+				break;
+			case 83: // the emote wheel, then a dance the stub's friend joins in on
+				if (ticks == 5) {
+					cmd(client, "/tp " + client.player.getGameProfile().getName() + " 8.5 4 4.5 0 0");
+				}
+				if (ticks == 10) {
+					cmd(client, "/tp " + subject.getGameProfile().getName() + " 10.1 4 4.5 0 0");
+				}
+				if (ticks == 60) {
+					clearChat(client);
+					log("emote key: " + org.lwjgl.input.Keyboard.getKeyName(com.swoopclient.mc.cosmetics.Emoting.KEY.getCode()));
+					client.setScreen(new com.swoopclient.mc.cosmetics.EmoteScreen());
+				}
+				if (ticks == 70) {
+					shot(client, "social-10-emotes");
+					client.setScreen(null);
+					com.swoopclient.mc.cosmetics.Emoting.play(com.swoopclient.common.emote.Emote.DANCE);
+				}
+				if (ticks == 85 || ticks == 95) {
+					PlayerEntity friend = other(client);
+					log("dancing: me " + s.emotes().isPlaying(Social.uuid(client.player)) + ", friend "
+							+ (friend != null && s.emotes().isPlaying(Social.uuid(friend))));
+					shot(client, ticks == 85 ? "social-11-dance" : "social-12-dance-later");
+				}
+				if (ticks == 270) {
+					log("dance over: " + s.emotes().isEmpty() + ", view " + client.options.perspective);
 					log("leaving the server");
 					client.world.disconnect();
 					client.connect((ClientWorld) null);

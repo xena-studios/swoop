@@ -33,6 +33,8 @@ public final class Keys {
 	public static final int H = InputConstants.KEY_H;
 	public static final int M = InputConstants.KEY_M;
 	public static final int J = InputConstants.KEY_J;
+	/** 1 to 9 follow each other. */
+	public static final int ONE = InputConstants.KEY_1;
 	//?} else {
 	/*public static final int ESCAPE = GLFW.GLFW_KEY_ESCAPE;
 	public static final int RETURN = GLFW.GLFW_KEY_ENTER;
@@ -52,5 +54,6 @@ public final class Keys {
 	public static final int H = GLFW.GLFW_KEY_H;
 	public static final int M = GLFW.GLFW_KEY_M;
 	public static final int J = GLFW.GLFW_KEY_J;
+	public static final int ONE = GLFW.GLFW_KEY_1;
 	*///?}
 }

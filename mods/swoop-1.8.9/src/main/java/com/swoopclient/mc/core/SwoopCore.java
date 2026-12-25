@@ -56,6 +56,7 @@ public final class SwoopCore {
 		KEYS.add(OPEN_SETTINGS);
 		KEYS.add(com.swoopclient.mc.social.Social.ACCEPT_INVITE);
 		KEYS.add(com.swoopclient.mc.social.Social.OPEN_FRIENDS);
+		KEYS.add(com.swoopclient.mc.cosmetics.Emoting.KEY);
 	}
 
 	/** Called once by the loader's entry point (core.fabric or core.forge). */
@@ -169,6 +170,7 @@ public final class SwoopCore {
 		com.swoopclient.mc.gui.Blur.tick(client);
 		com.swoopclient.mc.cosmetics.Cosmetics.tick(client);
 		com.swoopclient.mc.social.Social.tick(client);
+		com.swoopclient.mc.cosmetics.Emoting.tick(client);
 		//? if >=1.8 {
 		if (BuildFlags.DEV) com.swoopclient.mc.core.dev.CoreDevShots.tick(client);
 		//?}

@@ -125,7 +125,8 @@ val cosmeticsMixins =
     // The Wardrobe's offline skin and the Swoop cape (one hook on the player's skin).
     listOf("LocalSkinMixin") +
     // Swoop wings: a player render layer, on the nodes that draw cosmetics.
-    (if (cosmetics) listOf("CosmeticsLayerMixin", "LivingEntityRendererInvoker") else emptyList()) +
+    // And emotes: a player's arms, legs and head after the game has posed them.
+    (if (cosmetics) listOf("CosmeticsLayerMixin", "LivingEntityRendererInvoker", "EmotePoseMixin") else emptyList()) +
     // The Swoop badge in the tab list and on name tags (docs/core-social.md, hook 4).
     listOf("TabBadgeMixin", "NameTagMarkMixin", "NameTagDrawMixin")
 // The same for the full mod's 3D skins.

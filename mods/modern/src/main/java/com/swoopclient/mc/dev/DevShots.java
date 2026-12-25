@@ -22,7 +22,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
  * notification toast) and the HUD settings with the server's blocked modules, and logs what
  * the server sent. {@code =cosmetics:host:port} walks Swoop's cape and wings ({@link CosmeticsShots}).
  * {@code =gallery} (or {@code SWOOP_GALLERY} set) shows every shared piece of the interface in
- * every style ({@link GalleryShots}).
+ * every style ({@link GalleryShots}). {@code =listing:host:port} takes the screenshots for Swoop's
+ * pages on Modrinth ({@link ListingShots}).
  */
 public final class DevShots {
 	/** {@code SWOOP_GALLERY} on its own is the gallery walk ({@link GalleryShots}). */
@@ -41,6 +42,7 @@ public final class DevShots {
 	private static PolishShots polishShots;
 	private static FitShots fitShots;
 	private static GalleryShots galleryShots;
+	private static ListingShots listingShots;
 	/** Runs every tick while a walk needs it (also while a shot waits to be captured). */
 	static Runnable during;
 	private static String layoutShot;
@@ -127,6 +129,8 @@ public final class DevShots {
 			fit(client);
 		} else if ("gallery".equals(MODE)) {
 			gallery(client);
+		} else if ("listing".equals(MODE)) {
+			listing(client);
 		} else if ("modlist".equals(MODE)) {
 			modList(client);
 		} else if ("fps".equals(MODE)) {
@@ -387,6 +391,31 @@ public final class DevShots {
 		} else if (!s.isEmpty()) {
 			layoutShot = s;
 			wait = 2;
+		} else {
+			wait = 8;
+		}
+	}
+
+	private static void listing(Minecraft client) {
+		if (listingShots == null) {
+			if (Mc.loading() || !(Mc.screen() instanceof TitleScreen)) {
+				return;
+			}
+			listingShots = new ListingShots(RAW.substring(RAW.indexOf(':') + 1));
+		}
+		if (layoutShot != null) {
+			ListingShots.save(client, layoutShot);
+			shot(layoutShot, 2);
+			layoutShot = null;
+			return;
+		}
+		String s = listingShots.tick(client);
+		if (s == null) {
+			SwoopCore.LOG.info("SWOOP-SHOT done");
+			client.stop();
+		} else if (!s.isEmpty()) {
+			layoutShot = s;
+			wait = 20;
 		} else {
 			wait = 8;
 		}

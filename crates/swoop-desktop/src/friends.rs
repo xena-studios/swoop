@@ -194,6 +194,12 @@ async fn handle(app: &AppHandle, instance: &str, req: Request) -> Answer {
             server_changed(app, instance, address);
             Answer::Ok
         }
+        Request::Emote(id) => {
+            if let Some(live) = friends.live.lock().unwrap().as_ref() {
+                live.handle.emote(id);
+            }
+            Answer::Ok
+        }
         Request::AcceptInvite { id } => {
             let server = friends
                 .social
@@ -499,7 +505,10 @@ pub(crate) async fn presence_connect(
             ) {
                 refresh_list(&app, uuid.clone());
             }
-            let _ = app.emit("friends", &event);
+            // Emotes are for the games; the launcher's own window has no use for them.
+            if !matches!(event, PresenceEvent::Emote { .. }) {
+                let _ = app.emit("friends", &event);
+            }
         }
     };
     let handle = presence::connect(

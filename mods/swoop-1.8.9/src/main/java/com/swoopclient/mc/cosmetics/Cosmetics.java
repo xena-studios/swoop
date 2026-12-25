@@ -96,6 +96,7 @@ public final class Cosmetics {
 				.describe("Your cape and wings from the launcher, and other Swoop players' ones."));
 		show = module.add(new BoolSetting("show", "Show my cosmetics", true));
 		wingsWhileFlying = module.add(new BoolSetting("wingsflying", "Show wings while flying", true));
+		Emoting.register();
 	}
 
 	/** Every client tick: picks up the launcher's changes (once a second, or when a screen opens). */

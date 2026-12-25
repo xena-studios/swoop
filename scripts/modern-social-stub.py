@@ -10,7 +10,7 @@ turned "Show me as a Swoop user" off) and the peer with the badge, the test cape
 wings; textures are served from /v1/cosmetics/assets/<sha256>.png. The bridge speaks protocol 1:
 `welcome` with the peer as the only friend, `result` for replies, and two walk triggers sent as
 replies to that friend: "walk:toasts" (the friend joins a server, then sends a message) and
-"walk:invite" (an invite to --server, accepted with `join`). Every line from the game is logged.
+"walk:invite" (an invite to --server, accepted with `join`). The friend answers an emote with the same one. Every line from the game is logged.
 """
 import argparse
 import hashlib
@@ -128,6 +128,8 @@ def bridge_session(conn):
                 send({"type": "join", "ref": o.get("ref"), "server": args.server})
             else:
                 send({"type": "result", "ref": o.get("ref"), "ok": False, "error": "That invite has expired."})
+        elif t == "emote":
+            send({"type": "emote", "uuid": args.peer, "id": o.get("id")})  # the friend joins in
         elif t == "invite":
             send({"type": "result", "ref": o.get("ref"), "ok": True})
 

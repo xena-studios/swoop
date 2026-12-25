@@ -238,6 +238,9 @@ waking it.
   connect and whenever it changes (game launch and exit, and the game joining or leaving a
   server: read from the game's log, or reported by the mod over the bridge). At most 20 a
   minute.
+- It sends `{ "type": "emote", "id": "wave" }` when the player plays an emote in game. Friends who
+  are in a game get `emote { uuid, id }`. Nothing is stored, someone appearing offline sends
+  none, and past 20 a minute they're dropped.
 - Friends see `{ state: "offline" | "online" | "in_game", version?, loader?, server?, since }`.
   The server only if the player shares it (`showServer`); everything as offline with
   `appearOffline`, or once the last launcher disconnects. Changes fan out to accepted

@@ -18,9 +18,11 @@ draws and wires.
 | Friend toasts | The launcher, over the bridge below | A friend comes online, joins a server, sends a message, or invites you. Only with the launcher running and signed in. |
 | Accepting an invite | The game asks the launcher over the bridge; the launcher checks the invite | A click on the toast (or Join on the Friends page, or the accept key if the player set one) connects the game to the friend's server. |
 | The Friends page | The friends list and messages from the bridge | In Swoop's panel (Right Shift → Friends): who's online and where, Invite to this server, a reply to the last message. |
+| Emotes | You pick one from the wheel; friends' come from the launcher, over the bridge | On your own player, and on friends in view, while the Cosmetics module and its "Show emotes" are on. See [Emotes](#emotes). |
 
 Without the launcher (Core in another launcher), the bridge isn't there: cosmetics and
-badges still work through the public lookup, and friend toasts don't appear. Offline the
+badges still work through the public lookup, your emotes show only to you, and friend toasts don't
+appear. Offline the
 lookups fail quietly and nothing is drawn for other players.
 
 ### Settings
@@ -48,12 +50,12 @@ the same ids, all on by default and all server-blockable:
 
 | Id | Name | What it covers |
 |---|---|---|
-| `cosmetics` | Cosmetics | Your own cosmetics and other players' (hook 3). "Show my cosmetics" covers both. |
+| `cosmetics` | Cosmetics | Your own cosmetics and other players' (hook 3); "Show my cosmetics" covers both. Also emotes, with their own switch, "Show emotes". |
 | `badges` | Swoop badges | The badge in the tab list and on name tags (hook 4). |
 | `friendtoasts` | Friend toasts | Friend toasts, accepting invites and the Friends page (hooks 5 and 6). Toasts that arrive while it's off (or blocked) are dropped, not kept for later. Switched off by the player, the Friends page still works; blocked by a server, the page only says so, and invite toasts already up can't be accepted. |
 
-Two key bindings in Controls under "Swoop", both with no key by default: "Accept friend invite"
-and "Open friends". Every free letter is some popular mod's (`J` is JourneyMap's), so clicking the
+Three key bindings in Controls under "Swoop". "Emotes" opens the wheel: H with the full Swoop mod, no
+key by default with Core alone. "Accept friend invite" and "Open friends" have no key by default. Every free letter is some popular mod's (`J` is JourneyMap's), so clicking the
 toast is the main way to accept; a player who wants a key picks one.
 
 ## Discord
@@ -103,6 +105,7 @@ The game sends:
 | `{"type":"accept_invite","ref":"7","id":"inv_…"}` | Checks the invite is one it received and less than ten minutes old, then answers `{"type":"join","ref":"7","server":"pvp.example.net"}`. The mod connects the game to that server. |
 | `{"type":"reply","ref":"8","to":"<uuid>","text":"on my way"}` | Sends the message (`POST /v1/friends/:uuid/messages`). |
 | `{"type":"invite","ref":"9","to":"<uuid>"}` | Invites that friend to the server the game is on. |
+| `{"type":"emote","id":"wave"}` | The player played an emote. Passed on to friends who are in a game; nothing is answered. |
 
 Requests with a `ref` are answered with `{"type":"result","ref":"8","ok":true}` or
 `{"type":"result","ref":"8","ok":false,"error":"A sentence for the player."}` (an
@@ -117,6 +120,7 @@ The launcher sends:
 | `{"type":"presence","uuid":"…","name":"Rook","state":"online","version":"1.8.9","server":null}` | A friend's presence changed. `state` is `offline`, `online` or `in_game`. |
 | `{"type":"message","id":"msg_…","from":"<uuid>","name":"Rook","text":"you on?","at":1797500000}` | A friend sent a message. Your own messages aren't passed on. |
 | `{"type":"invite","id":"inv_…","from":"<uuid>","name":"Rook","server":"pvp.example.net","at":1797500000}` | A friend invited you. |
+| `{"type":"emote","uuid":"<uuid>","id":"wave"}` | A friend played an emote. Only friends' are passed on, and the mod ignores ids it doesn't know. |
 | `{"type":"signed_out"}` | The player signed out of Swoop; the friends list is now empty. |
 
 ## The Java side (`mods/swoop-common`)
@@ -159,6 +163,8 @@ block.
   - `friends()`: the friends list as the launcher last sent it: `all()`, `online()` (in a game
     first, then by name), `get(uuid)`, `me()` and `lastMessage()` (the last message a friend
     sent: `from()`, `name()`, `text()`). `Friend.where()` says where a friend is in words.
+  - `emotes()`: who is playing which emote (below), and `emote(you, emote, now)`: plays yours and
+    tells friends; false when it's too soon after the last one.
   - `reportServer(String address)`: the server the game joined, or null when it leaves.
   - `generation()`: goes up whenever cosmetics data or a texture changes, so a mod can reload
     textures only then.
@@ -219,6 +225,26 @@ don't have a hook yet simply don't show that part.
    (as typed in the server list); when it disconnects or opens a singleplayer world:
    `social.reportServer(null)`.
 
+8. **Emotes.** The key opens the wheel; picking one calls `social.emote(you, emote, now)`. Every
+   client tick, while `emotes()` isn't empty, `emotes().at(uuid, x, y, z, now)` for the world's
+   players. After the game has posed a player's model, `emotes().pose(uuid, now, angles)` changes
+   its head, arm and leg angles.
+
+### Emotes
+
+Eight, free, the same on every version: Wave, Clap, Point, Facepalm, Shrug, Cheer, Salute and
+Dance (`com.swoopclient.common.emote`). The wheel (`cosmetics.EmoteScreen`) takes a click or the
+keys 1 to 8, and the game goes on behind it. They only change how the model is drawn: nothing is
+sent to the server, so nothing about how you move or fight changes, and **only friends on Swoop see
+them**, through the launcher. Players without Swoop see you standing still.
+
+An emote eases in and out, and ends early once its player moves. From first person, yours turns the
+camera to face you and back again when it ends. The pose goes on the game's two-legged model
+(`EmotePoseMixin`), so armour, held items and 3D skin layers move with it.
+
+Checked in game with two players on one server (the walks below), 2026-12-24: Fabric 26.4.1, and 1.8.9
+and 1.7.10 on Legacy Fabric and Forge. On Forge 1.20.1 only the start and the key were checked.
+
 ### The Friends page
 
 One small page in Swoop's panel (Right Shift → Friends; also a friend toast's click and the
@@ -243,7 +269,7 @@ which the log doesn't show.
 
 ### Modern: 1.13.2 to 26.4.1 (Fabric and Quilt, NeoForge, Forge)
 
-All seven hooks are in Swoop Core on every node of `mods/modern` (`com.swoopclient.mc.social`,
+All eight hooks are in Swoop Core on every node of `mods/modern` (`com.swoopclient.mc.social`,
 its mixins in `swoop_cosmetics.mixins.json`), from one source tree with version comments:
 
 | Hook | Where |
@@ -255,6 +281,7 @@ its mixins in `swoop_cosmetics.mixins.json`), from one source tree with version 
 | 5. Friend toasts | Core's notices (`serverapi.Toasts`): up to three at once in the game's toast list through `VanillaToast`, with its slot rules (one line under the title before 1.19.4). Held while the HUD is hidden (F1), and while playing with "Hide friend toasts while playing" on. |
 | 6. Accepting an invite | While an invite toast is up (30 seconds), a click on it with a screen open (`ToastClickMixin` on the mouse handler; `VanillaToast` records where the game drew each Swoop toast from the transform in use, `Gfx.origin()`), Join on the Friends page, or the accept key (none by default) opens the game's yes/no screen ("Join Rook on pvp.example.net?", Join / Not now). Join asks the launcher; on `join` the game leaves the world (`Mc.leaveWorld`) and opens its connect screen (`Mc.connect`); a failure becomes a "Couldn't join" toast. |
 | 7. Reporting the server | `ServerApiClient.onJoin` reports the address as typed (null in singleplayer); leaving is seen on the tick the world goes away, since the game doesn't always tell the connection's listener when the player quits. |
+| 8. Emotes | `cosmetics.Emoting` (the key, the tick, the camera) and `cosmetics.EmoteScreen`; `core.mixin.EmotePoseMixin` at the end of `HumanoidModel.setupAnim`. |
 
 The Friends page is in both panels (`gui.SwoopSettingsScreen`, the Friends section). Toasts sit
 in the game's toast list, so there is no placement setting. Forge 1.13.2 was only built and
@@ -310,11 +337,14 @@ would. The stand-in lists `FriendTest` with the badge, the test cape and the tes
    (the stand-in's trigger for an invite back to this server) and invites `FriendTest` from it;
 5. opens chat and clicks the invite's toast (`social-invite`), as the mouse hook passes the click
    on; the prompt opens (`social-prompt`); it answers Join, leaves and rejoins the invite's server
-   (`social-joined`), kicks `FriendTest` and quits.
+   (`social-joined`);
+6. stands `FriendTest` beside it, opens the emote wheel (`social-emotes`) and dances; the stand-in's
+   friend answers with the same emote, so both dance (`social-dance`, `social-dance-later`). Once it's
+   over the view is back in first person (`social-dance-over`). It kicks `FriendTest` and quits.
 
 ### Legacy: 1.7.10 to 1.12.2 (Legacy Fabric and Forge)
 
-All seven hooks are in Swoop Core on every legacy version and loader, built from
+All eight hooks are in Swoop Core on every legacy version and loader, built from
 `mods/swoop-1.8.9/src` (`com.swoopclient.mc.social`, mixin config `swoop-social.mixins.json`,
 plus a Forge 1.7.10 mixin in `mods/swoop-1.7.10/src/forge`):
 
@@ -327,6 +357,7 @@ plus a Forge 1.7.10 mixin in `mods/swoop-1.7.10/src/forge`):
 | 5. Friend toasts | `Toasts.show`, the Server API's notice corner: up to three at once, top right, below 1.12's own toasts. Drawn with the HUD, so hidden with it (F1), and over any open screen. Held while playing with "Hide friend toasts while playing" on. |
 | 6. Accepting an invite | While an invite toast is up (30 seconds), a click on it in any screen (`SocialScreenMixin` on the screens' mouse input; `Toasts` keeps where it drew each toast), Join on the Friends page, or the accept key (none by default) opens a prompt ("Join them on <server>? You'll leave the world you're in.", Join / Not now). Join asks the launcher; on `join` the game leaves the world and opens its connect screen; a failure becomes a "Couldn't join" toast. |
 | 7. Reporting the server | `ServerApiClient.onJoin` reports the address as typed (null in singleplayer), `onDisconnect` reports null. |
+| 8. Emotes | `cosmetics.Emoting` (the key, the tick, the camera) and `cosmetics.EmoteScreen`; `cosmetics.mixin.EmotePoseMixin` at the end of `BiPedModel.setAngles`. Core finds out whether the full mod is there from its `swoop.mixins.json`, as Forge makes the options, keys included, before it lists the mods. |
 
 The Friends page is in the panel (`gui.SwoopSettingsScreen`, the Friends section). There is no
 setting for where toasts sit.
@@ -367,7 +398,9 @@ test cape and the test wings, and the observer with the badge turned off. The ob
 6. clicks the invite's toast (as the screens' mouse hook passes the click on) and saves the prompt
    (`social-6-prompt`), answers Join, leaves the server and joins the invite's (`social-7-joined`);
 7. opens the Friends page again (`social-8-friends`: the subject on the server, their message
-   with the reply line), sends "on my way" from it (`social-9-replied`), then leaves and quits.
+   with the reply line), sends "on my way" from it (`social-9-replied`);
+8. opens the emote wheel (`social-10-emotes`) and dances, and the stub's friend joins in
+   (`social-11-dance`, `social-12-dance-later`), then leaves and quits.
 
 Between 4 and 5 it also feeds the Server API the policy message a server sends, turning off
 `cosmetics`, `badges` and `friendtoasts`: the cape, wings and badges go, the "This server turned

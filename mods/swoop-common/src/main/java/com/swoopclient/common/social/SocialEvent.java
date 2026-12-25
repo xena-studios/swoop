@@ -11,13 +11,13 @@ import java.util.List;
 
 /**
  * Something the launcher sent over the bridge (docs/core-social.md, "Protocol"): the
- * {@code welcome} snapshot, a new friends list, a friend's presence, a message, an invite, or
+ * {@code welcome} snapshot, a new friends list, a friend's presence, a message, an invite, an emote, or
  * signing out. Answers to the game's own requests ({@code result}, {@code join}) are handled by
  * {@link BridgeClient} and never become events.
  */
 public final class SocialEvent {
 	public enum Type {
-		WELCOME, FRIENDS, PRESENCE, MESSAGE, INVITE, SIGNED_OUT
+		WELCOME, FRIENDS, PRESENCE, MESSAGE, INVITE, EMOTE, SIGNED_OUT
 	}
 
 	private final Type type;
@@ -66,6 +66,10 @@ public final class SocialEvent {
 		return new SocialEvent(Type.INVITE, null, null, null, id, from, name, null, server, at);
 	}
 
+	public static SocialEvent emote(String from, String id) {
+		return new SocialEvent(Type.EMOTE, null, null, null, id, from, null, null, null, 0);
+	}
+
 	public static SocialEvent signedOut() {
 		return new SocialEvent(Type.SIGNED_OUT, null, null, null, null, null, null, null, null, 0);
 	}
@@ -102,6 +106,11 @@ public final class SocialEvent {
 			String from = uuid(str(o.get("from")));
 			return id == null || from == null ? null
 					: invite(id, from, str(o.get("name")), str(o.get("server")), num(o.get("at")));
+		}
+		if (type.equals("emote")) {
+			String id = str(o.get("id"));
+			String from = uuid(str(o.get("uuid")));
+			return id == null || from == null ? null : emote(from, id);
 		}
 		if (type.equals("signed_out")) {
 			return signedOut();
@@ -174,12 +183,12 @@ public final class SocialEvent {
 		return friend;
 	}
 
-	/** {@code message} and {@code invite}: its id. */
+	/** {@code message}, {@code invite} and {@code emote}: its id. */
 	public String id() {
 		return id;
 	}
 
-	/** {@code presence}, {@code message} and {@code invite}: the friend's UUID. */
+	/** {@code presence}, {@code message}, {@code invite} and {@code emote}: the friend's UUID. */
 	public String from() {
 		return from;
 	}

@@ -141,6 +141,17 @@ public final class BridgeClient {
 		request(o, result);
 	}
 
+	/** Shows friends the emote you played. Nothing is answered; without the launcher only you see it. */
+	public void emote(String id) {
+		if (!welcomed) {
+			return;
+		}
+		JsonObject o = new JsonObject();
+		o.addProperty("type", "emote");
+		o.addProperty("id", id);
+		send(o);
+	}
+
 	/** The server the game joined, or null when it left one. Repeated after a reconnect. */
 	public void reportServer(String address) {
 		String a = address == null ? "" : address.trim();

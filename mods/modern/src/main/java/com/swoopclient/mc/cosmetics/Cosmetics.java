@@ -88,6 +88,7 @@ public final class Cosmetics {
 		show = module.add(new BoolSetting("show", "Show my cosmetics", true));
 		wingsWhileFlying = module.add(new BoolSetting("wingsflying", "Show wings while flying", true));
 		SwoopCore.onTick(Cosmetics::tick);
+		Emoting.register();
 	}
 
 	/** Every client tick: picks up the launcher's changes (once a second, or when a screen opens). */
