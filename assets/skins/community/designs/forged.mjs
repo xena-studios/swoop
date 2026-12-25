@@ -1364,7 +1364,6 @@ Salt Miner | c boy job | dark #a0a8a0 tired stern | hair #241c1c crop; shirt #a8
 Stone Bridge Keeper | c boy | ashen #5a6a5a glare tight | hair #5a5a54 swept; beard #5a5a54 long; coat #5a5e58 #8a8a7c long wheel #a8a088; belt keys; boots; hat #4a4c48 wool; tunic #6a5a4a
 Glacier Guide | s girl winter | clay #3a5a70 squint grin | hair #241c20 tail; coat #a04838 #d0c4b0 fur; goggles #6a5038 #8ac0d0; trousers #4a4a54; pack #4a5a6a #a04838; boots #5a4a3c fur; belt rope; gauntlets #5a4a3c hide
 Bell Founder | c boy job music | ruddy #4a6078 keen smirk | hair #a86838 mohawk; beard #a86838 long plaited; apron #5a4034; shirt #6a7078 rolled; gauntlets #8a6a48 hide; trousers #4a4038; boots #2c2420 toe; badge #c09a48 crown behind
-Lantern Monk | c boy night | tawny #6a5030 blind soft | robe #8a5a30 #5a3828; beads #3a2a22 #c0a058; belt #5a3828 rope; lantern; hair #2c2420 topknot; boots; strap
 Ogre Gardener | c monster nature | moss #c0a040 squint tusks ears | hair #3a4028 topknot; tunic #8a7a54 sleeveless; apron #5a6a44; belt #4a3428 wide pouch; trousers #5a4a38; wraps; hat #b09c68 wide
 Orc Librarian | c monster books girl | moss #d0b050 calm tusks ears | hair #28241c braids #b08840; robe #54344a #b08840 star #c0a868; spectacles; belt keys; chain #b08840 #6a9a80
 River Troll Ferryman | c monster sea | slate #d8c060 tired tusks ears | hair #3a5048 shag; vest #4a4a40; kilt #5a5040 #8a7a58; beads #b8ac90 #6a9aa0; belt #3a2a22 rope; bracers
@@ -1380,7 +1379,6 @@ Cartwright | c boy job | tawny #4a4030 keen grin | hair #4a3020 curls; shirt #6a
 Net Mender | c girl sea | brown #5a7a80 squint soft | hair #3a2a28 tail; tunic #6a8a90 #b8a888 wool; mail #a89c78 #a89c78 short; belt rope; trousers #5a5048; boots #2c2420 tall; kerchief #b06848
 Hilltop Piper | c boy music | ruddy #5a7048 keen grin freckles | hair #a85c30 shag; shirt #b8ac98; vest #4a5a44; kilt #7a3a34 #b8a060; wraps legs #b8a888; boots; belt #4a3428 pouch; hat #4a5a44 #b8a060 #c8c0b0 flat feather
 Gold Panner | c boy desert | clay #5a4a30 squint grin | hair #5a4a40 shag; beard #5a4a40 full; shirt #a86850; vest #6a5238; trousers #5a6470 patched #a88a50; belt #3a2a22 #d0a040 pouch; hat #8a6c48 wide; boots #4a3428 tall; kerchief #c0a060
-Desert Caravaneer | s girl desert | brown #c09050 calm tight | hair #1c1616 long; robe #b07840 #5a3a48 sun #e0c070; scarf #5a3a48 up; belt #4a3428 bottles; hood #b07840; boots #6a4a34; bracers
 Mountain Postwoman | c girl job winter | tawny #405a68 young grin | hair #3a2820 crop; coat #6a3a34 #b8a070 key #d0b870; strap; pack #6a4c34 #6a3a34; trousers #4a4a50; boots #3a2a22 fur; hat #6a3a34 #b8a070 flat; scarf #b8a070
 Astronomer In Iron | c boy night | dark #90b0d0 calm stern | hair #a8a8b0 curls; beard #a8a8b0 long; robe #34405c #b0a070 moon #d8c888; pauldrons #6a7080 #b0a070; chain #b0a070 #7aa0d0; crown #6a7080 #7aa0d0; belt
 Old Sailmaker | c boy sea | clay #6a8a90 blind grin | hair #d0c8bc tail; beard #d0c8bc short moustache; shirt #a8a490; vest #44566a; trousers #6a5a48; belt #3a2a22 rope; pipe; boots #2c2420; patch

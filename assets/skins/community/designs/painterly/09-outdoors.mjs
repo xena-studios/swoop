@@ -315,59 +315,6 @@ export default [
     },
   },
   {
-    id: "morning-runner",
-    name: "Morning Runner",
-    model: "classic",
-    tags: ["hijab", "sporty", "running"],
-    draw(s) {
-      person(s, TONE.olive);
-      const pl = ramp("#4A5AA8");
-      const cor = ramp("#F2705E");
-      shirt(s, cloth(cor, { tex: "satin", soft: 0.5 }), {
-        neck: "high",
-        sleeve: 11,
-        sleeveMat: cloth(pl, { tex: "satin", soft: 0.5 }),
-      });
-      s.stamp(
-        "body",
-        "base",
-        "front",
-        0,
-        5,
-        ["w.......", "ww......", ".www....", "..wwwww.", "....wwww"],
-        { w: at(WHITE, 1) },
-      );
-      s.stamp("body", "base", "back", 1, 7, ["wwwwww", "......", "wwwwww"], {
-        w: pin("#F6F7B8", 0),
-      });
-      s.stamp("arms", "base", "right", 1, 2, ["w.", "w.", "w.", "w.", "w.", "w."], {
-        w: at(WHITE, 1),
-      });
-      s.stamp("armL", "outer", "left", 0, 3, ["kkkk", "kbbk", "kkkk"], {
-        k: at(INK, 2),
-        b: pin("#7FD0F0", 1),
-      });
-      skirt(s, cloth(pl, { tex: "fold" }), { waist: 10, len: 3, hem: cor });
-      trousers(s, cloth(INK, { soft: 0.6 }), { len: 10, waist: 12 });
-      s.stamp("legs", "base", "right", 1, 3, ["c.", "c.", "c.", ".c", ".c", ".c"], {
-        c: at(cor, 1),
-      });
-      shoes(s, cloth(cor), { h: 2, sole: WHITE, toe: "#F6F7B8", chunky: true });
-      hijab(s, cloth(pl, { tex: "satin", soft: 0.5 }), {
-        front: "23333332",
-        back: "24555542",
-        side: 2,
-        under: "#2E3868",
-      });
-      s.put("head", "outer", 1, 1, cloth(cor));
-      face(s, [".b....b.", "LwD..DwL", ".WI..IW.", ".cs..sc.", "...oO..."], {
-        eye: "#6B7A3A",
-        brow: "#4A3228",
-        lash: "#2A1C1E",
-      });
-    },
-  },
-  {
     id: "long-tide",
     name: "Long Tide",
     model: "classic",

@@ -14,13 +14,6 @@
     "tags": ["casual", "autumn", "boy"]
   },
   {
-    "id": "moss-hijab",
-    "name": "Moss Garden",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["hijab", "everyday", "nature"]
-  },
-  {
     "id": "lantern-mage",
     "name": "Lantern Mage",
     "model": "classic",
@@ -630,13 +623,6 @@
     "tags": ["basketball", "sporty", "boy"]
   },
   {
-    "id": "morning-runner",
-    "name": "Morning Runner",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["hijab", "sporty", "running"]
-  },
-  {
     "id": "long-tide",
     "name": "Long Tide",
     "model": "classic",
@@ -649,55 +635,6 @@
     "model": "classic",
     "style": "painterly",
     "tags": ["artist", "creative", "casual"]
-  },
-  {
-    "id": "spring-hanbok",
-    "name": "Spring Hanbok",
-    "model": "slim",
-    "style": "painterly",
-    "tags": ["hanbok", "traditional", "spring"]
-  },
-  {
-    "id": "summer-yukata",
-    "name": "Summer Yukata",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["yukata", "traditional", "summer"]
-  },
-  {
-    "id": "marigold-sari",
-    "name": "Marigold Sari",
-    "model": "slim",
-    "style": "painterly",
-    "tags": ["sari", "traditional", "festival"]
-  },
-  {
-    "id": "lantern-kurta",
-    "name": "Lantern Kurta",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["kurta", "traditional", "festival"]
-  },
-  {
-    "id": "highland-poncho",
-    "name": "Highland Poncho",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["poncho", "traditional", "mountain"]
-  },
-  {
-    "id": "sunday-headwrap",
-    "name": "Sunday Headwrap",
-    "model": "classic",
-    "style": "painterly",
-    "tags": ["headwrap", "traditional", "print"]
-  },
-  {
-    "id": "folk-dancer",
-    "name": "Folk Dancer",
-    "model": "slim",
-    "style": "painterly",
-    "tags": ["folk", "traditional", "embroidery"]
   },
   {
     "id": "letter-carrier",
@@ -1057,13 +994,6 @@
     "tags": ["animal", "night"]
   },
   {
-    "id": "sari-shop",
-    "name": "Sari Shop",
-    "model": "slim",
-    "style": "flat",
-    "tags": ["girl"]
-  },
-  {
     "id": "newspaper-round",
     "name": "Newspaper Round",
     "model": "classic",
@@ -1239,13 +1169,6 @@
     "tags": ["girl", "job"]
   },
   {
-    "id": "desert-walker",
-    "name": "Desert Walker",
-    "model": "classic",
-    "style": "flat",
-    "tags": ["neutral", "desert"]
-  },
-  {
     "id": "giraffe-tall",
     "name": "Giraffe Tall",
     "model": "classic",
@@ -1265,13 +1188,6 @@
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "music"]
-  },
-  {
-    "id": "folk-dance",
-    "name": "Folk Dance",
-    "model": "classic",
-    "style": "flat",
-    "tags": ["girl", "dance"]
   },
   {
     "id": "traffic-cone",
@@ -1862,13 +1778,6 @@
     "tags": ["girl", "sea", "fantasy"]
   },
   {
-    "id": "paper-lanterns",
-    "name": "Paper Lanterns",
-    "model": "classic",
-    "style": "pastel",
-    "tags": ["boy", "night"]
-  },
-  {
     "id": "honeydew",
     "name": "Honeydew",
     "model": "classic",
@@ -2317,13 +2226,6 @@
     "tags": ["boy"]
   },
   {
-    "id": "yak-herder",
-    "name": "Yak Herder",
-    "model": "classic",
-    "style": "retro",
-    "tags": ["winter", "outdoors"]
-  },
-  {
     "id": "brass-beetle",
     "name": "Brass Beetle",
     "model": "classic",
@@ -2336,13 +2238,6 @@
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
-  },
-  {
-    "id": "desert-nomad",
-    "name": "Desert Nomad",
-    "model": "slim",
-    "style": "retro",
-    "tags": ["girl", "desert"]
   },
   {
     "id": "mole-digger",
@@ -2667,13 +2562,6 @@
     "tags": ["monster"]
   },
   {
-    "id": "festival-lantern-boy",
-    "name": "Festival Lantern Boy",
-    "model": "classic",
-    "style": "retro",
-    "tags": ["boy"]
-  },
-  {
     "id": "mountain-dwarf",
     "name": "Mountain Dwarf",
     "model": "classic",
@@ -2700,13 +2588,6 @@
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "winter"]
-  },
-  {
-    "id": "bamboo-monk",
-    "name": "Bamboo Monk",
-    "model": "classic",
-    "style": "retro",
-    "tags": ["boy"]
   },
   {
     "id": "alien-gardener",
@@ -2814,13 +2695,6 @@
     "tags": ["boy", "hero"]
   },
   {
-    "id": "shrine-bell",
-    "name": "Shrine Bell",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["girl", "shrine"]
-  },
-  {
     "id": "library-prince",
     "name": "Library Prince",
     "model": "classic",
@@ -2877,13 +2751,6 @@
     "tags": ["boy", "school"]
   },
   {
-    "id": "kendo-captain",
-    "name": "Kendo Captain",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["boy", "sport"]
-  },
-  {
     "id": "duchess-mouse",
     "name": "Duchess Mouse",
     "model": "classic",
@@ -2919,13 +2786,6 @@
     "tags": ["animal", "food"]
   },
   {
-    "id": "rain-dance",
-    "name": "Rain Dance",
-    "model": "slim",
-    "style": "anime",
-    "tags": ["girl", "weather"]
-  },
-  {
     "id": "capybara-bathhouse",
     "name": "Capybara Bathhouse",
     "model": "classic",
@@ -2947,13 +2807,6 @@
     "tags": ["animal", "job"]
   },
   {
-    "id": "thunder-drummer",
-    "name": "Thunder Drummer",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["boy", "music"]
-  },
-  {
     "id": "class-president",
     "name": "Class President",
     "model": "slim",
@@ -2966,13 +2819,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
-  },
-  {
-    "id": "snow-flute",
-    "name": "Snow Flute",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["boy", "winter", "music"]
   },
   {
     "id": "bubble-witch",
@@ -2994,13 +2840,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "music"]
-  },
-  {
-    "id": "ink-calligrapher",
-    "name": "Ink Calligrapher",
-    "model": "slim",
-    "style": "anime",
-    "tags": ["girl", "art"]
   },
   {
     "id": "tiger-boxer",
@@ -3029,20 +2868,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "school"]
-  },
-  {
-    "id": "paper-talisman",
-    "name": "Paper Talisman",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["spirit", "neutral"]
-  },
-  {
-    "id": "lotus-warrior",
-    "name": "Lotus Warrior",
-    "model": "slim",
-    "style": "anime",
-    "tags": ["girl", "hero"]
   },
   {
     "id": "lone-wanderer",
@@ -3227,13 +3052,6 @@
     "tags": ["halloween"]
   },
   {
-    "id": "archer-of-dawn",
-    "name": "Archer Of Dawn",
-    "model": "slim",
-    "style": "anime",
-    "tags": ["girl", "hero"]
-  },
-  {
     "id": "skate-ramen",
     "name": "Skate Ramen",
     "model": "classic",
@@ -3262,13 +3080,6 @@
     "tags": ["boy", "sport", "sea"]
   },
   {
-    "id": "snow-leopard-monk",
-    "name": "Snow Leopard Monk",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["animal"]
-  },
-  {
     "id": "hologram-host",
     "name": "Hologram Host",
     "model": "classic",
@@ -3281,13 +3092,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sea"]
-  },
-  {
-    "id": "miso-grandma",
-    "name": "Miso Grandma",
-    "model": "slim",
-    "style": "anime",
-    "tags": ["girl", "food"]
   },
   {
     "id": "dune-racer",
@@ -3323,13 +3127,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "hero"]
-  },
-  {
-    "id": "fox-bride-lantern",
-    "name": "Fox Bride Lantern",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["girl", "fantasy"]
   },
   {
     "id": "wolf-bassist",
@@ -3386,13 +3183,6 @@
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "job"]
-  },
-  {
-    "id": "festival-goldfish",
-    "name": "Festival Goldfish",
-    "model": "classic",
-    "style": "anime",
-    "tags": ["girl"]
   },
   {
     "id": "corgi-conductor",
@@ -3892,13 +3682,6 @@
     "tags": ["animal", "books"]
   },
   {
-    "id": "hourglass-monk",
-    "name": "Hourglass Monk",
-    "model": "classic",
-    "style": "gothic",
-    "tags": ["boy"]
-  },
-  {
     "id": "red-umbrella",
     "name": "Red Umbrella",
     "model": "classic",
@@ -3995,13 +3778,6 @@
     "model": "classic",
     "style": "gothic",
     "tags": ["sea"]
-  },
-  {
-    "id": "sugar-skull-baker",
-    "name": "Sugar Skull Baker",
-    "model": "classic",
-    "style": "gothic",
-    "tags": ["girl", "food"]
   },
   {
     "id": "crow-baron",
@@ -5264,13 +5040,6 @@
     "tags": ["boy", "job", "music"]
   },
   {
-    "id": "lantern-monk",
-    "name": "Lantern Monk",
-    "model": "classic",
-    "style": "forged",
-    "tags": ["boy", "night"]
-  },
-  {
     "id": "ogre-gardener",
     "name": "Ogre Gardener",
     "model": "classic",
@@ -5374,13 +5143,6 @@
     "model": "classic",
     "style": "forged",
     "tags": ["boy", "desert"]
-  },
-  {
-    "id": "desert-caravaneer",
-    "name": "Desert Caravaneer",
-    "model": "slim",
-    "style": "forged",
-    "tags": ["girl", "desert"]
   },
   {
     "id": "mountain-postwoman",
@@ -7119,13 +6881,6 @@
     "tags": ["man", "winter", "mountain"]
   },
   {
-    "id": "koi-pond-yuna",
-    "name": "Koi Pond Yuna",
-    "model": "classic",
-    "style": "everyday",
-    "tags": ["girl", "fashion", "calm"]
-  },
-  {
     "id": "beach-day-kaimana",
     "name": "Beach Day Kaimana",
     "model": "classic",
@@ -7243,13 +6998,6 @@
     "model": "classic",
     "style": "everyday",
     "tags": ["woman", "art"]
-  },
-  {
-    "id": "tea-house-ren",
-    "name": "Tea House Ren",
-    "model": "classic",
-    "style": "everyday",
-    "tags": ["boy", "calm", "fashion"]
   },
   {
     "id": "city-cyclist-marguerite",
@@ -7644,13 +7392,6 @@
     "tags": ["boy", "winter", "fantasy"]
   },
   {
-    "id": "lantern-festival-jia",
-    "name": "Lantern Festival Jia",
-    "model": "classic",
-    "style": "everyday",
-    "tags": ["girl", "fancy", "night"]
-  },
-  {
     "id": "pumpkin-patch-rowan",
     "name": "Pumpkin Patch Rowan",
     "model": "classic",
@@ -7761,13 +7502,6 @@
     "model": "classic",
     "style": "everyday",
     "tags": ["woman", "fantasy", "sea"]
-  },
-  {
-    "id": "desert-nomad-samir",
-    "name": "Desert Nomad Samir",
-    "model": "classic",
-    "style": "everyday",
-    "tags": ["man", "fantasy", "travel"]
   },
   {
     "id": "vampire-count-lucien",

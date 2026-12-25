@@ -997,10 +997,8 @@ Racing Driver | c boy sport | tan #5a4028 | hair #6a4a2c parted; shirt #3868a8 h
 Beach Guard | c girl sea sport | tan #3a7a9a smile | hair #d0a850 tail #b83838; shirt #c84040 short cross #d8d4cc; pants #c84040 shorts line #d8d4cc; band #d8d4cc; boots #c8a870 low
 Night Watchman | c boy job | pale #4a5a6a tired tache #6a6460 | hair #6a6460 short; shirt #8a96a8 buttons #3a4258; tie #3a4258; pants #3a4258; jacket #3a4258 #d0b040 badge; belt #26262c pouches; boots #26262c; cap #3a4258 #26262c mark #d0b040
 Two Tone Trickster | c boy | pale #7a4aa0 narrow teeth | hair #d8d8dc spikes; shirt #26262c split #d8d8dc; pants #d8d8dc split #26262c; gloves #7a4aa0; boots #7a4aa0 low; scarf #7a4aa0
-Yak Herder | c winter outdoors | olive #3a2418 lashes | hair #1e1816 long; robe #9a5a38 trim zigzag #d0b878 #d0b878; belt #3a6a6a; boots #5a4030 #d8ccb0 tall; hat #6a4a34 #d8ccb0; gloves #5a4030
 Brass Beetle | c monster animal | | mob beetle #b08030; boots #6a4a24; belt #b08030
 Town Crier | c boy job | pink #5a4a30 open | hair #c8c4bc long; shirt #d8d4c8; jacket #a83434 #d0a838 trim tails; pants #d8d0b8; boots #2c2624 tall; hat #2c2624 #d0a838; bowtie #d8d4c8; sash #d0a838
-Desert Nomad | s girl desert | brown #3a5a3a lashes | robe #c8a878 stripes #a07848; veil #6a3a4a; belt #6a3a4a #d0a848 pouches; boots #7a5838 low; pack #8a5a3a; gloves #a07848
 Mole Digger | c animal job | | mob mole #6a5648 #b89888 #d89088; vest #c87830 stripes #d8c848; helmet #d8b030 lamp; pants #4a4a54; belt #3a3230 tools
 Milkmaid | c girl farm food | pink #4a7aa0 smile lashes | hair #d8b868 pigtails #4a6a90; shirt #d8d4cc rolled; apron #d8d4cc heart #b84848; skirt #4a6a90 long hem #d8d4cc; boots #6a4830 low
 Tin Knight | c boy fantasy | pale #4a3a28 | plate #8a929c #5a6068 anchor #3a6090 #d0a838; helmet #8a929c full ridge #3a6090; cape #3a6090 anchor #d0a838
@@ -1047,12 +1045,10 @@ Wolf Tracker | c animal outdoors | | mob wolf #7a7a80 #b8b4b0; jacket #6a4a34 #b
 Star Pupil | s girl school | olive #3a2418 specs smile | hair #26201c pigtails #d0a838; shirt #d8d4cc; vest #7a3438 star #d0a838; skirt #4a4a58 lumber #6a6a78 knee; tie #7a3438 stripes #d0a838; socks #d8d4cc high; boots #3c2c26 low; pack #7a3438
 Barnacle Ghost | c monster sea halloween | | mob ghost #b8c8c4 #7a9890; shirt #a05a3c ragged; bandana #a83c3c; pants #3a4a68; belt #4a4238 #a8a040; sash #7a9890
 Crate Mimic | c monster | | mob mimic #8a6238 #5a3e24; belt #a0a0a4 #d0a838; helmet #6a4828 ridge #a0a0a4 rim
-Festival Lantern Boy | c boy | tan #3a2418 smile | hair #26201c block; robe #b84838 trim #d8b048; belt #d8b048 #26262c; band #d8d4cc wide; boots #6a4a34 low; wraps #d8d4cc legs
 Mountain Dwarf | c boy fantasy | pink #5a5a3a bigbeard #b0602c stern | hair #b0602c long; mail #8a8a90; tabard #3a5a48 crown #d0a838 #a03434; helmet #8a8a90 horns rim #d0a838; belt #5a3c28 #d0a838; boots #5a3c28 #8a7a5c tall; gloves #5a3c28
 Tiny Cyclops | c monster | | mob cyclops #a878a0 #8a5a84; overalls #c8a848; boots #5a4a3c
 Submarine Cook | c girl food sea | brown #2c1e18 smile lashes | hair #1e1614 bowl; shirt #d8d8d4 rolled hoops #3a4a6a; apron #d8c890 fish #3a4a6a; pants #3a4a6a; chef #d8d8d4; boots #26262c; scarf #b84038
 Penguin Porter | c animal winter | | mob penguin #d8d8d4 #26262c #d88a30; vest #a83838 split #a83838; cap #a83838 #d0a848 mark #d0a848 #d0a848; bowtie #d0a848
-Bamboo Monk | c boy | tan #3a2a1e tired | hair #26201c bald; robe #c87830; sash #8a4a24; belt #8a4a24 #8a4a24; boots #a8906a low; wraps #d8c8a0 arms; hat #d8c088 #8a4a24
 Alien Gardener | c space monster | | mob alien #8ab878 #5a8a58; overalls #7a5a8a; hat #d0c080 #7a5a8a; gloves #d8a848; boots #5a4a40
 Stage Mime | c neutral | pale #2c2c34 lips stripe #2c2c34 | hair #26201e bob; shirt #d8d8d4 hoops #26262c; pants #26262c; braces #b03434; gloves #d8d8d4; hat #26262c #b03434; boots #26262c low
 Gingerbread Baker | c food winter | | mob gingerbread #a8683a #d8a878 #e0a0a0; apron #d8d4cc heart #b84040; scarf #4a7a50 stripes #d8d4cc

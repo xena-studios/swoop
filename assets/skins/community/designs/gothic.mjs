@@ -1383,7 +1383,6 @@ Cobweb Brother | c boy | pale #9880c0 tired thin | hair #ink mop; shirt #bone; w
 Gargoyle Off Duty | c monster | #d89050 | beast gargoyle #ash #smoke; waistcoat #navy bars; trousers #navy patched
 Raven Queen | c girl fantasy | dusk #c03860 narrow lips sigil | hair #ink curtain; gown #ink #slate damask; cloak #ink #x feathers high raven; crown #ash thorns; gloves #ink long
 Bat Librarian | c animal books | #e0b050 | beast bat #fawn #bone; shirt #slate; cloak #moss #x; tie #x bow; trousers #fawn; spectacles #ink
-Hourglass Monk | c boy | umber #e0c878 closed thin | hair #ink tuft; shroud #fawn rope hourglass; hood #rust; boots #rust; satchel
 Red Umbrella | c girl weather | sallow #d83040 stare thin | hair #coal blunt; coat #ash #ink; tie #x; stockings #ink; boots #ink; brim #x #ink; gloves #x
 Spider Weaver | c animal job | #b060d0 | beast spider #coal #plum; shawl #ash webs; apron #slate web; bow back
 Bone Collector Hound | c animal | #60b0a0 | beast hound #slate #ash; coat #moss #bone long bone; belt #rust; boots #rust
@@ -1398,7 +1397,6 @@ Pocket Watch Hare | c animal fancy | #d0a848 | beast hare #bone #chalk; waistcoa
 Silent Film Star | s girl | pale #b8b8c0 arch lips | hair #ink blunt; gown #ash #chalk knee short stars; bow #chalk; gloves #ink long; stockings #coal; boots #ink buckle
 Magician Without Rabbit | c boy | umber #a050c8 lit moustache | hair #ink peak; shirt #chalk; waistcoat #x; cloak #ink #x star; trousers #bone pinstripe #coal; boots; tophat #ink #x; gloves #chalk
 Drowned Diver | c sea | drowned #f0b860 hollow o | waistcoat #rust #straw; shirt #slate; hood #straw; trousers #slate; boots #ink tall; belt #ink; gloves #rust long; emblem fish; chains #straw
-Sugar Skull Baker | c girl food | umber #e878a0 round smile spots sigil | hair #ink plait; shirt #bone; apron #chalk skull; trousers #blood; boots; bow #x; gloves #chalk
 Crow Baron | c animal fancy | #88a0f0 | beast raven #navy #slate; cloak #ink #x feathers; shirt #ash jabot; trousers #ink knee; crown #ash
 Velvet Fox | c animal fancy | #c8a040 | beast fox #slate #bone; coat #plum #x damask; shirt #chalk jabot; trousers #ink; boots buckle
 Stitched Rabbit | c toy | #e06070 | beast hare #fawn #straw; gown #blood #straw knee tartan; belt; emblem heart

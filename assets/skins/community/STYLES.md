@@ -9,8 +9,7 @@ arithmetic, and writing the files. None of them is based on a real artist.
 
 These are Swoop's own skins, and the gallery shows them with no name under them: we don't say or
 suggest that players uploaded them, and they never get made-up likes or downloads.
-`web/apps/api/scripts/skins.mjs` puts them there. The ones in `held.json` stay out: people in
-traditional or religious dress, until someone who knows the clothes has looked at them.
+`web/apps/api/scripts/skins.mjs` puts them there.
 
 ## 1. painterly
 
@@ -101,5 +100,5 @@ Clothes are cut simply so the cookie is what you look at.
 
 ## How many
 
-The first ten styles have 100 skins each, 10 to 20 of them slim. everyday has 157 and cookie has 12,
-all with regular arms. That's 1,169 altogether, and `check.mjs` holds every style to its numbers.
+The first ten styles have 87 to 100 skins each, 9 to 20 of them slim. everyday has 153 and cookie has 12,
+all with regular arms. That's 1,131 altogether, and `check.mjs` holds every style to its numbers.

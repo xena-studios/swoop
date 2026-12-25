@@ -1795,7 +1795,6 @@ function draw(s, { who, wear }) {
 const CAST = `
 Rooftop Lunch | s girl school | fair #4a9ad8 bright smile blush | hair #3a3a68 long; sailor; skirt #2f3f78; socks #2c2c40; shoes #6a4030; ribbons #e04858 one
 Fire Fist | c boy hero | warm #e07030 stern grin nosetape | hair #e85838 spiky; tee #2c2c40 high; jacket #f4f4f8 #e85838 rolled crop flame #ffb030 #e85838; trousers #3a3a58 baggy; belt #e85838; gloves #2c2c40 #e85838; shoes #e85838 #ffffff boots
-Shrine Bell | c girl shrine | rose #c04848 gentle | hair #2e2840 hime; gi #ffffff #e04858 long; hakama #e04040 #ffffff; geta; comb #e04858 #f0c848
 Library Prince | c boy school | brown #58a070 bored | hair #4a3440 curtain; shirt; vest #5a7a68 #d8c890; tie #a03c4c; trousers #4a4458; shoes #3a2c30; glasses #f0c848 half; bag #8a5a3c
 Neon Idol | s girl music | tan #e060b0 wink shout | hair #f080c0 #60d0f0 twin tips #f0e060; idol #f070b8 #ffffff #60d0f0 panels star #f0e060; gloves #ffffff; socks #ffffff #60d0f0 hoops; shoes #f070b8 #ffffff boots; ribbons #60d0f0
 White Fox Courier | c spirit neutral | | spirit fox #ffffff #ffe8d8 #e04858; scarf #e04858 double; belt #e04858; bag #8a5a3c
@@ -1804,30 +1803,23 @@ Track Star | c girl sport | deep #d89030 bright grin | hair #2e2634 #e08030 pony
 Cat Cafe Shift | s girl cat job | rose #60b080 wide cat blush | hair #a87050 bob ahoge; maid #5a4048 #60b080; ears cat #a87050; tail #a87050 thin; tights #ffffff; shoes #5a4048
 Slime Sage | c monster neutral | | spirit slime #70d8c0; witch #4a4888 #f0c848; scarf #4a4888
 Study Session | c boy school | rose #6070d0 bored mole | hair #40405c shaggy; gakuran #2c3050 #f0c848 star #f0c848; trousers #2c3050; shoes #3a2c30; glasses; bag #4a5a80
-Kendo Captain | c boy sport | warm #5a4a40 stern scar | hair #2c2838 neat; gi #38407a #38407a petal #ffffff; hakama #2c3260 #ffffff; headband #ffffff tails; wraps #ffffff; geta
 Duchess Mouse | c animal fancy | | spirit mouse #d8c8d0 #fff0ec #f08aa0; dress #7a3a78 #f0c848 sleeves long; pins #f0c848 flower; crown #f0c848 #60c0e0; gloves #ffffff
 Big Lunch Hippo | c animal food | | spirit hippo #8a90b8 #c8c0d8 #e8889a; tee #ffffff #e85838 hoops; trousers #e85838 shorts; headband #ffffff dot
 Glasshouse Botanist | c girl nature | brown #60b050 gentle smile | hair #6a4438 braid #68b850; shirt rolled; vest #5a8a58 #f0e0b0 leaf #a0d870 #3a6a40; skirt #c8a878 mid; socks #ffffff; shoes #6a4030 boots; leaf
 Rival Goalkeeper | c boy sport | tan #40b0a0 smirk grin | hair #e8e0c0 undercut; track #2c2c40 #f07040 #f07040 yoke one #ffffff; trousers #2c2c40 #f07040 side; gloves #f07040 #ffffff; shoes #f07040 #ffffff; headband #f07040
 Midnight Baker Cat | c animal food | | spirit cat #3a3a50 #ffffff; shirt; vest #c85a58 fish #ffffff; belt #6a4030; cap #ffffff #e8e4f0; scarf #c85a58
-Rain Dance | s girl weather | fair #58b8d8 gentle tear | hair #90c8e8 river; kimono #5a78c0 #ffffff waves #a0d8f0 #f0f0ff; geta #4a5080 #a0d8f0; kasa; comb #a0d8f0
 Capybara Bathhouse | c animal | | spirit capy #b08058 #d8b088; kimono #e8ecf4 #5a88c0 stripes #5a88c0 #3a5a90 short; geta; headband #ffffff; crest wave #3a5a90
 Mecha Cadet | c boy space | deep #50d0e8 stern | hair #f0f0f8 crop; suit #30386a #f0f0f8 #50e0f0; belt #f07040; armband #f07040; crest wing #50e0f0
 Red Panda Delivery | c animal job | | spirit redpanda #c85a30 #ffffff #3a2830; track #3a8a78 #ffffff arrow #f0c848; bag #e0a040 #ffffff; cap #3a8a78 #f0c848 back
-Thunder Drummer | c boy music | warm #f0c030 shout fang | hair #f8d848 spiky; haori #3a3a70 #f0c848 bolt #f0c848 #ffffff; wraps #ffffff; trousers #e8e4f0 knee baggy; sash #f0c848; geta #3a3a70; headband #f0c848 tails
 Class President | s girl school | tan #8060c0 stern | hair #4a3858 hime; blazer #6a3a5a #ffffff #f0c848 trim #f0c848; skirt #4a4458 #6a5a70 plaid; tights #2c2838; shoes #4a2c30; glasses; armband #f0c848
 Shiba On Patrol | c animal | | spirit dog #e0984c #fff0dc; coat #3a4a80 #f0c848 short; peaked #3a4a80 #f0c848; belt #6a4030; shoes #2c2c40
-Snow Flute | c boy winter music | fair #a0a8d8 gentle | hair #f0f0fa drape; kimono #c8d8f0 #ffffff petals #a0b8e0 #6a80b8; haori #ffffff #a0b8e0; sash #6a80b8; geta #6a80b8; crest snow #6a80b8
 Bubble Witch | c girl fantasy | rose #e080c0 wide smile | hair #b0a0f0 curls ahoge; dress #5a4a90 #f0a0d0 moon #f0e0a0; cape #7a68b8 #f0a0d0 short; witch #5a4a90 #f0a0d0; socks #f0a0d0 #ffffff hoops; shoes #3a3060
 Otter Lifeguard | c animal sea | | spirit otter #8a6048 #e8d0b0; tee #f05040 #ffffff tank cross #ffffff; trousers #f05040 shorts; cap #f05040 #ffffff; belt #f0c848
 Street Dancer Kai | c boy music | brown #f0a030 smirk plaster | hair #3a3040 #f05878 wild tips; hoodie #f0f0f4 #f05878 bolt #f05878 #2c2c40; trousers #4a4a60 baggy; shoes #f05878 #ffffff big lace; cap #f05878 back; belt #2c2c40
-Ink Calligrapher | s girl art | fair #4a4a58 gentle mole | hair #2c2838 topknot #c84858; shirt #f0f0f4; haori #484858 #c84858 kite #c84858 #ffffff; hakama #8a8898 #ffffff; geta
 Tiger Boxer | c animal sport | | spirit tiger #f0a040 #ffffff; trousers #c83848 #f0c848 shorts side; gloves #c83848 #ffffff; belt #f0c848; shoes #c83848 #ffffff boots; crest crown #c83848 #f0c848
 After School Band | c girl music school | tan #e05070 grin | hair #e05878 wolfcut #3a3040 tips; cardigan #f0c868 #ffffff; shirt; tie #3a3a58; skirt #3a3a58 #e05878 plaid; socks #2c2838 thigh; shoes #e05878 big; phones #ffffff #e05878
 Ocean Courier | c boy sea | tan #3090c8 bright smile | hair #40a0b8 sweep; tee #ffffff #3090c8 raglan fish #f0a040; trousers #3a5a80 knee; bag #f0a040 #3090c8; goggles #3a5a80 #f0c848 #a0e8f0; shoes #f0f0f4 #3090c8; wraps #f0a040
 Owl Librarian | c animal school | | spirit owl #8a6a58 #f0e0c8 #f0a030; blazer #3a5a58 #ffffff #c84858; glasses #f0c848; trousers #4a4038
-Paper Talisman | c spirit neutral | | spirit paper #ffffff #ffffff #d83848; hood #d83848 #ffffff; belt #2c2838
-Lotus Warrior | s girl hero | warm #e06890 sharp | hair #3a3448 buns #f080a0; changpao #f0a0b0 #ffffff #d84870 petals knee short; trousers #ffffff; sash #d84870; wraps #ffffff; shoes #d84870; crest petal #ffffff #f0c848
 Lone Wanderer | c boy | deep #a0a0b0 bored | hair #d0ccd8 shaggy; tee #4a4a58; coat #6a5a48 #4a3c34 open ankle; scarf #a84848 up; trousers #3a3844; shoes #4a3430 boots; belt #3a2c28 pouch; eyepatch #2c2838
 Tanuki Trader | c animal | | spirit tanuki #a88868 #f0e0c8 #5a4438; kasa; haori #4a6a58 #ffffff check #e0c080; belt #8a5a3c pouch; geta; bag #c8a060
 Winter Festival | c girl winter | brown #d85868 bright smile | hair #4a3038 lowtwin #ffffff; coat #d85868 #ffffff #ffffff short; scarf #ffffff #f0a0a8 hoops; skirt #5a3a48; tights #4a4058; shoes #ffffff boots; ears bear #ffffff #f0a0a8
@@ -1854,21 +1846,17 @@ Demon Prince | c boy fantasy | fair #d03050 sharp fang | hair #3a2c48 slick; coa
 Popcorn Matinee | c boy food | tan #d08030 grin | hair #a86038 curls; tee #ffffff #e04848 hoops; vest #e04848 #f0c848; trousers #4a3a48; cap #e04848 #ffffff #f0c848; shoes #ffffff #e04848
 Frog Prince Again | c animal fancy | | spirit frog #60b058 #e8f0b0; blazer #6a3a78 #ffffff #f0c848 trim #f0c848; trousers #e8e4f0 knee; crown; cape #c83848 #ffffff
 Harbour Ghost | c halloween | | spirit ghost #d8e4f8; kasa #5a6888 #3a4468; scarf #3a4468
-Archer Of Dawn | s girl hero | warm #f08850 sharp | hair #f0b088 braid #ffffff; gi #ffffff #f08850 sun #f08850 #ffffff; hakama #5a4a78 #f0c848; gloves #5a4a78 long; geta; headband #f08850
 Skate Ramen | c boy food | rose #58a058 small smile | hair #58a058 fuzzy; hoodie #f0a030 #ffffff fish #ffffff #e04848; trousers #5a6a48 shorts; socks #ffffff #e04848 hoops; shoes #e04848 #ffffff; pads #2c2838; headband #ffffff
 Crow Tailor | c animal | | spirit crow #38384c #ffffff #f0f0f4; vest #8a4a78 #f0c848; tie #f0c848; kasa #4a4a60 #38384c
 Sunday Market | c girl | deep #d0a040 gentle smile | hair #4a3040 buns #f08050; dress #f0c060 #f08050 #ffffff petals sleeves; cardigan #f0f0f4 #f08050; shoes #8a5038; bag #a86a40; ribbons #f08050 back
 Glacier Swimmer | c boy sport sea | fair #3080c0 glow smirk | hair #3080c0 short; suit #2c3870 #50b0e0 #f0f0f8 fish #ffffff; goggles #2c3870 #f0f0f8 #50b0e0; crest wave #50b0e0
-Snow Leopard Monk | c animal | | spirit leopard #e0e4f0 #ffffff #5a6078; gi #d87838 #a84830 long; trousers #a84830 baggy; belt #f0c848; wraps #ffffff legs
 Hologram Host | c boy | brown #40e0d0 glow smile | hair #40d0c8 #f070c0 split half; suit #f0f0f8 #40405c #f070c0; coat #40405c #40e0d0 open; phones #f070c0 #40e0d0
 Seal Weatherman | c animal sea | | spirit seal #a0a8c0 #e0e4f0; coat #f0c848 #ffffff; hood #f0c848 #e0a830; shoes #f05040 tall; crest wave #ffffff
-Miso Grandma | s girl food | rose #6a5a50 shut smile | hair #e0dce8 topknot #c84858; kimono #8a6a8a #c0a0b8 yagasuri #f0e0c0 #c84858; geta; glasses #f0c848
 Dune Racer | c boy desert | deep #f0c040 smirk | hair #e8d8b0 wild; tee #4a3a40; jacket #d8a860 #8a4a38 rolled sun #8a4a38; scarf #8a4a38 up; goggles #4a3a40 #c0c0d0 #f0a040; trousers #8a7058 baggy; gloves #4a3a40; shoes #8a4a38 boots
 Honey Badger Punk | c animal music | | spirit badger #2c2c3c #e8e8f0; tee #f05878 bolt #2c2c3c; jacket #40405c #c8c8d8 crop; trousers #5a5a78 #f05878 plaid; belt #c8c8d8; shoes #2c2c3c #f05878 boots
 Daruma Lucky | c neutral | | spirit daruma #d83840 #fff0d8; headband #f0c848
 Duck On His Day Off | c animal | | spirit duck #ffffff #ffffff #f0a030; haori #5a88b0 #ffffff scales #f0f0f8; hakama #3a4a6a #ffffff; headband #3a4a6a dot
 Violet Phantom | c boy hero | tan #b070f0 smirk | hair #5a3a88 drape; coat #40306a #b070f0 #f0f0f8 open eye #b070f0 #ffffff; tee #2c2440 high; mask #2c2440 #b070f0; trousers #2c2440; gloves #b070f0; shoes #2c2440 tall
-Fox Bride Lantern | c girl fantasy | fair #d86050 gentle smile | hair #f0e8e8 river; ears fox #f0e8e8 #f0a090; tail #f0e8e8 #f0a090 many; kimono #ffffff #f0d0c8 petals #d86050 #f0c848; comb #d86050; geta #d86050
 Wolf Bassist | c boy animal music | warm #60a0c0 bored fang | hair #7a8098 wolfcut; ears wolf #7a8098 #d0d4e0; tail #7a8098 #d0d4e0; tee #2c2c40 paw #ffffff; jacket #4a5a80 #ffffff sleeves; trousers #2c2c40 #60a0c0 side; shoes #60a0c0 #ffffff big; phones #2c2c40 #60a0c0
 Ram Shepherd | c boy animal | brown #a0b050 gentle smile | hair #f0e8d8 curls; ears ram #f0e8d8 #c8a878; cardigan #a0b078 #f0e8d8; shirt; trousers #8a7058; belt #6a4a38; shoes #6a4a38 boots; scarf #f0c868 #f0e8d8 hoops
 Deer Ballerina | s girl animal dance | tan #a07848 gentle blush | hair #c89068 topknot #f0b0b8; ears deer #c89068 #8a5a40; idol #f0b0b8 #ffffff #f0e0c0; tights #ffffff; shoes #f0b0b8; tail #c89068 #ffffff
@@ -1877,7 +1865,6 @@ Baseball Summer | c boy sport | warm #3a6ab0 bright grin plaster | hair #3a3038 
 Mint Magician | c boy music | fair #50c0a0 wink cat | hair #50c0a0 #ffffff curtain streak; blazer #f0f0f8 #40405c #50c0a0 trim #50c0a0; trousers #f0f0f8; cape #40405c #50c0a0 star #50c0a0; gloves #ffffff; shoes #40405c
 Gym Hippo | c animal sport | | spirit hippo #a07aa8 #d8b8d0 #e06888; track #f0c848 #2c2838 #2c2838; trousers #2c2838 #f0c848 side; headband #f0f0f4; shoes #f0f0f4 #f0c848 big
 Rose Swordsmith Mouse | c animal job | | spirit mouse #a89080 #f0dcc8 #e89890; gi #4a5a78 #f0f0f4 long; hakama #3a4058 #f0f0f4; headband #f0f0f4 tails; geta; crest rose #f0f0f4
-Festival Goldfish | c girl | rose #f07040 wide smile | hair #f08858 lowtwin #ffffff; kimono #f0f0f8 #f07040 petals #f07040 #f0c848 short; geta #f07040; foxmask #f07040; comb #f07040
 Corgi Conductor | c animal music | | spirit dog #d08848 #ffffff; blazer #2c2838 #ffffff #ffffff; trousers #2c2838 knee; crest note #ffffff
 Ice Hockey Bear | c animal winter sport | | spirit bear #f0f4f8 #ffffff; tee #c83848 #ffffff hoops long ten #2c2838; pads #2c2838; trousers #2c2838; gloves #2c2838 #c83848; cap #c83848 #ffffff
 Potion Intern | s girl fantasy job | deep #a0d050 wide pout | hair #6a8a40 shaggy; shirt rolled; vest #6a4a88 #a0d050; skirt #4a3a68 #a0d050 dots mid; belt #6a4438 pouch; goggles #6a4438 #f0c848 #a0d050; socks #2c2838; shoes #6a4438 boots; gloves #a0d050

@@ -8,7 +8,6 @@ import fantasy from "./painterly/06-fantasy.mjs";
 import scifi from "./painterly/07-scifi.mjs";
 import animals from "./painterly/08-animals.mjs";
 import outdoors from "./painterly/09-outdoors.mjs";
-import heritage from "./painterly/10-heritage.mjs";
 import { Skin } from "./painterly/kit.mjs";
 
 export default [
@@ -21,7 +20,6 @@ export default [
   ...scifi,
   ...animals,
   ...outdoors,
-  ...heritage,
 ].map(({ draw, ...design }) => ({
   ...design,
   paint() {

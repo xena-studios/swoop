@@ -2278,7 +2278,6 @@ Pastel Hoodie Mika | c girl casual cosy | porcelain #a86ac0 bright blush | hair 
 Uncle Barnaby | c man casual | fair #5a7a8a small full | hair balding #a89c90; sweater #7a4a34 cable; shirt #e8ecf0; jeans #5a5448 slacks; shoes #4a3428 loafers; glasses #4a3428
 Priya At The Library | c woman books casual | caramel #4a2a1a soft | hair braid #1c1618; cardigan #8a3a4a #e0c090 long; turtleneck #e8dcc4; skirt #4a4640 plaid #7a7264 #a89878; tights #2c2a33; shoes #3a2820 loafers; glasses #33222a round
 Alpine Guide Matteo | c man winter mountain | tan #4a7a8a stern stubble | hair swept #4a3424; jacket puffer #d8602c shut; jeans #3a3e48 cargo; shoes #6a4a34 boots; beanie #2a4a5a #d8602c; gloves #2c2a33; backpack #2a4a5a #e8b840
-Koi Pond Yuna | c girl fashion calm | fair #4a3a2a lashes | hair hime #1a181e; wrapover #e8eef0 #c84a34 blots; shoes #c84a34 loafers; clips #c84a34 #f1ede6
 Beach Day Kaimana | c boy summer sea | caramel #3a2a1a happy grin | hair curls #2a1c18 #b07a3c; shirt #2a9aa8 daisies #f1ede6 #f0c040 open rolled; shorts #f0e0b8; shoes #c8885a loafers; necklace #f1ede6 beads
 Moto Night Vesna | c woman city rebel | porcelain #6a8a9a aside smirk | hair pixie #1c1a22 #5a6ac8; jacket moto #22222a; tee #f1ede6; jeans #22222a ripped skinny; shoes #22222a #4a4a54 boots; belt #22222a #d0d4e0 chains; gloves #22222a fingerless
 Denim On Denim Joss | c boy casual | tan #3a2418 soft smile | hair fade #1c1614; jacket jean #4a6a94; tee #f0d8a0; jeans #7a9ac0 cuffed; shoes #c88a50 boots
@@ -2296,7 +2295,6 @@ Uptown Tailor Cedric | c man fashion fancy | deep #3a2418 small moustache | hair
 Track Star Leilani | c girl sport | caramel #3a2a1c tall | hair highpony #2a1c1a #2a1c1a #40c8b0; jacket track #1e7a78 #f1ede6 shut; jeans #1e7a78 joggers piped #f1ede6; shoes #f07858 #f1ede6
 Campfire Stories Wes | c boy camping night | fair #5a4a2a soft grin freckles | hair tousled #c08a48; jacket jean #6a5a44 #6a5a44 sherpa; tee #7a3a34; jeans #44546a; shoes #7a5434 boots; bandana #c8502c
 Pottery Class Bea | c woman art | porcelain #6a5a4a soft smile | hair topknot #a89a90; longsleeve #c86a4a; apron #d8c8b0 box #a87a58; jeans #5a7a8a cuffed; shoes #e8dcc8 loafers; glasses #c86a4a
-Tea House Ren | c boy calm fashion | fair #3a4a3a closed | hair curtains #28242a; wrapover #4a6a5a #d8c8a0; shoes #2c2a33 loafers; necklace #a8d0b0 beads
 City Cyclist Marguerite | c woman sport city | porcelain #4a6a8a tall smile | hair bob #a83a2c; jacket track #e8e040 #2c2a33 shut; shorts #2c2a33; tights #3a3a48; shoes #e8e040 #2c2a33; helmet #f1ede6 #e8e040; strap #2c2a33
 Neighbourhood Grandma Oya | c woman cosy | brown #4a2a1a happy smile | hair buns #d8d4d8; cardigan #8a6ab0 #f0d890; dress #c8a8d8 #8a6ab0 dots; tights #a88a70; shoes #5a3a5a loafers; glasses #d8b050; necklace #f1ede6 beads
 Garage Mechanic Tova | c woman work | fair #5a8a8a small smirk | hair topknot #d8a850; suit #3a5a8a work; belt #6a4a34 pouch; shoes #3a2c28 boots; band #c84038 knot; gloves #6a6a74
@@ -2353,7 +2351,6 @@ Snowboard Kirsten | c girl winter sport | porcelain #4a90b0 grin blush | hair br
 Ice Rink Mateo | c boy winter sport | tan #4a3422 smile tall | hair fringe #2c1e1c; sweater #d8e4ec fairisle #3a6a9a #c84a4a; jeans #3a4a60; shoes #f4f4f8 #a8b8c8 tall; scarf #3a6a9a; gloves #c84a4a
 Gingerbread Baker Holly | c woman winter food | brown #4a2a1a happy blush | hair buns #3a201c; dress #a85a30 #f4ecdc sleeves sash; apron #f4ecdc #c83a38 heart; tights #f4ecdc thin #c83a38; shoes #5a2e20 boots; bow #c83a38
 Workshop Elf Pippin | c boy winter fantasy | fair #4a9a5a bright grin pointed blush | hair curls #d87a34; coat #2e7a48 #e8c050 shut belted; tights #f1ede6 thin #c83a38; shoes #c83a38 #e8c050 boots; hat santa #c83a38 #f1ede6; gloves #f1ede6 short
-Lantern Festival Jia | c girl fancy night | porcelain #6a3a2a lashes smile | hair buns #221c22 #221c22 #e8b840; wrapover #c83034 #e8b840 daisies; shoes #7a1e28 loafers; earring #e8b840; necklace #e8b840
 Pumpkin Patch Rowan | c neutral autumn farm | tan #7a5a2a wink smile | hair shag #6a3a28; overalls #6a4a38 #d87a2c leaf; turtleneck #d87a2c; shoes #4a4a34 wellies; bucket #4a4a34
 Spring Break Nico | c boy summer casual | olive #4a7a5a grin | hair tousled #5a3a28 #c89858; shirt #f0c8d0 daisies #5aa070 #f0e070 rolled; shorts #e8e4d8; shoes #5aa070 #f1ede6; glasses #28262e dark #28405a; bucket #5aa070
 New Year Confetti Rae | c girl fancy night | fair #5a6aa8 lashes grin | hair curtains #e8d8c0 #c8a0c8; dress #30305a #e8c860 stars silky sash; tights #28243a; shoes #e8c860 loafers; hat party #e8c860 #d060a0; necklace #e8c860
@@ -2370,7 +2367,6 @@ Young Queen Theodora | c girl fantasy royal | caramel #5a3a24 lashes line | hair
 Runaway Prince Aurelio | c boy fantasy royal | tan #4a6a3a aside smirk | hair curtains #4a3020; jacket blazer #2a6a78 #e8c868; shirt #f4ecdc open; jeans #e0d4b8 skinny; shoes #4a3024 tall; crown #e8c868 #2a9ab0; strap #7a5a3a
 Tavern Bard Corin | c man fantasy music | fair #5a8a6a wink smile goatee | hair waves #8a5a30; vest #a83a5a #e8c868; shirt #f0e4cc rolled; jeans #4a4a6a skinny; shoes #6a4a30 boots; cape #4a4a8a #e8c868; hat beret #a83a5a; strap #6a4a30
 Pirate Quartermaster Nell | c woman fantasy sea | tan #5a7a6a stern smirk | hair ringlets #7a3020; coat #6a2a30 #e8c050; shirt #f0e8d4 open; jeans #3a3440 skinny; shoes #33241e tall; belt #33241e; band #c8a040 knot
-Desert Nomad Samir | c man fantasy travel | caramel #6a4a20 stern stubble | hair curls #1e1818; robe #d8b888 #8a4a3a; veil #e8dcc4; shoes #7a5a3c boots; necklace #58a8a8 beads
 Vampire Count Lucien | c man fantasy night | ash #c83a3a stern vampire | hair slick #1e1c24; vest #7a1e30 #d8b050; shirt #f1eef2; ribbon #7a1e30; jeans #24222c slacks; cape #24222c #a02a3c; shoes #1a1820 loafers
 Vampire Off Duty Mircea | c boy fantasy casual | ash #d05050 sleepy vampire | hair fringe #2a2830 #7a2a3a; hoodie #4a4452 #d05050 bolt; jeans #24222c ripped; shoes #d05050 #24222c high; wings #3a3442 bat
 Little Horned Imogene | c girl fantasy casual | coral #f0d060 wink grin | hair bob #3a2030; hoodie #2c2430 #f07060 ghost; skirt #f07060 plaid #2c2430 #f0b0a0; tights #2c2430; shoes #2c2430 #f07060 boots; horns #f0dcb8; tail #c84a50 thin #7a2030
