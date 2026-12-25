@@ -8,6 +8,7 @@ import {
   ChevronDown,
   FileCog,
   FolderOpen,
+  Gamepad2,
   Globe,
   Images,
   LayoutList,
@@ -32,6 +33,7 @@ import { InstanceOverview } from "@/components/instance-overview";
 import { MEMORY_STEPS, MemorySlider } from "@/components/memory-slider";
 import { PlayButton } from "@/components/play-button";
 import { PlayProblem } from "@/components/play-problem";
+import { Playing } from "@/components/playing";
 import { Segmented } from "@/components/segmented";
 import { ServersTab } from "@/components/servers-tab";
 import { StateLabel } from "@/components/state";
@@ -72,7 +74,14 @@ function InstanceView({ inst }: { inst: Instance }) {
   useEffect(() => {
     if (search.tab) setPicked(search.tab);
   }, [search.tab]);
-  const tab = picked ?? "overview";
+  // The Playing tab is there while the game runs, and after it closes until you leave it.
+  const running = live.state === "running";
+  const playing = running || (picked === "playing" && live.endedAt !== null);
+  // Opened while the game runs: that's what you came to see, and it stays when the game ends.
+  useEffect(() => {
+    if (running) setPicked((t) => t ?? "playing");
+  }, [running]);
+  const tab = picked === "playing" && !playing ? "overview" : (picked ?? "overview");
   const navigate = useNavigate();
   const setTab = (t: InstanceTab) => {
     setPicked(t);
@@ -160,7 +169,8 @@ function InstanceView({ inst }: { inst: Instance }) {
       </ContextMenu>
       {menu.dialogs}
 
-      <div className="grid gap-6 px-8 pb-10 xl:grid-cols-[1fr_22rem]">
+      {/* While playing, the console gets the width; the settings are for next time. */}
+      <div className={cn("grid gap-6 px-8 pb-10", tab !== "playing" && "xl:grid-cols-[1fr_22rem]")}>
         <div className="flex min-w-0 flex-col gap-6">
           <PlayProblem
             instance={inst.name}
@@ -169,9 +179,13 @@ function InstanceView({ inst }: { inst: Instance }) {
           <div className="flex flex-wrap gap-2.5">
             <Segmented
               label="Instance view"
+              className="contents"
               value={tab}
               onChange={setTab}
               options={[
+                ...(playing
+                  ? [{ value: "playing" as const, label: "Playing", icon: <Gamepad2 /> }]
+                  : []),
                 { value: "overview", label: "Overview", icon: <LayoutList /> },
                 { value: "content", label: "Mods & packs", icon: <Blocks /> },
                 { value: "worlds", label: "Worlds", icon: <Globe /> },
@@ -181,7 +195,9 @@ function InstanceView({ inst }: { inst: Instance }) {
             />
             <MoreTabs value={tab} onChange={setTab} />
           </div>
-          {tab === "overview" ? (
+          {tab === "playing" ? (
+            <Playing inst={inst} live={live} />
+          ) : tab === "overview" ? (
             <InstanceOverview inst={inst} running={busy} onJoin={(a) => a && play.mutate(a)} />
           ) : tab === "worlds" ? (
             <WorldsTab inst={inst} running={busy} />
@@ -210,7 +226,7 @@ function InstanceView({ inst }: { inst: Instance }) {
             <ContentTab inst={inst} running={busy} />
           )}
         </div>
-        <div className="flex flex-col gap-6">
+        <div className={cn("flex flex-col gap-6", tab === "playing" && "hidden")}>
           <SettingsCard
             inst={inst}
             running={busy}

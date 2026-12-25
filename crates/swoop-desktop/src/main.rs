@@ -256,6 +256,8 @@ struct RunningInfo {
     name: String,
     /// "installing" until the game process is up, then "running".
     state: &'static str,
+    /// Unix seconds, once the game is up.
+    started: Option<u64>,
 }
 
 #[tauri::command]
@@ -264,11 +266,51 @@ fn running(state: State<'_, AppState>) -> Vec<RunningInfo> {
         .runs
         .all()
         .into_iter()
-        .map(|(name, playing)| RunningInfo {
+        .map(|(name, game)| RunningInfo {
             name,
-            state: if playing { "running" } else { "installing" },
+            state: if game.is_some() {
+                "running"
+            } else {
+                "installing"
+            },
+            started: game.map(|g| g.started),
         })
         .collect()
+}
+
+#[derive(Serialize)]
+struct GameUsage {
+    memory_mb: u64,
+    /// Processor time since it started, over all cores.
+    cpu_ms: u64,
+    /// How many cores the computer has, to tell a share from it.
+    cores: usize,
+}
+
+/// What a running game is using, for the Playing tab. `None` when it isn't running.
+#[tauri::command(async)]
+fn game_usage(state: State<'_, AppState>, name: String) -> Option<GameUsage> {
+    let used = swoop_core::process::usage(state.runs.game(&name)?.pid?)?;
+    Some(GameUsage {
+        memory_mb: used.memory_mb,
+        cpu_ms: used.cpu_ms,
+        cores: std::thread::available_parallelism().map_or(1, |n| n.get()),
+    })
+}
+
+/// Everything on the Stats screen that isn't in the instances themselves.
+#[derive(Serialize)]
+struct PlayStats {
+    sessions: Vec<swoop_core::stats::Session>,
+    worlds: swoop_core::stats::WorldTotals,
+}
+
+#[tauri::command(async)]
+fn play_stats(state: State<'_, AppState>) -> PlayStats {
+    PlayStats {
+        sessions: swoop_core::stats::sessions(&state.dirs),
+        worlds: swoop_core::stats::world_totals(&state.dirs),
+    }
 }
 
 /// Install (if needed) and start the game. Returns once the game is starting;
@@ -467,7 +509,13 @@ async fn start_game(
         }));
     }
 
-    let stopped = state.runs.playing(&name);
+    let stopped = state.runs.playing(
+        &name,
+        runs::Game {
+            pid: child.id(),
+            started,
+        },
+    );
     emit_state(app, &name, "running", None, None);
     friends::game_started(
         app,
@@ -1133,6 +1181,8 @@ fn main() {
             menu::show_logs_folder,
             menu::about,
             running,
+            game_usage,
+            play_stats,
             play,
             stop,
             ping_server,

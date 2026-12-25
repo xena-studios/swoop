@@ -486,6 +486,13 @@ html:active-view-transition-type(step-back)::view-transition-new(screen) {
   }
 }
 
+/* The Stats chart's bars grow up from the line, once. */
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* A section opening in the page ("Advanced", a file's details): drops in a touch. Wide blocks
    don't scale, which would drag their text sideways. */
 @keyframes reveal {

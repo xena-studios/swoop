@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronRight, Download, LayoutGrid, Play, Plus, Rows3, Settings2 } from "lucide-react";
+import {
+  ChartNoAxesColumn,
+  ChevronRight,
+  Download,
+  LayoutGrid,
+  Play,
+  Plus,
+  Rows3,
+  Settings2,
+} from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { CancelInstall, useStop } from "@/components/cancel-install";
 import { ScreenTitle } from "@/components/card";
@@ -125,6 +134,9 @@ export function Library() {
           title="Library"
           actions={
             <>
+              <Link to="/stats" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+                <ChartNoAxesColumn /> Stats
+              </Link>
               <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
                 <Download /> Import
               </Button>

@@ -238,6 +238,36 @@ export interface DiscordView {
 
 export type GameState = "installing" | "running" | "stopped";
 
+export interface GameUsage {
+  memory_mb: number;
+  /** Processor time since it started, over all cores. */
+  cpu_ms: number;
+  cores: number;
+}
+
+/** One time a game was played, in unix seconds. */
+export interface PlaySession {
+  instance: string;
+  start: number;
+  end: number;
+}
+
+/** The player's own counts, over every singleplayer world. */
+export interface WorldTotals {
+  worlds: number;
+  blocks_mined: number;
+  mobs_killed: number;
+  deaths: number;
+  jumps: number;
+  distance_m: number;
+}
+
+export interface PlayStats {
+  /** Oldest first. */
+  sessions: PlaySession[];
+  worlds: WorldTotals;
+}
+
 export interface ProgressEvent {
   instance: string;
   stage: string | null;
@@ -306,7 +336,10 @@ interface Commands {
   about: [Record<string, never>, AboutInfo];
   /** A menu command waiting for a launcher window that was closed (menu.rs). */
   menu_pending: [Record<string, never>, string | null];
-  running: [Record<string, never>, { name: string; state: GameState }[]];
+  running: [Record<string, never>, { name: string; state: GameState; started: number | null }[]];
+  /** Null when it isn't running, or the system won't say. */
+  game_usage: [{ name: string }, GameUsage | null];
+  play_stats: [Record<string, never>, PlayStats];
   play: [{ name: string; server: string | null }, null];
   stop: [{ name: string }, null];
   accounts: [Record<string, never>, AccountsView];

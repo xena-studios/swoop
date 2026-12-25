@@ -163,3 +163,47 @@ test("CurseForge without Swoop's access says so, and doesn't offer another try",
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Use your own key" })).toBeVisible();
 });
+
+test("the launcher goes to the game's page while it runs, and says how long you played", async ({
+  page,
+}) => {
+  await page.goto("/#/");
+  await settle(page);
+  await page.locator(button).click();
+  await expect(page).toHaveURL(/instances\/PvP%201\.8\.9\?tab=playing/, { timeout: 20_000 });
+  await expect(page.getByRole("radio", { name: "Playing" })).toBeChecked();
+  await expect(page.getByText("Playing for", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^\d+%$/)).toBeVisible({ timeout: 10_000 });
+  // Another tab and back while it runs.
+  await page.getByRole("radio", { name: "Overview" }).click();
+  await page.getByRole("radio", { name: "Playing" }).click();
+  await page.locator(button).click();
+  await expect(page.getByText("You played for", { exact: true })).toBeVisible();
+  // Leaving the tab puts it away.
+  await page.getByRole("radio", { name: "Overview" }).click();
+  await expect(page.getByRole("radio", { name: "Playing" })).toHaveCount(0);
+});
+
+test("a game starting doesn't take you from another screen", async ({ page }) => {
+  await page.goto("/#/");
+  await settle(page);
+  await page.locator(button).click();
+  await page.getByRole("link", { name: "Wardrobe" }).click();
+  await page.waitForTimeout(4000);
+  await expect(page).toHaveURL(/#\/wardrobe/);
+});
+
+test("stats: from the library, by day and by month", async ({ page }) => {
+  await page.goto("/#/instances/");
+  await settle(page);
+  await page.getByRole("link", { name: "Stats" }).click();
+  await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible();
+  await expect(page.getByText("Last 30 days: 13h 50m")).toBeVisible();
+  await page.locator("[data-bar]").nth(28).hover();
+  await expect(page.getByText(/: 1h 40m$/)).toBeVisible();
+  await page.getByRole("radio", { name: "12 months" }).click();
+  await expect(page.locator("[data-bar]")).toHaveCount(12);
+  await page.goto("/?empty#/stats");
+  await settle(page);
+  await expect(page.getByText("Nothing to count yet")).toBeVisible();
+});

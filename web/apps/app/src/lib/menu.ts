@@ -1,7 +1,7 @@
 // Commands from the macOS menu bar (crates/swoop-desktop/src/menu.rs). Rust handles the ones
 // that need no screen (Quit, folders, web pages); everything else arrives here as an
 // `swoop:menu` event with the item's id.
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "@/components/ui/toast";
 import { reportProblem } from "@/lib/help";
@@ -90,21 +90,27 @@ export function useMenuCommands() {
   }, [navigate]);
 }
 
-/** "Show the console when it starts" (Edit instance): when such an instance starts, open its
- *  Console tab. The launcher stays open for it (runtime.rs). */
-export function useConsoleOnLaunch() {
+/** Goes to a game's page as it starts, and stays there while it runs: its Playing tab, or, with
+ *  "Show the console when it starts" (Edit instance), its Console from the first line. Only
+ *  from where games are started; anything else you've moved on to isn't interrupted. */
+export function useFollowGame() {
   const navigate = useNavigate();
+  const router = useRouter();
   useEffect(() => {
     let stop: (() => void) | undefined;
     let gone = false;
     void on("game-state", (p) => {
-      if (p.state !== "installing") return;
+      if (p.state === "stopped") return;
       const list = queryClient.getQueryData<Instance[]>(["instances"]);
-      if (!list?.find((i) => i.name === p.instance)?.launch?.show_console) return;
+      const console = list?.find((i) => i.name === p.instance)?.launch?.show_console ?? false;
+      if (console !== (p.state === "installing")) return;
+      const at = router.state.location.pathname;
+      const page = `/instances/${p.instance}`;
+      if (!console && ![...START_FROM, page].includes(decodeURIComponent(at))) return;
       void navigate({
         to: "/instances/$name",
         params: { name: p.instance },
-        search: { tab: "console" },
+        search: { tab: console ? "console" : "playing" },
       });
     }).then((u) => {
       if (gone) u();
@@ -114,5 +120,6 @@ export function useConsoleOnLaunch() {
       gone = true;
       stop?.();
     };
-  }, [navigate]);
+  }, [navigate, router]);
 }
+const START_FROM = ["/", "/instances", "/instances/"];

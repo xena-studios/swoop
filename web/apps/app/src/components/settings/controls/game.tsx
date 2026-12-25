@@ -16,7 +16,7 @@ import { call } from "@/lib/swoop";
 
 import { usePrefs } from "./shared";
 
-/** Whether the launcher closes while a game runs (it frees its memory for the game). */
+/** Whether the launcher stays while a game runs, on its Playing tab, or closes. */
 export function KeepOpenControl(props: ControlProps) {
   const client = useQueryClient();
   const settings = useQuery({

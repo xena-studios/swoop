@@ -1,5 +1,5 @@
-//! What happens around a running game: the launcher window gets out of the way while you play
-//! (its web view is destroyed, which gives its memory back), comes back when the game exits or
+//! What happens around a running game: the launcher window stays on the game's page, or gets out
+//! of the way while you play (its web view is destroyed, which gives its memory back), comes back when the game exits or
 //! the Dock icon is clicked, and the crash safety net reports what it found.
 
 use crate::{AppState, Res, err, load_settings};
@@ -61,13 +61,13 @@ pub(crate) struct CrashNotice {
     info: CrashInfo,
 }
 
-/// The game is running: unless the player keeps the launcher open, close its window. The
+/// The game is running: close the window if the player chose that (it frees memory). The
 /// instance can say otherwise; showing its console on launch keeps the launcher open too.
 pub(crate) fn game_started(app: &AppHandle, inst: &Instance) {
     let state = app.state::<AppState>();
     if keeps_launcher_open(
         &inst.profile.launch,
-        load_settings(&state.dirs).keep_launcher_open,
+        !load_settings(&state.dirs).close_launcher,
     ) {
         return;
     }
@@ -260,7 +260,7 @@ pub(crate) fn on_run_event(app: &AppHandle, event: RunEvent) {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LauncherSettings {
-    /// Keep the launcher open while a game runs (it closes by default to free memory).
+    /// The launcher stays open while a game runs (else it closes to free memory).
     keep_open: bool,
     /// "system", "dark" or "light".
     theme: &'static str,
@@ -270,7 +270,7 @@ pub(crate) struct LauncherSettings {
 pub(crate) fn launcher_settings(state: tauri::State<'_, AppState>) -> LauncherSettings {
     let settings = load_settings(&state.dirs);
     LauncherSettings {
-        keep_open: settings.keep_launcher_open,
+        keep_open: !settings.close_launcher,
         theme: theme_name(&settings.theme),
     }
 }
@@ -341,7 +341,7 @@ pub(crate) fn set_theme(
 
 #[tauri::command(async)]
 pub(crate) fn set_launcher_settings(state: tauri::State<'_, AppState>, keep_open: bool) -> Res<()> {
-    settings::update(&state.dirs, |s| s.keep_launcher_open = keep_open).map_err(err)?;
+    settings::update(&state.dirs, |s| s.close_launcher = !keep_open).map_err(err)?;
     Ok(())
 }
 

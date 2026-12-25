@@ -25,7 +25,7 @@ touched the person's own Swoop or Raptr data.
 | **`swoop://join/localhost:25565?pack=modrinth:eWQqjLQT`** | Opens the join confirmation over the running app: version 1.21.11 Fabric, players, ping, the pack's name and every file it installs, "Mods are programs…", Cancel / Install & join. Nothing installs without the click. |
 | **`swoop://launch/Fake%20Game`** (no key) | Opens the instance page; no game starts. |
 | **`swoop://launch/…?key=<wrong>`** | Same: instance page, no game. Creates `launch-key` (0600) on first use. |
-| **`swoop://launch/…?key=<this install's key>`** | Plays straight away (the game process starts, the launcher window closes as it does for any game). |
+| **`swoop://launch/…?key=<this install's key>`** | Plays straight away (the game process starts, the launcher shows its Playing tab, or closes when Settings → Game says so, as for any game). |
 | **Update: download and check** | rc1 on the beta channel fetches the local `beta.json`, downloads `Swoop.app.tar.gz`, checks its signature: `updater: Swoop 0.1.0-rc.2 downloaded and checked`, status `ready: true`. |
 | **Update: a running game holds the restart** | With the game running, "Restart now" (`app_update_restart`) answers `restartPending: true`; 20 s later rc1 is still running and the bundle is still rc1. |
 | **Update: install and restart** | When the game ends, rc1 installs rc2 over its own bundle (the binary now matches rc2's, signature valid, `CFBundleShortVersionString` 0.1.0-rc.2) and starts again as rc2. With no game, "Restart now" does the same at once. |

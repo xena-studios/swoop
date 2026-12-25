@@ -56,19 +56,22 @@ function RailTile({
   label,
   children,
   exact,
+  within,
   onPress,
 }: {
   to: string;
   label: string;
   children: ReactNode;
   exact?: boolean;
+  /** On a screen that belongs to this place but isn't under its address. */
+  within?: boolean;
   onPress?: () => void;
 }) {
   return (
     <Link
       to={to}
       onPointerDown={onPress}
-      className={tile}
+      className={cn(tile, within && active)}
       activeProps={{ className: active, "aria-current": "page" }}
       activeOptions={{ exact: exact ?? false, includeSearch: false }}
     >
@@ -93,7 +96,7 @@ export function Rail() {
   const routeIndex =
     path === "/"
       ? 0
-      : path.startsWith("/instances")
+      : path.startsWith("/instances") || path.startsWith("/stats")
         ? 1
         : path.startsWith("/mods")
           ? 2
@@ -146,6 +149,7 @@ export function Rail() {
         <RailTile
           to="/instances"
           label="Library"
+          within={path.startsWith("/stats")}
           onPress={() => setPressed({ index: 1, from: routeIndex })}
         >
           <LayoutGrid className="size-5" />

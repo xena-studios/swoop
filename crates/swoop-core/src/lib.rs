@@ -50,6 +50,7 @@ pub mod servers;
 pub mod settings;
 pub mod skins;
 pub mod startup;
+pub mod stats;
 pub mod swoop_pack;
 pub mod trash;
 pub mod version;

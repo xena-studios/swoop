@@ -1,8 +1,7 @@
 // A release build before anyone has signed in: no offline play, and Play and the quick picks
 // lead to signing in before anything is installed. Looking around and setting up still work.
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { settle } from "./helpers";
+import { axe, settle } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -17,7 +16,7 @@ test("offline play isn't offered until an account that owns Minecraft signs in",
   await expect(page.getByText("After that you can play offline too.")).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Account type" })).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Offline name", exact: true })).toBeHidden();
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await (await axe(page)).analyze();
   expect(violations).toEqual([]);
 });
 
@@ -28,7 +27,7 @@ test("Play leads to signing in, and starts nothing", async ({ page }) => {
   await expect(chip).toContainText("Not signed in");
   // The offline name can't be played with, so it isn't shown as the player.
   await expect(page.getByText("Steve_Builds")).toHaveCount(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await (await axe(page)).analyze();
   expect(violations).toEqual([]);
 
   await page.locator('button[data-phase="ready"]').click();
@@ -52,7 +51,7 @@ test("first start: fills the window, and sets up without signing in", async ({ p
   await expect(page.getByRole("heading", { level: 1, name: "Welcome to Swoop" })).toBeVisible();
   // Nothing of the app shows until it's done.
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await (await axe(page)).analyze();
   expect(violations).toEqual([]);
   await page.getByRole("button", { name: "Continue without signing in" }).click();
   await expect(page.getByRole("progressbar")).toBeVisible();
