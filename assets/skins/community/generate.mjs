@@ -16,8 +16,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const only = new Set(process.argv.slice(2));
 const list = [];
 for (const design of await all()) {
-  const { id, name, model, style, tags } = design;
-  list.push({ id, name, model, style, tags });
+  const { id, name, author, model, style, tags } = design;
+  list.push({ id, name, author, model, style, tags });
   if (only.size && !only.has(style)) continue;
   writeFileSync(join(here, `${id}.png`), encodePng(design.paint()));
 }

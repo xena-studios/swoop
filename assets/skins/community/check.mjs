@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
-import { all, STYLES } from "./styles.mjs";
+import { AUTHORS, all, STYLES } from "./styles.mjs";
 import { PARTS, Uv } from "./uv.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -61,12 +61,14 @@ const seen = { id: new Set(), name: new Set() };
 const skins = [];
 const files = new Map();
 for (const e of list) {
-  const { id, name, model, style, tags } = e;
-  if (Object.keys(e).join() !== "id,name,model,style,tags") fail(id, "unexpected fields");
+  const { id, name, author, model, style, tags } = e;
+  if (Object.keys(e).join() !== "id,name,author,model,style,tags") fail(id, "unexpected fields");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) fail(id, "id isn't kebab-case");
   if (typeof name !== "string" || !name.trim() || name.length > 32) fail(id, "bad name");
   if (!MODELS[model]) fail(id, `unknown model ${model}`);
   if (!STYLES.includes(style)) fail(id, `unknown style ${style}`);
+  if (!author) fail(id, "has no author");
+  else if (!AUTHORS[style]?.includes(author)) fail(id, `${author} doesn't draw ${style}`);
   if (!Array.isArray(tags) || tags.length < 1 || tags.length > 5) fail(id, "needs 1 to 5 tags");
   if (tags.some((t) => !/^[a-z0-9-]+$/.test(t)) || new Set(tags).size !== tags.length)
     fail(id, "bad tags");
@@ -104,6 +106,19 @@ for (const e of list) {
 for (const style of STYLES) {
   const slim = list.filter((e) => e.style === style && e.model === "slim").length;
   if (slim < 10 || slim > 20) fail(style, `has ${slim} slim skins, not 10 to 20`);
+}
+
+// Pen names: two words with a space, which no Minecraft account can have, short enough for the
+// gallery, and each belonging to one style.
+const pens = Object.values(AUTHORS).flat();
+for (const pen of pens) {
+  if (!/^\S+ \S+$/.test(pen) || pen.length > 24)
+    fail(pen, "isn't two words of 24 characters at most");
+  if (pens.indexOf(pen) !== pens.lastIndexOf(pen)) fail(pen, "is used twice");
+  if (!list.some((e) => e.author === pen)) fail(pen, "has no skins");
+}
+for (const style of STYLES) {
+  if (AUTHORS[style].length !== 3) fail(style, "doesn't have three authors");
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.

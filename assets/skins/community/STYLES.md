@@ -5,6 +5,15 @@ Each style is drawn as if by a different person. Every artist has their own file
 creatures. They share `uv.mjs` and nothing else: where the pixels of a skin are, colour
 arithmetic, and writing the files. None of them is based on a real artist.
 
+## Who they're by
+
+Every skin has an `author`, one of three pen names for its style (30 in all, in `styles.mjs`;
+`authors.mjs` says whose each skin is). The gallery shows them as "Juniper Vale for Swoop". These
+are Swoop's own skins, drawn for Swoop: we don't say or suggest that players uploaded them, and the
+names never come with made-up biographies, likes or download counts. A pen name is two words with a
+space, which a Minecraft account can't have, and isn't the name of a real artist or skin maker.
+`check.mjs` checks the rest.
+
 ## 1. painterly
 
 Paints with light. Every material is a six-step ramp that turns in hue as it darkens (reds to

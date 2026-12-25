@@ -2,6 +2,7 @@
   {
     "id": "snowberry-knit",
     "name": "Snowberry Knit",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["winter", "knitwear", "cozy"]
@@ -9,6 +10,7 @@
   {
     "id": "corduroy-boy",
     "name": "Corduroy",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["casual", "autumn", "boy"]
@@ -16,6 +18,7 @@
   {
     "id": "moss-hijab",
     "name": "Moss Garden",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["hijab", "everyday", "nature"]
@@ -23,6 +26,7 @@
   {
     "id": "lantern-mage",
     "name": "Lantern Mage",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["fantasy", "mage", "magic"]
@@ -30,6 +34,7 @@
   {
     "id": "pond-frog",
     "name": "Pond Frog",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["frog", "onesie", "cute"]
@@ -37,6 +42,7 @@
   {
     "id": "midnight-lace",
     "name": "Midnight Lace",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["goth", "alt", "dark"]
@@ -44,6 +50,7 @@
   {
     "id": "harbour-pirate",
     "name": "Harbour Pirate",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["pirate", "adventure", "sea"]
@@ -51,6 +58,7 @@
   {
     "id": "copper-robot",
     "name": "Copper Robot",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["robot", "sci-fi", "machine"]
@@ -58,6 +66,7 @@
   {
     "id": "marigold-braids",
     "name": "Marigold Braids",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["cottagecore", "farm", "spring"]
@@ -65,6 +74,7 @@
   {
     "id": "ember-knight",
     "name": "Ember Knight",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["fantasy", "knight", "armor"]
@@ -72,6 +82,7 @@
   {
     "id": "reindeer-jumper",
     "name": "Reindeer Jumper",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["winter", "holiday", "knitwear"]
@@ -79,6 +90,7 @@
   {
     "id": "first-snow",
     "name": "First Snow",
+    "author": "Odalys Fenwright",
     "model": "slim",
     "style": "painterly",
     "tags": ["winter", "coat", "elegant"]
@@ -86,6 +98,7 @@
   {
     "id": "snowdrift-snowman",
     "name": "Snowdrift",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["snowman", "winter", "holiday"]
@@ -93,6 +106,7 @@
   {
     "id": "workshop-elf",
     "name": "Workshop Elf",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["holiday", "elf", "festive"]
@@ -100,6 +114,7 @@
   {
     "id": "ski-racer",
     "name": "Ski Racer",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["winter", "sporty", "ski"]
@@ -107,6 +122,7 @@
   {
     "id": "cocoa-hoodie",
     "name": "Cocoa Hoodie",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["cozy", "hoodie", "girl"]
@@ -114,6 +130,7 @@
   {
     "id": "toy-drummer",
     "name": "Toy Drummer",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["holiday", "toy", "festive"]
@@ -121,6 +138,7 @@
   {
     "id": "waddle-penguin",
     "name": "Waddle",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["penguin", "winter", "animal"]
@@ -128,6 +146,7 @@
   {
     "id": "duffle-coat",
     "name": "Duffle Coat",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["winter", "coat", "boy"]
@@ -135,6 +154,7 @@
   {
     "id": "ice-skater",
     "name": "Ice Skater",
+    "author": "Odalys Fenwright",
     "model": "slim",
     "style": "painterly",
     "tags": ["winter", "sporty", "ice"]
@@ -142,6 +162,7 @@
   {
     "id": "half-pipe",
     "name": "Half Pipe",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["skater", "streetwear", "boy"]
@@ -149,6 +170,7 @@
   {
     "id": "violet-static",
     "name": "Violet Static",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["gamer", "headset", "hoodie"]
@@ -156,6 +178,7 @@
   {
     "id": "varsity-green",
     "name": "Varsity Green",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["varsity", "school", "boy"]
@@ -163,6 +186,7 @@
   {
     "id": "peach-puffer",
     "name": "Peach Puffer",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["streetwear", "winter", "girl"]
@@ -170,6 +194,7 @@
   {
     "id": "bucket-hat",
     "name": "Bucket Hat",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["streetwear", "summer", "casual"]
@@ -177,6 +202,7 @@
   {
     "id": "cargo-khaki",
     "name": "Cargo Khaki",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["streetwear", "y2k", "girl"]
@@ -184,6 +210,7 @@
   {
     "id": "retro-windbreaker",
     "name": "Retro Windbreaker",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["retro", "sporty", "boy"]
@@ -191,6 +218,7 @@
   {
     "id": "patchwork-denim",
     "name": "Patchwork Denim",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["denim", "casual", "girl"]
@@ -198,6 +226,7 @@
   {
     "id": "puddle-jumper",
     "name": "Puddle Jumper",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["rain", "cozy", "kid"]
@@ -205,6 +234,7 @@
   {
     "id": "lumber-flannel",
     "name": "Lumber Flannel",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["flannel", "outdoors", "beard"]
@@ -212,6 +242,7 @@
   {
     "id": "sunday-cardigan",
     "name": "Sunday Cardigan",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["cozy", "knitwear", "everyday"]
@@ -219,6 +250,7 @@
   {
     "id": "night-market",
     "name": "Night Market",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["techwear", "streetwear", "masked"]
@@ -226,6 +258,7 @@
   {
     "id": "autumn-term",
     "name": "Autumn Term",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["school", "preppy", "girl"]
@@ -233,6 +266,7 @@
   {
     "id": "house-captain",
     "name": "House Captain",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["school", "preppy", "boy"]
@@ -240,6 +274,7 @@
   {
     "id": "argyle-vest",
     "name": "Argyle",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["preppy", "smart", "boy"]
@@ -247,6 +282,7 @@
   {
     "id": "court-side",
     "name": "Court Side",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["tennis", "sporty", "girl"]
@@ -254,6 +290,7 @@
   {
     "id": "quiet-library",
     "name": "Quiet Library",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["librarian", "cozy", "vintage"]
@@ -261,6 +298,7 @@
   {
     "id": "opening-night",
     "name": "Opening Night",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["formal", "suit", "elegant"]
@@ -268,6 +306,7 @@
   {
     "id": "waltz-gown",
     "name": "Last Waltz",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["formal", "gown", "elegant"]
@@ -275,6 +314,7 @@
   {
     "id": "pocket-watch",
     "name": "Pocket Watch",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["vintage", "formal", "steampunk"]
@@ -282,6 +322,7 @@
   {
     "id": "young-queen",
     "name": "Young Queen",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["royal", "fantasy", "crown"]
@@ -289,6 +330,7 @@
   {
     "id": "corner-bakery",
     "name": "Corner Bakery",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["baker", "chef", "work"]
@@ -296,6 +338,7 @@
   {
     "id": "head-chef",
     "name": "Head Chef",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["chef", "work", "food"]
@@ -303,6 +346,7 @@
   {
     "id": "village-doctor",
     "name": "Village Doctor",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["doctor", "work", "kind"]
@@ -310,6 +354,7 @@
   {
     "id": "static-heart",
     "name": "Static Heart",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["eboy", "alt", "boy"]
@@ -317,6 +362,7 @@
   {
     "id": "cherry-soda",
     "name": "Cherry Soda",
+    "author": "Odalys Fenwright",
     "model": "slim",
     "style": "painterly",
     "tags": ["egirl", "alt", "pink"]
@@ -324,6 +370,7 @@
   {
     "id": "riot-mohawk",
     "name": "Riot",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["punk", "alt", "mohawk"]
@@ -331,6 +378,7 @@
   {
     "id": "velvet-count",
     "name": "Velvet Count",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["vampire", "spooky", "formal"]
@@ -338,6 +386,7 @@
   {
     "id": "glowstick",
     "name": "Glowstick",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["scene", "alt", "neon"]
@@ -345,6 +394,7 @@
   {
     "id": "bat-hoodie",
     "name": "Bat Hoodie",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["bat", "hoodie", "spooky"]
@@ -352,6 +402,7 @@
   {
     "id": "pumpkin-keeper",
     "name": "Pumpkin Keeper",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["pumpkin", "spooky", "autumn"]
@@ -359,6 +410,7 @@
   {
     "id": "sheet-ghost",
     "name": "Bedsheet Ghost",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["ghost", "spooky", "funny"]
@@ -366,6 +418,7 @@
   {
     "id": "bandage-kid",
     "name": "Bandage Kid",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["mummy", "spooky", "boy"]
@@ -373,6 +426,7 @@
   {
     "id": "bone-pyjamas",
     "name": "Bone Pyjamas",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["skeleton", "pyjamas", "cozy"]
@@ -380,6 +434,7 @@
   {
     "id": "thicket-scout",
     "name": "Thicket Scout",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["elf", "fantasy", "forest"]
@@ -387,6 +442,7 @@
   {
     "id": "old-oak-spirit",
     "name": "Old Oak",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["spirit", "forest", "nature"]
@@ -394,6 +450,7 @@
   {
     "id": "teacup-witch",
     "name": "Teacup Witch",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["witch", "fantasy", "cozy"]
@@ -401,6 +458,7 @@
   {
     "id": "moon-acolyte",
     "name": "Moon Acolyte",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["fantasy", "mage", "moon"]
@@ -408,6 +466,7 @@
   {
     "id": "roadside-bard",
     "name": "Roadside Bard",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["fantasy", "bard", "music"]
@@ -415,6 +474,7 @@
   {
     "id": "bottle-alchemist",
     "name": "Bottle Alchemist",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["alchemist", "fantasy", "science"]
@@ -422,6 +482,7 @@
   {
     "id": "hearth-dragon",
     "name": "Hearth Dragonling",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["dragon", "fantasy", "creature"]
@@ -429,6 +490,7 @@
   {
     "id": "anvil-smith",
     "name": "Anvil Smith",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["dwarf", "smith", "fantasy"]
@@ -436,6 +498,7 @@
   {
     "id": "tide-caller",
     "name": "Tide Caller",
+    "author": "Tarek Lindholt",
     "model": "slim",
     "style": "painterly",
     "tags": ["mermaid", "ocean", "fantasy"]
@@ -443,6 +506,7 @@
   {
     "id": "sunrise-paladin",
     "name": "Sunrise Paladin",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["knight", "armor", "fantasy"]
@@ -450,6 +514,7 @@
   {
     "id": "raven-ranger",
     "name": "Raven Ranger",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["ranger", "fantasy", "masked"]
@@ -457,6 +522,7 @@
   {
     "id": "orbit-walker",
     "name": "Orbit Walker",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["astronaut", "space", "sci-fi"]
@@ -464,6 +530,7 @@
   {
     "id": "neon-courier",
     "name": "Neon Courier",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["cyberpunk", "sci-fi", "girl"]
@@ -471,6 +538,7 @@
   {
     "id": "lumen-unit",
     "name": "Lumen Unit",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["android", "robot", "sci-fi"]
@@ -478,6 +546,7 @@
   {
     "id": "space-mechanic",
     "name": "Space Mechanic",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["mechanic", "space", "work"]
@@ -485,6 +554,7 @@
   {
     "id": "friendly-visitor",
     "name": "Friendly Visitor",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["alien", "space", "funny"]
@@ -492,6 +562,7 @@
   {
     "id": "rocket-pilot",
     "name": "Rocket Pilot",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["pilot", "retro", "adventure"]
@@ -499,6 +570,7 @@
   {
     "id": "arena-visor",
     "name": "Arena Visor",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["pvp", "masked", "gamer"]
@@ -506,6 +578,7 @@
   {
     "id": "toasty-bot",
     "name": "Toasty",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["robot", "funny", "food"]
@@ -513,6 +586,7 @@
   {
     "id": "fox-hoodie",
     "name": "Fox Hoodie",
+    "author": "Tarek Lindholt",
     "model": "slim",
     "style": "painterly",
     "tags": ["fox", "hoodie", "autumn"]
@@ -520,6 +594,7 @@
   {
     "id": "bear-onesie",
     "name": "Bear Onesie",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["bear", "onesie", "cozy"]
@@ -527,6 +602,7 @@
   {
     "id": "alley-cat",
     "name": "Alley Cat",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["cat", "animal", "streetwear"]
@@ -534,6 +610,7 @@
   {
     "id": "clover-bunny",
     "name": "Clover Bunny",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["bunny", "cute", "spring"]
@@ -541,6 +618,7 @@
   {
     "id": "puddle-duck",
     "name": "Puddle Duck",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["duck", "funny", "rain"]
@@ -548,6 +626,7 @@
   {
     "id": "axolotl-pal",
     "name": "Axolotl Pal",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["axolotl", "cute", "creature"]
@@ -555,6 +634,7 @@
   {
     "id": "spa-capybara",
     "name": "Spa Capybara",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["capybara", "funny", "relaxed"]
@@ -562,6 +642,7 @@
   {
     "id": "midnight-raccoon",
     "name": "Midnight Raccoon",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["raccoon", "hoodie", "boy"]
@@ -569,6 +650,7 @@
   {
     "id": "reef-shark",
     "name": "Reef Shark Hoodie",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["shark", "hoodie", "ocean"]
@@ -576,6 +658,7 @@
   {
     "id": "gooseberry-slime",
     "name": "Gooseberry",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["slime", "creature", "cute"]
@@ -583,6 +666,7 @@
   {
     "id": "toadstool-tom",
     "name": "Toadstool",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["mushroom", "forest", "creature"]
@@ -590,6 +674,7 @@
   {
     "id": "prickle-cactus",
     "name": "Prickle",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["cactus", "desert", "funny"]
@@ -597,6 +682,7 @@
   {
     "id": "strawberry-picnic",
     "name": "Strawberry Picnic",
+    "author": "Odalys Fenwright",
     "model": "slim",
     "style": "painterly",
     "tags": ["cottagecore", "summer", "dress"]
@@ -604,6 +690,7 @@
   {
     "id": "honey-keeper",
     "name": "Honey Keeper",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["beekeeper", "farm", "work"]
@@ -611,6 +698,7 @@
   {
     "id": "harvest-hand",
     "name": "Harvest Hand",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["farmer", "farm", "boy"]
@@ -618,6 +706,7 @@
   {
     "id": "ridge-climber",
     "name": "Ridge Climber",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["hiking", "adventure", "girl"]
@@ -625,6 +714,7 @@
   {
     "id": "sunset-hoops",
     "name": "Sunset Hoops",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["basketball", "sporty", "boy"]
@@ -632,6 +722,7 @@
   {
     "id": "morning-runner",
     "name": "Morning Runner",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["hijab", "sporty", "running"]
@@ -639,6 +730,7 @@
   {
     "id": "long-tide",
     "name": "Long Tide",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["surfer", "summer", "beach"]
@@ -646,6 +738,7 @@
   {
     "id": "paint-splash",
     "name": "Paint Splash",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["artist", "creative", "casual"]
@@ -653,6 +746,7 @@
   {
     "id": "spring-hanbok",
     "name": "Spring Hanbok",
+    "author": "Tarek Lindholt",
     "model": "slim",
     "style": "painterly",
     "tags": ["hanbok", "traditional", "spring"]
@@ -660,6 +754,7 @@
   {
     "id": "summer-yukata",
     "name": "Summer Yukata",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["yukata", "traditional", "summer"]
@@ -667,6 +762,7 @@
   {
     "id": "marigold-sari",
     "name": "Marigold Sari",
+    "author": "Minjae Corrow",
     "model": "slim",
     "style": "painterly",
     "tags": ["sari", "traditional", "festival"]
@@ -674,6 +770,7 @@
   {
     "id": "lantern-kurta",
     "name": "Lantern Kurta",
+    "author": "Odalys Fenwright",
     "model": "classic",
     "style": "painterly",
     "tags": ["kurta", "traditional", "festival"]
@@ -681,6 +778,7 @@
   {
     "id": "highland-poncho",
     "name": "Highland Poncho",
+    "author": "Tarek Lindholt",
     "model": "classic",
     "style": "painterly",
     "tags": ["poncho", "traditional", "mountain"]
@@ -688,6 +786,7 @@
   {
     "id": "sunday-headwrap",
     "name": "Sunday Headwrap",
+    "author": "Minjae Corrow",
     "model": "classic",
     "style": "painterly",
     "tags": ["headwrap", "traditional", "print"]
@@ -695,6 +794,7 @@
   {
     "id": "folk-dancer",
     "name": "Folk Dancer",
+    "author": "Odalys Fenwright",
     "model": "slim",
     "style": "painterly",
     "tags": ["folk", "traditional", "embroidery"]
@@ -702,6 +802,7 @@
   {
     "id": "letter-carrier",
     "name": "Letter Carrier",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "job"]
@@ -709,6 +810,7 @@
   {
     "id": "rain-check",
     "name": "Rain Check",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "weather"]
@@ -716,6 +818,7 @@
   {
     "id": "lemon-stand",
     "name": "Lemon Stand",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
@@ -723,6 +826,7 @@
   {
     "id": "night-baker",
     "name": "Night Baker",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job", "food"]
@@ -730,6 +834,7 @@
   {
     "id": "paper-fox",
     "name": "Paper Fox",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "animal"]
@@ -737,6 +842,7 @@
   {
     "id": "sail-away",
     "name": "Sail Away",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "sea"]
@@ -744,6 +850,7 @@
   {
     "id": "mushroom-post",
     "name": "Mushroom Post",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
@@ -751,6 +858,7 @@
   {
     "id": "traffic-warden",
     "name": "Traffic Warden",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
@@ -758,6 +866,7 @@
   {
     "id": "orchard-girl",
     "name": "Orchard Girl",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
@@ -765,6 +874,7 @@
   {
     "id": "block-robot",
     "name": "Block Robot",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot", "neutral"]
@@ -772,6 +882,7 @@
   {
     "id": "weather-girl",
     "name": "Weather Girl",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "weather"]
@@ -779,6 +890,7 @@
   {
     "id": "clockwork-tom",
     "name": "Clockwork Tom",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy"]
@@ -786,6 +898,7 @@
   {
     "id": "egg-and-soldiers",
     "name": "Egg And Soldiers",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "food"]
@@ -793,6 +906,7 @@
   {
     "id": "tangerine-twins",
     "name": "Tangerine Twins",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
@@ -800,6 +914,7 @@
   {
     "id": "lighthouse-keeper",
     "name": "Lighthouse Keeper",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "sea", "job"]
@@ -807,6 +922,7 @@
   {
     "id": "little-moon",
     "name": "Little Moon",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
@@ -814,6 +930,7 @@
   {
     "id": "deep-end",
     "name": "Deep End",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "sea"]
@@ -821,6 +938,7 @@
   {
     "id": "zebra-crossing",
     "name": "Zebra Crossing",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "neutral"]
@@ -828,6 +946,7 @@
   {
     "id": "tulip-field",
     "name": "Tulip Field",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "flowers"]
@@ -835,6 +954,7 @@
   {
     "id": "red-bus-driver",
     "name": "Red Bus Driver",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "job"]
@@ -842,6 +962,7 @@
   {
     "id": "glass-of-milk",
     "name": "Glass Of Milk",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["food", "neutral"]
@@ -849,6 +970,7 @@
   {
     "id": "crossword-club",
     "name": "Crossword Club",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "school"]
@@ -856,6 +978,7 @@
   {
     "id": "ladybird-day",
     "name": "Ladybird Day",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "animal"]
@@ -863,6 +986,7 @@
   {
     "id": "slow-post",
     "name": "Slow Post",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "neutral"]
@@ -870,6 +994,7 @@
   {
     "id": "cactus-pot",
     "name": "Cactus Pot",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["nature", "neutral"]
@@ -877,6 +1002,7 @@
   {
     "id": "window-cleaner",
     "name": "Window Cleaner",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
@@ -884,6 +1010,7 @@
   {
     "id": "cherry-stone",
     "name": "Cherry Stone",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
@@ -891,6 +1018,7 @@
   {
     "id": "night-sleeper",
     "name": "Night Sleeper",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
@@ -898,6 +1026,7 @@
   {
     "id": "penguin-suit",
     "name": "Penguin Suit",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "neutral", "winter"]
@@ -905,6 +1034,7 @@
   {
     "id": "harbour-pilot",
     "name": "Harbour Pilot",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "sea"]
@@ -912,6 +1042,7 @@
   {
     "id": "green-grocer",
     "name": "Green Grocer",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job", "food"]
@@ -919,6 +1050,7 @@
   {
     "id": "popsicle",
     "name": "Popsicle",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "food"]
@@ -926,6 +1058,7 @@
   {
     "id": "snow-plough",
     "name": "Snow Plough",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "winter", "job"]
@@ -933,6 +1066,7 @@
   {
     "id": "owl-post",
     "name": "Owl Post",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "night"]
@@ -940,6 +1074,7 @@
   {
     "id": "post-modern",
     "name": "Post Modern",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -947,6 +1082,7 @@
   {
     "id": "tall-order",
     "name": "Tall Order",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job", "food"]
@@ -954,6 +1090,7 @@
   {
     "id": "bubble-bath",
     "name": "Bubble Bath",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -961,6 +1098,7 @@
   {
     "id": "kite-flyer",
     "name": "Kite Flyer",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "weather"]
@@ -968,6 +1106,7 @@
   {
     "id": "little-red-hen",
     "name": "Little Red Hen",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "farm"]
@@ -975,6 +1114,7 @@
   {
     "id": "sun-worshipper",
     "name": "Sun Worshipper",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["weather", "neutral"]
@@ -982,6 +1122,7 @@
   {
     "id": "cellist",
     "name": "Cellist",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "music"]
@@ -989,6 +1130,7 @@
   {
     "id": "roundabout",
     "name": "Roundabout",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl"]
@@ -996,6 +1138,7 @@
   {
     "id": "blue-whale",
     "name": "Blue Whale",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "sea"]
@@ -1003,6 +1146,7 @@
   {
     "id": "road-works",
     "name": "Road Works",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
@@ -1010,6 +1154,7 @@
   {
     "id": "picnic-rug",
     "name": "Picnic Rug",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl"]
@@ -1017,6 +1162,7 @@
   {
     "id": "domino",
     "name": "Domino",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1024,6 +1170,7 @@
   {
     "id": "beekeeper-bill",
     "name": "Beekeeper Bill",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "farm", "job"]
@@ -1031,6 +1178,7 @@
   {
     "id": "fern",
     "name": "Fern",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "nature"]
@@ -1038,6 +1186,7 @@
   {
     "id": "stop-and-go",
     "name": "Stop And Go",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot", "neutral"]
@@ -1045,6 +1194,7 @@
   {
     "id": "opera-night",
     "name": "Opera Night",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy"]
@@ -1052,6 +1202,7 @@
   {
     "id": "sleepy-bear",
     "name": "Sleepy Bear",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "night"]
@@ -1059,6 +1210,7 @@
   {
     "id": "sari-shop",
     "name": "Sari Shop",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl"]
@@ -1066,6 +1218,7 @@
   {
     "id": "newspaper-round",
     "name": "Newspaper Round",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
@@ -1073,6 +1226,7 @@
   {
     "id": "pinwheel",
     "name": "Pinwheel",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl"]
@@ -1080,6 +1234,7 @@
   {
     "id": "paper-crown",
     "name": "Paper Crown",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "birthday"]
@@ -1087,6 +1242,7 @@
   {
     "id": "greenhouse",
     "name": "Greenhouse",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
@@ -1094,6 +1250,7 @@
   {
     "id": "postbox",
     "name": "Postbox",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["robot", "neutral"]
@@ -1101,6 +1258,7 @@
   {
     "id": "bus-stop-panda",
     "name": "Bus Stop Panda",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1108,6 +1266,7 @@
   {
     "id": "seaside-rock",
     "name": "Seaside Rock",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "sea"]
@@ -1115,6 +1274,7 @@
   {
     "id": "mountain-rescue",
     "name": "Mountain Rescue",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "winter"]
@@ -1122,6 +1282,7 @@
   {
     "id": "aubergine",
     "name": "Aubergine",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "fruit"]
@@ -1129,6 +1290,7 @@
   {
     "id": "bishop-of-chess",
     "name": "Bishop Of Chess",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "games"]
@@ -1136,6 +1298,7 @@
   {
     "id": "shark-week",
     "name": "Shark Week",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "sea"]
@@ -1143,6 +1306,7 @@
   {
     "id": "tea-lady",
     "name": "Tea Lady",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "food"]
@@ -1150,6 +1314,7 @@
   {
     "id": "rainbow-block",
     "name": "Rainbow Block",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1157,6 +1322,7 @@
   {
     "id": "lime-soda",
     "name": "Lime Soda",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "food"]
@@ -1164,6 +1330,7 @@
   {
     "id": "red-ribbon-dance",
     "name": "Red Ribbon Dance",
+    "author": "Square Lantern",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "dance"]
@@ -1171,6 +1338,7 @@
   {
     "id": "peppermint",
     "name": "Peppermint",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "winter", "food"]
@@ -1178,6 +1346,7 @@
   {
     "id": "orange-peel",
     "name": "Orange Peel",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["fruit", "neutral"]
@@ -1185,6 +1354,7 @@
   {
     "id": "checkmate",
     "name": "Checkmate",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "games"]
@@ -1192,6 +1362,7 @@
   {
     "id": "tiger-lily",
     "name": "Tiger Lily",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "flowers"]
@@ -1199,6 +1370,7 @@
   {
     "id": "bricklayer",
     "name": "Bricklayer",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
@@ -1206,6 +1378,7 @@
   {
     "id": "october-walk",
     "name": "October Walk",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "school"]
@@ -1213,6 +1386,7 @@
   {
     "id": "ink-blot",
     "name": "Ink Blot",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy"]
@@ -1220,6 +1394,7 @@
   {
     "id": "sunday-pie",
     "name": "Sunday Pie",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "food"]
@@ -1227,6 +1402,7 @@
   {
     "id": "house-proud",
     "name": "House Proud",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1234,6 +1410,7 @@
   {
     "id": "radio-operator",
     "name": "Radio Operator",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "job"]
@@ -1241,6 +1418,7 @@
   {
     "id": "desert-walker",
     "name": "Desert Walker",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "desert"]
@@ -1248,6 +1426,7 @@
   {
     "id": "giraffe-tall",
     "name": "Giraffe Tall",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1255,6 +1434,7 @@
   {
     "id": "swimming-lesson",
     "name": "Swimming Lesson",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "sea"]
@@ -1262,6 +1442,7 @@
   {
     "id": "jazz-hands",
     "name": "Jazz Hands",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "music"]
@@ -1269,6 +1450,7 @@
   {
     "id": "folk-dance",
     "name": "Folk Dance",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "dance"]
@@ -1276,6 +1458,7 @@
   {
     "id": "traffic-cone",
     "name": "Traffic Cone",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1283,6 +1466,7 @@
   {
     "id": "pineapple-rings",
     "name": "Pineapple Rings",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["fruit"]
@@ -1290,6 +1474,7 @@
   {
     "id": "pumpkin-patch",
     "name": "Pumpkin Patch",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["halloween", "neutral"]
@@ -1297,6 +1482,7 @@
   {
     "id": "laundry-ghost",
     "name": "Laundry Ghost",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["halloween", "neutral"]
@@ -1304,6 +1490,7 @@
   {
     "id": "snow-day",
     "name": "Snow Day",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["winter", "neutral"]
@@ -1311,6 +1498,7 @@
   {
     "id": "spruce",
     "name": "Spruce",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["winter", "nature"]
@@ -1318,6 +1506,7 @@
   {
     "id": "gold-medal",
     "name": "Gold Medal",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "sport"]
@@ -1325,6 +1514,7 @@
   {
     "id": "keeper-of-keys",
     "name": "Keeper Of Keys",
+    "author": "Bixby Oyelaran",
     "model": "classic",
     "style": "flat",
     "tags": ["boy"]
@@ -1332,6 +1522,7 @@
   {
     "id": "koala-nap",
     "name": "Koala Nap",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1339,6 +1530,7 @@
   {
     "id": "swimmer-in-stripes",
     "name": "Swimmer In Stripes",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["boy", "sea"]
@@ -1346,6 +1538,7 @@
   {
     "id": "moss-giant",
     "name": "Moss Giant",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
@@ -1353,6 +1546,7 @@
   {
     "id": "ringmaster-lion",
     "name": "Ringmaster Lion",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1360,6 +1554,7 @@
   {
     "id": "paint-tube",
     "name": "Paint Tube",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["girl", "art"]
@@ -1367,6 +1562,7 @@
   {
     "id": "robot-butler",
     "name": "Robot Butler",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot"]
@@ -1374,6 +1570,7 @@
   {
     "id": "submarine",
     "name": "Submarine",
+    "author": "Square Lantern",
     "model": "classic",
     "style": "flat",
     "tags": ["sea", "neutral"]
@@ -1381,6 +1578,7 @@
   {
     "id": "watermelon-slice",
     "name": "Watermelon Slice",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["fruit"]
@@ -1388,6 +1586,7 @@
   {
     "id": "alarm-clock",
     "name": "Alarm Clock",
+    "author": "Noor Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1395,6 +1594,7 @@
   {
     "id": "butterfly-house",
     "name": "Butterfly House",
+    "author": "Bixby Oyelaran",
     "model": "slim",
     "style": "flat",
     "tags": ["girl", "nature"]
@@ -1402,6 +1602,7 @@
   {
     "id": "strawberry-milk",
     "name": "Strawberry Milk",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1409,6 +1610,7 @@
   {
     "id": "cloud-shepherd",
     "name": "Cloud Shepherd",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "sky"]
@@ -1416,6 +1618,7 @@
   {
     "id": "lavender-tea",
     "name": "Lavender Tea",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "tea"]
@@ -1423,6 +1626,7 @@
   {
     "id": "peach-fuzz",
     "name": "Peach Fuzz",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "fruit"]
@@ -1430,6 +1634,7 @@
   {
     "id": "melon-soda-float",
     "name": "Melon Soda Float",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1437,6 +1642,7 @@
   {
     "id": "little-astronomer",
     "name": "Little Astronomer",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "night"]
@@ -1444,6 +1650,7 @@
   {
     "id": "honey-bee-nap",
     "name": "Honey Bee Nap",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
@@ -1451,6 +1658,7 @@
   {
     "id": "rose-tutor",
     "name": "Rose Tutor",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1458,6 +1666,7 @@
   {
     "id": "sugar-prince",
     "name": "Sugar Prince",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "fantasy"]
@@ -1465,6 +1674,7 @@
   {
     "id": "marshmallow-lamb",
     "name": "Marshmallow Lamb",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal"]
@@ -1472,6 +1682,7 @@
   {
     "id": "mint-chip",
     "name": "Mint Chip",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1479,6 +1690,7 @@
   {
     "id": "honey-toast",
     "name": "Honey Toast",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -1486,6 +1698,7 @@
   {
     "id": "bluebell-fawn",
     "name": "Bluebell Fawn",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "flowers"]
@@ -1493,6 +1706,7 @@
   {
     "id": "ballet-shoes",
     "name": "Ballet Shoes",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "dance"]
@@ -1500,6 +1714,7 @@
   {
     "id": "night-light",
     "name": "Night Light",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "night"]
@@ -1507,6 +1722,7 @@
   {
     "id": "cotton-candy-cat",
     "name": "Cotton Candy Cat",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "food"]
@@ -1514,6 +1730,7 @@
   {
     "id": "lemon-chiffon",
     "name": "Lemon Chiffon",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fruit"]
@@ -1521,6 +1738,7 @@
   {
     "id": "sea-glass",
     "name": "Sea Glass",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "sea"]
@@ -1528,6 +1746,7 @@
   {
     "id": "plum-blossom",
     "name": "Plum Blossom",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1535,6 +1754,7 @@
   {
     "id": "baby-seal",
     "name": "Baby Seal",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "sea", "winter"]
@@ -1542,6 +1762,7 @@
   {
     "id": "tea-party-host",
     "name": "Tea Party Host",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "tea"]
@@ -1549,6 +1770,7 @@
   {
     "id": "rainy-window",
     "name": "Rainy Window",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "weather"]
@@ -1556,6 +1778,7 @@
   {
     "id": "sherbet-swirl",
     "name": "Sherbet Swirl",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1563,6 +1786,7 @@
   {
     "id": "meadow-bunny",
     "name": "Meadow Bunny",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
@@ -1570,6 +1794,7 @@
   {
     "id": "pistachio",
     "name": "Pistachio",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -1577,6 +1802,7 @@
   {
     "id": "lilac-fairy",
     "name": "Lilac Fairy",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
@@ -1584,6 +1810,7 @@
   {
     "id": "baker-bear",
     "name": "Baker Bear",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "food"]
@@ -1591,6 +1818,7 @@
   {
     "id": "star-ferry",
     "name": "Star Ferry",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "sky"]
@@ -1598,6 +1826,7 @@
   {
     "id": "hydrangea",
     "name": "Hydrangea",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1605,6 +1834,7 @@
   {
     "id": "mochi",
     "name": "Mochi",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["food", "neutral"]
@@ -1612,6 +1842,7 @@
   {
     "id": "ribbon-dancer",
     "name": "Ribbon Dancer",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "dance"]
@@ -1619,6 +1850,7 @@
   {
     "id": "vanilla-knight",
     "name": "Vanilla Knight",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "fantasy"]
@@ -1626,6 +1858,7 @@
   {
     "id": "goldfish-bowl",
     "name": "Goldfish Bowl",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "sea"]
@@ -1633,6 +1866,7 @@
   {
     "id": "marsh-frog",
     "name": "Marsh Frog",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
@@ -1640,6 +1874,7 @@
   {
     "id": "pillow-fort",
     "name": "Pillow Fort",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "night"]
@@ -1647,6 +1882,7 @@
   {
     "id": "apricot-scarf",
     "name": "Apricot Scarf",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "autumn"]
@@ -1654,6 +1890,7 @@
   {
     "id": "ice-cream-van",
     "name": "Ice Cream Van",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["food", "neutral"]
@@ -1661,6 +1898,7 @@
   {
     "id": "sakura-rain",
     "name": "Sakura Rain",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1668,6 +1906,7 @@
   {
     "id": "duckling-pond",
     "name": "Duckling Pond",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
@@ -1675,6 +1914,7 @@
   {
     "id": "moth-collector",
     "name": "Moth Collector",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "night"]
@@ -1682,6 +1922,7 @@
   {
     "id": "bubblegum-rocker",
     "name": "Bubblegum Rocker",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "music"]
@@ -1689,6 +1930,7 @@
   {
     "id": "moon-rabbit",
     "name": "Moon Rabbit",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "night"]
@@ -1696,6 +1938,7 @@
   {
     "id": "peppermint-prince",
     "name": "Peppermint Prince",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "winter", "food"]
@@ -1703,6 +1946,7 @@
   {
     "id": "milk-tea",
     "name": "Milk Tea",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "tea"]
@@ -1710,6 +1954,7 @@
   {
     "id": "snow-globe",
     "name": "Snow Globe",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "winter"]
@@ -1717,6 +1962,7 @@
   {
     "id": "blueberry-muffin",
     "name": "Blueberry Muffin",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["food", "neutral"]
@@ -1724,6 +1970,7 @@
   {
     "id": "cherry-pie",
     "name": "Cherry Pie",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1731,6 +1978,7 @@
   {
     "id": "cloud-nine",
     "name": "Cloud Nine",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["sky", "neutral"]
@@ -1738,6 +1986,7 @@
   {
     "id": "forget-me-not",
     "name": "Forget Me Not",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1745,6 +1994,7 @@
   {
     "id": "dream-diver",
     "name": "Dream Diver",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "sea"]
@@ -1752,6 +2002,7 @@
   {
     "id": "little-unicorn",
     "name": "Little Unicorn",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "fantasy"]
@@ -1759,6 +2010,7 @@
   {
     "id": "butter-mochi",
     "name": "Butter Mochi",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -1766,6 +2018,7 @@
   {
     "id": "rose-quartz",
     "name": "Rose Quartz",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
@@ -1773,6 +2026,7 @@
   {
     "id": "pajama-party",
     "name": "Pajama Party",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "night"]
@@ -1780,6 +2034,7 @@
   {
     "id": "tiny-dragon",
     "name": "Tiny Dragon",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "fantasy"]
@@ -1787,6 +2042,7 @@
   {
     "id": "sugar-skater",
     "name": "Sugar Skater",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "winter"]
@@ -1794,6 +2050,7 @@
   {
     "id": "clover-field",
     "name": "Clover Field",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "nature"]
@@ -1801,6 +2058,7 @@
   {
     "id": "peach-slime",
     "name": "Peach Slime",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["monster", "neutral"]
@@ -1808,6 +2066,7 @@
   {
     "id": "opal",
     "name": "Opal",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "fantasy"]
@@ -1815,6 +2074,7 @@
   {
     "id": "hot-cocoa",
     "name": "Hot Cocoa",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "winter", "food"]
@@ -1822,6 +2082,7 @@
   {
     "id": "macaron-tower",
     "name": "Macaron Tower",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["food", "neutral"]
@@ -1829,6 +2090,7 @@
   {
     "id": "daisy-chain",
     "name": "Daisy Chain",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -1836,6 +2098,7 @@
   {
     "id": "candy-clown",
     "name": "Candy Clown",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "music"]
@@ -1843,6 +2106,7 @@
   {
     "id": "sleepy-fox",
     "name": "Sleepy Fox",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "autumn"]
@@ -1850,6 +2114,7 @@
   {
     "id": "swan-song",
     "name": "Swan Song",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "dance"]
@@ -1857,6 +2122,7 @@
   {
     "id": "mermaid-tide",
     "name": "Mermaid Tide",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "sea", "fantasy"]
@@ -1864,6 +2130,7 @@
   {
     "id": "paper-lanterns",
     "name": "Paper Lanterns",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "night"]
@@ -1871,6 +2138,7 @@
   {
     "id": "honeydew",
     "name": "Honeydew",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fruit"]
@@ -1878,6 +2146,7 @@
   {
     "id": "jelly-lantern",
     "name": "Jelly Lantern",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["sea", "neutral"]
@@ -1885,6 +2154,7 @@
   {
     "id": "weekend-painter",
     "name": "Weekend Painter",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "art"]
@@ -1892,6 +2162,7 @@
   {
     "id": "gingham-picnic",
     "name": "Gingham Picnic",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "summer"]
@@ -1899,6 +2170,7 @@
   {
     "id": "hamster-wheel",
     "name": "Hamster Wheel",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal"]
@@ -1906,6 +2178,7 @@
   {
     "id": "winter-berry",
     "name": "Winter Berry",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "winter"]
@@ -1913,6 +2186,7 @@
   {
     "id": "cookie-dough",
     "name": "Cookie Dough",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -1920,6 +2194,7 @@
   {
     "id": "violet-hour",
     "name": "Violet Hour",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "music"]
@@ -1927,6 +2202,7 @@
   {
     "id": "bumble-baker",
     "name": "Bumble Baker",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
@@ -1934,6 +2210,7 @@
   {
     "id": "whale-watcher",
     "name": "Whale Watcher",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "sea"]
@@ -1941,6 +2218,7 @@
   {
     "id": "snapdragon",
     "name": "Snapdragon",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "flowers", "fantasy"]
@@ -1948,6 +2226,7 @@
   {
     "id": "marzipan-pear",
     "name": "Marzipan Pear",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["fruit", "neutral"]
@@ -1955,6 +2234,7 @@
   {
     "id": "soft-robot",
     "name": "Soft Robot",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["robot", "neutral"]
@@ -1962,6 +2242,7 @@
   {
     "id": "fig-and-honey",
     "name": "Fig And Honey",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "fruit"]
@@ -1969,6 +2250,7 @@
   {
     "id": "starfish",
     "name": "Starfish",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["sea", "neutral"]
@@ -1976,6 +2258,7 @@
   {
     "id": "angel-delight",
     "name": "Angel Delight",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
@@ -1983,6 +2266,7 @@
   {
     "id": "strawberry-patch",
     "name": "Strawberry Patch",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["fruit", "neutral"]
@@ -1990,6 +2274,7 @@
   {
     "id": "blue-hour",
     "name": "Blue Hour",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "music"]
@@ -1997,6 +2282,7 @@
   {
     "id": "shaved-ice",
     "name": "Shaved Ice",
+    "author": "Cloud Ledger",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "summer", "food"]
@@ -2004,6 +2290,7 @@
   {
     "id": "teapot",
     "name": "Teapot",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["tea", "neutral"]
@@ -2011,6 +2298,7 @@
   {
     "id": "ghost-in-lace",
     "name": "Ghost In Lace",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["halloween", "neutral"]
@@ -2018,6 +2306,7 @@
   {
     "id": "orchard-prince",
     "name": "Orchard Prince",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "fruit", "fantasy"]
@@ -2025,6 +2314,7 @@
   {
     "id": "axolotl-spa",
     "name": "Axolotl Spa",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "sea"]
@@ -2032,6 +2322,7 @@
   {
     "id": "candle-maker",
     "name": "Candle Maker",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl"]
@@ -2039,6 +2330,7 @@
   {
     "id": "tulip-bulb",
     "name": "Tulip Bulb",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
@@ -2046,6 +2338,7 @@
   {
     "id": "banana-milk",
     "name": "Banana Milk",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -2053,6 +2346,7 @@
   {
     "id": "lullaby-harp",
     "name": "Lullaby Harp",
+    "author": "Tansy Morikawa",
     "model": "slim",
     "style": "pastel",
     "tags": ["girl", "music", "fantasy"]
@@ -2060,6 +2354,7 @@
   {
     "id": "pear-drop",
     "name": "Pear Drop",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -2067,6 +2362,7 @@
   {
     "id": "snail-mail",
     "name": "Snail Mail",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "nature"]
@@ -2074,6 +2370,7 @@
   {
     "id": "sun-shower",
     "name": "Sun Shower",
+    "author": "Cloud Ledger",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "weather"]
@@ -2081,6 +2378,7 @@
   {
     "id": "fennel-the-cat",
     "name": "Fennel The Cat",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
@@ -2088,6 +2386,7 @@
   {
     "id": "midnight-snack",
     "name": "Midnight Snack",
+    "author": "Lilou Adeyinka",
     "model": "classic",
     "style": "pastel",
     "tags": ["animal", "night", "food"]
@@ -2095,6 +2394,7 @@
   {
     "id": "toasted-rice",
     "name": "Toasted Rice",
+    "author": "Tansy Morikawa",
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
@@ -2102,6 +2402,7 @@
   {
     "id": "bridge-builder",
     "name": "Bridge Builder",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2109,6 +2410,7 @@
   {
     "id": "coal-miner",
     "name": "Coal Miner",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2116,6 +2418,7 @@
   {
     "id": "farm-girl",
     "name": "Farm Girl",
+    "author": "Rusty Modem",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "farm", "job"]
@@ -2123,6 +2426,7 @@
   {
     "id": "old-wizard",
     "name": "Old Wizard",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "fantasy"]
@@ -2130,6 +2434,7 @@
   {
     "id": "deep-diver",
     "name": "Deep Diver",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["sea", "job"]
@@ -2137,6 +2442,7 @@
   {
     "id": "lady-knight",
     "name": "Lady Knight",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy"]
@@ -2144,6 +2450,7 @@
   {
     "id": "bone-man",
     "name": "Bone Man",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "halloween"]
@@ -2151,6 +2458,7 @@
   {
     "id": "fur-trapper",
     "name": "Fur Trapper",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "outdoors"]
@@ -2158,6 +2466,7 @@
   {
     "id": "swamp-frogman",
     "name": "Swamp Frogman",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "animal"]
@@ -2165,6 +2474,7 @@
   {
     "id": "night-nurse",
     "name": "Night Nurse",
+    "author": "Rusty Modem",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "job"]
@@ -2172,6 +2482,7 @@
   {
     "id": "lumber-jill",
     "name": "Lumber Jill",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "outdoors", "job"]
@@ -2179,6 +2490,7 @@
   {
     "id": "one-eyed-deckhand",
     "name": "One Eyed Deckhand",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "sea"]
@@ -2186,6 +2498,7 @@
   {
     "id": "clay-golem",
     "name": "Clay Golem",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster"]
@@ -2193,6 +2506,7 @@
   {
     "id": "space-cadet",
     "name": "Space Cadet",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "space"]
@@ -2200,6 +2514,7 @@
   {
     "id": "village-butcher",
     "name": "Village Butcher",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job", "food"]
@@ -2207,6 +2522,7 @@
   {
     "id": "queen-of-the-hill",
     "name": "Queen Of The Hill",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "fantasy"]
@@ -2214,6 +2530,7 @@
   {
     "id": "rust-robot",
     "name": "Rust Robot",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["robot"]
@@ -2221,6 +2538,7 @@
   {
     "id": "jungle-guide",
     "name": "Jungle Guide",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "outdoors"]
@@ -2228,6 +2546,7 @@
   {
     "id": "court-jester",
     "name": "Court Jester",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "fantasy"]
@@ -2235,6 +2554,7 @@
   {
     "id": "snow-hiker",
     "name": "Snow Hiker",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "winter", "outdoors"]
@@ -2242,6 +2562,7 @@
   {
     "id": "pharaohs-baker",
     "name": "Pharaoh's Baker",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["food", "job"]
@@ -2249,6 +2570,7 @@
   {
     "id": "mummy-in-a-hurry",
     "name": "Mummy In A Hurry",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "halloween"]
@@ -2256,6 +2578,7 @@
   {
     "id": "garage-mechanic",
     "name": "Garage Mechanic",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "job"]
@@ -2263,6 +2586,7 @@
   {
     "id": "red-barn-scarecrow",
     "name": "Red Barn Scarecrow",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["halloween", "farm"]
@@ -2270,6 +2594,7 @@
   {
     "id": "boxing-champ",
     "name": "Boxing Champ",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "sport"]
@@ -2277,6 +2602,7 @@
   {
     "id": "lighthouse-granny",
     "name": "Lighthouse Granny",
+    "author": "Rusty Modem",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "sea"]
@@ -2284,6 +2610,7 @@
   {
     "id": "goblin-porter",
     "name": "Goblin Porter",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "fantasy"]
@@ -2291,6 +2618,7 @@
   {
     "id": "racing-driver",
     "name": "Racing Driver",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "sport"]
@@ -2298,6 +2626,7 @@
   {
     "id": "beach-guard",
     "name": "Beach Guard",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea", "sport"]
@@ -2305,6 +2634,7 @@
   {
     "id": "night-watchman",
     "name": "Night Watchman",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2312,6 +2642,7 @@
   {
     "id": "two-tone-trickster",
     "name": "Two Tone Trickster",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2319,6 +2650,7 @@
   {
     "id": "yak-herder",
     "name": "Yak Herder",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["winter", "outdoors"]
@@ -2326,6 +2658,7 @@
   {
     "id": "brass-beetle",
     "name": "Brass Beetle",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "animal"]
@@ -2333,6 +2666,7 @@
   {
     "id": "town-crier",
     "name": "Town Crier",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2340,6 +2674,7 @@
   {
     "id": "desert-nomad",
     "name": "Desert Nomad",
+    "author": "Rusty Modem",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "desert"]
@@ -2347,6 +2682,7 @@
   {
     "id": "mole-digger",
     "name": "Mole Digger",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "job"]
@@ -2354,6 +2690,7 @@
   {
     "id": "milkmaid",
     "name": "Milkmaid",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "farm", "food"]
@@ -2361,6 +2698,7 @@
   {
     "id": "tin-knight",
     "name": "Tin Knight",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "fantasy"]
@@ -2368,6 +2706,7 @@
   {
     "id": "pinball-kid",
     "name": "Pinball Kid",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2375,6 +2714,7 @@
   {
     "id": "magma-brute",
     "name": "Magma Brute",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "fire"]
@@ -2382,6 +2722,7 @@
   {
     "id": "tax-collector",
     "name": "Tax Collector",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2389,6 +2730,7 @@
   {
     "id": "fern-witch",
     "name": "Fern Witch",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "fantasy", "nature"]
@@ -2396,6 +2738,7 @@
   {
     "id": "old-snowman",
     "name": "Old Snowman",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["winter"]
@@ -2403,6 +2746,7 @@
   {
     "id": "camp-cook",
     "name": "Camp Cook",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "food", "outdoors"]
@@ -2410,6 +2754,7 @@
   {
     "id": "chimney-sweep",
     "name": "Chimney Sweep",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2417,6 +2762,7 @@
   {
     "id": "lizard-merchant",
     "name": "Lizard Merchant",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "animal"]
@@ -2424,6 +2770,7 @@
   {
     "id": "tennis-coach",
     "name": "Tennis Coach",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "sport"]
@@ -2431,6 +2778,7 @@
   {
     "id": "cave-painter",
     "name": "Cave Painter",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "outdoors"]
@@ -2438,6 +2786,7 @@
   {
     "id": "toy-soldier",
     "name": "Toy Soldier",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2445,6 +2794,7 @@
   {
     "id": "pumpkin-farmer",
     "name": "Pumpkin Farmer",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["halloween", "farm"]
@@ -2452,6 +2802,7 @@
   {
     "id": "tide-priestess",
     "name": "Tide Priestess",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea", "fantasy"]
@@ -2459,6 +2810,7 @@
   {
     "id": "gold-statue",
     "name": "Gold Statue",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster"]
@@ -2466,6 +2818,7 @@
   {
     "id": "ski-jumper",
     "name": "Ski Jumper",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "winter", "sport"]
@@ -2473,6 +2826,7 @@
   {
     "id": "village-potter",
     "name": "Village Potter",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "job", "art"]
@@ -2480,6 +2834,7 @@
   {
     "id": "bog-slime",
     "name": "Bog Slime",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster"]
@@ -2487,6 +2842,7 @@
   {
     "id": "trail-ranger",
     "name": "Trail Ranger",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "outdoors"]
@@ -2494,6 +2850,7 @@
   {
     "id": "street-violinist",
     "name": "Street Violinist",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "music"]
@@ -2501,6 +2858,7 @@
   {
     "id": "ice-yeti",
     "name": "Ice Yeti",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "winter"]
@@ -2508,6 +2866,7 @@
   {
     "id": "pie-judge",
     "name": "Pie Judge",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "food"]
@@ -2515,6 +2874,7 @@
   {
     "id": "tribute-drummer",
     "name": "Tribute Drummer",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "music"]
@@ -2522,6 +2882,7 @@
   {
     "id": "cactus-sheriff",
     "name": "Cactus Sheriff",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "desert"]
@@ -2529,6 +2890,7 @@
   {
     "id": "clockwork-duchess",
     "name": "Clockwork Duchess",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy", "robot"]
@@ -2536,6 +2898,7 @@
   {
     "id": "bus-conductor",
     "name": "Bus Conductor",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2543,6 +2906,7 @@
   {
     "id": "stump-spirit",
     "name": "Stump Spirit",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "nature"]
@@ -2550,6 +2914,7 @@
   {
     "id": "water-polo",
     "name": "Water Polo",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "sport", "sea"]
@@ -2557,6 +2922,7 @@
   {
     "id": "museum-guard",
     "name": "Museum Guard",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "job"]
@@ -2564,6 +2930,7 @@
   {
     "id": "boat-builder",
     "name": "Boat Builder",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job", "sea"]
@@ -2571,6 +2938,7 @@
   {
     "id": "rat-tailor",
     "name": "Rat Tailor",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "job"]
@@ -2578,6 +2946,7 @@
   {
     "id": "stone-mason",
     "name": "Stone Mason",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
@@ -2585,6 +2954,7 @@
   {
     "id": "hot-air-pilot",
     "name": "Hot Air Pilot",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "sky"]
@@ -2592,6 +2962,7 @@
   {
     "id": "brick-wall-bill",
     "name": "Brick Wall Bill",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2599,6 +2970,7 @@
   {
     "id": "garden-imp",
     "name": "Garden Imp",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "fantasy"]
@@ -2606,6 +2978,7 @@
   {
     "id": "hermit-crabber",
     "name": "Hermit Crabber",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "sea"]
@@ -2613,6 +2986,7 @@
   {
     "id": "telly-head",
     "name": "Telly Head",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["robot"]
@@ -2620,6 +2994,7 @@
   {
     "id": "chess-knight",
     "name": "Chess Knight",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "fantasy", "games"]
@@ -2627,6 +3002,7 @@
   {
     "id": "cheese-trader",
     "name": "Cheese Trader",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["food", "monster"]
@@ -2634,6 +3010,7 @@
   {
     "id": "fire-chief",
     "name": "Fire Chief",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "job", "fire"]
@@ -2641,6 +3018,7 @@
   {
     "id": "wolf-tracker",
     "name": "Wolf Tracker",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "outdoors"]
@@ -2648,6 +3026,7 @@
   {
     "id": "star-pupil",
     "name": "Star Pupil",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "school"]
@@ -2655,6 +3034,7 @@
   {
     "id": "barnacle-ghost",
     "name": "Barnacle Ghost",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster", "sea", "halloween"]
@@ -2662,6 +3042,7 @@
   {
     "id": "crate-mimic",
     "name": "Crate Mimic",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster"]
@@ -2669,6 +3050,7 @@
   {
     "id": "festival-lantern-boy",
     "name": "Festival Lantern Boy",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2676,6 +3058,7 @@
   {
     "id": "mountain-dwarf",
     "name": "Mountain Dwarf",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy", "fantasy"]
@@ -2683,6 +3066,7 @@
   {
     "id": "tiny-cyclops",
     "name": "Tiny Cyclops",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["monster"]
@@ -2690,6 +3074,7 @@
   {
     "id": "submarine-cook",
     "name": "Submarine Cook",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "food", "sea"]
@@ -2697,6 +3082,7 @@
   {
     "id": "penguin-porter",
     "name": "Penguin Porter",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "winter"]
@@ -2704,6 +3090,7 @@
   {
     "id": "bamboo-monk",
     "name": "Bamboo Monk",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["boy"]
@@ -2711,6 +3098,7 @@
   {
     "id": "alien-gardener",
     "name": "Alien Gardener",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["space", "monster"]
@@ -2718,6 +3106,7 @@
   {
     "id": "stage-mime",
     "name": "Stage Mime",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["neutral"]
@@ -2725,6 +3114,7 @@
   {
     "id": "gingerbread-baker",
     "name": "Gingerbread Baker",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["food", "winter"]
@@ -2732,6 +3122,7 @@
   {
     "id": "archaeologist",
     "name": "Archaeologist",
+    "author": "Rusty Modem",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "outdoors", "job"]
@@ -2739,6 +3130,7 @@
   {
     "id": "bear-wrestler",
     "name": "Bear Wrestler",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["animal", "sport"]
@@ -2746,6 +3138,7 @@
   {
     "id": "iron-submariner",
     "name": "Iron Submariner",
+    "author": "Dov Pettibrook",
     "model": "classic",
     "style": "retro",
     "tags": ["sea", "robot"]
@@ -2753,6 +3146,7 @@
   {
     "id": "paper-pirate-girl",
     "name": "Paper Pirate Girl",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea"]
@@ -2760,6 +3154,7 @@
   {
     "id": "plague-herbalist",
     "name": "Plague Herbalist",
+    "author": "Imani Skarsgate",
     "model": "classic",
     "style": "retro",
     "tags": ["halloween"]
@@ -2767,6 +3162,7 @@
   {
     "id": "tram-driver",
     "name": "Tram Driver",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "job"]
@@ -2774,6 +3170,7 @@
   {
     "id": "shield-maiden",
     "name": "Shield Maiden",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy"]
@@ -2781,6 +3178,7 @@
   {
     "id": "disco-aunt",
     "name": "Disco Aunt",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "music"]
@@ -2788,6 +3186,7 @@
   {
     "id": "greenhouse-girl",
     "name": "Greenhouse Girl",
+    "author": "Rusty Modem",
     "model": "classic",
     "style": "retro",
     "tags": ["girl", "nature", "job"]
@@ -2795,6 +3194,7 @@
   {
     "id": "moon-miner",
     "name": "Moon Miner",
+    "author": "Imani Skarsgate",
     "model": "slim",
     "style": "retro",
     "tags": ["girl", "space", "job"]
@@ -2802,6 +3202,7 @@
   {
     "id": "rooftop-lunch",
     "name": "Rooftop Lunch",
+    "author": "Ninth Platform",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "school"]
@@ -2809,6 +3210,7 @@
   {
     "id": "fire-fist",
     "name": "Fire Fist",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "hero"]
@@ -2816,6 +3218,7 @@
   {
     "id": "shrine-bell",
     "name": "Shrine Bell",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "shrine"]
@@ -2823,6 +3226,7 @@
   {
     "id": "library-prince",
     "name": "Library Prince",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "school"]
@@ -2830,6 +3234,7 @@
   {
     "id": "neon-idol",
     "name": "Neon Idol",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "music"]
@@ -2837,6 +3242,7 @@
   {
     "id": "white-fox-courier",
     "name": "White Fox Courier",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["spirit", "neutral"]
@@ -2844,6 +3250,7 @@
   {
     "id": "winter-swordless-knight",
     "name": "Winter Swordless Knight",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "hero"]
@@ -2851,6 +3258,7 @@
   {
     "id": "track-star",
     "name": "Track Star",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "sport"]
@@ -2858,6 +3266,7 @@
   {
     "id": "cat-cafe-shift",
     "name": "Cat Cafe Shift",
+    "author": "Ninth Platform",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "cat", "job"]
@@ -2865,6 +3274,7 @@
   {
     "id": "slime-sage",
     "name": "Slime Sage",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["monster", "neutral"]
@@ -2872,6 +3282,7 @@
   {
     "id": "study-session",
     "name": "Study Session",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "school"]
@@ -2879,6 +3290,7 @@
   {
     "id": "kendo-captain",
     "name": "Kendo Captain",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "sport"]
@@ -2886,6 +3298,7 @@
   {
     "id": "duchess-mouse",
     "name": "Duchess Mouse",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "fancy"]
@@ -2893,6 +3306,7 @@
   {
     "id": "big-lunch-hippo",
     "name": "Big Lunch Hippo",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "food"]
@@ -2900,6 +3314,7 @@
   {
     "id": "glasshouse-botanist",
     "name": "Glasshouse Botanist",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "nature"]
@@ -2907,6 +3322,7 @@
   {
     "id": "rival-goalkeeper",
     "name": "Rival Goalkeeper",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "sport"]
@@ -2914,6 +3330,7 @@
   {
     "id": "midnight-baker-cat",
     "name": "Midnight Baker Cat",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "food"]
@@ -2921,6 +3338,7 @@
   {
     "id": "rain-dance",
     "name": "Rain Dance",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "weather"]
@@ -2928,6 +3346,7 @@
   {
     "id": "capybara-bathhouse",
     "name": "Capybara Bathhouse",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -2935,6 +3354,7 @@
   {
     "id": "mecha-cadet",
     "name": "Mecha Cadet",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "space"]
@@ -2942,6 +3362,7 @@
   {
     "id": "red-panda-delivery",
     "name": "Red Panda Delivery",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "job"]
@@ -2949,6 +3370,7 @@
   {
     "id": "thunder-drummer",
     "name": "Thunder Drummer",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "music"]
@@ -2956,6 +3378,7 @@
   {
     "id": "class-president",
     "name": "Class President",
+    "author": "Ninth Platform",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "school"]
@@ -2963,6 +3386,7 @@
   {
     "id": "shiba-on-patrol",
     "name": "Shiba On Patrol",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -2970,6 +3394,7 @@
   {
     "id": "snow-flute",
     "name": "Snow Flute",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "winter", "music"]
@@ -2977,6 +3402,7 @@
   {
     "id": "bubble-witch",
     "name": "Bubble Witch",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "fantasy"]
@@ -2984,6 +3410,7 @@
   {
     "id": "otter-lifeguard",
     "name": "Otter Lifeguard",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sea"]
@@ -2991,6 +3418,7 @@
   {
     "id": "street-dancer-kai",
     "name": "Street Dancer Kai",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "music"]
@@ -2998,6 +3426,7 @@
   {
     "id": "ink-calligrapher",
     "name": "Ink Calligrapher",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "art"]
@@ -3005,6 +3434,7 @@
   {
     "id": "tiger-boxer",
     "name": "Tiger Boxer",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sport"]
@@ -3012,6 +3442,7 @@
   {
     "id": "after-school-band",
     "name": "After School Band",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "music", "school"]
@@ -3019,6 +3450,7 @@
   {
     "id": "ocean-courier",
     "name": "Ocean Courier",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "sea"]
@@ -3026,6 +3458,7 @@
   {
     "id": "owl-librarian",
     "name": "Owl Librarian",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "school"]
@@ -3033,6 +3466,7 @@
   {
     "id": "paper-talisman",
     "name": "Paper Talisman",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["spirit", "neutral"]
@@ -3040,6 +3474,7 @@
   {
     "id": "lotus-warrior",
     "name": "Lotus Warrior",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "hero"]
@@ -3047,6 +3482,7 @@
   {
     "id": "lone-wanderer",
     "name": "Lone Wanderer",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy"]
@@ -3054,6 +3490,7 @@
   {
     "id": "tanuki-trader",
     "name": "Tanuki Trader",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -3061,6 +3498,7 @@
   {
     "id": "winter-festival",
     "name": "Winter Festival",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "winter"]
@@ -3068,6 +3506,7 @@
   {
     "id": "spring-rabbit",
     "name": "Spring Rabbit",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -3075,6 +3514,7 @@
   {
     "id": "crimson-alchemist",
     "name": "Crimson Alchemist",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "fantasy"]
@@ -3082,6 +3522,7 @@
   {
     "id": "koi-pond",
     "name": "Koi Pond",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sea"]
@@ -3089,6 +3530,7 @@
   {
     "id": "volleyball-ace",
     "name": "Volleyball Ace",
+    "author": "Ninth Platform",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "sport"]
@@ -3096,6 +3538,7 @@
   {
     "id": "vending-machine-hero",
     "name": "Vending Machine Hero",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["robot"]
@@ -3103,6 +3546,7 @@
   {
     "id": "quiet-oni",
     "name": "Quiet Oni",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["monster"]
@@ -3110,6 +3554,7 @@
   {
     "id": "moonlit-butler",
     "name": "Moonlit Butler",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "job"]
@@ -3117,6 +3562,7 @@
   {
     "id": "penguin-skater",
     "name": "Penguin Skater",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "winter", "sport"]
@@ -3124,6 +3570,7 @@
   {
     "id": "sky-pirate-mei",
     "name": "Sky Pirate Mei",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "sky"]
@@ -3131,6 +3578,7 @@
   {
     "id": "bookworm-drake",
     "name": "Bookworm Drake",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["dragon", "animal"]
@@ -3138,6 +3586,7 @@
   {
     "id": "lantern-runner",
     "name": "Lantern Runner",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "night"]
@@ -3145,6 +3594,7 @@
   {
     "id": "cherry-cola",
     "name": "Cherry Cola",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "food"]
@@ -3152,6 +3602,7 @@
   {
     "id": "bear-judo-coach",
     "name": "Bear Judo Coach",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sport"]
@@ -3159,6 +3610,7 @@
   {
     "id": "star-catcher",
     "name": "Star Catcher",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "night"]
@@ -3166,6 +3618,7 @@
   {
     "id": "clockwork-doll",
     "name": "Clockwork Doll",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "robot"]
@@ -3173,6 +3626,7 @@
   {
     "id": "badger-blacksmith",
     "name": "Badger Blacksmith",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "job"]
@@ -3180,6 +3634,7 @@
   {
     "id": "eclipse-idol",
     "name": "Eclipse Idol",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "music"]
@@ -3187,6 +3642,7 @@
   {
     "id": "sleepy-healer",
     "name": "Sleepy Healer",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "fantasy"]
@@ -3194,6 +3650,7 @@
   {
     "id": "hedgehog-racer",
     "name": "Hedgehog Racer",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sport"]
@@ -3201,6 +3658,7 @@
   {
     "id": "demon-prince",
     "name": "Demon Prince",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "fantasy"]
@@ -3208,6 +3666,7 @@
   {
     "id": "popcorn-matinee",
     "name": "Popcorn Matinee",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "food"]
@@ -3215,6 +3674,7 @@
   {
     "id": "frog-prince-again",
     "name": "Frog Prince Again",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "fancy"]
@@ -3222,6 +3682,7 @@
   {
     "id": "harbour-ghost",
     "name": "Harbour Ghost",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["halloween"]
@@ -3229,6 +3690,7 @@
   {
     "id": "archer-of-dawn",
     "name": "Archer Of Dawn",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "hero"]
@@ -3236,6 +3698,7 @@
   {
     "id": "skate-ramen",
     "name": "Skate Ramen",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "food"]
@@ -3243,6 +3706,7 @@
   {
     "id": "crow-tailor",
     "name": "Crow Tailor",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -3250,6 +3714,7 @@
   {
     "id": "sunday-market",
     "name": "Sunday Market",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl"]
@@ -3257,6 +3722,7 @@
   {
     "id": "glacier-swimmer",
     "name": "Glacier Swimmer",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "sport", "sea"]
@@ -3264,6 +3730,7 @@
   {
     "id": "snow-leopard-monk",
     "name": "Snow Leopard Monk",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -3271,6 +3738,7 @@
   {
     "id": "hologram-host",
     "name": "Hologram Host",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy"]
@@ -3278,6 +3746,7 @@
   {
     "id": "seal-weatherman",
     "name": "Seal Weatherman",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sea"]
@@ -3285,6 +3754,7 @@
   {
     "id": "miso-grandma",
     "name": "Miso Grandma",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "food"]
@@ -3292,6 +3762,7 @@
   {
     "id": "dune-racer",
     "name": "Dune Racer",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "desert"]
@@ -3299,6 +3770,7 @@
   {
     "id": "honey-badger-punk",
     "name": "Honey Badger Punk",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "music"]
@@ -3306,6 +3778,7 @@
   {
     "id": "daruma-lucky",
     "name": "Daruma Lucky",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["neutral"]
@@ -3313,6 +3786,7 @@
   {
     "id": "duck-on-his-day-off",
     "name": "Duck On His Day Off",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal"]
@@ -3320,6 +3794,7 @@
   {
     "id": "violet-phantom",
     "name": "Violet Phantom",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "hero"]
@@ -3327,6 +3802,7 @@
   {
     "id": "fox-bride-lantern",
     "name": "Fox Bride Lantern",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "fantasy"]
@@ -3334,6 +3810,7 @@
   {
     "id": "wolf-bassist",
     "name": "Wolf Bassist",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "animal", "music"]
@@ -3341,6 +3818,7 @@
   {
     "id": "ram-shepherd",
     "name": "Ram Shepherd",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "animal"]
@@ -3348,6 +3826,7 @@
   {
     "id": "deer-ballerina",
     "name": "Deer Ballerina",
+    "author": "Sunniva Takemori",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "animal", "dance"]
@@ -3355,6 +3834,7 @@
   {
     "id": "panda-tea-master",
     "name": "Panda Tea Master",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "tea"]
@@ -3362,6 +3842,7 @@
   {
     "id": "baseball-summer",
     "name": "Baseball Summer",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "sport"]
@@ -3369,6 +3850,7 @@
   {
     "id": "mint-magician",
     "name": "Mint Magician",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "music"]
@@ -3376,6 +3858,7 @@
   {
     "id": "gym-hippo",
     "name": "Gym Hippo",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sport"]
@@ -3383,6 +3866,7 @@
   {
     "id": "rose-swordsmith-mouse",
     "name": "Rose Swordsmith Mouse",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "job"]
@@ -3390,6 +3874,7 @@
   {
     "id": "festival-goldfish",
     "name": "Festival Goldfish",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl"]
@@ -3397,6 +3882,7 @@
   {
     "id": "corgi-conductor",
     "name": "Corgi Conductor",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "music"]
@@ -3404,6 +3890,7 @@
   {
     "id": "ice-hockey-bear",
     "name": "Ice Hockey Bear",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "winter", "sport"]
@@ -3411,6 +3898,7 @@
   {
     "id": "potion-intern",
     "name": "Potion Intern",
+    "author": "Ninth Platform",
     "model": "slim",
     "style": "anime",
     "tags": ["girl", "fantasy", "job"]
@@ -3418,6 +3906,7 @@
   {
     "id": "rooster-at-dawn",
     "name": "Rooster At Dawn",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "farm"]
@@ -3425,6 +3914,7 @@
   {
     "id": "last-train-home",
     "name": "Last Train Home",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy"]
@@ -3432,6 +3922,7 @@
   {
     "id": "hippo-sushi-chef",
     "name": "Hippo Sushi Chef",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "food"]
@@ -3439,6 +3930,7 @@
   {
     "id": "tiny-detective-mouse",
     "name": "Tiny Detective Mouse",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "job"]
@@ -3446,6 +3938,7 @@
   {
     "id": "comet-pilot",
     "name": "Comet Pilot",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "space"]
@@ -3453,6 +3946,7 @@
   {
     "id": "snail-mail-girl",
     "name": "Snail Mail Girl",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "job"]
@@ -3460,6 +3954,7 @@
   {
     "id": "raccoon-phantom-thief",
     "name": "Raccoon Phantom Thief",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "night"]
@@ -3467,6 +3962,7 @@
   {
     "id": "basketball-giraffe",
     "name": "Basketball Giraffe",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "sport"]
@@ -3474,6 +3970,7 @@
   {
     "id": "tofu-shop-twin",
     "name": "Tofu Shop Twin",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "food"]
@@ -3481,6 +3978,7 @@
   {
     "id": "maple-sentinel",
     "name": "Maple Sentinel",
+    "author": "Ninth Platform",
     "model": "classic",
     "style": "anime",
     "tags": ["boy", "hero", "autumn"]
@@ -3488,6 +3986,7 @@
   {
     "id": "rainy-day-frog",
     "name": "Rainy Day Frog",
+    "author": "Kestrel Ibarrola",
     "model": "classic",
     "style": "anime",
     "tags": ["animal", "weather"]
@@ -3495,6 +3994,7 @@
   {
     "id": "night-shift-nurse-bat",
     "name": "Night Shift Nurse Bat",
+    "author": "Sunniva Takemori",
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "animal", "job"]
@@ -3502,6 +4002,7 @@
   {
     "id": "candle-widow",
     "name": "Candle Widow",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "halloween"]
@@ -3509,6 +4010,7 @@
   {
     "id": "graveyard-gardener",
     "name": "Graveyard Gardener",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "job"]
@@ -3516,6 +4018,7 @@
   {
     "id": "lamplight-moth-keeper",
     "name": "Lamplight Moth Keeper",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "nature"]
@@ -3523,6 +4026,7 @@
   {
     "id": "raven-postman",
     "name": "Raven Postman",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3530,6 +4034,7 @@
   {
     "id": "fancy-mouse",
     "name": "Fancy Mouse",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -3537,6 +4042,7 @@
   {
     "id": "mourning-hippo",
     "name": "Mourning Hippo",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3544,6 +4050,7 @@
   {
     "id": "clockwork-butler",
     "name": "Clockwork Butler",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["robot", "job"]
@@ -3551,6 +4058,7 @@
   {
     "id": "violet-bat",
     "name": "Violet Bat",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "night"]
@@ -3558,6 +4066,7 @@
   {
     "id": "bone-fiddler",
     "name": "Bone Fiddler",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster", "music"]
@@ -3565,6 +4074,7 @@
   {
     "id": "lady-of-the-lake",
     "name": "Lady Of The Lake",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "sea", "fantasy"]
@@ -3572,6 +4082,7 @@
   {
     "id": "attic-ghost",
     "name": "Attic Ghost",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["halloween"]
@@ -3579,6 +4090,7 @@
   {
     "id": "owl-at-midnight",
     "name": "Owl At Midnight",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "night"]
@@ -3586,6 +4098,7 @@
   {
     "id": "rose-thorn-duchess",
     "name": "Rose Thorn Duchess",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "fancy"]
@@ -3593,6 +4106,7 @@
   {
     "id": "lighthouse-keeper-silas",
     "name": "Lighthouse Keeper Silas",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "sea", "job"]
@@ -3600,6 +4114,7 @@
   {
     "id": "black-cat-landlady",
     "name": "Black Cat Landlady",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3607,6 +4122,7 @@
   {
     "id": "wolf-in-a-good-coat",
     "name": "Wolf In A Good Coat",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -3614,6 +4130,7 @@
   {
     "id": "grey-doll",
     "name": "Grey Doll",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "toy"]
@@ -3621,6 +4138,7 @@
   {
     "id": "bell-ringer",
     "name": "Bell Ringer",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "job"]
@@ -3628,6 +4146,7 @@
   {
     "id": "pumpkin-sexton",
     "name": "Pumpkin Sexton",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster", "autumn"]
@@ -3635,6 +4154,7 @@
   {
     "id": "tea-with-spiders",
     "name": "Tea With Spiders",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "animal"]
@@ -3642,6 +4162,7 @@
   {
     "id": "plague-doctor-on-break",
     "name": "Plague Doctor On Break",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "job"]
@@ -3649,6 +4170,7 @@
   {
     "id": "stag-of-the-old-wood",
     "name": "Stag Of The Old Wood",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "nature"]
@@ -3656,6 +4178,7 @@
   {
     "id": "pale-violinist",
     "name": "Pale Violinist",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "music"]
@@ -3663,6 +4186,7 @@
   {
     "id": "moth-queen",
     "name": "Moth Queen",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fantasy"]
@@ -3670,6 +4194,7 @@
   {
     "id": "toad-of-the-crypt",
     "name": "Toad Of The Crypt",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3677,6 +4202,7 @@
   {
     "id": "night-nurse-agnes",
     "name": "Night Nurse Agnes",
+    "author": "Quiet Cellar",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "job"]
@@ -3684,6 +4210,7 @@
   {
     "id": "chimney-hare",
     "name": "Chimney Hare",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3691,6 +4218,7 @@
   {
     "id": "iron-gate",
     "name": "Iron Gate",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["robot"]
@@ -3698,6 +4226,7 @@
   {
     "id": "little-reaper",
     "name": "Little Reaper",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["halloween"]
@@ -3705,6 +4234,7 @@
   {
     "id": "rat-king-of-cellar-five",
     "name": "Rat King Of Cellar Five",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3712,6 +4242,7 @@
   {
     "id": "frost-bride",
     "name": "Frost Bride",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "winter"]
@@ -3719,6 +4250,7 @@
   {
     "id": "swan-ballet",
     "name": "Swan Ballet",
+    "author": "Quiet Cellar",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "dance"]
@@ -3726,6 +4258,7 @@
   {
     "id": "black-swan",
     "name": "Black Swan",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "dance"]
@@ -3733,6 +4266,7 @@
   {
     "id": "undertaker-mole",
     "name": "Undertaker Mole",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3740,6 +4274,7 @@
   {
     "id": "mirror-man",
     "name": "Mirror Man",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster"]
@@ -3747,6 +4282,7 @@
   {
     "id": "melting-candle",
     "name": "Melting Candle",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster"]
@@ -3754,6 +4290,7 @@
   {
     "id": "marrow-the-hound",
     "name": "Marrow The Hound",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3761,6 +4298,7 @@
   {
     "id": "scarecrow-without-a-field",
     "name": "Scarecrow Without A Field",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["autumn"]
@@ -3768,6 +4306,7 @@
   {
     "id": "night-train-conductor",
     "name": "Night Train Conductor",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "job"]
@@ -3775,6 +4314,7 @@
   {
     "id": "ink-witch",
     "name": "Ink Witch",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "fantasy"]
@@ -3782,6 +4322,7 @@
   {
     "id": "paper-lantern-fox",
     "name": "Paper Lantern Fox",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "night"]
@@ -3789,6 +4330,7 @@
   {
     "id": "bramble-goat",
     "name": "Bramble Goat",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "nature"]
@@ -3796,6 +4338,7 @@
   {
     "id": "crypt-librarian",
     "name": "Crypt Librarian",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "books"]
@@ -3803,6 +4346,7 @@
   {
     "id": "winter-vampire",
     "name": "Winter Vampire",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "halloween"]
@@ -3810,6 +4354,7 @@
   {
     "id": "snake-charmer-gone",
     "name": "Snake Charmer Gone",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3817,6 +4362,7 @@
   {
     "id": "haunted-doll-maker",
     "name": "Haunted Doll Maker",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "job"]
@@ -3824,6 +4370,7 @@
   {
     "id": "seven-keys",
     "name": "Seven Keys",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["neutral"]
@@ -3831,6 +4378,7 @@
   {
     "id": "mushroom-mourner",
     "name": "Mushroom Mourner",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "nature"]
@@ -3838,6 +4386,7 @@
   {
     "id": "badger-judge",
     "name": "Badger Judge",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3845,6 +4394,7 @@
   {
     "id": "storm-glass-sailor",
     "name": "Storm Glass Sailor",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "sea"]
@@ -3852,6 +4402,7 @@
   {
     "id": "weeping-statue",
     "name": "Weeping Statue",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["neutral"]
@@ -3859,6 +4410,7 @@
   {
     "id": "cobweb-sister",
     "name": "Cobweb Sister",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl"]
@@ -3866,6 +4418,7 @@
   {
     "id": "cobweb-brother",
     "name": "Cobweb Brother",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy"]
@@ -3873,6 +4426,7 @@
   {
     "id": "gargoyle-off-duty",
     "name": "Gargoyle Off Duty",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster"]
@@ -3880,6 +4434,7 @@
   {
     "id": "raven-queen",
     "name": "Raven Queen",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "fantasy"]
@@ -3887,6 +4442,7 @@
   {
     "id": "bat-librarian",
     "name": "Bat Librarian",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "books"]
@@ -3894,6 +4450,7 @@
   {
     "id": "hourglass-monk",
     "name": "Hourglass Monk",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy"]
@@ -3901,6 +4458,7 @@
   {
     "id": "red-umbrella",
     "name": "Red Umbrella",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "weather"]
@@ -3908,6 +4466,7 @@
   {
     "id": "spider-weaver",
     "name": "Spider Weaver",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3915,6 +4474,7 @@
   {
     "id": "bone-collector-hound",
     "name": "Bone Collector Hound",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -3922,6 +4482,7 @@
   {
     "id": "opera-mouse",
     "name": "Opera Mouse",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "music"]
@@ -3929,6 +4490,7 @@
   {
     "id": "hippo-undertaker",
     "name": "Hippo Undertaker",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "job"]
@@ -3936,6 +4498,7 @@
   {
     "id": "hippo-at-the-opera",
     "name": "Hippo At The Opera",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -3943,6 +4506,7 @@
   {
     "id": "clock-tower-girl",
     "name": "Clock Tower Girl",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "robot"]
@@ -3950,6 +4514,7 @@
   {
     "id": "fog-lamp-owl",
     "name": "Fog Lamp Owl",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "weather"]
@@ -3957,6 +4522,7 @@
   {
     "id": "last-rose",
     "name": "Last Rose",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["nature"]
@@ -3964,6 +4530,7 @@
   {
     "id": "bog-hermit",
     "name": "Bog Hermit",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "nature"]
@@ -3971,6 +4538,7 @@
   {
     "id": "pocket-watch-hare",
     "name": "Pocket Watch Hare",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -3978,6 +4546,7 @@
   {
     "id": "silent-film-star",
     "name": "Silent Film Star",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl"]
@@ -3985,6 +4554,7 @@
   {
     "id": "magician-without-rabbit",
     "name": "Magician Without Rabbit",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy"]
@@ -3992,6 +4562,7 @@
   {
     "id": "drowned-diver",
     "name": "Drowned Diver",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["sea"]
@@ -3999,6 +4570,7 @@
   {
     "id": "sugar-skull-baker",
     "name": "Sugar Skull Baker",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "food"]
@@ -4006,6 +4578,7 @@
   {
     "id": "crow-baron",
     "name": "Crow Baron",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -4013,6 +4586,7 @@
   {
     "id": "velvet-fox",
     "name": "Velvet Fox",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "fancy"]
@@ -4020,6 +4594,7 @@
   {
     "id": "stitched-rabbit",
     "name": "Stitched Rabbit",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["toy"]
@@ -4027,6 +4602,7 @@
   {
     "id": "baker-of-small-hours",
     "name": "Baker Of Small Hours",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "food"]
@@ -4034,6 +4610,7 @@
   {
     "id": "telegraph-ghost",
     "name": "Telegraph Ghost",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["halloween"]
@@ -4041,6 +4618,7 @@
   {
     "id": "orchid-poisoner",
     "name": "Orchid Poisoner",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "fantasy"]
@@ -4048,6 +4626,7 @@
   {
     "id": "skeleton-gardener",
     "name": "Skeleton Gardener",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster", "nature"]
@@ -4055,6 +4634,7 @@
   {
     "id": "skeleton-bride",
     "name": "Skeleton Bride",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "halloween"]
@@ -4062,6 +4642,7 @@
   {
     "id": "chess-bishop",
     "name": "Chess Bishop",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "games"]
@@ -4069,6 +4650,7 @@
   {
     "id": "chess-knight-in-black",
     "name": "Chess Knight In Black",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "games"]
@@ -4076,6 +4658,7 @@
   {
     "id": "moonmoth-boy",
     "name": "Moonmoth Boy",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "night"]
@@ -4083,6 +4666,7 @@
   {
     "id": "aunt-of-many-cats",
     "name": "Aunt Of Many Cats",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "animal"]
@@ -4090,6 +4674,7 @@
   {
     "id": "cathedral-window",
     "name": "Cathedral Window",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["art"]
@@ -4097,6 +4682,7 @@
   {
     "id": "old-wolf-captain",
     "name": "Old Wolf Captain",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "sea"]
@@ -4104,6 +4690,7 @@
   {
     "id": "grave-robber-raccoon",
     "name": "Grave Robber Raccoon",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal"]
@@ -4111,6 +4698,7 @@
   {
     "id": "silver-bell-choir",
     "name": "Silver Bell Choir",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl", "music", "winter"]
@@ -4118,6 +4706,7 @@
   {
     "id": "phantom-pianist",
     "name": "Phantom Pianist",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "music"]
@@ -4125,6 +4714,7 @@
   {
     "id": "tarot-moon",
     "name": "Tarot Moon",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["neutral", "fantasy"]
@@ -4132,6 +4722,7 @@
   {
     "id": "tarot-sun",
     "name": "Tarot Sun",
+    "author": "Quiet Cellar",
     "model": "classic",
     "style": "gothic",
     "tags": ["neutral", "fantasy"]
@@ -4139,6 +4730,7 @@
   {
     "id": "cinder-boy",
     "name": "Cinder Boy",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["boy", "fire"]
@@ -4146,6 +4738,7 @@
   {
     "id": "wax-seal-clerk",
     "name": "Wax Seal Clerk",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "job"]
@@ -4153,6 +4746,7 @@
   {
     "id": "harvest-moon-pumpkin",
     "name": "Harvest Moon Pumpkin",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["halloween", "autumn"]
@@ -4160,6 +4754,7 @@
   {
     "id": "birdcage-aunt",
     "name": "Birdcage Aunt",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl"]
@@ -4167,6 +4762,7 @@
   {
     "id": "clock-mouse",
     "name": "Clock Mouse",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "robot"]
@@ -4174,6 +4770,7 @@
   {
     "id": "gravel-troll",
     "name": "Gravel Troll",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["monster"]
@@ -4181,6 +4778,7 @@
   {
     "id": "black-lace-twin",
     "name": "Black Lace Twin",
+    "author": "Mateus Hollowell",
     "model": "slim",
     "style": "gothic",
     "tags": ["girl"]
@@ -4188,6 +4786,7 @@
   {
     "id": "midnight-goat-cellist",
     "name": "Midnight Goat Cellist",
+    "author": "Zsofia Dunmarrow",
     "model": "classic",
     "style": "gothic",
     "tags": ["animal", "music"]
@@ -4195,6 +4794,7 @@
   {
     "id": "coffin-carpenter",
     "name": "Coffin Carpenter",
+    "author": "Mateus Hollowell",
     "model": "classic",
     "style": "gothic",
     "tags": ["girl", "job"]
@@ -4202,6 +4802,7 @@
   {
     "id": "big-belly-hippo",
     "name": "Big Belly Hippo",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4209,6 +4810,7 @@
   {
     "id": "patchwork-bear",
     "name": "Patchwork Bear",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4216,6 +4818,7 @@
   {
     "id": "market-mouse",
     "name": "Market Mouse",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "food"]
@@ -4223,6 +4826,7 @@
   {
     "id": "rag-doll-annabeth",
     "name": "Rag Doll Annabeth",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "toy"]
@@ -4230,6 +4834,7 @@
   {
     "id": "elephant-in-pyjamas",
     "name": "Elephant In Pyjamas",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4237,6 +4842,7 @@
   {
     "id": "sock-monster",
     "name": "Sock Monster",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["monster"]
@@ -4244,6 +4850,7 @@
   {
     "id": "lion-with-no-roar",
     "name": "Lion With No Roar",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4251,6 +4858,7 @@
   {
     "id": "granny-squares",
     "name": "Granny Squares",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["art"]
@@ -4258,6 +4866,7 @@
   {
     "id": "snail-delivery",
     "name": "Snail Delivery",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4265,6 +4874,7 @@
   {
     "id": "octopus-knitter",
     "name": "Octopus Knitter",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea"]
@@ -4272,6 +4882,7 @@
   {
     "id": "corduroy-rabbit",
     "name": "Corduroy Rabbit",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4279,6 +4890,7 @@
   {
     "id": "duck-in-wellies",
     "name": "Duck In Wellies",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "weather"]
@@ -4286,6 +4898,7 @@
   {
     "id": "pocket-dino",
     "name": "Pocket Dino",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4293,6 +4906,7 @@
   {
     "id": "sea-captain-walrus",
     "name": "Sea Captain Walrus",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea"]
@@ -4300,6 +4914,7 @@
   {
     "id": "cow-with-one-bell",
     "name": "Cow With One Bell",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]
@@ -4307,6 +4922,7 @@
   {
     "id": "sleepy-sloth",
     "name": "Sleepy Sloth",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4314,6 +4930,7 @@
   {
     "id": "moon-cushion",
     "name": "Moon Cushion",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["space", "night"]
@@ -4321,6 +4938,7 @@
   {
     "id": "strawberry-rag-doll",
     "name": "Strawberry Rag Doll",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "food"]
@@ -4328,6 +4946,7 @@
   {
     "id": "shark-with-a-toothache",
     "name": "Shark With A Toothache",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea"]
@@ -4335,6 +4954,7 @@
   {
     "id": "unicorn-from-the-attic",
     "name": "Unicorn From The Attic",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["fantasy"]
@@ -4342,6 +4962,7 @@
   {
     "id": "frog-fishing",
     "name": "Frog Fishing",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4349,6 +4970,7 @@
   {
     "id": "bee-overtime",
     "name": "Bee Overtime",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4356,6 +4978,7 @@
   {
     "id": "koala-barista",
     "name": "Koala Barista",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "food"]
@@ -4363,6 +4986,7 @@
   {
     "id": "penguin-snow-day",
     "name": "Penguin Snow Day",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "winter"]
@@ -4370,6 +4994,7 @@
   {
     "id": "cactus-hug",
     "name": "Cactus Hug",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["nature"]
@@ -4377,6 +5002,7 @@
   {
     "id": "fox-storyteller",
     "name": "Fox Storyteller",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "books"]
@@ -4384,6 +5010,7 @@
   {
     "id": "tiny-dragon-blanket",
     "name": "Tiny Dragon Blanket",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["fantasy"]
@@ -4391,6 +5018,7 @@
   {
     "id": "giraffe-stretch",
     "name": "Giraffe Stretch",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4398,6 +5026,7 @@
   {
     "id": "pig-pilot",
     "name": "Pig Pilot",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sky"]
@@ -4405,6 +5034,7 @@
   {
     "id": "hedgehog-tea-cosy",
     "name": "Hedgehog Tea Cosy",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "tea"]
@@ -4412,6 +5042,7 @@
   {
     "id": "turtle-slow-mail",
     "name": "Turtle Slow Mail",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4419,6 +5050,7 @@
   {
     "id": "robot-in-felt",
     "name": "Robot In Felt",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["robot"]
@@ -4426,6 +5058,7 @@
   {
     "id": "monkey-bars",
     "name": "Monkey Bars",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sport"]
@@ -4433,6 +5066,7 @@
   {
     "id": "llama-holiday",
     "name": "Llama Holiday",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4440,6 +5074,7 @@
   {
     "id": "fried-egg-friend",
     "name": "Fried Egg Friend",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["food"]
@@ -4447,6 +5082,7 @@
   {
     "id": "birthday-cake-toy",
     "name": "Birthday Cake Toy",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["food"]
@@ -4454,6 +5090,7 @@
   {
     "id": "raccoon-tinker",
     "name": "Raccoon Tinker",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4461,6 +5098,7 @@
   {
     "id": "rag-doll-pirate",
     "name": "Rag Doll Pirate",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["boy", "sea"]
@@ -4468,6 +5106,7 @@
   {
     "id": "crab-rave",
     "name": "Crab Rave",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea", "music"]
@@ -4475,6 +5114,7 @@
   {
     "id": "whale-who-sings",
     "name": "Whale Who Sings",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea", "music"]
@@ -4482,6 +5122,7 @@
   {
     "id": "moose-in-a-jumper",
     "name": "Moose In A Jumper",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "winter"]
@@ -4489,6 +5130,7 @@
   {
     "id": "axolotl-swim-club",
     "name": "Axolotl Swim Club",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea", "sport"]
@@ -4496,6 +5138,7 @@
   {
     "id": "cat-on-the-sofa",
     "name": "Cat On The Sofa",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4503,6 +5146,7 @@
   {
     "id": "toadstool-tot",
     "name": "Toadstool Tot",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["nature"]
@@ -4510,6 +5154,7 @@
   {
     "id": "rag-doll-moonlight",
     "name": "Rag Doll Moonlight",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "night"]
@@ -4517,6 +5162,7 @@
   {
     "id": "shaggy-blue-thing",
     "name": "Shaggy Blue Thing",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["monster"]
@@ -4524,6 +5170,7 @@
   {
     "id": "shaggy-pink-thing",
     "name": "Shaggy Pink Thing",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["monster"]
@@ -4531,6 +5178,7 @@
   {
     "id": "three-eyed-thing",
     "name": "Three Eyed Thing",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["monster"]
@@ -4538,6 +5186,7 @@
   {
     "id": "bread-loaf-baby",
     "name": "Bread Loaf Baby",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["food"]
@@ -4545,6 +5194,7 @@
   {
     "id": "bat-night-light",
     "name": "Bat Night Light",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4552,6 +5202,7 @@
   {
     "id": "grandpa-owl",
     "name": "Grandpa Owl",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4559,6 +5210,7 @@
   {
     "id": "beaver-carpenter",
     "name": "Beaver Carpenter",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4566,6 +5218,7 @@
   {
     "id": "platypus-pool-party",
     "name": "Platypus Pool Party",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea"]
@@ -4573,6 +5226,7 @@
   {
     "id": "llama-in-legwarmers",
     "name": "Llama In Legwarmers",
+    "author": "Crooked Bobbin",
     "model": "slim",
     "style": "plush",
     "tags": ["animal", "dance"]
@@ -4580,6 +5234,7 @@
   {
     "id": "patchwork-quilt-kid",
     "name": "Patchwork Quilt Kid",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["boy", "art"]
@@ -4587,6 +5242,7 @@
   {
     "id": "tiger-bedtime",
     "name": "Tiger Bedtime",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4594,6 +5250,7 @@
   {
     "id": "panda-picnic",
     "name": "Panda Picnic",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "food"]
@@ -4601,6 +5258,7 @@
   {
     "id": "goose-with-opinions",
     "name": "Goose With Opinions",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]
@@ -4608,6 +5266,7 @@
   {
     "id": "anteater-accountant",
     "name": "Anteater Accountant",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4615,6 +5274,7 @@
   {
     "id": "squirrel-stash",
     "name": "Squirrel Stash",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "autumn"]
@@ -4622,6 +5282,7 @@
   {
     "id": "sheep-counting",
     "name": "Sheep Counting",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4629,6 +5290,7 @@
   {
     "id": "black-sheep",
     "name": "Black Sheep",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4636,6 +5298,7 @@
   {
     "id": "chick-first-day",
     "name": "Chick First Day",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]
@@ -4643,6 +5306,7 @@
   {
     "id": "rag-doll-sailor",
     "name": "Rag Doll Sailor",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["boy", "sea"]
@@ -4650,6 +5314,7 @@
   {
     "id": "rag-doll-gardener",
     "name": "Rag Doll Gardener",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "nature"]
@@ -4657,6 +5322,7 @@
   {
     "id": "ghost-with-a-plaster",
     "name": "Ghost With A Plaster",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["halloween"]
@@ -4664,6 +5330,7 @@
   {
     "id": "candy-corn-ghost",
     "name": "Candy Corn Ghost",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["halloween", "food"]
@@ -4671,6 +5338,7 @@
   {
     "id": "star-made-of-yellow",
     "name": "Star Made Of Yellow",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["space"]
@@ -4678,6 +5346,7 @@
   {
     "id": "dog-ate-my-homework",
     "name": "Dog Ate My Homework",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "school"]
@@ -4685,6 +5354,7 @@
   {
     "id": "sheepdog-cant-see",
     "name": "Sheepdog Can't See",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]
@@ -4692,6 +5362,7 @@
   {
     "id": "purple-hippo-in-a-tutu",
     "name": "Purple Hippo In A Tutu",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "dance"]
@@ -4699,6 +5370,7 @@
   {
     "id": "hippo-in-the-bath",
     "name": "Hippo In The Bath",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4706,6 +5378,7 @@
   {
     "id": "hippo-weightlifter",
     "name": "Hippo Weightlifter",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sport"]
@@ -4713,6 +5386,7 @@
   {
     "id": "opera-mouse-in-velvet",
     "name": "Opera Mouse In Velvet",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "fancy", "music"]
@@ -4720,6 +5394,7 @@
   {
     "id": "mouse-and-his-cheese",
     "name": "Mouse And His Cheese",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "food"]
@@ -4727,6 +5402,7 @@
   {
     "id": "sir-whiskers-the-third",
     "name": "Sir Whiskers The Third",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "fancy"]
@@ -4734,6 +5410,7 @@
   {
     "id": "rag-doll-clown",
     "name": "Rag Doll Clown",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["circus"]
@@ -4741,6 +5418,7 @@
   {
     "id": "rag-doll-ballerina",
     "name": "Rag Doll Ballerina",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "dance"]
@@ -4748,6 +5426,7 @@
   {
     "id": "rag-doll-witch",
     "name": "Rag Doll Witch",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "halloween"]
@@ -4755,6 +5434,7 @@
   {
     "id": "rag-doll-astronaut",
     "name": "Rag Doll Astronaut",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "space"]
@@ -4762,6 +5442,7 @@
   {
     "id": "rag-doll-baker",
     "name": "Rag Doll Baker",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["boy", "food"]
@@ -4769,6 +5450,7 @@
   {
     "id": "rag-doll-in-denim",
     "name": "Rag Doll In Denim",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["boy"]
@@ -4776,6 +5458,7 @@
   {
     "id": "rag-doll-honeybee",
     "name": "Rag Doll Honeybee",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "nature"]
@@ -4783,6 +5466,7 @@
   {
     "id": "rag-doll-ghost-hunter",
     "name": "Rag Doll Ghost Hunter",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["girl", "halloween"]
@@ -4790,6 +5474,7 @@
   {
     "id": "doll-of-the-woods",
     "name": "Doll Of The Woods",
+    "author": "Pim Achterwood",
     "model": "slim",
     "style": "plush",
     "tags": ["fantasy"]
@@ -4797,6 +5482,7 @@
   {
     "id": "two-tone-teddy",
     "name": "Two Tone Teddy",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4804,6 +5490,7 @@
   {
     "id": "mint-bear-cub",
     "name": "Mint Bear Cub",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "food"]
@@ -4811,6 +5498,7 @@
   {
     "id": "bear-with-a-broken-heart",
     "name": "Bear With A Broken Heart",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4818,6 +5506,7 @@
   {
     "id": "dino-dentist",
     "name": "Dino Dentist",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "job"]
@@ -4825,6 +5514,7 @@
   {
     "id": "dragon-with-cold-feet",
     "name": "Dragon With Cold Feet",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["fantasy", "winter"]
@@ -4832,6 +5522,7 @@
   {
     "id": "axolotl-at-the-disco",
     "name": "Axolotl At The Disco",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "music"]
@@ -4839,6 +5530,7 @@
   {
     "id": "snail-in-a-hurry",
     "name": "Snail In A Hurry",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sport"]
@@ -4846,6 +5538,7 @@
   {
     "id": "octopus-on-drums",
     "name": "Octopus On Drums",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "sea", "music"]
@@ -4853,6 +5546,7 @@
   {
     "id": "ladybird-in-spring",
     "name": "Ladybird In Spring",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "nature"]
@@ -4860,6 +5554,7 @@
   {
     "id": "elephant-never-forgets",
     "name": "Elephant Never Forgets",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4867,6 +5562,7 @@
   {
     "id": "winter-fox-cub",
     "name": "Winter Fox Cub",
+    "author": "Crooked Bobbin",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "winter"]
@@ -4874,6 +5570,7 @@
   {
     "id": "lost-button-rabbit",
     "name": "Lost Button Rabbit",
+    "author": "Crooked Bobbin",
     "model": "slim",
     "style": "plush",
     "tags": ["animal", "toy"]
@@ -4881,6 +5578,7 @@
   {
     "id": "hippo-birthday-guest",
     "name": "Hippo Birthday Guest",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal"]
@@ -4888,6 +5586,7 @@
   {
     "id": "mouse-in-the-moonlight",
     "name": "Mouse In The Moonlight",
+    "author": "Nandini Buttrick",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "night"]
@@ -4895,6 +5594,7 @@
   {
     "id": "fox-and-the-turnip",
     "name": "Fox And The Turnip",
+    "author": "Pim Achterwood",
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]

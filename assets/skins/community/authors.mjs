@@ -1,0 +1,165 @@
+// Whose each skin is: the pen names are in styles.mjs, three a style, and each keeps the designs
+// that look most alike.
+
+export const BY = {
+  "Odalys Fenwright": `
+    moss-hijab pond-frog reindeer-jumper first-snow snowdrift-snowman workshop-elf ice-skater
+    bucket-hat puddle-jumper corner-bakery head-chef village-doctor cherry-soda sheet-ghost
+    thicket-scout moon-acolyte orbit-walker lumen-unit friendly-visitor toasty-bot alley-cat
+    clover-bunny puddle-duck axolotl-pal spa-capybara reef-shark gooseberry-slime toadstool-tom
+    prickle-cactus strawberry-picnic honey-keeper long-tide lantern-kurta folk-dancer
+  `.trim(),
+  "Tarek Lindholt": `
+    corduroy-boy copper-robot marigold-braids cocoa-hoodie duffle-coat half-pipe varsity-green
+    peach-puffer cargo-khaki retro-windbreaker patchwork-denim autumn-term house-captain argyle-vest
+    court-side quiet-library static-heart bandage-kid anvil-smith tide-caller sunrise-paladin
+    neon-courier space-mechanic rocket-pilot fox-hoodie bear-onesie midnight-raccoon harvest-hand
+    ridge-climber sunset-hoops paint-splash spring-hanbok highland-poncho
+  `.trim(),
+  "Minjae Corrow": `
+    snowberry-knit lantern-mage midnight-lace harbour-pirate ember-knight ski-racer toy-drummer
+    waddle-penguin violet-static lumber-flannel sunday-cardigan night-market opening-night
+    waltz-gown pocket-watch young-queen riot-mohawk velvet-count glowstick bat-hoodie pumpkin-keeper
+    bone-pyjamas old-oak-spirit teacup-witch roadside-bard bottle-alchemist hearth-dragon
+    raven-ranger arena-visor morning-runner summer-yukata marigold-sari sunday-headwrap
+  `.trim(),
+  "Bixby Oyelaran": `
+    letter-carrier night-baker traffic-warden orchard-girl weather-girl clockwork-tom
+    lighthouse-keeper deep-end red-bus-driver ladybird-day window-cleaner cherry-stone harbour-pilot
+    green-grocer tall-order kite-flyer cellist roundabout fern opera-night newspaper-round
+    paper-crown mountain-rescue tea-lady peppermint checkmate bricklayer october-walk ink-blot
+    radio-operator jazz-hands gold-medal keeper-of-keys butterfly-house
+  `.trim(),
+  "Noor Haverstick": `
+    paper-fox block-robot egg-and-soldiers little-moon zebra-crossing glass-of-milk crossword-club
+    cactus-pot night-sleeper penguin-suit owl-post post-modern bubble-bath blue-whale domino
+    stop-and-go sleepy-bear greenhouse bus-stop-panda aubergine bishop-of-chess shark-week
+    tiger-lily house-proud pumpkin-patch laundry-ghost snow-day spruce koala-nap moss-giant
+    robot-butler watermelon-slice alarm-clock
+  `.trim(),
+  "Square Lantern": `
+    rain-check lemon-stand sail-away mushroom-post tangerine-twins tulip-field slow-post popsicle
+    snow-plough little-red-hen sun-worshipper road-works picnic-rug beekeeper-bill sari-shop
+    pinwheel postbox seaside-rock rainbow-block lime-soda red-ribbon-dance orange-peel sunday-pie
+    desert-walker giraffe-tall swimming-lesson folk-dance traffic-cone pineapple-rings
+    swimmer-in-stripes ringmaster-lion paint-tube submarine
+  `.trim(),
+  "Lilou Adeyinka": `
+    peach-fuzz honey-bee-nap marshmallow-lamb bluebell-fawn cotton-candy-cat baby-seal meadow-bunny
+    baker-bear mochi marsh-frog ice-cream-van duckling-pond moon-rabbit blueberry-muffin cloud-nine
+    little-unicorn tiny-dragon peach-slime opal macaron-tower candy-clown sleepy-fox jelly-lantern
+    hamster-wheel whale-watcher marzipan-pear soft-robot starfish strawberry-patch teapot
+    ghost-in-lace axolotl-spa fennel-the-cat midnight-snack
+  `.trim(),
+  "Tansy Morikawa": `
+    little-astronomer rose-tutor honey-toast ballet-shoes night-light plum-blossom tea-party-host
+    pistachio star-ferry ribbon-dancer pillow-fort apricot-scarf moth-collector bubblegum-rocker
+    peppermint-prince cherry-pie forget-me-not dream-diver hot-cocoa paper-lanterns weekend-painter
+    gingham-picnic winter-berry cookie-dough violet-hour bumble-baker snapdragon fig-and-honey
+    blue-hour lullaby-harp pear-drop snail-mail toasted-rice
+  `.trim(),
+  "Cloud Ledger": `
+    strawberry-milk cloud-shepherd lavender-tea melon-soda-float sugar-prince mint-chip
+    lemon-chiffon sea-glass rainy-window sherbet-swirl lilac-fairy hydrangea vanilla-knight
+    goldfish-bowl sakura-rain milk-tea snow-globe butter-mochi rose-quartz pajama-party sugar-skater
+    clover-field daisy-chain swan-song mermaid-tide honeydew angel-delight shaved-ice orchard-prince
+    candle-maker tulip-bulb banana-milk sun-shower
+  `.trim(),
+  "Dov Pettibrook": `
+    deep-diver bone-man swamp-frogman clay-golem rust-robot pharaohs-baker mummy-in-a-hurry
+    red-barn-scarecrow goblin-porter yak-herder brass-beetle mole-digger magma-brute old-snowman
+    lizard-merchant pumpkin-farmer gold-statue bog-slime ice-yeti cactus-sheriff stump-spirit
+    rat-tailor garden-imp telly-head cheese-trader wolf-tracker barnacle-ghost crate-mimic
+    tiny-cyclops alien-gardener stage-mime gingerbread-baker bear-wrestler iron-submariner
+  `.trim(),
+  "Imani Skarsgate": `
+    coal-miner fur-trapper one-eyed-deckhand queen-of-the-hill jungle-guide snow-hiker
+    garage-mechanic racing-driver night-watchman tax-collector fern-witch chimney-sweep tennis-coach
+    tide-priestess village-potter street-violinist tribute-drummer clockwork-duchess bus-conductor
+    museum-guard stone-mason hot-air-pilot brick-wall-bill chess-knight fire-chief star-pupil
+    submarine-cook penguin-porter paper-pirate-girl plague-herbalist tram-driver disco-aunt
+    moon-miner
+  `.trim(),
+  "Rusty Modem": `
+    bridge-builder farm-girl old-wizard lady-knight night-nurse lumber-jill space-cadet
+    village-butcher court-jester boxing-champ lighthouse-granny beach-guard two-tone-trickster
+    town-crier desert-nomad milkmaid tin-knight pinball-kid camp-cook cave-painter toy-soldier
+    ski-jumper trail-ranger pie-judge water-polo boat-builder hermit-crabber festival-lantern-boy
+    mountain-dwarf bamboo-monk archaeologist shield-maiden greenhouse-girl
+  `.trim(),
+  "Kestrel Ibarrola": `
+    white-fox-courier slime-sage duchess-mouse big-lunch-hippo midnight-baker-cat capybara-bathhouse
+    red-panda-delivery shiba-on-patrol otter-lifeguard tiger-boxer paper-talisman tanuki-trader
+    spring-rabbit koi-pond vending-machine-hero quiet-oni bookworm-drake bear-judo-coach
+    badger-blacksmith hedgehog-racer frog-prince-again harbour-ghost snow-leopard-monk
+    seal-weatherman daruma-lucky duck-on-his-day-off panda-tea-master gym-hippo ice-hockey-bear
+    rooster-at-dawn hippo-sushi-chef tiny-detective-mouse basketball-giraffe rainy-day-frog
+  `.trim(),
+  "Sunniva Takemori": `
+    fire-fist shrine-bell neon-idol glasshouse-botanist rain-dance thunder-drummer snow-flute
+    street-dancer-kai ink-calligrapher after-school-band ocean-courier lotus-warrior
+    crimson-alchemist sky-pirate-mei cherry-cola clockwork-doll sleepy-healer popcorn-matinee
+    archer-of-dawn skate-ramen sunday-market miso-grandma dune-racer fox-bride-lantern ram-shepherd
+    deer-ballerina baseball-summer mint-magician festival-goldfish comet-pilot snail-mail-girl
+    tofu-shop-twin night-shift-nurse-bat
+  `.trim(),
+  "Ninth Platform": `
+    rooftop-lunch library-prince winter-swordless-knight track-star cat-cafe-shift study-session
+    kendo-captain rival-goalkeeper mecha-cadet class-president bubble-witch owl-librarian
+    lone-wanderer winter-festival volleyball-ace moonlit-butler penguin-skater lantern-runner
+    star-catcher eclipse-idol demon-prince crow-tailor glacier-swimmer hologram-host
+    honey-badger-punk violet-phantom wolf-bassist rose-swordsmith-mouse corgi-conductor
+    potion-intern last-train-home raccoon-phantom-thief maple-sentinel
+  `.trim(),
+  "Zsofia Dunmarrow": `
+    raven-postman fancy-mouse mourning-hippo violet-bat bone-fiddler black-cat-landlady
+    stag-of-the-old-wood toad-of-the-crypt chimney-hare iron-gate rat-king-of-cellar-five black-swan
+    undertaker-mole scarecrow-without-a-field snake-charmer-gone seven-keys spider-weaver
+    bone-collector-hound opera-mouse hippo-undertaker hippo-at-the-opera fog-lamp-owl last-rose
+    pocket-watch-hare crow-baron telegraph-ghost cathedral-window old-wolf-captain
+    grave-robber-raccoon tarot-moon harvest-moon-pumpkin clock-mouse gravel-troll
+    midnight-goat-cellist
+  `.trim(),
+  "Mateus Hollowell": `
+    candle-widow graveyard-gardener lady-of-the-lake rose-thorn-duchess lighthouse-keeper-silas
+    bell-ringer tea-with-spiders plague-doctor-on-break pale-violinist night-train-conductor
+    ink-witch haunted-doll-maker mushroom-mourner storm-glass-sailor cobweb-sister cobweb-brother
+    raven-queen red-umbrella clock-tower-girl bog-hermit silent-film-star magician-without-rabbit
+    orchid-poisoner chess-knight-in-black moonmoth-boy aunt-of-many-cats silver-bell-choir
+    phantom-pianist cinder-boy wax-seal-clerk birdcage-aunt black-lace-twin coffin-carpenter
+  `.trim(),
+  "Quiet Cellar": `
+    lamplight-moth-keeper clockwork-butler attic-ghost owl-at-midnight wolf-in-a-good-coat grey-doll
+    pumpkin-sexton moth-queen night-nurse-agnes little-reaper frost-bride swan-ballet mirror-man
+    melting-candle marrow-the-hound paper-lantern-fox bramble-goat crypt-librarian winter-vampire
+    badger-judge weeping-statue gargoyle-off-duty bat-librarian hourglass-monk drowned-diver
+    sugar-skull-baker velvet-fox stitched-rabbit baker-of-small-hours skeleton-gardener
+    skeleton-bride chess-bishop tarot-sun
+  `.trim(),
+  "Pim Achterwood": `
+    patchwork-bear rag-doll-annabeth strawberry-rag-doll frog-fishing bee-overtime cactus-hug
+    fox-storyteller tiny-dragon-blanket turtle-slow-mail monkey-bars rag-doll-pirate crab-rave
+    rag-doll-moonlight three-eyed-thing bread-loaf-baby bat-night-light grandpa-owl beaver-carpenter
+    patchwork-quilt-kid tiger-bedtime squirrel-stash rag-doll-sailor rag-doll-gardener
+    hippo-in-the-bath rag-doll-ballerina rag-doll-witch rag-doll-astronaut rag-doll-baker
+    rag-doll-in-denim rag-doll-honeybee rag-doll-ghost-hunter doll-of-the-woods octopus-on-drums
+    fox-and-the-turnip
+  `.trim(),
+  "Nandini Buttrick": `
+    big-belly-hippo elephant-in-pyjamas granny-squares octopus-knitter corduroy-rabbit pocket-dino
+    sea-captain-walrus sleepy-sloth shark-with-a-toothache koala-barista penguin-snow-day
+    robot-in-felt raccoon-tinker whale-who-sings moose-in-a-jumper shaggy-blue-thing
+    shaggy-pink-thing platypus-pool-party panda-picnic anteater-accountant black-sheep
+    dog-ate-my-homework purple-hippo-in-a-tutu hippo-weightlifter mouse-and-his-cheese
+    sir-whiskers-the-third bear-with-a-broken-heart dragon-with-cold-feet axolotl-at-the-disco
+    ladybird-in-spring elephant-never-forgets hippo-birthday-guest mouse-in-the-moonlight
+  `.trim(),
+  "Crooked Bobbin": `
+    market-mouse sock-monster lion-with-no-roar snail-delivery duck-in-wellies cow-with-one-bell
+    moon-cushion unicorn-from-the-attic giraffe-stretch pig-pilot hedgehog-tea-cosy llama-holiday
+    fried-egg-friend birthday-cake-toy axolotl-swim-club cat-on-the-sofa toadstool-tot
+    llama-in-legwarmers goose-with-opinions sheep-counting chick-first-day ghost-with-a-plaster
+    candy-corn-ghost star-made-of-yellow sheepdog-cant-see opera-mouse-in-velvet rag-doll-clown
+    two-tone-teddy mint-bear-cub dino-dentist snail-in-a-hurry winter-fox-cub lost-button-rabbit
+  `.trim(),
+};
