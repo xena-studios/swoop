@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
-import { AUTHORS, all, STYLES } from "./styles.mjs";
+import { all, STYLES } from "./styles.mjs";
 import { PARTS, Uv } from "./uv.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -61,14 +61,12 @@ const seen = { id: new Set(), name: new Set() };
 const skins = [];
 const files = new Map();
 for (const e of list) {
-  const { id, name, author, model, style, tags } = e;
-  if (Object.keys(e).join() !== "id,name,author,model,style,tags") fail(id, "unexpected fields");
+  const { id, name, model, style, tags } = e;
+  if (Object.keys(e).join() !== "id,name,model,style,tags") fail(id, "unexpected fields");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) fail(id, "id isn't kebab-case");
   if (typeof name !== "string" || !name.trim() || name.length > 32) fail(id, "bad name");
   if (!MODELS[model]) fail(id, `unknown model ${model}`);
   if (!STYLES.includes(style)) fail(id, `unknown style ${style}`);
-  if (!author) fail(id, "has no author");
-  else if (!AUTHORS[style]?.includes(author)) fail(id, `${author} doesn't draw ${style}`);
   if (!Array.isArray(tags) || tags.length < 1 || tags.length > 5) fail(id, "needs 1 to 5 tags");
   if (tags.some((t) => !/^[a-z0-9-]+$/.test(t)) || new Set(tags).size !== tags.length)
     fail(id, "bad tags");
@@ -106,7 +104,7 @@ for (const e of list) {
 // slim ones in each of the first ten styles and none in the last two.
 const COUNTS = {
   everyday: { skins: 157, slim: [0, 0] },
-  cookie: { skins: 12, slim: [0, 0], pens: 1 },
+  cookie: { skins: 12, slim: [0, 0] },
 };
 const USUAL = { skins: 100, slim: [10, 20] };
 for (const style of STYLES) {
@@ -120,18 +118,9 @@ for (const style of STYLES) {
   if (slim < least || slim > most) fail(style, `has ${slim} slim skins, not ${least} to ${most}`);
 }
 
-// Pen names: two words with a space, which no Minecraft account can have, short enough for the
-// gallery, and each belonging to one style.
-const pens = Object.values(AUTHORS).flat();
-for (const pen of pens) {
-  if (!/^\S+ \S+$/.test(pen) || pen.length > 24)
-    fail(pen, "isn't two words of 24 characters at most");
-  if (pens.indexOf(pen) !== pens.lastIndexOf(pen)) fail(pen, "is used twice");
-  if (!list.some((e) => e.author === pen)) fail(pen, "has no skins");
-}
-for (const style of STYLES) {
-  const pens = COUNTS[style]?.pens ?? 3;
-  if (AUTHORS[style].length !== pens) fail(style, `doesn't have ${pens} pen names`);
+// Skins kept out of the gallery are ones that exist.
+for (const id of JSON.parse(readFileSync(join(here, "held.json"), "utf8"))) {
+  if (!seen.id.has(id)) fail(id, "is in held.json, but there's no such skin");
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.

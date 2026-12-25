@@ -216,7 +216,7 @@ function GalleryCard({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${skin.name} by ${skin.owner.name}`}
+      aria-label={skin.owner ? `${skin.name} by ${skin.owner.name}` : skin.name}
       style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
       className="chunky group flex animate-[rise_320ms_var(--ease-out)_both] flex-col overflow-hidden text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none motion-reduce:animate-none"
     >
@@ -230,7 +230,7 @@ function GalleryCard({
       <div className="flex flex-col gap-0.5 p-3">
         <span className="truncate text-sm font-extrabold">{skin.name}</span>
         <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="truncate">{skin.owner.name}</span>
+          <span className="truncate">{skin.owner?.name}</span>
           <span className="flex shrink-0 items-center gap-1">
             <Heart className={cn("size-3", skin.liked && "fill-primary text-primary")} />
             {formatCount(skin.likes)}
@@ -313,7 +313,8 @@ function SkinDetail({
             <DialogHeader>
               <DialogTitle className="truncate">{skin.name}</DialogTitle>
               <DialogDescription>
-                Shared by {skin.owner.name} · {skin.model === "slim" ? "slim arms" : "classic arms"}
+                {skin.owner && `Shared by ${skin.owner.name} · `}
+                {skin.model === "slim" ? "Slim arms" : "Classic arms"}
               </DialogDescription>
             </DialogHeader>
             {skin.tags.length > 0 && (

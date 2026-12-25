@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { HOUSE_UUID } from "../src/house.ts";
 import worker from "../src/index.ts";
 import { encodePng } from "../src/png.ts";
 import { LIMITS } from "../src/util.ts";
@@ -213,6 +214,24 @@ describe("browsing", () => {
     } finally {
       env.SKINS.put = put;
     }
+  });
+
+  it("names nobody on Swoop's own skins, and nobody can befriend their owner", async () => {
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO players (uuid, name, created_at, last_seen) VALUES (?, '', 1, 1)",
+      ).bind(HOUSE_UUID),
+      env.DB.prepare(
+        `INSERT INTO skins (id, hash, owner_uuid, name, model, width, height, created_at)
+         VALUES ('skn_house', 'house', ?, 'Plain Cookie', 'classic', 64, 64, 1)`,
+      ).bind(HOUSE_UUID),
+    ]);
+    const list = await new Api().get(`/v1/skins?owner=${HOUSE_UUID}`);
+    expect(list.body.skins).toMatchObject([{ id: "skn_house", owner: null }]);
+    expect((await new Api().get("/v1/skins/skn_house")).body.owner).toBeNull();
+    const player = await signIn();
+    const request = await player.post("/v1/friends/requests", { uuid: HOUSE_UUID });
+    expect(request.body.error).toBe("not_on_swoop");
   });
 
   it("only serves textures by a real hash", async () => {

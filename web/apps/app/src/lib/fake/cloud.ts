@@ -42,10 +42,9 @@ const fakeSkins: GallerySkin[] = [
   ] as string[],
   width: 64,
   height: 64,
-  owner: {
-    uuid: "a".repeat(32),
-    name: ["Builder_Bea", "Ana_C", "Rook", "Dune", "Fern", "Iris_V"][i] as string,
-  },
+  // Every other one is Swoop's own, which has no owner.
+  owner:
+    i % 2 ? null : { uuid: "a".repeat(32), name: ["Builder_Bea", "Rook", "Fern"][i / 2] ?? "" },
   created: 1797500000 - i * 3600,
   likes: [42, 17, 8, 3, 11, 26][i] as number,
   downloads: [120, 40, 22, 5, 31, 64][i] as number,
@@ -92,7 +91,7 @@ export async function cloudFake(command: Cmd, args: unknown): Promise<unknown> {
       return s;
     }
     case "cloud_my_skins":
-      return fakeSkins.filter((s) => s.owner.uuid === fakeUser.uuid);
+      return fakeSkins.filter((s) => s.owner?.uuid === fakeUser.uuid);
     case "cloud_like_skin": {
       const s = fakeSkins.find((x) => x.id === a.id);
       if (!s) throw { code: "not_found", message: "That skin isn't there any more." };

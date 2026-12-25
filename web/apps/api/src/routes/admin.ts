@@ -7,7 +7,7 @@ import type { AppEnv } from "../env.ts";
 import { ApiError, auditStatement, normUuid, now, readBody } from "../util.ts";
 import { deleteAccount } from "./account.ts";
 import { cosmeticAdminRoutes } from "./cosmetics.ts";
-import { removeSkin, textureUrl } from "./skins.ts";
+import { removeSkin, skinOwner, textureUrl } from "./skins.ts";
 
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use("*", requireAdmin);
@@ -39,7 +39,7 @@ adminRoutes.get("/review", async (c) => {
     out.push({
       id: r.id,
       name: r.name,
-      owner: { uuid: r.owner_uuid, name: r.owner_name },
+      owner: skinOwner(r.owner_uuid, r.owner_name),
       reports: r.reports,
       reasons: Object.fromEntries(reasons.results.map((x) => [x.reason, x.n])),
       created: r.created_at,
