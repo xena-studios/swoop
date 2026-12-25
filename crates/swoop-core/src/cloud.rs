@@ -2,10 +2,10 @@
 //! Minecraft account, and the community skin gallery. Friends (friends.rs, presence.rs) use
 //! the same sessions; cosmetics will too (docs/swoop-api.md).
 //!
-//! Signing in proves the account with Mojang's session handshake, the one a server uses when
-//! a player joins: Swoop's API hands out a random `serverId`, the launcher tells Mojang's
-//! session server it's joining that id (with the player's Minecraft access token, sent to
-//! Mojang only), and the API asks Mojang `hasJoined`. Swoop's API never sees the token.
+//! Signing in proves the account with the key pair Mojang gives each player (the one the game
+//! signs chat with): the launcher gets it from Mojang with the player's Minecraft access token,
+//! and signs a random challenge from Swoop's API with it. The API checks that signature and
+//! Mojang's on the key. The token and the private key never reach Swoop's API.
 //!
 //! The session token Swoop's API issues is kept in the OS keychain (secrets.rs, service
 //! `com.swoopclient.cloud`, keyed by UUID), one per Minecraft account, and never handed to
@@ -19,7 +19,8 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 pub const API_URL: &str = "https://api.swoopclient.com";
-pub const SESSION_SERVER_URL: &str = "https://sessionserver.mojang.com";
+/// Mojang's services for signed-in players.
+pub const SERVICES_URL: &str = "https://api.minecraftservices.com";
 
 /// An error Swoop's API answered with (`{ error, message }`), kept typed so the app can tell
 /// a duplicate upload (with the existing skin's id) or a rate limit from anything else.
@@ -170,26 +171,80 @@ pub struct LikeState {
 /// Reasons a skin can be reported for.
 pub const REPORT_REASONS: [&str; 4] = ["inappropriate", "stolen", "spam", "other"];
 
-/// The client for Swoop's API (and the one call to Mojang's session server it needs).
+/// What Mojang answers at `/player/certificates` (the part we use).
+#[derive(Deserialize)]
+struct Certificate {
+    #[serde(rename = "keyPair")]
+    key_pair: KeyPair,
+    #[serde(rename = "publicKeySignatureV2")]
+    signature: String,
+    #[serde(rename = "expiresAt")]
+    expires_at: String,
+}
+
+#[derive(Deserialize)]
+struct KeyPair {
+    #[serde(rename = "privateKey")]
+    private_key: String,
+    #[serde(rename = "publicKey")]
+    public_key: String,
+}
+
+/// What's signed to sign in (web/apps/api/src/mojang.ts, `proofMessage`, says why it ends in
+/// words of ours).
+fn proof_message(challenge: &str, uuid: &str) -> String {
+    format!("Swoop sign-in\napi.swoopclient.com\n{challenge}\n{uuid}\nend of Swoop sign-in")
+}
+
+/// The base64 inside a PEM block, on one line.
+fn pem_body(pem: &str) -> String {
+    pem.lines()
+        .map(str::trim)
+        .filter(|l| !l.starts_with("-----"))
+        .collect()
+}
+
+/// RSA PKCS#1 v1.5 with SHA-256, as base64. Mojang labels the key "RSA PRIVATE KEY", but what's
+/// inside is PKCS#8.
+fn sign(private_key: &str, message: &str) -> Result<String> {
+    use aws_lc_rs::{rand::SystemRandom, rsa, signature::RSA_PKCS1_SHA256};
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let der = b64
+        .decode(pem_body(private_key))
+        .context("reading the key Mojang sent")?;
+    let key = rsa::KeyPair::from_pkcs8(&der)
+        .map_err(|e| anyhow::anyhow!("reading the key Mojang sent: {e}"))?;
+    let mut out = vec![0; key.public_modulus_len()];
+    key.sign(
+        &RSA_PKCS1_SHA256,
+        &SystemRandom::new(),
+        message.as_bytes(),
+        &mut out,
+    )
+    .map_err(|_| anyhow::anyhow!("signing in failed: the key Mojang sent doesn't work"))?;
+    Ok(b64.encode(out))
+}
+
+/// The client for Swoop's API (and the one call to Mojang it needs).
 #[derive(Clone)]
 pub struct Cloud {
     client: reqwest::Client,
     api: String,
-    session_server: String,
+    services: String,
 }
 
 impl Cloud {
     /// Swoop's API, or `SWOOP_API_URL` when set (a local `wrangler dev`).
     pub fn new(net: &Net) -> Self {
         let api = std::env::var("SWOOP_API_URL").unwrap_or_else(|_| API_URL.to_string());
-        Self::with_urls(net, &api, SESSION_SERVER_URL)
+        Self::with_urls(net, &api, SERVICES_URL)
     }
 
-    pub fn with_urls(net: &Net, api: &str, session_server: &str) -> Self {
+    pub fn with_urls(net: &Net, api: &str, services: &str) -> Self {
         Self {
             client: net.client().clone(),
             api: api.trim_end_matches('/').to_string(),
-            session_server: session_server.trim_end_matches('/').to_string(),
+            services: services.trim_end_matches('/').to_string(),
         }
     }
 
@@ -201,43 +256,47 @@ impl Cloud {
         }
         #[derive(Deserialize)]
         struct Challenge {
-            #[serde(rename = "serverId")]
-            server_id: String,
+            challenge: String,
         }
-        let challenge: Challenge = self
+        let Challenge { challenge } = self
             .send(self.client.post(self.url("/v1/auth/challenge")), None)
             .await?;
-        self.join(&account.access_token, &account.uuid, &challenge.server_id)
-            .await?;
+        let certificate = self.certificate(&account.access_token).await?;
+        let uuid = account.uuid.replace('-', "").to_lowercase();
+        let signature = sign(
+            &certificate.key_pair.private_key,
+            &proof_message(&challenge, &uuid),
+        )?;
         self.send(
             self.client.post(self.url("/v1/auth/verify")).json(&json!({
-                "username": account.name,
-                "serverId": challenge.server_id,
+                "challenge": challenge,
+                "uuid": uuid,
+                "publicKey": pem_body(&certificate.key_pair.public_key),
+                "publicKeySignature": certificate.signature,
+                "expiresAt": certificate.expires_at,
+                "signature": signature,
             })),
             None,
         )
         .await
     }
 
-    /// Tells Mojang's session server this account is joining `server_id`. This is the only
-    /// request that carries the Minecraft access token, and it goes to Mojang.
-    async fn join(&self, access_token: &str, uuid: &str, server_id: &str) -> Result<()> {
+    /// The player's key pair and Mojang's signature on it. This is the only request that carries
+    /// the Minecraft access token, and it goes to Mojang.
+    async fn certificate(&self, access_token: &str) -> Result<Certificate> {
         let res = self
             .client
-            .post(format!("{}/session/minecraft/join", self.session_server))
-            .json(&json!({
-                "accessToken": access_token,
-                "selectedProfile": uuid.replace('-', ""),
-                "serverId": server_id,
-            }))
+            .post(format!("{}/player/certificates", self.services))
+            .bearer_auth(access_token)
+            .json(&json!({}))
             .send()
             .await
-            .context("contacting Mojang's session server")?;
+            .context("contacting Mojang")?;
         match res.status().as_u16() {
-            200..=299 => Ok(()),
-            403 => bail!("Mojang refused the sign-in: sign in to Minecraft again"),
+            200..=299 => res.json().await.context("reading Mojang's answer"),
+            401 | 403 => bail!("Mojang refused the sign-in: sign in to Minecraft again"),
             429 => bail!("Mojang is rate-limiting sign-ins: try again in a minute"),
-            s => bail!("Mojang's session server answered {s}"),
+            s => bail!("Mojang answered {s}: try again in a minute"),
         }
     }
 
@@ -765,9 +824,40 @@ pub(crate) mod tests {
 
     #[tokio::test]
     async fn sign_in_sends_the_token_to_mojang_only() {
-        let (mojang, mojang_seen) = mock(Arc::new(|_| (204, vec![], String::new()))).await;
+        use aws_lc_rs::encoding::{AsDer, Pkcs8V1Der, PublicKeyX509Der};
+        use aws_lc_rs::signature::{KeyPair as _, RSA_PKCS1_2048_8192_SHA256, UnparsedPublicKey};
+        let b64 = base64::engine::general_purpose::STANDARD;
+        let key = aws_lc_rs::rsa::KeyPair::generate(aws_lc_rs::rsa::KeySize::Rsa2048).unwrap();
+        let private = AsDer::<Pkcs8V1Der>::as_der(&key).unwrap();
+        let public = AsDer::<PublicKeyX509Der>::as_der(key.public_key()).unwrap();
+        // Labelled and wrapped as Mojang does it.
+        let pem = |kind: &str, der: &[u8]| {
+            let body = b64.encode(der);
+            let lines: Vec<&str> = body
+                .as_bytes()
+                .chunks(76)
+                .map(|c| std::str::from_utf8(c).unwrap())
+                .collect();
+            format!(
+                "-----BEGIN RSA {kind} KEY-----\n{}\n-----END RSA {kind} KEY-----\n",
+                lines.join("\n")
+            )
+        };
+        let certificate = json!({
+            "keyPair": {
+                "privateKey": pem("PRIVATE", private.as_ref()),
+                "publicKey": pem("PUBLIC", public.as_ref()),
+            },
+            "publicKeySignature": "b2xk",
+            "publicKeySignatureV2": "bW9qYW5n",
+            "expiresAt": "2026-12-26T01:02:03.456789Z",
+            "refreshedAfter": "2026-12-25T17:02:03.456789Z",
+        })
+        .to_string();
+        let (mojang, mojang_seen) =
+            mock(Arc::new(move |_| (200, vec![], certificate.clone()))).await;
         let (api, api_seen) = mock(Arc::new(|r| match r.path.as_str() {
-            "/v1/auth/challenge" => (200, vec![], r#"{"serverId":"abc123","expiresIn":120}"#.into()),
+            "/v1/auth/challenge" => (200, vec![], r#"{"challenge":"abc123","expiresIn":120}"#.into()),
             "/v1/auth/verify" => (
                 200,
                 vec![],
@@ -781,24 +871,35 @@ pub(crate) mod tests {
         assert_eq!(session.token, "amb_t");
         assert_eq!(session.expires_at, 99);
 
-        let join = &mojang_seen.lock().unwrap()[0];
-        assert_eq!(join.path, "/session/minecraft/join");
-        let j: serde_json::Value = serde_json::from_str(&join.body).unwrap();
-        assert_eq!(j["accessToken"], "minecraft-access-token");
-        assert_eq!(j["serverId"], "abc123");
-        assert_eq!(j["selectedProfile"], "069a79f444e94726a5befca90e38aaf5");
+        let asked = &mojang_seen.lock().unwrap()[0];
+        assert_eq!(asked.path, "/player/certificates");
+        assert_eq!(asked.auth.as_deref(), Some("Bearer minecraft-access-token"));
 
         for r in api_seen.lock().unwrap().iter() {
             assert!(
                 !r.body.contains("minecraft-access-token"),
                 "token reached Swoop's API"
             );
+            assert!(
+                !r.body.contains(&b64.encode(private.as_ref())[..64]),
+                "private key reached Swoop's API"
+            );
             assert!(r.auth.is_none());
         }
         let verify = api_seen.lock().unwrap()[1].clone();
         assert_eq!(verify.path, "/v1/auth/verify");
         let v: serde_json::Value = serde_json::from_str(&verify.body).unwrap();
-        assert_eq!(v, json!({ "username": "Notch", "serverId": "abc123" }));
+        assert_eq!(v["challenge"], "abc123");
+        assert_eq!(v["uuid"], "069a79f444e94726a5befca90e38aaf5");
+        assert_eq!(v["publicKey"], b64.encode(public.as_ref()));
+        assert_eq!(v["publicKeySignature"], "bW9qYW5n");
+        assert_eq!(v["expiresAt"], "2026-12-26T01:02:03.456789Z");
+        let signature = b64.decode(v["signature"].as_str().unwrap()).unwrap();
+        // Spelled out, so a change here and not in the API is noticed.
+        let message = "Swoop sign-in\napi.swoopclient.com\nabc123\n069a79f444e94726a5befca90e38aaf5\nend of Swoop sign-in";
+        UnparsedPublicKey::new(&RSA_PKCS1_2048_8192_SHA256, public.as_ref())
+            .verify(message.as_bytes(), &signature)
+            .unwrap();
     }
 
     #[tokio::test]
@@ -860,7 +961,7 @@ pub(crate) mod tests {
     #[tokio::test]
     async fn mojang_refusal_is_explained() {
         let (mojang, _) = mock(Arc::new(|_| (403, vec![], "{}".into()))).await;
-        let (api, _) = mock(Arc::new(|_| (200, vec![], r#"{"serverId":"x"}"#.into()))).await;
+        let (api, _) = mock(Arc::new(|_| (200, vec![], r#"{"challenge":"x"}"#.into()))).await;
         let cloud = Cloud::with_urls(&Net::new().unwrap(), &api, &mojang);
         let err = cloud.sign_in(&msa_account()).await.unwrap_err();
         assert!(err.to_string().contains("sign in to Minecraft again"));

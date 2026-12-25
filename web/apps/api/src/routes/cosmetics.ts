@@ -9,6 +9,7 @@ import { me, requireAuth } from "../auth.ts";
 import { balance, refundPack, spend, spent } from "../coins.ts";
 import type { AppEnv, Env } from "../env.ts";
 import { openCheckout, storeReady } from "../paynow.ts";
+import { lookupPlayer } from "../players.ts";
 import { decodePng, encodePng, PngError } from "../png.ts";
 import {
   ApiError,
@@ -31,7 +32,6 @@ import {
   str,
   visibleText,
 } from "../util.ts";
-import { lookupName } from "./friends.ts";
 
 export const cosmeticRoutes = new Hono<AppEnv>();
 /** Mounted under /v1/admin/cosmetics, behind admin.ts's requireAdmin. */
@@ -519,7 +519,7 @@ cosmeticRoutes.post("/checkout", async (c) => {
   const body = await readBody(c);
   const name = reqStr(body, "username", 16);
   await rateLimit(c.env, LIMITS.checkout, ipBucket(clientIp(c)));
-  const player = /^[A-Za-z0-9_]{1,16}$/.test(name) ? await lookupName(name) : null;
+  const player = /^[A-Za-z0-9_]{1,16}$/.test(name) ? await lookupPlayer(name) : null;
   if (!player) {
     throw new ApiError(404, "no_such_player", "There's no Minecraft account with that name.");
   }

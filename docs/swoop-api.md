@@ -11,26 +11,43 @@ Everything is under `/v1`. Answers are JSON; errors are `{ "error": "<code>", "m
 
 ## Signing in
 
-Players sign in with their Minecraft account, proven the way a Minecraft server proves it
-when someone joins: Mojang's session handshake. The player's Minecraft access token goes to
-Mojang only; Swoop's API never receives it.
+Players sign in with their Minecraft account, proven with the key pair Mojang gives each
+signed-in player (the "player certificate" the game signs chat with). Mojang signs the public
+half together with the player's UUID, so the API can check it without asking Mojang, whose
+session server refuses Cloudflare Workers. The player's Minecraft access token goes to Mojang
+only, and the private key stays in the launcher.
 
-1. `POST /v1/auth/challenge` → `{ "serverId": "<40 hex>", "expiresIn": 120 }`. Single use,
+1. `POST /v1/auth/challenge` → `{ "challenge": "<64 hex>", "expiresIn": 120 }`. Single use,
    two minutes.
-2. The launcher calls Mojang:
-   `POST https://sessionserver.mojang.com/session/minecraft/join` with
-   `{ "accessToken": <the Minecraft token>, "selectedProfile": <uuid, no dashes>, "serverId": <from 1> }`
-   (Mojang answers 204).
-3. `POST /v1/auth/verify { "username", "serverId" }`. The API asks Mojang
-   `GET https://sessionserver.mojang.com/session/minecraft/hasJoined?username=…&serverId=…`;
-   if Mojang confirms, it answers `{ "token": "swp_…", "uuid", "name", "expiresAt" }`.
+2. The launcher gets the certificate from Mojang:
+   `POST https://api.minecraftservices.com/player/certificates` with the Minecraft token as the
+   bearer. It signs the text below with the private key (RSA PKCS#1 v1.5, SHA-256), its five
+   lines joined by `\n`:
 
+   ```
+   Swoop sign-in
+   api.swoopclient.com
+   <challenge>
+   <uuid, 32 lowercase hex>
+   end of Swoop sign-in
+   ```
+3. `POST /v1/auth/verify { "challenge", "uuid", "publicKey", "publicKeySignature", "expiresAt",
+   "signature" }`: the public key as base64 DER, Mojang's `publicKeySignatureV2` and `expiresAt`
+   as they came, and the signature from 2 as base64. The API checks that Mojang signed this key
+   for this UUID, that it hasn't expired, and that the key signed the text, then answers
+   `{ "token": "swp_…", "uuid", "name", "expiresAt" }`.
+
+- Mojang's public keys (`playerCertificateKeys` at
+  `https://api.minecraftservices.com/publickeys`) are in `src/mojang.ts`. If Mojang replaces
+  them, sign-in answers `401 certificate_invalid` until that list is updated.
+- The certificate doesn't say what the player is called, so the API asks PlayerDB
+  (`playerdb.co`) by UUID, and falls back to the name it knew. A player it has never seen gets
+  `502 lookup_unavailable` when PlayerDB is down.
 - `token` is a bearer token (`Authorization: Bearer swp_…`), 256 random bits. D1 stores only
   its SHA-256. Sessions last 30 days. Tokens from before 0.1 start with `amb_` and work until
   they expire; `src/auth.ts` can stop taking them 30 days after `swp_` is first deployed.
-- The challenge is taken before Mojang is asked, so a failed or repeated verify needs a new
-  challenge. Mojang down or slow (10 s): `502 mojang_unavailable`. Not confirmed:
-  `401 not_joined`.
+- The challenge is taken before anything is checked, so a failed or repeated verify needs a new
+  one: `400 challenge_expired`.
 - `GET /v1/auth/me` → `{ "signedIn": false }` for guests, else `{ "signedIn": true, "uuid",
   "name", "admin" }`. A token that's present but unknown or expired is `401` (never silently a
   guest).
@@ -170,7 +187,7 @@ change at once.
 
 ## Friends
 
-A player is their Minecraft UUID, proven by the handshake above; every call carries the same
+A player is their Minecraft UUID, proven as above; every call carries the same
 bearer session. Offline accounts can't sign in, so they can't have friends (the launcher says
 so). D1 holds who is friends with whom; presence, direct messages and party invites go through
 one `PlayerPresence` Durable Object per player (`src/presence/`).

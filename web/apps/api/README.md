@@ -1,7 +1,7 @@
 # @swoop/api
 
-Swoop's API at `api.swoopclient.com`: signing in with a Minecraft account (through Mojang's
-session handshake, so Swoop never sees the player's Mojang token) and the community skin
+Swoop's API at `api.swoopclient.com`: signing in with a Minecraft account (proven with the
+key Mojang gives each player, so Swoop never sees their Mojang token) and the community skin
 gallery, and friends: requests, presence, direct messages and party invites, and a CurseForge
 proxy so players don't need a CurseForge API key, and cosmetics: what each player owns and
 wears, granted by admins and PayNow's webhook. AGPL-3.0, and
@@ -29,7 +29,9 @@ Point the launcher at a local API with `SWOOP_API_URL=http://localhost:8787`.
 | Path                       | What                                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `src/index.ts`             | the Worker: CORS, errors, health, the hourly cleanup                                                                    |
-| `src/auth.ts`              | sessions (bearer tokens), and asking Mojang `hasJoined`                                                                 |
+| `src/auth.ts`              | sessions (bearer tokens)                                                                                                |
+| `src/mojang.ts`            | checking a player's Mojang certificate and their signature                                                              |
+| `src/players.ts`           | looking a Minecraft name or UUID up with PlayerDB                                                                       |
 | `src/routes/auth.ts`       | challenge, verify, me, sign out                                                                                         |
 | `src/routes/skins.ts`      | the gallery: list, get, upload, like, download, report, delete, textures                                                |
 | `src/routes/account.ts`    | deleting an account                                                                                                     |

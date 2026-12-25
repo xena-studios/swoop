@@ -1,5 +1,5 @@
-// Swoop's API (api.swoopclient.com): signing in with a Minecraft account through Mojang's
-// session handshake, and the community skin gallery. Hono on Cloudflare Workers, D1 for the
+// Swoop's API (api.swoopclient.com): signing in with a Minecraft account, proven by the key
+// Mojang gives each player, and the community skin gallery. Hono on Cloudflare Workers, D1 for the
 // records and R2 for skin pictures, and friends: D1 for who is friends with whom, and one
 // PlayerPresence Durable Object per player for presence, messages and party invites
 // (docs/swoop-api.md). A CurseForge proxy, so players needn't bring an API key, and

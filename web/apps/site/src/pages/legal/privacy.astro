@@ -37,12 +37,12 @@ const services: { who: string; hosts: string[]; when: string }[] = [
   {
     who: "Microsoft, Xbox Live and Minecraft services",
     hosts: ["login.microsoftonline.com", "user.auth.xboxlive.com", "xsts.auth.xboxlive.com", "api.minecraftservices.com"],
-    when: "Signing in, starting the game with a Microsoft account, and changing your skin or cape.",
+    when: "Signing in, starting the game with a Microsoft account, changing your skin or cape, and confirming your account when you sign in to Swoop.",
   },
   {
     who: "Mojang profiles and skins",
     hosts: ["sessionserver.mojang.com", "api.mojang.com", "textures.minecraft.net"],
-    when: "Showing a player's skin in the Wardrobe, looked up by name or UUID, and confirming your account when you sign in to Swoop.",
+    when: "Showing a player's skin in the Wardrobe, looked up by name or UUID.",
   },
   {
     who: "Mojang's launcher feed",
@@ -251,8 +251,8 @@ const services: { who: string; hosts: string[]; when: string }[] = [
   <h2 id="swoop-account">{n("swoop-account")}</h2>
   <p>
     Friends, sharing skins and your cosmetics need a Swoop account. You get one by choosing to sign in to Swoop with your
-    Microsoft account in the launcher; it isn't made for you. We check the account with Mojang's session server, the same way a
-    Minecraft server checks it when you join, and never receive your Microsoft or Minecraft tokens. Our service then keeps:
+    Microsoft account in the launcher; it isn't made for you. The launcher gets a signed certificate for your account from Mojang,
+    the one the game uses to sign chat, and our service checks it. We never receive your Microsoft or Minecraft tokens. Our service then keeps:
   </p>
   <ul>
     <li><strong>Your profile:</strong> your Minecraft name and UUID, and when you first and last signed in.</li>
@@ -303,7 +303,7 @@ const services: { who: string; hosts: string[]; when: string }[] = [
     </li>
     <li>
       <strong>PlayerDB,</strong> which finds the account behind a Minecraft name: it gets the name you type when you buy something on
-      this site or add a friend by name, and nothing else.
+      this site or add a friend by name, and your UUID when you sign in to Swoop, to learn your current name.
     </li>
   </ul>
   <p>We don't sell any of it or use it for advertising.</p>

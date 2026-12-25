@@ -33,6 +33,8 @@ zip.workspace = true
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "__rustls-tls"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "aws_lc_rs"] }
 rustls-platform-verifier = "0.7"
+# Signing in to Swoop: an RSA signature with the player's Mojang key (cloud.rs). rustls's own.
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
 
 # Stopping a game with everything it started (process.rs).
 [target.'cfg(unix)'.dependencies]

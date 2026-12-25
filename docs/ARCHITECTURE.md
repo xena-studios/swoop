@@ -247,9 +247,9 @@ equipping, the public lookup of other players' cosmetics and badges), `webhooks`
 hourly. The
 contract is [swoop-api.md](swoop-api.md).
 
-Signing in uses Mojang's session handshake: the API hands out a `serverId`, the launcher
-tells Mojang's session server it joins it, and the API asks Mojang `hasJoined`, so the
-Minecraft token never reaches Swoop's API (`cloud.rs`). Requests carry a bearer token, never
+Signing in uses the key pair Mojang gives each player: the API hands out a challenge, the
+launcher signs it with that key, and the API checks the signature and Mojang's on the key, so
+the Minecraft token never reaches Swoop's API (`cloud.rs`). Requests carry a bearer token, never
 a cookie. The launcher calls the API from Rust; session tokens stay there and the web view
 only sees who is signed in.
 
