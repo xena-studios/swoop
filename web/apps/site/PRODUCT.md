@@ -76,8 +76,8 @@ and servers will be able to publish a client pack.
 - Copy: write like a person, plainly and specifically, in short sentences. Headings name the
   section ("Features", "Supported versions", "For server owners", "Open source", "Download").
   No slogans or taglines, no clever two-part headlines, no "not X but Y", no em dashes for
-  effect, no lists of three for rhythm. Say what isn't finished. The hero follows the same
-  rule: "A free, open-source Minecraft launcher and client".
+  effect, no lists of three for rhythm. Say what isn't finished. The one exception is the
+  hero, by the owner's choice: "The last Minecraft client you'll ever need."
 
 ## Evidence on Hand
 - Launcher screenshots in public/launcher (the app on its fake backend, `?fake`, 1440×900 at
