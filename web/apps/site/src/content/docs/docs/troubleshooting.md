@@ -23,8 +23,8 @@ Swoop watches a game while it starts. If the game can't start its graphics, Swoo
 
 ## Logs
 
-- **Game logs**: on an instance's page, the **Logs** tab lists them (turn on **Settings → Show advanced options** to see it). From there you can upload a log to [mclo.gs](https://mclo.gs) to share it. Swoop asks first, because anyone with the link can read it, and logs can contain your username and folder names.
-- **The live console** of a running game is on the instance's **Console** tab (also an advanced option).
+- **Game logs**: on an instance's page, **More → Logs** lists them. From there you can upload a log to [mclo.gs](https://mclo.gs) to share it. Swoop asks first, because anyone with the link can read it, and logs can contain your username and folder names.
+- **The live console** of a running game is under **More → Console** on the same page.
 - **The launcher's own logs** are in the `logs` folder inside Swoop's data folder (see the [FAQ](/docs/faq/#where-does-swoop-keep-my-files)). To open it, go to **Settings → Help → Show logs folder** (on macOS, also **Help → Show Logs Folder**).
 
 ## Report a problem

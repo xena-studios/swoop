@@ -53,16 +53,16 @@ test("a pack update can be cancelled, and that isn't an error", async ({ page })
   await quiet(page);
 });
 
-test("first run: cancelling a pick leaves nothing behind", async ({ page }) => {
+test("first start: cancelling the setup leaves nothing behind", async ({ page }) => {
   await page.goto("/?empty&slow#/");
   await settle(page);
-  const pick = page.getByRole("button", { name: /^PvP 1\.8\.9/ });
-  await pick.click();
-  await page.getByRole("button", { name: "Cancel PvP 1.8.9" }).click();
-  await expect(pick).toBeEnabled();
+  const go = page.getByRole("button", { name: "Continue without signing in" });
+  await go.click();
+  await page.getByRole("button", { name: "Cancel Minecraft 1.21.4" }).click();
+  await expect(go).toBeEnabled();
   await quiet(page);
-  await page.getByRole("link", { name: "Library" }).click();
-  await expect(page.getByRole("button", { name: "Play PvP 1.8.9" })).toHaveCount(0);
+  await page.getByRole("button", { name: "skip setup" }).click();
+  await expect(page.getByRole("heading", { name: "No instances yet" })).toBeVisible();
 });
 
 /** New instance, Vanilla, "Create and play", up to its install. */
@@ -117,22 +117,21 @@ test("a failed start is said once, in plain words", async ({ page }) => {
   await expect(page.getByText("Couldn't start the game")).toHaveCount(1);
 });
 
-test("new instance: four choices, and everything with advanced options on", async ({ page }) => {
+test("new instance: every modpack site and mod loader is there to pick", async ({ page }) => {
   await page.goto("/#/instances/new");
   await settle(page);
-  const choices = page.getByRole("button", { name: /Choose$/ });
-  await expect(choices).toHaveCount(4);
-  await expect(page.getByText("NeoForge", { exact: true })).toHaveCount(0);
-  // "A modpack" still reaches every site.
-  await page.getByRole("button", { name: /^A modpack/ }).click();
-  await expect(page.getByRole("radio", { name: "Technic" })).toBeVisible();
-  await page.goto("/#/settings?setting=show-advanced");
-  await settle(page);
-  await page.getByRole("switch", { name: "Show advanced options" }).click();
-  await page.getByRole("link", { name: "Library" }).click();
-  await page.getByRole("link", { name: "New instance" }).first().click();
-  for (const name of [/^NeoForge/, /^Technic/, /^Copy an instance/])
+  for (const name of [
+    /^Swoop/,
+    /^Vanilla/,
+    /^Import/,
+    /^Copy an instance/,
+    /^Technic/,
+    /^NeoForge/,
+  ])
     await expect(page.getByRole("button", { name })).toBeVisible();
+  // Swoop on another loader: a dropdown beside the version.
+  await page.getByRole("button", { name: /^Swoop/ }).click();
+  await expect(page.getByRole("combobox", { name: "Mod loader" })).toHaveValue("auto");
 });
 
 test("an instance has one Advanced section, with its Java arguments", async ({ page }) => {

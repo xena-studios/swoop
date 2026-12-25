@@ -283,7 +283,7 @@ cache/                 built jar mods, ATLauncher's pack list, files picked by h
 settings.json          the desktop app's settings (offline name, active account, recent
                        servers, Discord, theme, update channel); one that couldn't be read is
                        kept as settings.json.bad
-prefs.json             core preferences (advanced options, downloads, proxy, Java per major,
+prefs.json             core preferences (downloads, proxy, Java per major,
                        default memory and JVM arguments, CurseForge key)
 accounts.json          saved Microsoft accounts: name and UUID only
 offline-accounts.json  saved offline names

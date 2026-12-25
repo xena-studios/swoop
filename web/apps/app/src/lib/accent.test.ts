@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import tokensJson from "../../../../packages/tokens/tokens.json";
 import { ACCENTS, accentById, applyAccent } from "./accent";
+import { backgrounds, rotation } from "./art";
 
 const tokens = tokensJson as unknown as {
   color: Record<"dark" | "light", Record<string, string>>;
@@ -39,10 +40,25 @@ describe("accent themes", () => {
     }
   }
 
+  it("have scenes that exist, at least two in light mode", () => {
+    for (const a of ACCENTS) {
+      for (const id of a.scenes)
+        expect(
+          backgrounds.some((b) => b.id === id),
+          id,
+        ).toBe(true);
+      expect(rotation("dark", a.id).length, a.label).toBe(a.scenes.length);
+      expect(rotation("light", a.id).length, a.label).toBeGreaterThanOrEqual(2);
+      expect(rotation("light", a.id).some((b) => b.dark)).toBe(false);
+    }
+    expect(rotation("dark", "monotone")[0]?.id).toBe("quartz-temple-night");
+    expect(rotation("light", "monotone")[0]?.id).toBe("quartz-temple");
+  });
+
   it("sets the variables for a colour and clears them for Monotone", () => {
     const root = document.createElement("div");
     applyAccent("lapis", "dark", root);
-    expect(root.style.getPropertyValue("--swoop-accent")).toBe("#7EA6FF");
+    expect(root.style.getPropertyValue("--swoop-accent")).toBe(accentById("lapis").dark?.accent);
     expect(root.dataset.accent).toBe("lapis");
     applyAccent("monotone", "dark", root);
     expect(root.style.getPropertyValue("--swoop-accent")).toBe("");

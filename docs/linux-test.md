@@ -106,7 +106,7 @@ appears (gap list).
 **Desktop app.** Release build, `.deb` (depends on `libwebkit2gtk-4.1-0, libgtk-3-0`) and
 AppImage all build; AppImage bundling needs `APPIMAGE_EXTRACT_AND_RUN=1` inside Docker (no
 FUSE). Both the binary and the AppImage start under Xvfb with `dbus-run-session`, draw the
-Play screen ("What do you want to play?", news loaded) and fall back to
+first screen and fall back to
 `$SWOOP_HOME/secrets.json` with the documented one-line notice when there's no Secret
 Service. Harmless warnings: AT-SPI bus missing, DRI3 missing (Xvfb), and from the AppImage
 `GStreamer element appsink not found`. Without a window manager the window came up 840 px

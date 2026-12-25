@@ -19,6 +19,7 @@ test("right-click opens the instance menu at the pointer; Escape closes it", asy
   browserName,
 }) => {
   const card = poster(page, "Survival");
+  await card.scrollIntoViewIfNeeded();
   const box = await card.boundingBox();
   if (!box) throw new Error("no card");
   await page.mouse.click(box.x + 40, box.y + 50, { button: "right" });

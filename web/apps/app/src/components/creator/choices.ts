@@ -34,7 +34,8 @@ export interface Choices {
   name: string;
   /** The player typed a name: stop suggesting one. */
   named: boolean;
-  icon: string;
+  /** Null: what it is (its modpack's, Swoop's or its loader's). */
+  icon: string | null;
   features: string[];
   memoryStep: number | null;
   /** Modrinth packs: load Swoop Core with the pack (docs/instances.md). */

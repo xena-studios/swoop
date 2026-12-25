@@ -55,7 +55,7 @@ export interface SettingDef {
   control: ComponentType<ControlProps>;
   /** Shown under the row, full width (e.g. the memory slider under its switch). */
   extra?: ComponentType;
-  /** Only with "Show advanced options" on. A deep link to it shows it anyway. */
+  /** Rarely needed: under "More" at the end of its category. Search finds it like any other. */
   advanced?: boolean;
   /** Removes or resets something: shown apart, at the end of its category. */
   danger?: boolean;
@@ -84,15 +84,6 @@ export const SETTINGS: SettingDef[] = [
     keywords: ["beta", "stable", "test builds"],
     control: general.UpdateChannelControl,
     useShown: general.useUpdatesSupported,
-  },
-  {
-    id: "show-advanced",
-    category: "general",
-    section: "Controls",
-    label: "Show advanced options",
-    description: "Extra columns, menus and settings everywhere, opened instead of tucked away.",
-    keywords: ["power user", "expert", "console", "java"],
-    control: general.ShowAdvancedControl,
   },
 
   // Appearance

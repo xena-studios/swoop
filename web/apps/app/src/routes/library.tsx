@@ -28,7 +28,6 @@ import {
   groupInstances,
   playFailed,
   playTime,
-  powerQueries,
   type SortKey,
   sortInstances,
   useMemoryOf,
@@ -69,7 +68,6 @@ const SORT_LABEL: Record<SortKey, string> = {
 export function Library() {
   const qc = useQueryClient();
   const instances = useQuery(queries.instances());
-  const prefs = useQuery(powerQueries.prefs());
   const { fresh, import: dropped } = useSearch({ strict: false }) as {
     fresh?: string;
     import?: string;
@@ -77,7 +75,7 @@ export function Library() {
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string | null>(() => fresh ?? loadSelected());
   const [sort, setSort] = useState<SortKey>(() => stored(SORT_KEY, "played", SORTS));
-  const [pickedView, setView] = useState<"grid" | "list">(() =>
+  const [view, setView] = useState<"grid" | "list">(() =>
     stored(VIEW_KEY, "grid", ["grid", "list"] as const),
   );
   const [collapsed, setCollapsed] = useState<Set<string>>(() => {
@@ -92,12 +90,8 @@ export function Library() {
   useEffect(() => {
     if (dropped) setImporting(true);
   }, [dropped]);
-  // Sorting, the list view and groups are power-user tools ("Show advanced options"); without
-  // them the library is the poster grid, most recently played first.
-  const advanced = prefs.data?.show_advanced ?? false;
-  const list = sortInstances(instances.data ?? [], advanced ? sort : "played");
-  const view = advanced ? pickedView : "grid";
-  const groups: [string, Instance[]][] = advanced ? groupInstances(list) : [["", list]];
+  const list = sortInstances(instances.data ?? [], sort);
+  const groups: [string, Instance[]][] = groupInstances(list);
   const grouped = groups.some(([g]) => g !== "");
   const selected = list.find((i) => i.name === picked) ?? list[0];
   const entering = useEntrance();
@@ -151,7 +145,7 @@ export function Library() {
             if (!o && dropped) void navigate({ to: ".", search: {}, replace: true });
           }}
         />
-        {advanced && list.length > 0 && (
+        {list.length > 1 && (
           <div className="flex flex-wrap items-center gap-3 px-8 pb-5">
             <label className="flex items-center gap-2">
               <span className="pixel-label">Sort</span>
@@ -252,7 +246,6 @@ export function Library() {
                           key={i.name}
                           index={index++}
                           inst={i}
-                          advanced={advanced}
                           selected={i.name === selected?.name}
                           onSelect={() => pick(i.name)}
                         />
@@ -368,13 +361,11 @@ function LibraryRow({
   inst,
   index,
   selected,
-  advanced,
   onSelect,
 }: {
   inst: Instance;
   index: number;
   selected: boolean;
-  advanced: boolean;
   onSelect: () => void;
 }) {
   const mem = useMemoryOf(inst);
@@ -419,7 +410,6 @@ function LibraryRow({
           <span className="block truncate font-bold">{inst.name}</span>
           <span className="pixel-label block truncate">
             {inst.game_version} · {loaderLabel[inst.loader]}
-            {advanced && inst.loader_version ? ` ${inst.loader_version}` : ""}
             {inst.pack ? ` · ${inst.pack}` : ""}
           </span>
         </span>
@@ -429,11 +419,9 @@ function LibraryRow({
         <span className="w-28 shrink-0 text-right text-xs text-muted-foreground max-md:hidden">
           {ago(inst.last_played)}
         </span>
-        {advanced && (
-          <span className="w-16 shrink-0 text-right font-mono text-xs text-muted-foreground max-lg:hidden">
-            {memory(mem)}
-          </span>
-        )}
+        <span className="w-16 shrink-0 text-right font-mono text-xs text-muted-foreground max-lg:hidden">
+          {memory(mem)}
+        </span>
       </button>
       {live.state !== "stopped" ? (
         <>

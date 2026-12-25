@@ -25,6 +25,10 @@ const ART: &str = include_str!("../../../assets/brand/pixel-icons.json");
 const RENDER_VERSION: u8 = 2;
 const SIZE: usize = 512;
 const DEFAULT_ICON: &str = "grass";
+/// A modpack without an icon of its own.
+const PACK_ICON: &str = "potion";
+/// Swoop's bird, for instances of the Swoop modpack: not one of the pixel icons.
+const SWOOP_ICON: &str = "swoop";
 
 #[derive(Deserialize)]
 struct Art {
@@ -73,9 +77,18 @@ pub fn identity(dirs: &Dirs, game_dir: &Path, game_version: &str) -> Result<Iden
         Some(i) if !i.name.trim().is_empty() => i.name.trim().to_string(),
         _ => format!("Minecraft {game_version}"),
     };
-    let icon_key = inst
-        .and_then(|i| i.icon)
-        .unwrap_or_else(|| DEFAULT_ICON.into());
+    let icon_key = match inst {
+        None => DEFAULT_ICON.into(),
+        // Without a picked one, what the instance is, as in the launcher (InstanceIcon).
+        Some(i) => i.icon.unwrap_or_else(|| {
+            match i.source.as_deref() {
+                Some(crate::swoop_pack::SOURCE) => SWOOP_ICON,
+                _ if i.pack.is_some() => PACK_ICON,
+                _ => DEFAULT_ICON,
+            }
+            .into()
+        }),
+    };
     Ok(Identity {
         name,
         icon: icon_file(dirs, &icon_key)?,
@@ -265,6 +278,18 @@ fn render(key: &str) -> Result<Vec<u8>> {
     // Tile: the darker "edge" sits under the face, offset down, like the UI's chunky cards.
     c.round_rect(50.0, 64.0, 462.0, 466.0, 92.0, [0x04, 0x04, 0x04, 255]);
     c.round_rect(50.0, 46.0, 462.0, 448.0, 92.0, [0x1F, 0x1D, 0x1A, 255]);
+    // The logo's "currentColor" (the text colour in the launcher) is warm white here.
+    let mut logo = art.logo;
+    for v in logo.palette.values_mut() {
+        if hex_rgba(v).is_none() {
+            *v = "#F3EFE7".into();
+        }
+    }
+    if key == SWOOP_ICON {
+        // The badge would only repeat it.
+        c.pixels(&logo, 17, 256, 247);
+        return c.png();
+    }
     // The instance's art.
     match key
         .starts_with("data:")
@@ -281,14 +306,7 @@ fn render(key: &str) -> Result<Vec<u8>> {
             c.pixels(icon, 22, 256, 247);
         }
     }
-    // Badge: warm-white ring, ink face, the bird in warm white. The logo's
-    // "currentColor" (the text colour in the launcher) is warm white here.
-    let mut logo = art.logo;
-    for v in logo.palette.values_mut() {
-        if hex_rgba(v).is_none() {
-            *v = "#F3EFE7".into();
-        }
-    }
+    // Badge: warm-white ring, ink face, the bird in warm white.
     c.round_rect(336.0, 336.0, 476.0, 476.0, 34.0, WARM_WHITE);
     c.round_rect(344.0, 344.0, 468.0, 468.0, 27.0, [0x14, 0x12, 0x0F, 255]);
     c.pixels(&logo, 6, 406, 406);
@@ -317,7 +335,7 @@ mod tests {
     #[test]
     fn every_icon_renders() {
         let art: Art = serde_json::from_str(ART).unwrap();
-        for id in art.icons.keys() {
+        for id in art.icons.keys().map(String::as_str).chain([SWOOP_ICON]) {
             let (w, h, px) = decode(&render(id).unwrap());
             assert_eq!((w, h), (512, 512));
             // Corners are clear (rounded tile), the centre is drawn.
@@ -327,6 +345,9 @@ mod tests {
                 255,
                 "{id} centre should be opaque"
             );
+            if id == SWOOP_ICON {
+                continue; // The bird itself: no badge.
+            }
             // The badge: a warm-white ring, an ink face, the bird in warm white.
             let at = |x: usize, y: usize| {
                 let i = (y * 512 + x) * 4;

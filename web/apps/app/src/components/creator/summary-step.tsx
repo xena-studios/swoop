@@ -49,11 +49,11 @@ export const EXTRAS: {
 /** What gets made, one button to make it and play, and everything else under "Change". */
 export function SummaryStep({
   kind,
-  advanced,
   preview,
   name,
   suggested,
   onName,
+  packIcon,
   icon,
   onIcon,
   features,
@@ -72,13 +72,14 @@ export function SummaryStep({
   needsSignIn,
 }: {
   kind: Kind;
-  advanced: boolean;
   preview: Instance;
   name: string;
   suggested: string;
   onName: (n: string) => void;
-  icon: string;
-  onIcon: (i: string) => void;
+  /** The chosen modpack's own icon. */
+  packIcon: string | null;
+  icon: string | null;
+  onIcon: (i: string | null) => void;
   features: string[];
   vanilla: boolean;
   legacy: boolean;
@@ -219,7 +220,7 @@ export function SummaryStep({
 
       {changing && (
         <div className="flex animate-[popover-in_200ms_var(--ease-out)_both] flex-col gap-6 motion-reduce:animate-none">
-          {(pickExtras || (advanced && kind === "custom")) && (
+          {pickExtras && (
             <div className="grid gap-4 sm:grid-cols-3">
               {EXTRAS.map((x) => {
                 const unavailable =
@@ -264,7 +265,12 @@ export function SummaryStep({
           )}
 
           <Card title="Icon" bodyClassName="p-6">
-            <IconPicker icon={icon} onIcon={onIcon} />
+            <IconPicker
+              inst={preview}
+              own={packIcon}
+              icon={icon ?? packIcon}
+              onIcon={(i) => onIcon(i === packIcon ? null : i)}
+            />
           </Card>
 
           <Card title="Memory" bodyClassName="p-6">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { type Background, rotation } from "@/lib/art";
 import { cn } from "@/lib/cn";
 import { prefersCalm } from "@/lib/motion";
+import { useAccent, useTheme } from "@/lib/theme";
 
 const HOLD_MS = 12000;
 
@@ -11,14 +12,29 @@ const currentMode = (): "dark" | "light" =>
     : "dark";
 
 /** Full-bleed scenery behind a screen: a slow push-in on each picture, crossfading to the
- *  next, under scrims that keep text readable. It opens on the quartz temple, at night in
- *  dark mode and by day in light mode (lib/art.ts `rotation`, by the theme when it mounts).
+ *  next, under scrims that keep text readable. The scenes suit the accent and the light or
+ *  dark mode (lib/art.ts `rotation`), and change with them.
  *  `pick` pins one picture (the creator ties it to the chosen version). Reduced motion: one
  *  still picture. */
-export function Backdrop({ pick, className }: { pick?: number; className?: string }) {
-  const [{ list: backgrounds, start }] = useState(() => rotation(currentMode()));
+export function Backdrop(props: { pick?: number; className?: string }) {
+  const accent = useAccent();
+  useTheme();
+  const mode = currentMode();
+  return <Scenes key={`${mode} ${accent}`} list={rotation(mode, accent)} {...props} />;
+}
+
+function Scenes({
+  list,
+  pick,
+  className,
+}: {
+  list: Background[];
+  pick?: number;
+  className?: string;
+}) {
+  const [backgrounds] = useState(list);
   // A pinned picture shows at once on mount; only later changes cross-fade.
-  const first = pick !== undefined && backgrounds.length ? pick % backgrounds.length : start;
+  const first = pick !== undefined && backgrounds.length ? pick % backgrounds.length : 0;
   const [index, setIndex] = useState(first);
   const [previous, setPrevious] = useState<number | null>(null);
   const shownRef = useRef(first);

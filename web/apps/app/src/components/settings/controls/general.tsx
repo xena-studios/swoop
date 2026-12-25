@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { Segmented } from "@/components/segmented";
-import { type ControlProps, Switch } from "@/components/settings/parts";
+import type { ControlProps } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { openPage } from "@/lib/help";
@@ -16,8 +16,6 @@ import {
   updateKey,
   useUpdateStatus,
 } from "@/lib/updates";
-
-import { usePrefs } from "./shared";
 
 /** Swoop updating itself: where it stands, when it last looked, and a way to look now. */
 export function UpdatesControl() {
@@ -107,18 +105,6 @@ export function UpdateChannelControl({ labelId }: ControlProps) {
         { value: "stable", label: "Stable" },
         { value: "beta", label: "Beta" },
       ]}
-    />
-  );
-}
-
-export function ShowAdvancedControl(props: ControlProps) {
-  const { prefs, save } = usePrefs();
-  return (
-    <Switch
-      {...props}
-      on={prefs?.show_advanced ?? false}
-      disabled={!prefs}
-      onChange={(on) => save.mutate({ show_advanced: on })}
     />
   );
 }

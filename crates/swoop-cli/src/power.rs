@@ -240,7 +240,7 @@ pub enum JavaCmd {
 pub enum PrefsCmd {
     /// Show launcher preferences.
     Show,
-    /// show-advanced (true/false), parallel-downloads (1-128), proxy (URL or empty),
+    /// parallel-downloads (1-128), proxy (URL or empty),
     /// default-memory (MB, or empty for none) and default-jvm-args (one string), the defaults
     /// instances use when set to (`swoop instance set --default-memory true`).
     Set {
@@ -923,7 +923,6 @@ pub fn prefs(cmd: PrefsCmd, dirs: &Dirs) -> Result<()> {
         PrefsCmd::Set { key, value } => {
             Prefs::update(dirs, |p| {
                 match key.as_str() {
-                    "show-advanced" => p.show_advanced = value.parse().context("true or false")?,
                     "parallel-downloads" => {
                         p.parallel_downloads =
                             Some(value.parse().context("a number")?).filter(|n| *n > 0)
@@ -941,9 +940,7 @@ pub fn prefs(cmd: PrefsCmd, dirs: &Dirs) -> Result<()> {
                         }
                     }
                     "default-jvm-args" => p.default_jvm_args = hooks::split_args(&value)?,
-                    _ => bail!(
-                        "keys: show-advanced, parallel-downloads, proxy, default-memory, default-jvm-args"
-                    ),
+                    _ => bail!("keys: parallel-downloads, proxy, default-memory, default-jvm-args"),
                 }
                 Ok(())
             })?;

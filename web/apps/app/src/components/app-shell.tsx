@@ -6,25 +6,40 @@ import { useEffect, useState } from "react";
 import { CrashNotices } from "@/components/crash-notice";
 import { FriendsPanel } from "@/components/friends/friends-panel";
 import { JoinLinks } from "@/components/join-links";
+import { FirstStart } from "@/components/onboarding";
 import { PowerOverlays } from "@/components/power-overlays";
 import { Rail } from "@/components/rail";
 import { TitleBar } from "@/components/title-bar";
 import { UpdateBanner } from "@/components/update-banner";
 import { describeDrop, dropFor, dropTarget } from "@/lib/drop-target";
+import { useSetupOver } from "@/lib/first-setup";
 import { useConsoleOnLaunch, useMenuCommands } from "@/lib/menu";
 import { handoffWhenReady } from "@/lib/splash";
 import { inDesktop } from "@/lib/swoop";
 
+/** The window: setting up the first time (components/onboarding.tsx), the app after that. */
+export function AppShell() {
+  const client = useQueryClient();
+  const over = useSetupOver();
+
+  // The splash bird flies to the logo once the first screen is ready (lib/splash.ts).
+  useEffect(() => handoffWhenReady(() => client.isFetching()), [client]);
+
+  if (over) return <Shell />;
+  return (
+    <div className="relative flex h-full">
+      <TitleBar />
+      <FirstStart />
+    </div>
+  );
+}
+
 /** The rail and the screen beside it, under the title bar. Dropping a .mrpack anywhere on
  *  the window opens the creator's import with it. */
-export function AppShell() {
+function Shell() {
   const [dragging, setDragging] = useState<string[] | null>(null);
   useMenuCommands();
   useConsoleOnLaunch();
-  const client = useQueryClient();
-
-  // The splash bird flies to the rail once the first screen is ready (lib/splash.ts).
-  useEffect(() => handoffWhenReady(() => client.isFetching()), [client]);
 
   useEffect(() => {
     if (!inDesktop) return;

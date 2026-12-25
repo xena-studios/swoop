@@ -45,7 +45,7 @@ enum Cmd {
     /// Swoop's Javas and the ones on this computer.
     #[command(subcommand)]
     Java(power::JavaCmd),
-    /// Launcher preferences (advanced options, downloads, proxy).
+    /// Launcher preferences (downloads, proxy).
     #[command(subcommand)]
     Prefs(power::PrefsCmd),
     /// An instance's worlds: list, rename, import, export, backup.

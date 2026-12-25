@@ -115,7 +115,7 @@ let instances: Instance[] = [
     launch: { pre_launch: "echo starting $INST_NAME" },
   },
 ];
-// `?fake&empty`: a first run, with no instances yet (the "What do you want to play?" screen).
+// `?fake&empty`: a first run, with no instances yet (the onboarding screen).
 if (typeof location !== "undefined" && new URLSearchParams(location.search).has("empty"))
   instances = [];
 // `?fake&worst`: worst-case data for stress tests (docs/ui-audit.md): very long and
@@ -152,6 +152,12 @@ if (worst) {
 // ?signed-out: a release build before anyone has signed in, where offline play is refused.
 const signedOut =
   typeof location !== "undefined" && new URLSearchParams(location.search).has("signed-out");
+// ?signs-in: Microsoft sign-in is approved and works.
+const signsIn =
+  typeof location !== "undefined" && new URLSearchParams(location.search).has("signs-in");
+// ?installfail: an install can't reach the internet.
+const installFails =
+  typeof location !== "undefined" && new URLSearchParams(location.search).has("installfail");
 // ?playfail: starting a game fails before it comes up.
 const playFails =
   typeof location !== "undefined" && new URLSearchParams(location.search).has("playfail");
@@ -394,6 +400,8 @@ export const fake = {
         if (worst) await sleep(3000);
         return instances;
       case "create_instance": {
+        if (installFails)
+          throw new Error("error sending request for url (https://piston-meta.mojang.com/mc/game)");
         const s = args.spec as NewInstance;
         const inst: Instance = {
           name: s.name,
@@ -640,9 +648,22 @@ export const fake = {
       case "beacon_fabric_supported":
         return /^(26\.4(\.|$)|1\.20\.1$)/.test(String(args.version));
       case "msa_start":
+        if (signsIn)
+          return { user_code: "ABCD1234", verification_uri: "https://www.microsoft.com/link" };
         throw new Error(
           "Microsoft login isn't configured: set SWOOP_MSA_CLIENT_ID to Swoop's Azure application (client) ID",
         );
+      case "msa_finish": {
+        await sleep(1500);
+        const account = { name: "Alex_Mines", uuid: "ec561538f3fd461daff5086b22154bce" };
+        accounts = {
+          ...accounts,
+          accounts: [account],
+          active_account: account.name,
+          can_play_offline: true,
+        };
+        return account;
+      }
       default:
         return null;
     }

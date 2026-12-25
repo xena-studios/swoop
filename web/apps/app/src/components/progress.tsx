@@ -1,10 +1,19 @@
 import { cn } from "@/lib/cn";
 
 /** A chunky bar in a sunken track. Grows by scaleX (never width); with no value it sweeps. */
-export function ProgressBar({ value, className }: { value: number | null; className?: string }) {
+export function ProgressBar({
+  value,
+  label,
+  className,
+}: {
+  value: number | null;
+  label?: string;
+  className?: string;
+}) {
   return (
     <div
       role="progressbar"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value ?? undefined}

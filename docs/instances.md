@@ -18,11 +18,14 @@ One model for everything the launcher runs. Supersedes the "starting points" add
 | **Modpack** | A modpack from Modrinth, CurseForge, FTB, ATLauncher or Technic, browsed and searched in place (+ Swoop Core switch, on by default) | Managed: follows the pack's releases |
 | **Vanilla** | Plain Minecraft | Game version only |
 | **Import** | Prism, MultiMC, CurseForge, the official launcher, or a `.mrpack`/zip file | Managed if the source was a known pack, else not |
-| **Mod loader** (with "Show advanced options") | Pick version + loader, add what you like | Not managed |
+| **Mod loader** | Pick version + loader, add what you like | Not managed |
 
 "Join a server", "Import from another launcher" and "Copy this setup…" all end in one of these. "New instance"
-asks with four cards (Swoop, A modpack, Vanilla, Import); the mod loaders, each modpack site and
-copying an instance appear with "Show advanced options".
+lists them all in three groups: Start with (Swoop, Vanilla, Import, Copy an instance), Modpack (each
+site) and Mod loader.
+
+An instance shows its own icon until you pick another: the modpack's picture, the Swoop bird, a
+grass block for vanilla or the mod loader's mark.
 
 ## The Swoop modpack
 
@@ -63,7 +66,7 @@ Discover, the Content tab or drag-and-drop. Pack updates respect the player's ch
 
 ## The Version tab (components)
 
-With "Show advanced options", an instance page has a Version tab, like Prism's: Minecraft, LWJGL
+An instance page has a Version tab (under "More"), like Prism's: Minecraft, LWJGL
 and the loader (change its build, or switch loader with a warning that mods won't carry over),
 plus the instance's own extra libraries (Maven coordinates + https repository, or a local jar),
 jar mods (laid over the game jar, for old versions) and version JSON patches, each movable and
@@ -133,7 +136,7 @@ from the same data as the Swoop modpack; it never adds anything an instance alre
 
 1. Swoop pack definition + generator (`.mrpack` / Prism zip per version) from the Essentials data;
    install Swoop instances from it; managed updates. (After the Carry-over and Power work.)
-2. Launcher: instance sources, the source chooser in the first-run/creator flow, Core switch, "Add
+2. Launcher: instance sources, the source chooser in the creator, Core switch, "Add
    performance mods", "Update" for managed profiles (coherence pass).
 3. Mod: Swoop Core + Swoop split (modern now; 1.8.9 after the renderer).
 

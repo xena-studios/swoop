@@ -78,7 +78,7 @@ docs for power users ("profiles, also called instances"). Accounts are always ca
 
 | Rail | Name | What it holds |
 |---|---|---|
-| ⌂ | **Play** | Home: selected profile + Play, Join a server, recent servers, news. First run shows the chooser. |
+| ⌂ | **Play** | Home: selected profile + Play, Join a server, recent servers, news. The first start is a setup screen (section 3). |
 | ▦ | **Library** | All profiles (covers, groups for power users). "+ New profile". |
 | ✦ | **Discover** | Browse mods, resource packs, shaders, modpacks from Modrinth. Always "Adding to: <profile>". |
 | ♟ | **Wardrobe** | Skins, capes, and Swoop cosmetics in its Cosmetics tab. |
@@ -106,45 +106,39 @@ this costs nothing and removes the "which grid icon is which" guessing.
   Overview → "Host this for friends" pre-fills the version and mods. "Powered by Raptr" stays on
   Host screens only.
 
-### What "Show advanced options" reveals (Settings → Advanced, off by default)
+### Where rarely needed things live
 
-Visible to everyone (one step deeper, never hidden for good): each profile's Settings → Advanced
-(Java, arguments, memory), Logs from the profile ⋯ menu.
+There's no "advanced options" switch (there was one until 2026-12-24). Everything is there for
+everyone, one step away in the place it belongs:
 
-Turned on, it also shows:
-- the mod loader choice and loader version in "+ New profile" (otherwise chosen silently),
-- Logs and Settings tabs directly on the profile page, plus Worlds/Screenshots tools,
-- library groups, list view, sort options, play-time column,
-- extras toggles (Essentials, shaders, HUD) in the new-profile summary,
-- the command palette hint, the Java manager and data-folder settings,
-- version numbers of loaders/mods in lists.
+- an instance's Console, Logs and Version are in the "More" menu beside its tabs, and Java,
+  arguments and launch overrides are in its Advanced section, closed until opened;
+- a category in Settings keeps its rare settings under "More"; search and links find and open them;
+- New instance lists every modpack site and mod loader; for Swoop the loader is a dropdown in the
+  version step, set to the right one already.
 
-## 3. First-run flow
+## 3. First start
 
-0. **Signed out**: Play, the presets and Join lead to signing in before anything downloads, and
-   say so ("Not signed in", "Sign in to play"). Browsing, the Wardrobe, settings and "Create
-   instance" still work.
-1. **Sign in** card on Play: "Sign in with Microsoft to play". Offline names are offered once an
-   account that owns Minecraft has signed in. Skippable to look around; never a modal wall.
-2. **"What do you want to play?"** (sketch 1):
-   - **PvP 1.8.9**: 1.8.9, Swoop's mod and performance modules, Swoop pack.
-   - **Latest**: newest release, Fabric + Swoop Essentials (Sodium family) + Swoop's mod.
-   - **A modpack**: opens Discover → Modpacks (or paste a modpack/invite link).
-   - **Join a server**: address or invite link → the existing join flow.
-   - **Import from another launcher**: lists what Swoop found (Prism, MultiMC, Modrinth App,
-     CurseForge, the official launcher); the player picks what to import.
-   - "Something else? Pick any version →" opens the version grid.
-3. **Ready to play**: the new profile appears on Play with the install-then-Play button
-   already running. Defaults chosen silently: loader (Legacy Fabric ≤1.13.2, Fabric 1.14+),
-   Essentials profile for that version, memory advice, Java runtime. A single "What did Swoop
-   set up?" link explains them on demand.
+A setup screen fills the window, with nothing of the app around it, until there's something to play:
+
+1. **Your Minecraft account.** Sign in with Microsoft, with the code shown right there, or
+   "Continue without signing in".
+2. **Java and Minecraft.** Starts by itself once step 1 is done: the newest release with the Swoop
+   modpack, with one progress bar, Cancel, and Try again if it fails.
+
+Then it moves to Play, with that instance picked and the Play button focused. "Import it or skip
+setup" is at the bottom for people who come from another launcher. It shows once: not when there are
+instances already, and never again after it was finished or skipped. With an empty library, Play then
+says so, with "New instance" and "Import".
+
+Without an account, Play and Join lead to signing in before anything downloads, and say so.
 
 ## 4. Simplicity rules (every screen)
 
 1. **One primary action per screen**, in gold, in the same place: Play (Home, profile),
    Create and play (new profile), Add (Discover), Join (join box), Start (Host server).
 2. **Progressive disclosure**: anything a first-time player doesn't need sits under
-   "Change", "Advanced" or the ⋯ menu, or appears with "Show advanced options".
+   "Change", "More", "Advanced" or the ⋯ menu.
 3. **Consistent placement**: Play top-right on profile pages and bottom-left on Home (as now);
    Manage/⋯ next to Play; destructive actions only inside ⋯ or settings, always confirmed.
 4. **No dead toggles**: if a choice does nothing on this version, don't show it (say what's
@@ -249,26 +243,25 @@ the screen named to the game starting (typing counts as one).
 
 What changed:
 - Rail with labels: Play · Library · Discover · Wardrobe · Host (View menu matches, ⌘1–⌘5).
-- First run on Play: "What do you want to play?" (PvP 1.8.9, Latest, A modpack, Join a server,
-  Import, "Pick any version").
-- New instance: four choices (Swoop, A modpack, Vanilla, Import) and the quick-start chips. With
-  "Show advanced options" on, the same question lists every source: each modpack site, each mod
-  loader, and copying one of your instances. The Join and old Fresh/Customize steps are gone;
+- First start: the setup screen in section 3.
+- New instance: every source in three groups (Start with, Modpack, Mod loader) and the quick-start
+  chips. The Join and old Fresh/Customize steps are gone;
   one summary ("What Swoop sets up", "Create and play", "Change ▾" for icon, memory and, on Custom,
   extras). Swoop instances install the Swoop pack (`swoop_pack_install`); Modrinth packs get the
   "Add Swoop Core" switch.
-- Loader choice only for Custom, or for Swoop with advanced options on.
+- For Swoop, the loader is a dropdown in the version step, already set.
 - Discover always shows "Adding to: <instance>", filtered to what fits; modpacks aren't scoped.
 - Instance page opens on Overview (last played, play time, where it came from, Swoop pack update,
   Swoop Core switch, performance mods for Custom, Join with recent servers, Copy this setup, Host
-  this for friends). Console and Logs tabs and the launch overrides card need advanced options.
+  this for friends). Console, Logs and Version are under "More".
   Editing an instance shows its name, icon, version and memory; everything else, Java arguments
   included, is in one "Advanced" section there.
-- Library sort, list view and groups need advanced options; otherwise the poster grid by last played.
+- Library: poster grid by last played; sort, list view and groups in the bar above it once there's
+  more than one instance.
 - Settings in sections (Account, Game, Discord and updates, Advanced); the skin card is a link to
   the Wardrobe; "Add Swoop Core to new modpacks"; the Java manager, offline names, default memory,
-  Java arguments, download limits, the proxy, the data and log folders and the command line need
-  advanced options.
+  Java arguments, download limits, the proxy, the data and log folders and the command line are
+  under "More" in their category.
 - The Wardrobe's placeholder cosmetics tab hidden until cosmetics exist.
 - Errors for Play and Join: one sentence with a fix button (`lib/errors.tsx`), the original below.
 - Words: "Performance mods" instead of "Swoop Essentials" on cards and the creator.

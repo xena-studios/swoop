@@ -23,7 +23,6 @@ const now = Math.floor(Date.now() / 1000);
 
 // Settings → Defaults has a memory default, which "Survival" (lib/fake/app.ts) uses.
 let prefs: Prefs = {
-  show_advanced: false,
   parallel_downloads: null,
   proxy: null,
   default_memory_mb: 4096,

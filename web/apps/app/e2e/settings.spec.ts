@@ -26,12 +26,8 @@ test("search: finds settings across categories, grouped, and says when nothing m
   const search = page.getByRole("searchbox", { name: "Search settings" });
   await search.fill("discord");
   await expect(page.getByRole("heading", { name: "Friends and privacy" })).toBeVisible();
-  await expect(page.getByText("Discord presence")).toBeVisible();
-  // An advanced setting stays out of the results until advanced options are on.
-  await expect(page.getByText("Show server in Discord")).toBeHidden();
-  await search.fill("show advanced options");
-  await page.getByRole("switch", { name: "Show advanced options" }).click();
-  await search.fill("discord");
+  await expect(page.getByText("Discord presence", { exact: true })).toBeVisible();
+  // One under "More" is found like any other.
   await expect(page.getByText("Show server in Discord")).toBeVisible();
   // A keyword that isn't in the label: "ram" finds Default memory in Game.
   await search.fill("ram");
@@ -59,22 +55,31 @@ test("search: Enter opens the first match, ArrowDown moves into the results", as
   await expect(page.locator("#setting-theme")).toBeFocused();
 });
 
-test("basic settings: the technical ones wait for advanced options", async ({ page }) => {
+test("accent: picking one colours the app and brings its scenes", async ({ page }) => {
+  await page.goto("/#/settings?category=appearance");
+  await settle(page);
+  await expect(page.getByRole("radiogroup", { name: "Accent" }).getByRole("radio")).toHaveCount(12);
+  await page.getByRole("radio", { name: "Cherry" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "cherry");
+  await page.goto("/#/");
+  await expect(page.locator('img[src*="cherry-dusk"]').first()).toBeAttached();
+  // Still there after a restart.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "cherry");
+});
+
+test("the rarely needed settings are under More", async ({ page }) => {
   await page.goto("/#/settings?category=game");
   await settle(page);
   const nav = page.getByRole("navigation", { name: "Settings categories" });
   await expect(page.locator("#setting-keep-open")).toBeVisible();
   await expect(page.locator("#setting-default-memory")).toHaveCount(0);
-  // Nothing in it without advanced options, so it isn't offered.
-  await expect(nav.getByRole("link", { name: "Downloads and storage" })).toHaveCount(0);
-  await page.goto("/#/settings?category=storage");
-  await page.getByRole("link", { name: "Show advanced options" }).click();
-  await page.getByRole("switch", { name: "Show advanced options" }).click();
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(page.locator("#setting-default-memory")).toBeVisible();
+  // A category of only those shows them outright.
   await nav.getByRole("link", { name: "Downloads and storage" }).click();
   for (const id of ["parallel-downloads", "proxy", "data-folder"])
     await expect(page.locator(`#setting-${id}`)).toBeVisible();
-  await nav.getByRole("link", { name: "Help and about" }).click();
-  await expect(page.locator("#setting-command-line")).toBeVisible();
 });
 
 test("deep link: a setting opens its category, scrolled to and highlighted", async ({ page }) => {
@@ -101,13 +106,10 @@ test("deep link: the page's own query (the demo's ?fake) stays out of the route"
   await expect(page.locator("#setting-data-folder")).toBeInViewport();
 });
 
-test("deep link: an advanced setting shows even with advanced options off", async ({ page }) => {
+test("deep link: opens More for a setting that's in it", async ({ page }) => {
   await page.goto("/#/settings?setting=java");
   await settle(page);
   await expect(page.locator("#setting-java")).toBeInViewport();
-  await page.goto("/#/settings?category=game");
-  await settle(page);
-  await expect(page.locator("#setting-java")).toHaveCount(0);
 });
 
 test("deep link: the command palette goes to a setting", async ({ page }) => {

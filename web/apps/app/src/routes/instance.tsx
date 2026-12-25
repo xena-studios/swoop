@@ -1,8 +1,11 @@
+import { Menu } from "@base-ui/react/menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Blocks,
+  Check,
+  ChevronDown,
   FileCog,
   FolderOpen,
   Globe,
@@ -36,7 +39,6 @@ import { Button } from "@/components/ui/button";
 import { ContextMenu, usePageShortcuts } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
 import { VersionTab } from "@/components/version-tab";
-import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { loaderLabel, memory, percent } from "@/lib/format";
 import { useLive } from "@/lib/live";
@@ -63,7 +65,6 @@ export function InstanceScreen() {
 
 function InstanceView({ inst }: { inst: Instance }) {
   const live = useLive(inst.name);
-  const advanced = useAdvanced();
   const prefs = useQuery(powerQueries.prefs());
   const search = useSearch({ from: "/instances/$name" });
   const [picked, setPicked] = useState<InstanceTab | null>(search.tab ?? null);
@@ -71,15 +72,7 @@ function InstanceView({ inst }: { inst: Instance }) {
   useEffect(() => {
     if (search.tab) setPicked(search.tab);
   }, [search.tab]);
-  // Console, Logs and Version are power tools: shown with "Show advanced options". The Console is also
-  // there for an instance set to show it when it starts.
-  const withConsole = advanced || Boolean(inst.launch?.show_console);
-  const wanted = picked ?? "overview";
-  const tab =
-    (wanted === "console" && !withConsole) ||
-    (!advanced && (wanted === "logs" || wanted === "version"))
-      ? "overview"
-      : wanted;
+  const tab = picked ?? "overview";
   const navigate = useNavigate();
   const setTab = (t: InstanceTab) => {
     setPicked(t);
@@ -173,27 +166,21 @@ function InstanceView({ inst }: { inst: Instance }) {
             instance={inst.name}
             className="rounded-xl p-5 shadow-[0_6px_0_var(--color-edge)]"
           />
-          <Segmented
-            label="Instance view"
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "overview", label: "Overview", icon: <LayoutList /> },
-              { value: "content", label: "Mods & packs", icon: <Blocks /> },
-              { value: "worlds", label: "Worlds", icon: <Globe /> },
-              { value: "servers", label: "Servers", icon: <Server /> },
-              { value: "screenshots", label: "Screenshots", icon: <Images /> },
-              ...(withConsole
-                ? [{ value: "console" as const, label: "Console", icon: <SquareTerminal /> }]
-                : []),
-              ...(advanced
-                ? [
-                    { value: "logs" as const, label: "Logs", icon: <ScrollText /> },
-                    { value: "version" as const, label: "Version", icon: <FileCog /> },
-                  ]
-                : []),
-            ]}
-          />
+          <div className="flex flex-wrap gap-2.5">
+            <Segmented
+              label="Instance view"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "overview", label: "Overview", icon: <LayoutList /> },
+                { value: "content", label: "Mods & packs", icon: <Blocks /> },
+                { value: "worlds", label: "Worlds", icon: <Globe /> },
+                { value: "servers", label: "Servers", icon: <Server /> },
+                { value: "screenshots", label: "Screenshots", icon: <Images /> },
+              ]}
+            />
+            <MoreTabs value={tab} onChange={setTab} />
+          </div>
           {tab === "overview" ? (
             <InstanceOverview inst={inst} running={busy} onJoin={(a) => a && play.mutate(a)} />
           ) : tab === "worlds" ? (
@@ -232,6 +219,62 @@ function InstanceView({ inst }: { inst: Instance }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const MORE_TABS = [
+  { value: "console", label: "Console", icon: <SquareTerminal /> },
+  { value: "logs", label: "Logs", icon: <ScrollText /> },
+  { value: "version", label: "Version", icon: <FileCog /> },
+] as const;
+
+/** The views fewer people need, in one menu at the end of the tabs. It takes the name of the
+ *  one that's open. */
+function MoreTabs({
+  value,
+  onChange,
+}: {
+  value: InstanceTab;
+  onChange: (tab: InstanceTab) => void;
+}) {
+  const on = MORE_TABS.find((t) => t.value === value);
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        className={cn(
+          "inline-flex h-12 items-center gap-2 rounded-md px-5 text-sm font-extrabold tracking-wide uppercase transition-[background-color,color,translate,box-shadow] duration-100 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none [&_svg]:size-4.5",
+          on
+            ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)]"
+            : "bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_6%)]",
+        )}
+      >
+        {on?.icon}
+        {on?.label ?? "More"}
+        <ChevronDown />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={8} className="z-50 outline-none">
+          <Menu.Popup className="min-w-44 origin-[var(--transform-origin)] rounded-lg bg-raised p-2 shadow-[0_6px_0_var(--color-edge),0_20px_50px_rgb(0_0_0/0.5)] outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+            <Menu.RadioGroup value={value} onValueChange={(v: InstanceTab) => onChange(v)}>
+              {MORE_TABS.map((t) => (
+                <Menu.RadioItem
+                  key={t.value}
+                  value={t.value}
+                  closeOnClick
+                  className="flex cursor-default items-center gap-3 rounded-md px-2.5 py-2 font-bold outline-none select-none data-highlighted:bg-muted [&_svg]:size-4.5"
+                >
+                  {t.icon}
+                  <span className="flex-1">{t.label}</span>
+                  <Menu.RadioItemIndicator>
+                    <Check className="text-brand" />
+                  </Menu.RadioItemIndicator>
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

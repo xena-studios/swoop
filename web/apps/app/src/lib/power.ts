@@ -104,7 +104,6 @@ export interface JavaView {
 }
 
 export interface Prefs {
-  show_advanced: boolean;
   parallel_downloads?: number | null;
   proxy?: string | null;
   java_defaults?: Record<string, string>;
@@ -376,7 +375,7 @@ export function savePrefs(
 ): Promise<void> {
   const key = powerQueries.prefs().queryKey;
   void client.cancelQueries({ queryKey: key });
-  const merged: Prefs = { show_advanced: false, ...client.getQueryData(key), ...next };
+  const merged: Prefs = { ...client.getQueryData(key), ...next };
   client.setQueryData(key, merged);
   prefsPending++;
   const done = prefsQueue.catch(() => {}).then(() => write(merged));

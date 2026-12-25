@@ -32,7 +32,7 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 - Microsoft sign-in (needs Mojang's approval: see Blockers), offline names once an account
   that owns the game has signed in, several accounts.
 - Instance creator, library with covers, groups, instance settings with an Advanced section,
-  Java manager, "Show advanced options".
+  Java manager. A setup screen the first time Swoop opens (account, then Java and Minecraft).
 - Mods browser and per-instance content, `.mrpack` import and export, import from Prism, MultiMC,
   CurseForge and the official launcher.
 - Instances from the Swoop modpack, any modpack, vanilla or custom (docs/instances.md); the Swoop
@@ -141,7 +141,7 @@ either verified or moved into M2's gap list.
 
 ### M2: Feature freeze and gaps
 No new features. First, the **coherence pass** from `docs/ux-plan.md`: one navigation, one word
-for instances, a first-run "What do you want to play?" flow, jargon off the basic paths, overlapping
+for instances, a first-run flow, jargon off the basic paths, overlapping
 features merged. Then: Close the known gaps (current list below), turn on CI in the real repo, and
 run the matrix on Windows and Linux for the first time.
 

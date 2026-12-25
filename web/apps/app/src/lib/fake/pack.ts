@@ -22,7 +22,7 @@ function status(instance: string): PackStatus {
 /** The browser preview's stand-in for compat.rs's table (the desktop app asks Rust). */
 const FAKE_SWOOP: Partial<Record<LoaderId, string[]>> = {
   "legacy-fabric": ["1.8.9"],
-  fabric: ["1.20", "1.20.1", "26.4", "26.4.1"],
+  fabric: ["1.20", "1.20.1", "1.21.4", "26.4", "26.4.1"],
   quilt: ["1.20", "1.20.1", "26.4", "26.4.1"],
   forge: ["1.8.9", "1.20", "1.20.1"],
   neoforge: ["26.4"],

@@ -95,7 +95,7 @@ export function SettingRow({
 }
 
 /** A section inside a category: a small heading over a card of rows. Hidden when none of its
- *  settings show (a build without the feature, advanced options off). */
+ *  settings show (a build without the feature). */
 export function SettingsSection({
   id,
   title,
