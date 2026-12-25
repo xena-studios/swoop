@@ -3498,5 +3498,705 @@
     "model": "classic",
     "style": "anime",
     "tags": ["girl", "animal", "job"]
+  },
+  {
+    "id": "candle-widow",
+    "name": "Candle Widow",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "halloween"]
+  },
+  {
+    "id": "graveyard-gardener",
+    "name": "Graveyard Gardener",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "lamplight-moth-keeper",
+    "name": "Lamplight Moth Keeper",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "nature"]
+  },
+  {
+    "id": "raven-postman",
+    "name": "Raven Postman",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "fancy-mouse",
+    "name": "Fancy Mouse",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "mourning-hippo",
+    "name": "Mourning Hippo",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "clockwork-butler",
+    "name": "Clockwork Butler",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["robot", "job"]
+  },
+  {
+    "id": "violet-bat",
+    "name": "Violet Bat",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "bone-fiddler",
+    "name": "Bone Fiddler",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster", "music"]
+  },
+  {
+    "id": "lady-of-the-lake",
+    "name": "Lady Of The Lake",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "sea", "fantasy"]
+  },
+  {
+    "id": "attic-ghost",
+    "name": "Attic Ghost",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["halloween"]
+  },
+  {
+    "id": "owl-at-midnight",
+    "name": "Owl At Midnight",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "rose-thorn-duchess",
+    "name": "Rose Thorn Duchess",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "fancy"]
+  },
+  {
+    "id": "lighthouse-keeper-silas",
+    "name": "Lighthouse Keeper Silas",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "sea", "job"]
+  },
+  {
+    "id": "black-cat-landlady",
+    "name": "Black Cat Landlady",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "wolf-in-a-good-coat",
+    "name": "Wolf In A Good Coat",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "grey-doll",
+    "name": "Grey Doll",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "toy"]
+  },
+  {
+    "id": "bell-ringer",
+    "name": "Bell Ringer",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "pumpkin-sexton",
+    "name": "Pumpkin Sexton",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster", "autumn"]
+  },
+  {
+    "id": "tea-with-spiders",
+    "name": "Tea With Spiders",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "animal"]
+  },
+  {
+    "id": "plague-doctor-on-break",
+    "name": "Plague Doctor On Break",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "stag-of-the-old-wood",
+    "name": "Stag Of The Old Wood",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "nature"]
+  },
+  {
+    "id": "pale-violinist",
+    "name": "Pale Violinist",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "moth-queen",
+    "name": "Moth Queen",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fantasy"]
+  },
+  {
+    "id": "toad-of-the-crypt",
+    "name": "Toad Of The Crypt",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "night-nurse-agnes",
+    "name": "Night Nurse Agnes",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "chimney-hare",
+    "name": "Chimney Hare",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "iron-gate",
+    "name": "Iron Gate",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["robot"]
+  },
+  {
+    "id": "little-reaper",
+    "name": "Little Reaper",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["halloween"]
+  },
+  {
+    "id": "rat-king-of-cellar-five",
+    "name": "Rat King Of Cellar Five",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "frost-bride",
+    "name": "Frost Bride",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "swan-ballet",
+    "name": "Swan Ballet",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "dance"]
+  },
+  {
+    "id": "black-swan",
+    "name": "Black Swan",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "dance"]
+  },
+  {
+    "id": "undertaker-mole",
+    "name": "Undertaker Mole",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "mirror-man",
+    "name": "Mirror Man",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster"]
+  },
+  {
+    "id": "melting-candle",
+    "name": "Melting Candle",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster"]
+  },
+  {
+    "id": "marrow-the-hound",
+    "name": "Marrow The Hound",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "scarecrow-without-a-field",
+    "name": "Scarecrow Without A Field",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["autumn"]
+  },
+  {
+    "id": "night-train-conductor",
+    "name": "Night Train Conductor",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "ink-witch",
+    "name": "Ink Witch",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "paper-lantern-fox",
+    "name": "Paper Lantern Fox",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "bramble-goat",
+    "name": "Bramble Goat",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "nature"]
+  },
+  {
+    "id": "crypt-librarian",
+    "name": "Crypt Librarian",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "books"]
+  },
+  {
+    "id": "winter-vampire",
+    "name": "Winter Vampire",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "halloween"]
+  },
+  {
+    "id": "snake-charmer-gone",
+    "name": "Snake Charmer Gone",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "haunted-doll-maker",
+    "name": "Haunted Doll Maker",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "seven-keys",
+    "name": "Seven Keys",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "mushroom-mourner",
+    "name": "Mushroom Mourner",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "nature"]
+  },
+  {
+    "id": "badger-judge",
+    "name": "Badger Judge",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "storm-glass-sailor",
+    "name": "Storm Glass Sailor",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "weeping-statue",
+    "name": "Weeping Statue",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "cobweb-sister",
+    "name": "Cobweb Sister",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl"]
+  },
+  {
+    "id": "cobweb-brother",
+    "name": "Cobweb Brother",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy"]
+  },
+  {
+    "id": "gargoyle-off-duty",
+    "name": "Gargoyle Off Duty",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster"]
+  },
+  {
+    "id": "raven-queen",
+    "name": "Raven Queen",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "bat-librarian",
+    "name": "Bat Librarian",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "books"]
+  },
+  {
+    "id": "hourglass-monk",
+    "name": "Hourglass Monk",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy"]
+  },
+  {
+    "id": "red-umbrella",
+    "name": "Red Umbrella",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "weather"]
+  },
+  {
+    "id": "spider-weaver",
+    "name": "Spider Weaver",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "bone-collector-hound",
+    "name": "Bone Collector Hound",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "opera-mouse",
+    "name": "Opera Mouse",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "music"]
+  },
+  {
+    "id": "hippo-undertaker",
+    "name": "Hippo Undertaker",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "hippo-at-the-opera",
+    "name": "Hippo At The Opera",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "clock-tower-girl",
+    "name": "Clock Tower Girl",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "robot"]
+  },
+  {
+    "id": "fog-lamp-owl",
+    "name": "Fog Lamp Owl",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "weather"]
+  },
+  {
+    "id": "last-rose",
+    "name": "Last Rose",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["nature"]
+  },
+  {
+    "id": "bog-hermit",
+    "name": "Bog Hermit",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "nature"]
+  },
+  {
+    "id": "pocket-watch-hare",
+    "name": "Pocket Watch Hare",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "silent-film-star",
+    "name": "Silent Film Star",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl"]
+  },
+  {
+    "id": "magician-without-rabbit",
+    "name": "Magician Without Rabbit",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy"]
+  },
+  {
+    "id": "drowned-diver",
+    "name": "Drowned Diver",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["sea"]
+  },
+  {
+    "id": "sugar-skull-baker",
+    "name": "Sugar Skull Baker",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "crow-baron",
+    "name": "Crow Baron",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "velvet-fox",
+    "name": "Velvet Fox",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "stitched-rabbit",
+    "name": "Stitched Rabbit",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["toy"]
+  },
+  {
+    "id": "baker-of-small-hours",
+    "name": "Baker Of Small Hours",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "telegraph-ghost",
+    "name": "Telegraph Ghost",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["halloween"]
+  },
+  {
+    "id": "orchid-poisoner",
+    "name": "Orchid Poisoner",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "skeleton-gardener",
+    "name": "Skeleton Gardener",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster", "nature"]
+  },
+  {
+    "id": "skeleton-bride",
+    "name": "Skeleton Bride",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "halloween"]
+  },
+  {
+    "id": "chess-bishop",
+    "name": "Chess Bishop",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "games"]
+  },
+  {
+    "id": "chess-knight-in-black",
+    "name": "Chess Knight In Black",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "games"]
+  },
+  {
+    "id": "moonmoth-boy",
+    "name": "Moonmoth Boy",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "night"]
+  },
+  {
+    "id": "aunt-of-many-cats",
+    "name": "Aunt Of Many Cats",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "animal"]
+  },
+  {
+    "id": "cathedral-window",
+    "name": "Cathedral Window",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["art"]
+  },
+  {
+    "id": "old-wolf-captain",
+    "name": "Old Wolf Captain",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "grave-robber-raccoon",
+    "name": "Grave Robber Raccoon",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal"]
+  },
+  {
+    "id": "silver-bell-choir",
+    "name": "Silver Bell Choir",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl", "music", "winter"]
+  },
+  {
+    "id": "phantom-pianist",
+    "name": "Phantom Pianist",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "tarot-moon",
+    "name": "Tarot Moon",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["neutral", "fantasy"]
+  },
+  {
+    "id": "tarot-sun",
+    "name": "Tarot Sun",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["neutral", "fantasy"]
+  },
+  {
+    "id": "cinder-boy",
+    "name": "Cinder Boy",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["boy", "fire"]
+  },
+  {
+    "id": "wax-seal-clerk",
+    "name": "Wax Seal Clerk",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "harvest-moon-pumpkin",
+    "name": "Harvest Moon Pumpkin",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["halloween", "autumn"]
+  },
+  {
+    "id": "birdcage-aunt",
+    "name": "Birdcage Aunt",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl"]
+  },
+  {
+    "id": "clock-mouse",
+    "name": "Clock Mouse",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "robot"]
+  },
+  {
+    "id": "gravel-troll",
+    "name": "Gravel Troll",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["monster"]
+  },
+  {
+    "id": "black-lace-twin",
+    "name": "Black Lace Twin",
+    "model": "slim",
+    "style": "gothic",
+    "tags": ["girl"]
+  },
+  {
+    "id": "midnight-goat-cellist",
+    "name": "Midnight Goat Cellist",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["animal", "music"]
+  },
+  {
+    "id": "coffin-carpenter",
+    "name": "Coffin Carpenter",
+    "model": "classic",
+    "style": "gothic",
+    "tags": ["girl", "job"]
   }
 ]

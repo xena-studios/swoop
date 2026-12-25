@@ -1540,7 +1540,7 @@ const SPIRITS = {
     belly: 1,
     feet: 1,
   },
-  frog: { f: "ww....ww/wK....Kw/......../......../KKKKKKKK/.wwwwww./wwwwwwww/wwwwwwww", belly: 1 },
+  frog: { f: "......../......../ww....ww/wK....Kw/wK....Kw/......../KKKKKKKK/wwwwwwww", belly: 1 },
   paper: { f: "wwwwwwww/wwrrrrww/wrwrrwrw/wwrrrrww/wwwrrwww/wrrrrrrw/wwwrrwww/wwwrrwww", tag: 1 },
 };
 function spirit(s, p) {
