@@ -316,6 +316,7 @@ public final class SocialDevShots {
 				}
 				if (ticks == 60) {
 					clearChat(client);
+					log("emote key: " + org.lwjgl.input.Keyboard.getKeyName(com.swoopclient.mc.cosmetics.Emoting.KEY.getCode()));
 					client.setScreen(new com.swoopclient.mc.cosmetics.EmoteScreen());
 				}
 				if (ticks == 70) {

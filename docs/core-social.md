@@ -242,6 +242,9 @@ An emote eases in and out, and ends early once its player moves. From first pers
 camera to face you and back again when it ends. The pose goes on the game's two-legged model
 (`EmotePoseMixin`), so armour, held items and 3D skin layers move with it.
 
+Checked in game with two players on one server (the walks below), 2026-12-24: Fabric 26.4.1, and 1.8.9
+and 1.7.10 on Legacy Fabric and Forge. On Forge 1.20.1 only the start and the key were checked.
+
 ### The Friends page
 
 One small page in Swoop's panel (Right Shift → Friends; also a friend toast's click and the
