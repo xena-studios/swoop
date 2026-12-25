@@ -1,15 +1,16 @@
 ---
-// The header. Over a hero (`overHero`) it starts as a full-width bar in the page's own
-// colours; once the page scrolls it gathers into a floating ink pill in the middle. Pages
-// without a hero get the pill from the start. The state is one attribute (`data-pill`) set by
-// a small observer below; without JS the pill is used.
+// The header. Every page starts with it as a full-width bar in the page's own colours; once
+// the page scrolls it gathers into a floating ink pill in the middle. The state is one
+// attribute (`data-pill`) set by the script below; without JS the bar stays at the top of
+// the page.
 import Logo from "./Logo.astro";
 import { REPO_URL } from "../data/release";
 
 interface Props {
-  overHero?: boolean | "dark";
+  /** The page opens on a picture that's dark in both themes: the bar starts in light text. */
+  dark?: boolean;
 }
-const { overHero = false } = Astro.props;
+const { dark = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
@@ -28,9 +29,8 @@ const current = (href: string) => {
 
 <header
   style="view-transition-name: site-header"
-  class:list={["site-header pointer-events-none fixed inset-x-0 top-0 z-40", (!overHero || overHero === "dark") && "theme-dark"]}
-  data-dark-hero={overHero === "dark" ? "" : undefined}
-  data-pill={overHero ? undefined : ""}
+  class:list={["site-header pointer-events-none fixed inset-x-0 top-0 z-40", dark && "theme-dark"]}
+  data-dark-hero={dark ? "" : undefined}
   data-site-header
 >
   <div class="nav-shell pointer-events-auto mx-auto flex items-center justify-between gap-3">
@@ -121,6 +121,12 @@ const current = (href: string) => {
       inset 0 0 0 1px rgb(255 255 255 / 0.08),
       0 12px 32px -12px rgb(0 0 0 / 0.45);
   }
+  /* Without the script there's no pill, and a clear bar would sit on the text it passes. */
+  @media (scripting: none) {
+    .site-header {
+      position: absolute;
+    }
+  }
   @media (max-width: 47.99rem) {
     [data-pill] .nav-shell {
       margin-inline: 0.75rem;
@@ -182,8 +188,8 @@ const current = (href: string) => {
 
 <script>
   const header = document.querySelector<HTMLElement>("[data-site-header]");
-  // Over a hero: the pill once the page has scrolled past the first 80px.
-  if (header && !header.hasAttribute("data-pill")) {
+  // The pill once the page has scrolled past the first 80px.
+  if (header) {
     const update = () => {
       const pill = window.scrollY > 80;
       header.toggleAttribute("data-pill", pill);

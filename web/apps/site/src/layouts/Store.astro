@@ -1,6 +1,6 @@
 ---
 // Every store page: the site's frame, then the preview notice (nothing is for sale yet) and
-// the store's own menu (home, the seven kinds, partners, Coins), then the page. The store's
+// the store's own menu (home, the seven kinds, Coins), then the page. The store's
 // shared pieces (stages, item cards, prices) are styled here, in `st-` classes.
 import Base from "./Base.astro";
 import { art, categories, categoryIcon, categoryPath, COIN_ICON, item } from "../data/store";
@@ -8,7 +8,7 @@ import { art, categories, categoryIcon, categoryPath, COIN_ICON, item } from "..
 interface Props {
   title: string;
   description: string;
-  /** Which menu entry is the current page: "home", a category id, "partners" or "coins". */
+  /** Which menu entry is the current page: "home", a category id or "coins". */
   current?: string;
 }
 const { title, description, current } = Astro.props;
@@ -16,7 +16,6 @@ const { title, description, current } = Astro.props;
 const menu = [
   { key: "home", href: "/store/", label: "Store", icon: null as string | null },
   ...categories.map((c) => ({ key: c.id, href: categoryPath(c), label: c.name, icon: art(item(categoryIcon[c.id])!.icon) })),
-  { key: "partners", href: "/store/partners/", label: "Partners", icon: art("icons/partner-fernhollow.png") },
   { key: "coins", href: "/store/coins/", label: "Coins", icon: COIN_ICON },
 ];
 ---
@@ -26,7 +25,7 @@ const menu = [
     <div class="st-top">
       <p class="st-notice" role="note">
         <span class="st-notice-dot" aria-hidden="true"></span>
-        <span><strong>Preview: nothing is for sale yet.</strong> The items, prices and partners here are samples while the store is built.</span>
+        <span><strong>Preview: nothing is for sale yet.</strong> The items and prices here are samples while the store is built.</span>
       </p>
       <nav aria-label="Store" class="st-menu">
         <ul>

@@ -15,8 +15,8 @@ interface Props {
   description: string;
   /** Leave out of search results (the 404 page). */
   noindex?: boolean;
-  /** The page opens on a full-bleed hero: the header starts clear over it. "dark" when the
-   *  hero is a dark picture in both themes (news banners), so the header starts in light text. */
+  /** The page opens on a full-bleed hero, which goes under the header. "dark" when the hero is
+   *  a dark picture in both themes (news banners), so the header starts in light text. */
   hero?: boolean | "dark";
 }
 
@@ -57,7 +57,7 @@ const og = new URL("/og.png", Astro.site);
   </head>
   <body class="min-h-dvh flex flex-col">
     <a class="skip-link btn btn-primary btn-sm" href="#main">Skip to content</a>
-    <Header overHero={hero} />
+    <Header dark={hero === "dark"} />
     <main id="main" class:list={["flex-1", !hero && "pt-28"]}>
       <slot />
     </main>

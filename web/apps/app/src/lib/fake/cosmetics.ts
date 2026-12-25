@@ -23,7 +23,7 @@ const item = (
   ...extra,
 });
 
-/** The fixture: sample data with made-up partners, shaped like assets/cosmetics/catalog.json. */
+/** The fixture: sample data, shaped like assets/cosmetics/catalog.json. */
 export const FIXTURE_CATALOG: Catalog = {
   version: 1,
   sample: true,
@@ -36,20 +36,7 @@ export const FIXTURE_CATALOG: Catalog = {
     { id: "emotes", name: "Emotes", blurb: "Short moves you play from a key." },
     { id: "bundles", name: "Bundles", blurb: "A few pieces that go together, for less." },
   ],
-  partners: [
-    {
-      id: "pixel-harbor",
-      name: "Pixel Harbor",
-      bio: "A made-up studio for the preview. Real partners appear once there's a deal.",
-      sample: true,
-    },
-    {
-      id: "night-shift",
-      name: "Night Shift",
-      bio: "Another made-up partner, here to show what a collection looks like.",
-      sample: true,
-    },
-  ],
+  partners: [],
   coinPacks: [
     { id: "coins-500", coins: 500, bonus: 0, priceUsd: 4.99 },
     { id: "coins-1000", coins: 1000, bonus: 100, priceUsd: 9.99 },
@@ -72,7 +59,6 @@ export const FIXTURE_CATALOG: Catalog = {
       texture: "textures/capes/cape-frost.png",
     }),
     item("cape-harbor", "Harbor", "capes", 5.99, {
-      partner: "pixel-harbor",
       texture: "textures/capes/cape-harbor.png",
     }),
     item("wings-feather", "Feather", "wings", 7.99, {
@@ -89,7 +75,7 @@ export const FIXTURE_CATALOG: Catalog = {
     item("body-backpack", "Backpack", "bodywear", 3.99),
     item("hat-beanie", "Beanie", "hats", 2.99),
     item("hat-crown", "Crown", "hats", 6.99, { tags: ["animated"] }),
-    item("hat-nightcap", "Night Cap", "hats", 3.99, { partner: "night-shift" }),
+    item("hat-nightcap", "Night Cap", "hats", 3.99),
     item("emote-wave", "Big Wave", "emotes", 1.99),
     item("emote-dance", "Little Dance", "emotes", 2.99),
     item("bundle-starter", "Starter Bundle", "bundles", 7.99, {
@@ -97,8 +83,7 @@ export const FIXTURE_CATALOG: Catalog = {
       items: ["cape-slate", "hat-beanie", "body-scarf"],
       description: "A cape, a hat and a scarf to start with.",
     }),
-    item("bundle-night", "Night Shift Set", "bundles", 9.99, {
-      partner: "night-shift",
+    item("bundle-night", "Night Set", "bundles", 9.99, {
       items: ["hat-nightcap", "cape-ember"],
     }),
   ],

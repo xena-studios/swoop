@@ -59,7 +59,7 @@ and servers will be able to publish a client pack.
 - Store (/store): a preview of the cosmetics store on sample data (assets/cosmetics/catalog.json,
   contract in docs/cosmetics.md, copied in at build by scripts/sync-cosmetics.mjs). Every store
   page says "Preview: nothing is for sale yet"; Buy buttons are present but off, with that
-  reason beside them. Sample partners are made up and labelled. /cosmetics redirects here.
+  reason beside them. /cosmetics redirects here.
 - Legal (/legal): trademark notice, Mojang update notes in the launcher (text loaded from
   Mojang's servers, © Mojang Studios; covers are Swoop's own screenshots), licences (AGPL-3.0 for Swoop; MPL-2.0 for the beacon
   plugin; MIT for the server protocol spec). The footer keeps the short not-official notice.

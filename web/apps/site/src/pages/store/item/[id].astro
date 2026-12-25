@@ -1,7 +1,7 @@
 ---
 // One item: a big preview (capes in 3D on a plain swoop player, loaded only here and only
 // for capes; everything else as its pixel icon), the price in dollars and Coins with Buy
-// buttons that are off until the store opens, what's in it (bundles), the partner, the sets
+// buttons that are off until the store opens, what's in it (bundles), the sets
 // it's in and related items.
 import Arrow from "../../../components/Arrow.astro";
 import ItemCard from "../../../components/store/ItemCard.astro";
@@ -11,7 +11,6 @@ import {
   bundleItems,
   bundlesWith,
   bundleWorth,
-  byPartner,
   category,
   categoryPath,
   COIN_ICON,
@@ -19,9 +18,6 @@ import {
   type Item,
   items,
   kindName,
-  partner,
-  partnerBadge,
-  partnerPath,
   price,
   related,
   SKIN,
@@ -37,7 +33,6 @@ interface Props {
 }
 const { it } = Astro.props;
 const cat = category(it.category)!;
-const p = partner(it.partner);
 const members = bundleItems(it);
 const sets = bundlesWith(it);
 const more = related(it);
@@ -47,7 +42,7 @@ const about =
   members.length > 0
     ? `${members.length} items that go together: ${members.map((m) => m.name).join(", ")}.`
     : cat.blurb;
-const moreTitle = p ? `More from ${p.name}` : `More ${cat.name.toLowerCase()}`;
+const moreTitle = `More ${cat.name.toLowerCase()}`;
 ---
 
 <Store
@@ -99,10 +94,7 @@ const moreTitle = p ? `More from ${p.name}` : `More ${cat.name.toLowerCase()}`;
       </div>
 
       <div class="st-item-info">
-        <p class="kicker enter-fade">
-          {kindName[it.category]}
-          {p && <> · {p.name}</>}
-        </p>
+        <p class="kicker enter-fade">{kindName[it.category]}</p>
         <h1 class="h-page enter mt-2">{it.name}</h1>
         {
           it.tags.length > 0 && (
@@ -170,21 +162,6 @@ const moreTitle = p ? `More from ${p.name}` : `More ${cat.name.toLowerCase()}`;
             <dd class="font-mono text-sm">{it.id}</dd>
           </div>
         </dl>
-
-        {
-          p && (
-            <a href={partnerPath(p)} class="st-partner-link card">
-              <img src={partnerBadge(p)} alt="" width="32" height="32" class="px" />
-              <span class="grid">
-                <span class="font-bold">From the {p.name} collection</span>
-                <span class="text-sm text-text-muted">
-                  {byPartner(p.id).length} items{p.sample ? " · a made-up sample partner" : ""}
-                </span>
-              </span>
-              <Arrow class="ml-auto" />
-            </a>
-          )
-        }
       </div>
     </div>
 
@@ -229,7 +206,7 @@ const moreTitle = p ? `More from ${p.name}` : `More ${cat.name.toLowerCase()}`;
         <section class="section pb-0" aria-labelledby="more-title">
           <div class="st-head">
             <h2 id="more-title" class="st-subhead">{moreTitle}</h2>
-            <a href={p ? partnerPath(p) : categoryPath(cat)} class="link-quiet">
+            <a href={categoryPath(cat)} class="link-quiet">
               See all <Arrow />
             </a>
           </div>
@@ -412,26 +389,6 @@ const moreTitle = p ? `More from ${p.name}` : `More ${cat.name.toLowerCase()}`;
     letter-spacing: 0.04em;
     color: var(--swoop-text-muted);
     padding-top: 0.15rem;
-  }
-
-  .st-partner-link {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    margin-top: 1.75rem;
-    padding: 0.9rem 1.1rem;
-    color: var(--swoop-text);
-    text-decoration: none;
-    transition: background-color 160ms var(--ease-out-quint);
-  }
-  .st-partner-link img {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .st-partner-link:hover {
-      background: var(--swoop-muted);
-    }
   }
 </style>
 

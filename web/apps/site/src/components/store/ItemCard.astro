@@ -1,7 +1,7 @@
 ---
-// An item in a grid: its icon on a stage, the name, the kind (and partner), the price in
+// An item in a grid: its icon on a stage, the name, the kind, the price in
 // dollars and Coins. The whole card links to the item. Styles: layouts/Store.astro (`st-card`).
-import { art, COIN_ICON, coins, type Item, itemPath, kindName, partner, price, tagLabel } from "../../data/store";
+import { art, COIN_ICON, coins, type Item, itemPath, kindName, price, tagLabel } from "../../data/store";
 
 interface Props {
   item: Item;
@@ -9,8 +9,7 @@ interface Props {
   hideKind?: boolean;
 }
 const { item: it, hideKind = false } = Astro.props;
-const p = partner(it.partner);
-const meta = [hideKind ? null : kindName[it.category], p?.name].filter(Boolean).join(" · ");
+const meta = hideKind ? null : kindName[it.category];
 const flag = it.tags.find((t) => t === "animated" || t === "chroma");
 ---
 

@@ -1,7 +1,7 @@
 // Every picture in the cosmetics store, drawn from code: a 32x32 pixel-art icon for each item in
 // catalog.json, the textures the game renders (capes 64x32 in Minecraft's cape layout, wings
-// 64x32 as docs/cosmetics.md describes), the Coin and the coin packs, a badge for each sample
-// partner, and the plain default skin the store's 3D preview wears.
+// 64x32 as docs/cosmetics.md describes), the Coin and the coin packs, and
+// the plain default skin the store's 3D preview wears.
 //
 //   node assets/cosmetics/art.mjs
 //
@@ -139,11 +139,6 @@ const P = {
   frost: ramp("#FFFFFF", "#E6F2F8", "#C4E0EE", "#93BED8", "#6390B0"),
   rose: ramp("#FFF8F6", "#F8E8E4", "#EED5D0", "#DAB8B2", "#B8918A"),
   travertine: ramp("#F4E9D6", "#E6D5B8", "#D3BD99", "#B89F7A", "#8F7858"),
-  moss: ramp("#D2DDA8", "#A6BC74", "#7C964F", "#5A7238", "#3D5026"),
-  ember: ramp("#FFE2A8", "#FFAF5C", "#E9702F", "#B0461F", "#6F2714"),
-  sea: ramp("#D4F3EE", "#94D6D1", "#55A7B2", "#337889", "#1F4F63"),
-  leaf: ramp("#D8F0A4", "#A9D56C", "#77B047", "#508732", "#365E23"),
-  bark: ramp("#C9A27A", "#A57D56", "#7F5C3D", "#5C412B", "#3D2B1C"),
   amethyst: ramp("#F3DFFF", "#CFA8F4", "#A276DB", "#7650AD", "#4C2F79"),
   teal: ramp("#D9FFF6", "#9DEFE0", "#5CCDBE", "#3A9B95", "#25686A"),
   wool: ramp("#F0A99D", "#D76552", "#B44433", "#8A2E22", "#5C1D15"),
@@ -524,28 +519,6 @@ function capeDesigns() {
     },
   });
   d["cape-prism"] = (u, v) => [prism, 0];
-
-  const mf = noise(101);
-  const moss = stoneMat(P.moss, { seed: 102, mottle: 0.9 });
-  const mstone = stoneMat(P.stone, { seed: 103, vein: P.ivoryVein, veinOpts: { width: 0.08 } });
-  d["cape-fernhollow"] = (u, v) => {
-    const edge = 6 + mf(u * 0.45, 3) * 2.5 + Math.sin(u * 1.3) * 0.8;
-    if (v < edge) return [moss, 0];
-    if (v < edge + 1) return [moss, 1];
-    return [mstone, 0];
-  };
-
-  const cv = veins(111, { width: 0.13, freq: 0.6, angle: 1.3 });
-  const ash = stoneMat(P.ink, { seed: 112, mottle: 0.6 });
-  const ember = mat(P.ember);
-  d["cape-cinder"] = (u, v) => (cv(u, v) && v > 4 + (u % 3) ? [ember, 1 - v / 16] : [ash, 0]);
-
-  const sf = noise(121);
-  const sea = gradientMat([P.sea, ramp("#8CC3D6", "#4E8FAF", "#2F6788", "#22496A", "#16324B")], (u, v) => v / 16);
-  d["cape-tidewater"] = (u, v) => {
-    const wave = Math.sin(u * 0.9 + v * 0.35 + sf(u * 0.3, v * 0.3) * 2);
-    return [sea, wave > 0.82 ? -1.6 : wave < -0.85 ? 0.8 : 0];
-  };
   return d;
 }
 
@@ -672,10 +645,6 @@ function wingDesigns() {
     color: (x, y, step) => hsl(((x + y) / 80 + 0.5) % 1, 0.42, 0.8 - step * 0.085),
   });
   d["wings-prism"] = ({ covert, seam }) => [prism, seam ? 1.4 : covert ? -0.5 : 0];
-
-  const ash = mat(P.ink);
-  const ember = mat(P.ember);
-  d["wings-cinder"] = ({ covert, seam, tip }) => [tip > 0.55 && !covert ? ember : ash, seam ? 1.2 : covert ? -0.3 : tip > 0.55 ? (1 - tip) * 1.5 : 0];
   return d;
 }
 function wingTexture(design) {
@@ -729,22 +698,6 @@ const pets = {
     eyes(g, 12, 18, 18);
     g.rect(10, 21, 2, 1, mat(P.blush, { flat: 1, bare: true })).rect(20, 21, 2, 1, mat(P.blush, { flat: 1, bare: true }));
     g.rect(15, 21, 2, 1, mat(P.ivoryVein, { flat: 3, bare: true }));
-    return render(g, { shadow: SHADOW });
-  },
-  "pet-sprout"() {
-    const g = new Grid(32, 32);
-    const body = stoneMat(P.stone, { seed: 211, mottle: 0.8 });
-    const moss = stoneMat(P.moss, { seed: 212, mottle: 1 });
-    const leaf = mat(P.leaf);
-    const stem = mat(P.leaf, { bare: true });
-    g.ellipse(12, 27.5, 2.6, 1.8, mat(P.bark)).ellipse(20, 27.5, 2.6, 1.8, mat(P.bark));
-    g.ellipse(16, 20, 10, 8, body);
-    // Moss on the crown of its head.
-    g.fill((x, y) => ((x - 16) / 10) ** 2 + ((y - 20) / 8) ** 2 <= 1 && y < 15 + Math.sin(x * 1.4) * 1.2, moss);
-    g.line(16, 12, 16, 8, stem);
-    g.poly([[16, 9], [10, 5], [8, 8], [12, 10.5]], leaf);
-    g.poly([[16, 8], [22, 3], [25, 6], [20, 9.5]], leaf);
-    eyes(g, 12, 18, 19);
     return render(g, { shadow: SHADOW });
   },
   "pet-moth"() {
@@ -912,16 +865,6 @@ const hats = {
     for (let y = 19; y < 32; y++) for (let x = 10; x < 22; x++) g.put(x, y, null);
     return render(g);
   },
-  "hat-bucket"() {
-    const g = new Grid(32, 32);
-    const cloth = mat(P.sea, { tex: (x, y) => ((x + y) % 3 === 0 ? 0.25 : 0) });
-    const band = mat(P.cream);
-    g.ellipse(16, 23, 14, 5, cloth);
-    g.poly([[8, 22], [10, 8], [22, 8], [24, 22]], cloth);
-    g.ellipse(16, 8.5, 6, 2.2, cloth);
-    g.rect(9, 18, 14, 3, band);
-    return render(g);
-  },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -985,17 +928,6 @@ const bodywear = {
       g.fill((x, y) => y >= 13 && y < 16 && ((x - cx) / 6) ** 2 + ((y - 13) / 4.5) ** 2 <= 1, plate, 0.6);
     }
     g.rect(15, 17, 3, 3, mat(P.gold));
-    return render(g);
-  },
-  "body-jersey"() {
-    const g = new Grid(32, 32);
-    const ash = mat(P.ink);
-    const ember = mat(P.ember);
-    torso(g, ash);
-    g.poly([[13, 6], [19, 6], [16, 10]], mat(P.ember, { tex: () => 0.8 }));
-    // A chevron across the chest and stripes on the sleeves.
-    g.poly([[8, 14], [16, 19], [24, 14], [24, 17], [16, 22], [8, 17]], ember);
-    g.rect(3, 14, 6, 2, ember).rect(23, 14, 6, 2, ember);
     return render(g);
   },
 };
@@ -1144,29 +1076,6 @@ function coinPackIcon(n) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Sample partners' badges: a shield with an emblem. Made up, like the partners.
-
-function partnerBadge(id) {
-  const g = new Grid(32, 32);
-  const shield = mat(P.ink);
-  g.poly([[5, 4], [27, 4], [27, 17], [16, 29], [5, 17]], shield);
-  if (id === "fernhollow") {
-    const leaf = mat(P.leaf);
-    g.poly([[16, 7], [22, 13], [16, 24], [10, 13]], leaf);
-    g.line(16, 10, 16, 24, mat(P.leaf, { flat: 4, bare: true }));
-  } else if (id === "cinder-row") {
-    const flame = gradientMat([P.honey, P.ember], (x, y) => (y - 6) / 18);
-    g.poly([[16, 6], [22, 15], [21, 21], [16, 25], [11, 21], [10, 15], [13, 12], [14, 16]], flame);
-    g.ellipse(16, 20, 2.2, 3, mat(P.honey, { flat: 0 }));
-  } else {
-    const water = mat(P.sea);
-    for (const [y, amp] of [[10, 1.6], [15, 1.6], [20, 1.4]])
-      g.fill((x, py) => x > 8 && x < 24 && Math.abs(py - (y + Math.sin(x * 0.8) * amp)) < 1.3, water);
-  }
-  return render(g);
-}
-
-// ---------------------------------------------------------------------------------------------
 // The default skin for the 3D preview: a plain swoop mannequin, 64x64, Minecraft's layout.
 
 function defaultSkin() {
@@ -1238,7 +1147,6 @@ for (const item of catalog.items.filter((i) => i.category === "bundles")) {
 }
 save("icons/coin.png", coinIcon());
 catalog.coinPacks.forEach((p, i) => save(`icons/${p.id}.png`, coinPackIcon(i + 1)));
-for (const p of catalog.partners) save(`icons/partner-${p.id}.png`, partnerBadge(p.id));
 save("textures/skin-default.png", defaultSkin());
-count += 2 + catalog.coinPacks.length + catalog.partners.length;
+count += 2 + catalog.coinPacks.length;
 console.log(`art: ${count} pictures`);
