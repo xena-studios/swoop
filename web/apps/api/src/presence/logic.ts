@@ -80,6 +80,8 @@ export const MESSAGE_MAX = 500;
 export const INVITE_SECONDS = 600;
 /** Status frames a launcher may send a minute (game start and stop are a handful). */
 export const STATUS_PER_MINUTE = 20;
+/** Emotes a launcher may send a minute; more are dropped without a word. */
+export const EMOTES_PER_MINUTE = 20;
 /** A socket's session is checked against D1 again after this long (seconds). */
 export const SESSION_RECHECK = 600;
 
@@ -129,6 +131,15 @@ export function parseStatus(raw: unknown): Status | null {
   const server = f.server === undefined || f.server === null ? null : validServer(f.server);
   if (server) out.server = server;
   return out;
+}
+
+const EMOTE_RE = /^[a-z0-9-]{1,32}$/;
+
+/** The emote's id in a launcher's emote frame, checked; null when it isn't one. */
+export function parseEmote(raw: unknown): string | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const f = raw as Record<string, unknown>;
+  return f.type === "emote" && typeof f.id === "string" && EMOTE_RE.test(f.id) ? f.id : null;
 }
 
 /** A message's text: trimmed, not empty, at most MESSAGE_MAX characters, no control or
@@ -213,6 +224,8 @@ export interface Directory {
   settings(uuid: string): Promise<FriendSettings>;
   /** Tells `friend`'s object what `from` now looks like. */
   notify(friend: string, from: string, presence: Presence): Promise<void>;
+  /** Tells `friend`'s object that `from` played an emote. */
+  emote(friend: string, from: string, id: string): Promise<void>;
 }
 
 /** Frames the object sends a launcher. */
@@ -226,6 +239,7 @@ export type ServerFrame =
   | { type: "presence"; uuid: string; presence: Presence }
   | { type: "message"; message: Message }
   | { type: "invite"; invite: Invite }
+  | { type: "emote"; uuid: string; id: string }
   | { type: "friends" }
   | { type: "error"; error: string; message: string };
 
@@ -341,6 +355,23 @@ export class PresenceCore {
   async friendPresence(from: string, presence: Presence): Promise<void> {
     await this.store.put(`presence:${from}`, presence);
     this.sockets.send({ type: "presence", uuid: from, presence });
+  }
+
+  /** Our player played an emote: friends who are in a game see it. Nothing is kept, and
+   *  friends don't hear from someone who appears offline. */
+  async emote(id: string): Promise<void> {
+    const me = await this.me();
+    if (!me || (await this.presence()).state !== "in_game") return;
+    const seen = await this.friendsPresence();
+    const friends = await this.dir.friends(me);
+    await Promise.allSettled(
+      friends.filter((f) => seen[f]?.state === "in_game").map((f) => this.dir.emote(f, me, id)),
+    );
+  }
+
+  /** A friend played an emote. */
+  friendEmote(from: string, id: string): void {
+    this.sockets.send({ type: "emote", uuid: from, id });
   }
 
   /** Friends' presence as this object knows it, for the list route. */

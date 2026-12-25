@@ -13,11 +13,13 @@ import {
   allowFrame,
   DEFAULT_SETTINGS,
   type Directory,
+  EMOTES_PER_MINUTE,
   type FriendSettings,
   type Invite,
   type Message,
   type Presence,
   PresenceCore,
+  parseEmote,
   parseStatus,
   SESSION_RECHECK,
   type ServerFrame,
@@ -32,6 +34,8 @@ interface Attachment {
   /** When the session was last found valid in D1 (unix seconds). */
   checked: number;
   budget: { window: number; n: number };
+  /** Emotes have their own budget, so they never hold up a status. */
+  emotes?: { window: number; n: number };
 }
 
 /** Close codes the launcher acts on: 4001 means signed out (don't reconnect). */
@@ -113,6 +117,9 @@ export class PlayerPresence extends DurableObject<Env> {
       notify: async (friend, from, presence) => {
         await presenceOf(env, friend).friendPresence(from, presence);
       },
+      emote: async (friend, from, id) => {
+        await presenceOf(env, friend).friendEmote(from, id);
+      },
     };
     this.core = new PresenceCore(store, sockets, dir);
   }
@@ -162,6 +169,20 @@ export class PlayerPresence extends DurableObject<Env> {
       }
       att.checked = t;
     }
+    let frame: unknown;
+    try {
+      frame = JSON.parse(typeof data === "string" ? data : new TextDecoder().decode(data));
+    } catch {
+      frame = null;
+    }
+    const emote = parseEmote(frame);
+    if (emote) {
+      const allowed = allowFrame(att.emotes ?? { window: 0, n: 0 }, t, EMOTES_PER_MINUTE);
+      att.emotes = allowed.budget;
+      ws.serializeAttachment(att);
+      if (allowed.ok) await this.core.emote(emote);
+      return;
+    }
     const allowed = allowFrame(att.budget, t);
     att.budget = allowed.budget;
     ws.serializeAttachment(att);
@@ -173,12 +194,6 @@ export class PlayerPresence extends DurableObject<Env> {
           message: "Too many updates. Wait a little.",
         } satisfies ServerFrame),
       );
-      return;
-    }
-    let frame: unknown;
-    try {
-      frame = JSON.parse(typeof data === "string" ? data : new TextDecoder().decode(data));
-    } catch {
       return;
     }
     const status = parseStatus(frame);
@@ -274,6 +289,10 @@ export class PlayerPresence extends DurableObject<Env> {
 
   async friendPresence(from: string, presence: Presence): Promise<void> {
     await this.core.friendPresence(from, presence);
+  }
+
+  async friendEmote(from: string, id: string): Promise<void> {
+    this.core.friendEmote(from, id);
   }
 
   async friendsPresence(uuid: string): Promise<Record<string, Presence>> {

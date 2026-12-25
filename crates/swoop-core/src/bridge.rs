@@ -100,6 +100,11 @@ pub enum ToGame {
         server: Option<String>,
         at: u64,
     },
+    /// A friend played an emote.
+    Emote {
+        uuid: String,
+        id: String,
+    },
     SignedOut,
     Result {
         #[serde(rename = "ref")]
@@ -156,6 +161,9 @@ enum FromGame {
         reference: String,
         to: String,
     },
+    Emote {
+        id: String,
+    },
 }
 
 /// What the game asks the launcher to do.
@@ -173,6 +181,8 @@ pub enum Request {
     Invite {
         to: String,
     },
+    /// The player played an emote: show friends. Nothing is answered.
+    Emote(String),
 }
 
 /// The launcher's answer to a request.
@@ -417,6 +427,7 @@ async fn serve(
                 to,
                 text,
             } => (Request::Reply { to, text }, Some(reference)),
+            FromGame::Emote { id } => (Request::Emote(id), None),
             FromGame::Invite { reference, to } => (Request::Invite { to }, Some(reference)),
         };
         let handler = handler.clone();
@@ -557,7 +568,13 @@ impl Social {
                     at: invite.at,
                 }]
             }
-            PresenceEvent::Connection { .. }
+            // Only from someone on the list: what the game draws comes from friends alone.
+            PresenceEvent::Emote { uuid, id } if self.is_friend(uuid) => vec![ToGame::Emote {
+                uuid: uuid.clone(),
+                id: id.clone(),
+            }],
+            PresenceEvent::Emote { .. }
+            | PresenceEvent::Connection { .. }
             | PresenceEvent::FriendsChanged
             | PresenceEvent::Error { .. } => Vec::new(),
         }
@@ -824,6 +841,19 @@ mod tests {
             s.apply(&PresenceEvent::Message { message: msg("me") }, 100)
                 .is_empty()
         );
+        // Emotes come through from friends only.
+        let emote = |uuid: &str| PresenceEvent::Emote {
+            uuid: uuid.into(),
+            id: "wave".into(),
+        };
+        assert_eq!(
+            s.apply(&emote("aa"), 100),
+            [ToGame::Emote {
+                uuid: "aa".into(),
+                id: "wave".into()
+            }]
+        );
+        assert!(s.apply(&emote("zz"), 100).is_empty());
         // Signing out forgets everything and tells the game.
         assert_eq!(s.set_me(None), Some(ToGame::SignedOut));
         assert!(!s.is_friend("aa"));

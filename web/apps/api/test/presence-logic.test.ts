@@ -11,6 +11,7 @@ import {
   type Message,
   type Presence,
   PresenceCore,
+  parseEmote,
   parseStatus,
   pruneMessages,
   type ServerFrame,
@@ -22,6 +23,7 @@ import {
 function rig(opts: { sockets?: number; friends?: string[]; settings?: FriendSettings } = {}) {
   const map = new Map<string, unknown>();
   const frames: ServerFrame[] = [];
+  const emotes: { to: string; from: string; id: string }[] = [];
   const notified: { to: string; from: string; presence: Presence }[] = [];
   let clock = 1_000_000;
   const state = {
@@ -55,6 +57,9 @@ function rig(opts: { sockets?: number; friends?: string[]; settings?: FriendSett
       notify: async (to, from, presence) => {
         notified.push({ to, from, presence });
       },
+      emote: async (to, from, id) => {
+        emotes.push({ to, from, id });
+      },
     },
     () => clock,
   );
@@ -63,6 +68,7 @@ function rig(opts: { sockets?: number; friends?: string[]; settings?: FriendSett
     map,
     frames,
     notified,
+    emotes,
     state,
     tick: (s: number) => {
       clock += s;
@@ -235,6 +241,34 @@ describe("PresenceCore", () => {
     expect(Object.keys(await r.core.friendsPresence())).toEqual(["f1"]);
     await r.core.forget("f1", false);
     expect(await r.core.friendsPresence()).toEqual({});
+  });
+
+  it("shows emotes to friends in a game, and keeps none", async () => {
+    const r = rig({ friends: ["f1", "f2", "f3"] });
+    await r.core.setMe("me");
+    await r.core.friendPresence("f1", { state: "in_game", since: 1 });
+    await r.core.friendPresence("f2", { state: "online", since: 1 });
+    await r.core.friendPresence("stranger", { state: "in_game", since: 1 });
+    await r.core.setStatus({ state: "online" });
+    await r.core.emote("wave");
+    expect(r.emotes).toEqual([]);
+    await r.core.setStatus({ state: "in_game" });
+    await r.core.emote("wave");
+    expect(r.emotes).toEqual([{ to: "f1", from: "me", id: "wave" }]);
+    r.state.settings = { ...DEFAULT_SETTINGS, appearOffline: true };
+    await r.core.emote("wave");
+    expect(r.emotes).toHaveLength(1);
+    r.core.friendEmote("f1", "clap");
+    expect(r.frames.at(-1)).toEqual({ type: "emote", uuid: "f1", id: "clap" });
+    expect([...r.map.keys()].filter((k) => k.includes("emote"))).toEqual([]);
+  });
+
+  it("reads emote frames strictly", () => {
+    expect(parseEmote({ type: "emote", id: "wave" })).toBe("wave");
+    expect(parseEmote({ type: "emote", id: "Wave!" })).toBeNull();
+    expect(parseEmote({ type: "emote", id: "a".repeat(33) })).toBeNull();
+    expect(parseEmote({ type: "status", id: "wave" })).toBeNull();
+    expect(parseEmote(null)).toBeNull();
   });
 
   it("keeps messages for an offline player and hands them over on connect", async () => {
