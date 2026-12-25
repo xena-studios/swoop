@@ -187,4 +187,31 @@ export const BY = {
     river-troll-ferryman ashen-giant knight-of-no-roads blue-banner-bearer astronomer-in-iron
     peat-cutter lava-smith wall-mason bull-harbour-master bear-in-scale crow-in-mail autumn-treant
   `.trim(),
+  "Abeni Vanterholm": `
+    midnight-courier player-two tide-dancer rooftop-runner arcade-attendant subway-signalkeeper
+    vinyl-spinner hothouse-botanist signal-tower-operator prism-skater synth-choir-boy
+    storm-chaser-vera firefly-catcher data-diver rhythm-fencer midnight-baker aurora-weaver
+    comet-mechanic karaoke-champion moon-pool-swimmer lighthouse-hacker drone-shepherd
+    ember-street-dancer constellation-tailor violet-hour-barista turbine-climber bubblegum-bassist
+    teal-alien-pop-idol violet-alien-taxi-driver neon-knitter turnstile-jumper pixel-gardener
+    neon-king-of-nowhere neon-queen-of-somewhere
+  `.trim(),
+  "Ilya Quickmire": `
+    lantern-jelly hippo-hologram orion-walker neon-mouse-in-a-tie sleepwalker-in-lights
+    ghost-in-the-wires snooze-mode broken-television heartbeat-engine hypno-bot weeping-billboard
+    fire-hydrant-imp skyline-giant hollow-moon-man tiny-ringed-planet night-skeleton
+    lynx-of-the-big-dipper wolf-of-wall-lights hippo-of-the-night-shift mouse-baroness stag-of-glass
+    lamplight-moth bat-disc-jockey neon-octopus-drummer manta-ray-pilot shark-after-dark
+    whale-song-radio crab-traffic-cop lionfish-glam snake-eyes beetle-limousine frog-on-a-power-line
+    squid-ink-calligrapher
+  `.trim(),
+  "Lemon Substation": `
+    deep-angler vending-unit-nine circuit-cat noodle-stand-kid laser-harpist rain-city-detective
+    holo-tailor night-bus-driver backstage-rigger static-poet harbour-welder
+    blue-alien-exchange-student smile-machine cube-head sentry-of-the-server-room disco-diplomat
+    angry-toaster crosswalk-guardian equalizer-knight black-hole-tourist fox-on-the-night-train
+    rabbit-rave fat-cat-fluorescent hippo-prima-ballerina mouse-with-a-jetpack satellite-owl
+    seahorse-cavalier koi-koi firefly-with-a-day-job turtle-express dragon-lantern axolotl-aquanaut
+    panda-after-hours
+  `.trim(),
 };

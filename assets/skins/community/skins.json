@@ -6398,5 +6398,805 @@
     "model": "slim",
     "style": "forged",
     "tags": ["girl", "job"]
+  },
+  {
+    "id": "midnight-courier",
+    "name": "Midnight Courier",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city", "night"]
+  },
+  {
+    "id": "lantern-jelly",
+    "name": "Lantern Jelly",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "hippo-hologram",
+    "name": "Hippo Hologram",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal"]
+  },
+  {
+    "id": "player-two",
+    "name": "Player Two",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "game"]
+  },
+  {
+    "id": "deep-angler",
+    "name": "Deep Angler",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "vending-unit-nine",
+    "name": "Vending Unit Nine",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "city"]
+  },
+  {
+    "id": "orion-walker",
+    "name": "Orion Walker",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["space", "night"]
+  },
+  {
+    "id": "neon-mouse-in-a-tie",
+    "name": "Neon Mouse In A Tie",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fancy", "city"]
+  },
+  {
+    "id": "circuit-cat",
+    "name": "Circuit Cat",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal"]
+  },
+  {
+    "id": "tide-dancer",
+    "name": "Tide Dancer",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "sea", "dance"]
+  },
+  {
+    "id": "rooftop-runner",
+    "name": "Rooftop Runner",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city", "sport"]
+  },
+  {
+    "id": "arcade-attendant",
+    "name": "Arcade Attendant",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "game"]
+  },
+  {
+    "id": "noodle-stand-kid",
+    "name": "Noodle Stand Kid",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "food", "city"]
+  },
+  {
+    "id": "laser-harpist",
+    "name": "Laser Harpist",
+    "author": "Lemon Substation",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "subway-signalkeeper",
+    "name": "Subway Signalkeeper",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city"]
+  },
+  {
+    "id": "vinyl-spinner",
+    "name": "Vinyl Spinner",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "hothouse-botanist",
+    "name": "Hothouse Botanist",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "plants"]
+  },
+  {
+    "id": "rain-city-detective",
+    "name": "Rain City Detective",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city", "night"]
+  },
+  {
+    "id": "signal-tower-operator",
+    "name": "Signal Tower Operator",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "tech"]
+  },
+  {
+    "id": "prism-skater",
+    "name": "Prism Skater",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "synth-choir-boy",
+    "name": "Synth Choir Boy",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "storm-chaser-vera",
+    "name": "Storm Chaser Vera",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "weather"]
+  },
+  {
+    "id": "holo-tailor",
+    "name": "Holo Tailor",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "fashion"]
+  },
+  {
+    "id": "night-bus-driver",
+    "name": "Night Bus Driver",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city", "work"]
+  },
+  {
+    "id": "firefly-catcher",
+    "name": "Firefly Catcher",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "nature", "night"]
+  },
+  {
+    "id": "data-diver",
+    "name": "Data Diver",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "tech", "sea"]
+  },
+  {
+    "id": "rhythm-fencer",
+    "name": "Rhythm Fencer",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "midnight-baker",
+    "name": "Midnight Baker",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "food", "night"]
+  },
+  {
+    "id": "aurora-weaver",
+    "name": "Aurora Weaver",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "sky"]
+  },
+  {
+    "id": "backstage-rigger",
+    "name": "Backstage Rigger",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "music", "work"]
+  },
+  {
+    "id": "comet-mechanic",
+    "name": "Comet Mechanic",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "space", "work"]
+  },
+  {
+    "id": "static-poet",
+    "name": "Static Poet",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "city", "art"]
+  },
+  {
+    "id": "karaoke-champion",
+    "name": "Karaoke Champion",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "music", "fun"]
+  },
+  {
+    "id": "moon-pool-swimmer",
+    "name": "Moon Pool Swimmer",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "sea", "sport"]
+  },
+  {
+    "id": "lighthouse-hacker",
+    "name": "Lighthouse Hacker",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "tech", "sea"]
+  },
+  {
+    "id": "drone-shepherd",
+    "name": "Drone Shepherd",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "tech", "animal"]
+  },
+  {
+    "id": "ember-street-dancer",
+    "name": "Ember Street Dancer",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "dance"]
+  },
+  {
+    "id": "constellation-tailor",
+    "name": "Constellation Tailor",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "space", "fashion"]
+  },
+  {
+    "id": "violet-hour-barista",
+    "name": "Violet Hour Barista",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "turbine-climber",
+    "name": "Turbine Climber",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "work", "sky"]
+  },
+  {
+    "id": "bubblegum-bassist",
+    "name": "Bubblegum Bassist",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "harbour-welder",
+    "name": "Harbour Welder",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "work", "sea"]
+  },
+  {
+    "id": "sleepwalker-in-lights",
+    "name": "Sleepwalker In Lights",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["neutral", "night"]
+  },
+  {
+    "id": "blue-alien-exchange-student",
+    "name": "Blue Alien Exchange Student",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "space", "school"]
+  },
+  {
+    "id": "teal-alien-pop-idol",
+    "name": "Teal Alien Pop Idol",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "space", "music"]
+  },
+  {
+    "id": "violet-alien-taxi-driver",
+    "name": "Violet Alien Taxi Driver",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "space", "city"]
+  },
+  {
+    "id": "neon-knitter",
+    "name": "Neon Knitter",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "craft"]
+  },
+  {
+    "id": "turnstile-jumper",
+    "name": "Turnstile Jumper",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["girl", "city", "sport"]
+  },
+  {
+    "id": "pixel-gardener",
+    "name": "Pixel Gardener",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "plants", "game"]
+  },
+  {
+    "id": "ghost-in-the-wires",
+    "name": "Ghost In The Wires",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["monster", "tech"]
+  },
+  {
+    "id": "snooze-mode",
+    "name": "Snooze Mode",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "fun"]
+  },
+  {
+    "id": "smile-machine",
+    "name": "Smile Machine",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "fun"]
+  },
+  {
+    "id": "cube-head",
+    "name": "Cube Head",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "game"]
+  },
+  {
+    "id": "broken-television",
+    "name": "Broken Television",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot"]
+  },
+  {
+    "id": "heartbeat-engine",
+    "name": "Heartbeat Engine",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot"]
+  },
+  {
+    "id": "hypno-bot",
+    "name": "Hypno Bot",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot"]
+  },
+  {
+    "id": "sentry-of-the-server-room",
+    "name": "Sentry Of The Server Room",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "tech"]
+  },
+  {
+    "id": "weeping-billboard",
+    "name": "Weeping Billboard",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "city"]
+  },
+  {
+    "id": "disco-diplomat",
+    "name": "Disco Diplomat",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "dance", "fancy"]
+  },
+  {
+    "id": "angry-toaster",
+    "name": "Angry Toaster",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "fun", "food"]
+  },
+  {
+    "id": "crosswalk-guardian",
+    "name": "Crosswalk Guardian",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "city"]
+  },
+  {
+    "id": "equalizer-knight",
+    "name": "Equalizer Knight",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["robot", "music"]
+  },
+  {
+    "id": "neon-king-of-nowhere",
+    "name": "Neon King Of Nowhere",
+    "author": "Abeni Vanterholm",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "neon-queen-of-somewhere",
+    "name": "Neon Queen Of Somewhere",
+    "author": "Abeni Vanterholm",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "fire-hydrant-imp",
+    "name": "Fire Hydrant Imp",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["monster", "city", "fun"]
+  },
+  {
+    "id": "skyline-giant",
+    "name": "Skyline Giant",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["monster", "city"]
+  },
+  {
+    "id": "hollow-moon-man",
+    "name": "Hollow Moon Man",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["space"]
+  },
+  {
+    "id": "tiny-ringed-planet",
+    "name": "Tiny Ringed Planet",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["space", "fun"]
+  },
+  {
+    "id": "night-skeleton",
+    "name": "Night Skeleton",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["monster", "night"]
+  },
+  {
+    "id": "black-hole-tourist",
+    "name": "Black Hole Tourist",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["space", "fun"]
+  },
+  {
+    "id": "lynx-of-the-big-dipper",
+    "name": "Lynx Of The Big Dipper",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "space"]
+  },
+  {
+    "id": "fox-on-the-night-train",
+    "name": "Fox On The Night Train",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "city"]
+  },
+  {
+    "id": "wolf-of-wall-lights",
+    "name": "Wolf Of Wall Lights",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "city", "night"]
+  },
+  {
+    "id": "rabbit-rave",
+    "name": "Rabbit Rave",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "dance", "music"]
+  },
+  {
+    "id": "fat-cat-fluorescent",
+    "name": "Fat Cat Fluorescent",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fun"]
+  },
+  {
+    "id": "hippo-of-the-night-shift",
+    "name": "Hippo Of The Night Shift",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fun", "work"]
+  },
+  {
+    "id": "hippo-prima-ballerina",
+    "name": "Hippo Prima Ballerina",
+    "author": "Lemon Substation",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["animal", "dance", "fun"]
+  },
+  {
+    "id": "mouse-with-a-jetpack",
+    "name": "Mouse With A Jetpack",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "space", "fun"]
+  },
+  {
+    "id": "mouse-baroness",
+    "name": "Mouse Baroness",
+    "author": "Ilya Quickmire",
+    "model": "slim",
+    "style": "neon",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "stag-of-glass",
+    "name": "Stag Of Glass",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "nature"]
+  },
+  {
+    "id": "satellite-owl",
+    "name": "Satellite Owl",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "space"]
+  },
+  {
+    "id": "lamplight-moth",
+    "name": "Lamplight Moth",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "bat-disc-jockey",
+    "name": "Bat Disc Jockey",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "music", "night"]
+  },
+  {
+    "id": "neon-octopus-drummer",
+    "name": "Neon Octopus Drummer",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "music"]
+  },
+  {
+    "id": "manta-ray-pilot",
+    "name": "Manta Ray Pilot",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "sky"]
+  },
+  {
+    "id": "shark-after-dark",
+    "name": "Shark After Dark",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "whale-song-radio",
+    "name": "Whale Song Radio",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "music"]
+  },
+  {
+    "id": "crab-traffic-cop",
+    "name": "Crab Traffic Cop",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "fun"]
+  },
+  {
+    "id": "seahorse-cavalier",
+    "name": "Seahorse Cavalier",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "fancy"]
+  },
+  {
+    "id": "koi-koi",
+    "name": "Koi Koi",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "lionfish-glam",
+    "name": "Lionfish Glam",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "fashion"]
+  },
+  {
+    "id": "snake-eyes",
+    "name": "Snake Eyes",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "game"]
+  },
+  {
+    "id": "beetle-limousine",
+    "name": "Beetle Limousine",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fancy", "city"]
+  },
+  {
+    "id": "firefly-with-a-day-job",
+    "name": "Firefly With A Day Job",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "work", "fun"]
+  },
+  {
+    "id": "frog-on-a-power-line",
+    "name": "Frog On A Power Line",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fun"]
+  },
+  {
+    "id": "turtle-express",
+    "name": "Turtle Express",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "dragon-lantern",
+    "name": "Dragon Lantern",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "fantasy"]
+  },
+  {
+    "id": "axolotl-aquanaut",
+    "name": "Axolotl Aquanaut",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "space"]
+  },
+  {
+    "id": "panda-after-hours",
+    "name": "Panda After Hours",
+    "author": "Lemon Substation",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "night", "fun"]
+  },
+  {
+    "id": "squid-ink-calligrapher",
+    "name": "Squid Ink Calligrapher",
+    "author": "Ilya Quickmire",
+    "model": "classic",
+    "style": "neon",
+    "tags": ["animal", "sea", "art"]
   }
 ]

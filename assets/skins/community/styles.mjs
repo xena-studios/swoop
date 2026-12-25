@@ -14,6 +14,7 @@ export const AUTHORS = {
   gothic: ["Zsofia Dunmarrow", "Mateus Hollowell", "Quiet Cellar"],
   plush: ["Pim Achterwood", "Nandini Buttrick", "Crooked Bobbin"],
   forged: ["Halvard Nakagawa", "Soledad Wickham", "Tin Harbour"],
+  neon: ["Abeni Vanterholm", "Ilya Quickmire", "Lemon Substation"],
 };
 export const STYLES = Object.keys(AUTHORS);
 
