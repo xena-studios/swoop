@@ -610,26 +610,27 @@ jobs:
       # The jars the app embeds (the swoop-core-compat and desktop-assets artifacts) are
       # inputs to the desktop builds, not release assets; the `downloads` and `mods` jobs
       # attach them under their release names.
+      # In a folder of their own: the repository has an `assets` folder already.
       - name: Gather the release assets
         run: |
-          mkdir assets
+          mkdir release-files
           for d in artifacts/*/; do
             case "$(basename "$d")" in swoop-core-compat|desktop-assets) continue ;; esac
-            cp "$d"* assets/
+            cp "$d"* release-files/
           done
       # The download page only switches from "coming soon" when every one of these exists.
       - name: Every download the site links to is here
         run: |
           grep -oE 'file: "[^"]+"' web/apps/site/src/data/release.ts | cut -d'"' -f2 |
             while read -r f; do
-              [ -f "assets/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/release.ts)"; exit 1; }
+              [ -f "release-files/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/release.ts)"; exit 1; }
             done
           jq -r '.assets[]' web/apps/site/src/data/mods.json | while read -r f; do
-            [ -f "assets/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/mods.json)"; exit 1; }
+            [ -f "release-files/$f" ] || { echo "::error::Missing $f (web/apps/site/src/data/mods.json)"; exit 1; }
           done
           for f in mods.json modpack-versions.json THIRD-PARTY-NOTICES.txt swoop-beacon.jar \
             swoop-beacon-velocity.jar swoop-beacon-bungee.jar; do
-            [ -f "assets/$f" ] || { echo "::error::Missing $f"; exit 1; }
+            [ -f "release-files/$f" ] || { echo "::error::Missing $f"; exit 1; }
           done
       # A signature the app's key can't check would make every update fail: check each one
       # before anything is published.
@@ -639,10 +640,10 @@ jobs:
           # The updater bundles (.github/scripts/updater-manifest.mjs) and their signatures.
           for name in swoop-macos-arm64.app.tar.gz swoop-macos-x64.app.tar.gz \
             swoop-windows-x64-setup.exe swoop-linux-x64.AppImage swoop-linux-x64.deb; do
-            [ -f "assets/$name.sig" ] || { echo "::error::$name.sig is missing"; missing=1; }
+            [ -f "release-files/$name.sig" ] || { echo "::error::$name.sig is missing"; missing=1; }
           done
           [ "$missing" = 0 ] || exit 1
-          sigs="$(find assets -maxdepth 1 -name '*.sig' | sort)"
+          sigs="$(find release-files -maxdepth 1 -name '*.sig' | sort)"
           sudo apt-get update >/dev/null
           sudo apt-get install -y --no-install-recommends minisign >/dev/null
           # Tauri's key and signatures are minisign files, base64-encoded once more.
@@ -655,7 +656,7 @@ jobs:
       - name: The update manifest can be written
         run: |
           mkdir -p "$RUNNER_TEMP/sigs"
-          cp assets/*.sig "$RUNNER_TEMP/sigs/"
+          cp release-files/*.sig "$RUNNER_TEMP/sigs/"
           node .github/scripts/updater-manifest.mjs "v0.0.0-check" "$RUNNER_TEMP/sigs" > "$RUNNER_TEMP/latest.json"
           n="$(node -e 'console.log(Object.keys(require(process.argv[1]).platforms).length)' "$RUNNER_TEMP/latest.json")"
           [ "$n" = 6 ] || { echo "::error::the manifest has $n platforms, not 6"; cat "$RUNNER_TEMP/latest.json"; exit 1; }
@@ -668,10 +669,10 @@ jobs:
             echo "swoop: https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
             echo "raptr (the Host tab's engine, inside the app): https://github.com/xena-studios/raptr/commit/$RAPTR_SHA"
             echo "workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          } > assets/BUILD-INFO.txt
-          cat assets/BUILD-INFO.txt
+          } > release-files/BUILD-INFO.txt
+          cat release-files/BUILD-INFO.txt
       - name: Checksums
-        working-directory: assets
+        working-directory: release-files
         run: |
           # Written outside first, so the list can't include itself.
           find . -maxdepth 1 -type f ! -name '*.sig' -printf '%f\n' | sort | xargs -d '\n' sha256sum -- > "$RUNNER_TEMP/SHA256SUMS"
@@ -680,7 +681,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release
-          path: assets/*
+          path: release-files/*
           if-no-files-found: error
 
   # Only a pushed v* tag drafts a release; manual runs never do.
@@ -700,12 +701,12 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: release
-          path: assets
+          path: release-files
       # Proof of which commit and workflow made each file, kept outside the release:
       # `gh attestation verify <file> --repo xena-studios/swoop`.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: assets/*
+          subject-path: release-files/*
       # The notes are docs/releases/<tag>.md (the `version` job checked it exists), plus the
       # commits it was built from.
       - name: Draft release
@@ -726,7 +727,7 @@ jobs:
             echo "Built from $GITHUB_SHA with raptr xena-studios/raptr@$RAPTR_SHA (BUILD-INFO.txt). The modpacks' mod versions are in modpack-versions.json."
           } > "$notes"
           gh release create "$tag" --draft --verify-tag $prerelease --title "Swoop ${tag#v}" \
-            --notes-file "$notes" assets/*
+            --notes-file "$notes" release-files/*
 
   # When a release is published: the update manifests (stable.json for releases,
   # beta.json for everything) on the `updater` release point at it.
