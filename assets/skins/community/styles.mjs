@@ -7,12 +7,13 @@ import { BY } from "./authors.mjs";
 
 export const AUTHORS = {
   painterly: ["Odalys Fenwright", "Tarek Lindholt", "Minjae Corrow"],
-  flat: ["Bixby Oyelaran", "Noor Haverstick", "Square Lantern"],
+  flat: ["Bixby Oyelaran", "Anouk Haverstick", "Square Lantern"],
   pastel: ["Lilou Adeyinka", "Tansy Morikawa", "Cloud Ledger"],
   retro: ["Dov Pettibrook", "Imani Skarsgate", "Rusty Modem"],
   anime: ["Kestrel Ibarrola", "Sunniva Takemori", "Ninth Platform"],
   gothic: ["Zsofia Dunmarrow", "Mateus Hollowell", "Quiet Cellar"],
   plush: ["Pim Achterwood", "Nandini Buttrick", "Crooked Bobbin"],
+  forged: ["Halvard Nakagawa", "Soledad Wickham", "Tin Harbour"],
 };
 export const STYLES = Object.keys(AUTHORS);
 

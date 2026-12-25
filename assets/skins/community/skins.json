@@ -834,7 +834,7 @@
   {
     "id": "paper-fox",
     "name": "Paper Fox",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "animal"]
@@ -874,7 +874,7 @@
   {
     "id": "block-robot",
     "name": "Block Robot",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot", "neutral"]
@@ -898,7 +898,7 @@
   {
     "id": "egg-and-soldiers",
     "name": "Egg And Soldiers",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "food"]
@@ -922,7 +922,7 @@
   {
     "id": "little-moon",
     "name": "Little Moon",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
@@ -938,7 +938,7 @@
   {
     "id": "zebra-crossing",
     "name": "Zebra Crossing",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "neutral"]
@@ -962,7 +962,7 @@
   {
     "id": "glass-of-milk",
     "name": "Glass Of Milk",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["food", "neutral"]
@@ -970,7 +970,7 @@
   {
     "id": "crossword-club",
     "name": "Crossword Club",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "school"]
@@ -994,7 +994,7 @@
   {
     "id": "cactus-pot",
     "name": "Cactus Pot",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["nature", "neutral"]
@@ -1018,7 +1018,7 @@
   {
     "id": "night-sleeper",
     "name": "Night Sleeper",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
@@ -1026,7 +1026,7 @@
   {
     "id": "penguin-suit",
     "name": "Penguin Suit",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "neutral", "winter"]
@@ -1066,7 +1066,7 @@
   {
     "id": "owl-post",
     "name": "Owl Post",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "night"]
@@ -1074,7 +1074,7 @@
   {
     "id": "post-modern",
     "name": "Post Modern",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1090,7 +1090,7 @@
   {
     "id": "bubble-bath",
     "name": "Bubble Bath",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1138,7 +1138,7 @@
   {
     "id": "blue-whale",
     "name": "Blue Whale",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "sea"]
@@ -1162,7 +1162,7 @@
   {
     "id": "domino",
     "name": "Domino",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1186,7 +1186,7 @@
   {
     "id": "stop-and-go",
     "name": "Stop And Go",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot", "neutral"]
@@ -1202,7 +1202,7 @@
   {
     "id": "sleepy-bear",
     "name": "Sleepy Bear",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "night"]
@@ -1242,7 +1242,7 @@
   {
     "id": "greenhouse",
     "name": "Greenhouse",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
@@ -1258,7 +1258,7 @@
   {
     "id": "bus-stop-panda",
     "name": "Bus Stop Panda",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1282,7 +1282,7 @@
   {
     "id": "aubergine",
     "name": "Aubergine",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "fruit"]
@@ -1290,7 +1290,7 @@
   {
     "id": "bishop-of-chess",
     "name": "Bishop Of Chess",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "games"]
@@ -1298,7 +1298,7 @@
   {
     "id": "shark-week",
     "name": "Shark Week",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "sea"]
@@ -1362,7 +1362,7 @@
   {
     "id": "tiger-lily",
     "name": "Tiger Lily",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal", "flowers"]
@@ -1402,7 +1402,7 @@
   {
     "id": "house-proud",
     "name": "House Proud",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -1474,7 +1474,7 @@
   {
     "id": "pumpkin-patch",
     "name": "Pumpkin Patch",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["halloween", "neutral"]
@@ -1482,7 +1482,7 @@
   {
     "id": "laundry-ghost",
     "name": "Laundry Ghost",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["halloween", "neutral"]
@@ -1490,7 +1490,7 @@
   {
     "id": "snow-day",
     "name": "Snow Day",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["winter", "neutral"]
@@ -1498,7 +1498,7 @@
   {
     "id": "spruce",
     "name": "Spruce",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["winter", "nature"]
@@ -1522,7 +1522,7 @@
   {
     "id": "koala-nap",
     "name": "Koala Nap",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["animal"]
@@ -1538,7 +1538,7 @@
   {
     "id": "moss-giant",
     "name": "Moss Giant",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
@@ -1562,7 +1562,7 @@
   {
     "id": "robot-butler",
     "name": "Robot Butler",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["robot"]
@@ -1578,7 +1578,7 @@
   {
     "id": "watermelon-slice",
     "name": "Watermelon Slice",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["fruit"]
@@ -1586,7 +1586,7 @@
   {
     "id": "alarm-clock",
     "name": "Alarm Clock",
-    "author": "Noor Haverstick",
+    "author": "Anouk Haverstick",
     "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
@@ -5598,5 +5598,805 @@
     "model": "classic",
     "style": "plush",
     "tags": ["animal", "farm"]
+  },
+  {
+    "id": "anvil-sister",
+    "name": "Anvil Sister",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "old-mountain-king",
+    "name": "Old Mountain King",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "mouse-smith",
+    "name": "Mouse Smith",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "hippo-ironclad",
+    "name": "Hippo Ironclad",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "moss-golem",
+    "name": "Moss Golem",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "nature"]
+  },
+  {
+    "id": "harpooner-emeritus",
+    "name": "Harpooner Emeritus",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "snowline-tracker",
+    "name": "Snowline Tracker",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "boiler-man",
+    "name": "Boiler Man",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["robot"]
+  },
+  {
+    "id": "badger-quartermaster",
+    "name": "Badger Quartermaster",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "gate-warden",
+    "name": "Gate Warden",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "knight"]
+  },
+  {
+    "id": "fancy-mouse-knight",
+    "name": "Fancy Mouse Knight",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "knight", "fancy"]
+  },
+  {
+    "id": "bear-woodcutter",
+    "name": "Bear Woodcutter",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "wolf-of-the-pass",
+    "name": "Wolf Of The Pass",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "winter"]
+  },
+  {
+    "id": "bull-blacksmith",
+    "name": "Bull Blacksmith",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "treant-shepherd",
+    "name": "Treant Shepherd",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["nature", "monster"]
+  },
+  {
+    "id": "troll-under-no-bridge",
+    "name": "Troll Under No Bridge",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster"]
+  },
+  {
+    "id": "goblin-merchant",
+    "name": "Goblin Merchant",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "job"]
+  },
+  {
+    "id": "walrus-icebreaker",
+    "name": "Walrus Icebreaker",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "ram-bell-tower",
+    "name": "Ram Bell Tower",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "crow-clockmaker",
+    "name": "Crow Clockmaker",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "yeti-cook",
+    "name": "Yeti Cook",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "food", "winter"]
+  },
+  {
+    "id": "hedgehog-courier",
+    "name": "Hedgehog Courier",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "dragonet-squire",
+    "name": "Dragonet Squire",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "fantasy"]
+  },
+  {
+    "id": "turtle-mason",
+    "name": "Turtle Mason",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "otter-boatwright",
+    "name": "Otter Boatwright",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "sea", "job"]
+  },
+  {
+    "id": "elk-druid",
+    "name": "Elk Druid",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "nature"]
+  },
+  {
+    "id": "goat-alchemist",
+    "name": "Goat Alchemist",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "owl-cartographer",
+    "name": "Owl Cartographer",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "toad-brewer",
+    "name": "Toad Brewer",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "food"]
+  },
+  {
+    "id": "lizard-lamplighter",
+    "name": "Lizard Lamplighter",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "rhino-porter",
+    "name": "Rhino Porter",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "boar-baker",
+    "name": "Boar Baker",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "food"]
+  },
+  {
+    "id": "hound-of-the-night-watch",
+    "name": "Hound Of The Night Watch",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "fox-falconer",
+    "name": "Fox Falconer",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "hippo-potter",
+    "name": "Hippo Potter",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "job", "art"]
+  },
+  {
+    "id": "hippo-mountain-guard",
+    "name": "Hippo Mountain Guard",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "knight"]
+  },
+  {
+    "id": "slate-golem",
+    "name": "Slate Golem",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster"]
+  },
+  {
+    "id": "brass-attendant",
+    "name": "Brass Attendant",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["robot"]
+  },
+  {
+    "id": "lighthouse-smith",
+    "name": "Lighthouse Smith",
+    "author": "Tin Harbour",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "sea", "job"]
+  },
+  {
+    "id": "reindeer-herder",
+    "name": "Reindeer Herder",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "clifftop-beekeeper",
+    "name": "Clifftop Beekeeper",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "farm"]
+  },
+  {
+    "id": "quarry-foreman",
+    "name": "Quarry Foreman",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "ferry-captain-odile",
+    "name": "Ferry Captain Odile",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "sea", "job"]
+  },
+  {
+    "id": "winter-queen-in-mail",
+    "name": "Winter Queen In Mail",
+    "author": "Soledad Wickham",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "fantasy", "knight"]
+  },
+  {
+    "id": "charcoal-burner",
+    "name": "Charcoal Burner",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "forest", "job"]
+  },
+  {
+    "id": "shieldless-captain",
+    "name": "Shieldless Captain",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "knight"]
+  },
+  {
+    "id": "hermit-with-a-kettle",
+    "name": "Hermit With A Kettle",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy"]
+  },
+  {
+    "id": "orchard-knight",
+    "name": "Orchard Knight",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "knight", "nature"]
+  },
+  {
+    "id": "salt-miner",
+    "name": "Salt Miner",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "stone-bridge-keeper",
+    "name": "Stone Bridge Keeper",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy"]
+  },
+  {
+    "id": "glacier-guide",
+    "name": "Glacier Guide",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "bell-founder",
+    "name": "Bell Founder",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "job", "music"]
+  },
+  {
+    "id": "lantern-monk",
+    "name": "Lantern Monk",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "night"]
+  },
+  {
+    "id": "ogre-gardener",
+    "name": "Ogre Gardener",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "nature"]
+  },
+  {
+    "id": "orc-librarian",
+    "name": "Orc Librarian",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "books", "girl"]
+  },
+  {
+    "id": "river-troll-ferryman",
+    "name": "River Troll Ferryman",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "sea"]
+  },
+  {
+    "id": "ashen-giant",
+    "name": "Ashen Giant",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster"]
+  },
+  {
+    "id": "copper-diver",
+    "name": "Copper Diver",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["sea"]
+  },
+  {
+    "id": "chimney-knight",
+    "name": "Chimney Knight",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "knight"]
+  },
+  {
+    "id": "knight-of-the-green-hill",
+    "name": "Knight Of The Green Hill",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["knight"]
+  },
+  {
+    "id": "knight-of-the-red-mill",
+    "name": "Knight Of The Red Mill",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["knight"]
+  },
+  {
+    "id": "knight-of-no-roads",
+    "name": "Knight Of No Roads",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["knight"]
+  },
+  {
+    "id": "blue-banner-bearer",
+    "name": "Blue Banner Bearer",
+    "author": "Tin Harbour",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "knight"]
+  },
+  {
+    "id": "tallow-candlemaker",
+    "name": "Tallow Candlemaker",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "cartwright",
+    "name": "Cartwright",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "net-mender",
+    "name": "Net Mender",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "hilltop-piper",
+    "name": "Hilltop Piper",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "gold-panner",
+    "name": "Gold Panner",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "desert"]
+  },
+  {
+    "id": "desert-caravaneer",
+    "name": "Desert Caravaneer",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "desert"]
+  },
+  {
+    "id": "mountain-postwoman",
+    "name": "Mountain Postwoman",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "job", "winter"]
+  },
+  {
+    "id": "astronomer-in-iron",
+    "name": "Astronomer In Iron",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "night"]
+  },
+  {
+    "id": "old-sailmaker",
+    "name": "Old Sailmaker",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "peat-cutter",
+    "name": "Peat Cutter",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "nature", "job"]
+  },
+  {
+    "id": "gear-cutter-imre",
+    "name": "Gear Cutter Imre",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "robot", "job"]
+  },
+  {
+    "id": "chieftain-of-the-fens",
+    "name": "Chieftain Of The Fens",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "frost-smith",
+    "name": "Frost Smith",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "winter", "job"]
+  },
+  {
+    "id": "lava-smith",
+    "name": "Lava Smith",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "fire", "job"]
+  },
+  {
+    "id": "rust-pilgrim",
+    "name": "Rust Pilgrim",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["robot"]
+  },
+  {
+    "id": "scale-merchant",
+    "name": "Scale Merchant",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "desert"]
+  },
+  {
+    "id": "wall-mason",
+    "name": "Wall Mason",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "tea-road-porter",
+    "name": "Tea Road Porter",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl"]
+  },
+  {
+    "id": "mammoth-rider",
+    "name": "Mammoth Rider",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "winter", "fantasy"]
+  },
+  {
+    "id": "queen-of-the-low-forge",
+    "name": "Queen Of The Low Forge",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "little-squire-bo",
+    "name": "Little Squire Bo",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "knight"]
+  },
+  {
+    "id": "woad-weaver",
+    "name": "Woad Weaver",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["girl", "art"]
+  },
+  {
+    "id": "oarmaster",
+    "name": "Oarmaster",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "iron-lung-tuba-player",
+    "name": "Iron Lung Tuba Player",
+    "author": "Halvard Nakagawa",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "barrow-watcher",
+    "name": "Barrow Watcher",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["night"]
+  },
+  {
+    "id": "saddler",
+    "name": "Saddler",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "job", "farm"]
+  },
+  {
+    "id": "mouse-rope-maker",
+    "name": "Mouse Rope Maker",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "sea", "job"]
+  },
+  {
+    "id": "bull-harbour-master",
+    "name": "Bull Harbour Master",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "wolf-grandmother",
+    "name": "Wolf Grandmother",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal"]
+  },
+  {
+    "id": "bear-in-scale",
+    "name": "Bear In Scale",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "knight"]
+  },
+  {
+    "id": "crow-in-mail",
+    "name": "Crow In Mail",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "knight"]
+  },
+  {
+    "id": "sandstone-golem",
+    "name": "Sandstone Golem",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["monster", "desert"]
+  },
+  {
+    "id": "autumn-treant",
+    "name": "Autumn Treant",
+    "author": "Tin Harbour",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["nature", "monster", "autumn"]
+  },
+  {
+    "id": "copper-drum-major",
+    "name": "Copper Drum Major",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["robot", "music"]
+  },
+  {
+    "id": "badger-beekeeper",
+    "name": "Badger Beekeeper",
+    "author": "Soledad Wickham",
+    "model": "classic",
+    "style": "forged",
+    "tags": ["animal", "farm"]
+  },
+  {
+    "id": "tall-tale-teller",
+    "name": "Tall Tale Teller",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "books"]
+  },
+  {
+    "id": "hearth-keeper",
+    "name": "Hearth Keeper",
+    "author": "Halvard Nakagawa",
+    "model": "slim",
+    "style": "forged",
+    "tags": ["girl", "job"]
   }
 ]

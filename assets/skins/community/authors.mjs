@@ -30,7 +30,7 @@ export const BY = {
     paper-crown mountain-rescue tea-lady peppermint checkmate bricklayer october-walk ink-blot
     radio-operator jazz-hands gold-medal keeper-of-keys butterfly-house
   `.trim(),
-  "Noor Haverstick": `
+  "Anouk Haverstick": `
     paper-fox block-robot egg-and-soldiers little-moon zebra-crossing glass-of-milk crossword-club
     cactus-pot night-sleeper penguin-suit owl-post post-modern bubble-bath blue-whale domino
     stop-and-go sleepy-bear greenhouse bus-stop-panda aubergine bishop-of-chess shark-week
@@ -161,5 +161,30 @@ export const BY = {
     llama-in-legwarmers goose-with-opinions sheep-counting chick-first-day ghost-with-a-plaster
     candy-corn-ghost star-made-of-yellow sheepdog-cant-see opera-mouse-in-velvet rag-doll-clown
     two-tone-teddy mint-bear-cub dino-dentist snail-in-a-hurry winter-fox-cub lost-button-rabbit
+  `.trim(),
+  "Halvard Nakagawa": `
+    anvil-sister old-mountain-king snowline-tracker reindeer-herder clifftop-beekeeper
+    quarry-foreman ferry-captain-odile hermit-with-a-kettle orchard-knight glacier-guide
+    bell-founder lantern-monk chimney-knight tallow-candlemaker cartwright net-mender hilltop-piper
+    gold-panner desert-caravaneer mountain-postwoman old-sailmaker gear-cutter-imre
+    chieftain-of-the-fens scale-merchant tea-road-porter mammoth-rider queen-of-the-low-forge
+    little-squire-bo woad-weaver oarmaster iron-lung-tuba-player saddler tall-tale-teller
+    hearth-keeper
+  `.trim(),
+  "Soledad Wickham": `
+    mouse-smith hippo-ironclad moss-golem boiler-man gate-warden fancy-mouse-knight wolf-of-the-pass
+    troll-under-no-bridge ram-bell-tower yeti-cook dragonet-squire turtle-mason elk-druid
+    owl-cartographer toad-brewer rhino-porter boar-baker hippo-potter hippo-mountain-guard
+    brass-attendant winter-queen-in-mail ogre-gardener copper-diver knight-of-the-green-hill
+    knight-of-the-red-mill frost-smith rust-pilgrim barrow-watcher mouse-rope-maker wolf-grandmother
+    sandstone-golem copper-drum-major badger-beekeeper
+  `.trim(),
+  "Tin Harbour": `
+    harpooner-emeritus badger-quartermaster bear-woodcutter bull-blacksmith treant-shepherd
+    goblin-merchant walrus-icebreaker crow-clockmaker hedgehog-courier otter-boatwright
+    goat-alchemist lizard-lamplighter hound-of-the-night-watch fox-falconer slate-golem
+    lighthouse-smith charcoal-burner shieldless-captain salt-miner stone-bridge-keeper orc-librarian
+    river-troll-ferryman ashen-giant knight-of-no-roads blue-banner-bearer astronomer-in-iron
+    peat-cutter lava-smith wall-mason bull-harbour-master bear-in-scale crow-in-mail autumn-treant
   `.trim(),
 };
