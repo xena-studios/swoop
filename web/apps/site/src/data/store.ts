@@ -10,12 +10,6 @@ export interface Category {
   name: string;
   blurb: string;
 }
-export interface Partner {
-  id: string;
-  name: string;
-  bio: string;
-  sample?: boolean;
-}
 export interface CoinPack {
   id: string;
   coins: number;
@@ -28,7 +22,6 @@ export interface Item {
   category: CategoryId;
   priceUsd: number;
   coins: number;
-  partner: string | null;
   tags: string[];
   icon: string;
   texture?: string;
@@ -38,32 +31,27 @@ export interface Catalog {
   version: number;
   sample: boolean;
   categories: Category[];
-  partners: Partner[];
   coinPacks: CoinPack[];
   items: Item[];
 }
 
 export const catalog = raw as Catalog;
-export const { categories, partners, coinPacks, items } = catalog;
+export const { categories, coinPacks, items } = catalog;
 
 const ART = "/store/art/";
 export const art = (path: string) => `${ART}${path}`;
 export const COIN_ICON = art("icons/coin.png");
 export const SKIN = art("textures/skin-default.png");
 export const packIcon = (p: CoinPack) => art(`icons/${p.id}.png`);
-export const partnerBadge = (p: Partner) => art(`icons/partner-${p.id}.png`);
 
 export const itemPath = (i: Item) => `/store/item/${i.id}/`;
 export const categoryPath = (c: Category | CategoryId) => `/store/${typeof c === "string" ? c : c.id}/`;
-export const partnerPath = (p: Partner | string) => `/store/partners/${typeof p === "string" ? p : p.id}/`;
 
 const byId = new Map(items.map((i) => [i.id, i]));
 export const item = (id: string) => byId.get(id);
 export const category = (id: string) => categories.find((c) => c.id === id);
-export const partner = (id: string | null) => (id ? partners.find((p) => p.id === id) : undefined);
 
 export const inCategory = (id: CategoryId) => items.filter((i) => i.category === id);
-export const byPartner = (id: string) => items.filter((i) => i.partner === id);
 export const withTag = (tag: string) => items.filter((i) => i.tags.includes(tag));
 
 /** A bundle's items, in the catalog's order. */
@@ -73,10 +61,9 @@ export const bundlesWith = (i: Item) => items.filter((b) => b.items?.includes(i.
 /** What a bundle's items cost on their own. */
 export const bundleWorth = (b: Item) => Math.round(bundleItems(b).reduce((s, i) => s + i.priceUsd, 0) * 100) / 100;
 
-/** Items to show under an item: its partner's first, then its own kind, then anything else. */
+/** Items to show under an item: its own kind first, then anything else. */
 export function related(i: Item, n = 4): Item[] {
   const pool = [
-    ...(i.partner ? byPartner(i.partner) : []),
     ...inCategory(i.category),
     ...(i.category === "bundles" ? [] : items.filter((x) => x.category !== i.category && x.category !== "bundles")),
   ];
@@ -97,7 +84,7 @@ export const price = (n: number) => usd.format(n);
 export const coins = (n: number) => num.format(n);
 export const lowest = (list: Item[]) => Math.min(...list.map((i) => i.priceUsd));
 
-/** Singular names for the kinds, for labels like "Cape · Fernhollow". */
+/** Singular names for the kinds, for labels like "Cape". */
 export const kindName: Record<CategoryId, string> = {
   capes: "Cape",
   wings: "Wings",

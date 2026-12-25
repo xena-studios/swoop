@@ -43,8 +43,9 @@ each item with its texture and Tebex package). Shape:
 - `icon` is drawn for every item (the Store and the Wardrobe show it). `texture` exists for the
   kinds the game renders so far: capes (64x32, Minecraft's cape layout) and wings (64x32: the
   left wing's outside at (0,0) 32x32, the inside at (32,0); the right wing mirrors the left).
-- Sample partners are made up and say so. No real creator, brand or logo appears until there's
-  a deal.
+- `partners` is empty: there are no partner collections for now, and the site has no pages for
+  them. The launcher shows its partner sections only when the catalog lists some. No creator,
+  brand or logo appears until there's a deal.
 
 ## What the game wears: `<game dir>/swoop/cosmetics.json`
 

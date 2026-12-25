@@ -1,6 +1,6 @@
 ---
 // The store's home: what the store is, the featured collection on a capture, the seven kinds,
-// the winter items, the sample partners, the Coin packs and how cosmetics work. Sample data
+// the winter items, the Coin packs and how cosmetics work. Sample data
 // from assets/cosmetics/catalog.json; nothing is for sale yet.
 import Arrow from "../../components/Arrow.astro";
 import CoinPackCard from "../../components/store/CoinPackCard.astro";
@@ -10,7 +10,6 @@ import {
   art,
   bundleItems,
   bundleWorth,
-  byPartner,
   categories,
   categoryPath,
   coinPacks,
@@ -20,9 +19,6 @@ import {
   item,
   itemPath,
   lowest,
-  partnerBadge,
-  partnerPath,
-  partners,
   price,
 } from "../../data/store";
 
@@ -149,49 +145,6 @@ const rules = [
               <ItemCard item={it} />
             </li>
           ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section pt-0" aria-labelledby="partners-title">
-    <div class="wrap">
-      <div class="st-head">
-        <div>
-          <h2 id="partners-title" class="h-section">Partner collections</h2>
-          <p class="lede mt-4">Items made with creators and teams. The three here are made up for the preview.</p>
-        </div>
-        <a href="/store/partners/" class="link-quiet">All partners <Arrow /></a>
-      </div>
-      <ul class="grid gap-5 md:grid-cols-3">
-        {
-          partners.map((p) => {
-            const list = byPartner(p.id);
-            return (
-              <li>
-                <a href={partnerPath(p)} class="st-pcard">
-                  <span class="st-pcard-top">
-                    <img src={partnerBadge(p)} alt="" width="32" height="32" class="px st-pcard-badge" />
-                    <span class="grid gap-1">
-                      <span class="st-pcard-name">{p.name}</span>
-                      {p.sample && <span class="chip text-text-muted">Sample partner</span>}
-                    </span>
-                  </span>
-                  <span class="st-pcard-bio">{p.bio}</span>
-                  <span class="st-pcard-items" aria-hidden="true">
-                    {list.slice(0, 4).map((it) => (
-                      <span class="st-stage">
-                        <img src={art(it.icon)} alt="" width="32" height="32" loading="lazy" />
-                      </span>
-                    ))}
-                  </span>
-                  <span class="st-pcard-foot">
-                    {list.length} items <Arrow />
-                  </span>
-                </a>
-              </li>
-            );
-          })
         }
       </ul>
     </div>
@@ -521,75 +474,6 @@ const rules = [
     }
     .st-tile-capes {
       min-height: 15rem;
-    }
-  }
-
-  /* Partner cards. */
-  .st-pcard {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    height: 100%;
-    padding: 1.4rem;
-    border-radius: var(--radius-card);
-    background: var(--swoop-raised);
-    box-shadow: 0 6px 0 var(--edge);
-    color: var(--swoop-text);
-    text-decoration: none;
-    transition:
-      transform 160ms var(--ease-out-quint),
-      box-shadow 160ms var(--ease-out-quint);
-  }
-  .st-pcard-top {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-  .st-pcard-badge {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-  .st-pcard-name {
-    font-family: var(--swoop-font-display);
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1;
-  }
-  .st-pcard-bio {
-    color: var(--swoop-text-muted);
-  }
-  .st-pcard-items {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: auto;
-  }
-  .st-pcard-items .st-stage {
-    aspect-ratio: 1;
-    border-radius: 0.75rem;
-  }
-  .st-pcard-items .st-stage::after {
-    display: none;
-  }
-  .st-pcard-items img {
-    width: 74%;
-  }
-  .st-pcard-foot {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-weight: 800;
-    font-size: 0.9375rem;
-  }
-  .st-pcard:focus-visible {
-    outline: 2px solid var(--swoop-accent);
-    outline-offset: 3px;
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .st-pcard:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 0 var(--edge);
     }
   }
 

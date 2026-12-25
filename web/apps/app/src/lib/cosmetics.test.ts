@@ -81,8 +81,8 @@ describe("fixture catalog", () => {
       if (i.partner) expect(FIXTURE_CATALOG.partners.some((p) => p.id === i.partner)).toBe(true);
       for (const inner of i.items) expect(FIXTURE_CATALOG.items.some((x) => x.id === inner));
     }
-    // Made-up partners say so.
-    expect(FIXTURE_CATALOG.partners.every((p) => p.sample)).toBe(true);
+    // No partners for now: the Store hides their sections while there are none.
+    expect(FIXTURE_CATALOG.partners).toEqual([]);
   });
 });
 

@@ -38,26 +38,7 @@
       "blurb": "A few items that go together, for less than they cost on their own."
     }
   ],
-  "partners": [
-    {
-      "id": "fernhollow",
-      "name": "Fernhollow",
-      "bio": "A made-up build team for this preview. Their collection is moss, bark and old stone.",
-      "sample": true
-    },
-    {
-      "id": "cinder-row",
-      "name": "Cinder Row",
-      "bio": "A made-up PvP team for this preview. Their collection is ash and ember.",
-      "sample": true
-    },
-    {
-      "id": "tidewater",
-      "name": "Tidewater",
-      "bio": "A made-up creator for this preview. Their collection is deep water and sea glass.",
-      "sample": true
-    }
-  ],
+  "partners": [],
   "coinPacks": [
     {
       "id": "coins-500",
@@ -187,41 +168,6 @@
       "texture": "textures/capes/cape-prism.png"
     },
     {
-      "id": "cape-fernhollow",
-      "name": "Mossbank",
-      "category": "capes",
-      "priceUsd": 5.99,
-      "coins": 599,
-      "partner": "fernhollow",
-      "tags": [],
-      "icon": "icons/cape-fernhollow.png",
-      "texture": "textures/capes/cape-fernhollow.png"
-    },
-    {
-      "id": "cape-cinder",
-      "name": "Cinder",
-      "category": "capes",
-      "priceUsd": 5.99,
-      "coins": 599,
-      "partner": "cinder-row",
-      "tags": [
-        "animated"
-      ],
-      "icon": "icons/cape-cinder.png",
-      "texture": "textures/capes/cape-cinder.png"
-    },
-    {
-      "id": "cape-tidewater",
-      "name": "Sea Glass",
-      "category": "capes",
-      "priceUsd": 5.99,
-      "coins": 599,
-      "partner": "tidewater",
-      "tags": [],
-      "icon": "icons/cape-tidewater.png",
-      "texture": "textures/capes/cape-tidewater.png"
-    },
-    {
       "id": "wings-feather",
       "name": "Feather",
       "category": "wings",
@@ -287,19 +233,6 @@
       "texture": "textures/wings/wings-prism.png"
     },
     {
-      "id": "wings-cinder",
-      "name": "Ember Wings",
-      "category": "wings",
-      "priceUsd": 11.99,
-      "coins": 1199,
-      "partner": "cinder-row",
-      "tags": [
-        "animated"
-      ],
-      "icon": "icons/wings-cinder.png",
-      "texture": "textures/wings/wings-cinder.png"
-    },
-    {
       "id": "pet-pebble",
       "name": "Pebble",
       "category": "pets",
@@ -359,16 +292,6 @@
       "icon": "icons/pet-geode.png"
     },
     {
-      "id": "pet-sprout",
-      "name": "Sprout",
-      "category": "pets",
-      "priceUsd": 6.99,
-      "coins": 699,
-      "partner": "fernhollow",
-      "tags": [],
-      "icon": "icons/pet-sprout.png"
-    },
-    {
       "id": "body-scarf",
       "name": "Knit Scarf",
       "category": "bodywear",
@@ -411,16 +334,6 @@
         "stone"
       ],
       "icon": "icons/body-pauldrons.png"
-    },
-    {
-      "id": "body-jersey",
-      "name": "Cinder Jersey",
-      "category": "bodywear",
-      "priceUsd": 4.99,
-      "coins": 499,
-      "partner": "cinder-row",
-      "tags": [],
-      "icon": "icons/body-jersey.png"
     },
     {
       "id": "hat-beanie",
@@ -479,16 +392,6 @@
       "partner": null,
       "tags": [],
       "icon": "icons/hat-headphones.png"
-    },
-    {
-      "id": "hat-bucket",
-      "name": "Bucket Hat",
-      "category": "hats",
-      "priceUsd": 3.49,
-      "coins": 349,
-      "partner": "tidewater",
-      "tags": [],
-      "icon": "icons/hat-bucket.png"
     },
     {
       "id": "emote-wave",
@@ -602,21 +505,6 @@
         "cape-dusk",
         "wings-dusk",
         "hat-halo"
-      ]
-    },
-    {
-      "id": "bundle-tidewater",
-      "name": "Tidewater Set",
-      "category": "bundles",
-      "priceUsd": 9.99,
-      "coins": 999,
-      "partner": "tidewater",
-      "tags": [],
-      "icon": "icons/bundle-tidewater.png",
-      "items": [
-        "cape-tidewater",
-        "hat-bucket",
-        "emote-wave"
       ]
     }
   ]

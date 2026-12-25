@@ -91,8 +91,7 @@ function PreviewNote() {
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-sunken px-5 py-3.5 text-sm text-muted-foreground">
       <span className="chip text-foreground">Preview</span>
-      Nothing is for sale yet. The items, prices and partners here are samples while the store is
-      built.
+      Nothing is for sale yet. The items and prices here are samples while the store is built.
     </p>
   );
 }
