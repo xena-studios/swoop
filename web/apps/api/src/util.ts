@@ -99,14 +99,14 @@ export function visibleText(s: string, newlines = false): string {
     .trim();
 }
 
-/** A PNG sent as base64 in a JSON body. */
+/** Bytes sent as base64 in a JSON body. */
 export function decodeBase64(s: string): Uint8Array {
   let bin: string;
   try {
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error("not base64");
     bin = atob(s);
   } catch {
-    throw new ApiError(400, "bad_request", '"png" must be base64.');
+    throw new ApiError(400, "bad_request", "That isn't base64.");
   }
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);

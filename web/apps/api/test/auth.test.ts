@@ -1,24 +1,30 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "../src/cleanup.ts";
+import { MOJANG_KEYS, proofMessage } from "../src/mojang.ts";
 import { hashSecret, now } from "../src/util.ts";
 import { Api, signIn } from "./helpers/api.ts";
-import { join, mojangDown, outbound } from "./helpers/mojang.ts";
+import { mojangDown, outbound, profiles, prove } from "./helpers/mojang.ts";
 
 afterEach(() => {
   mojangDown.status = null;
 });
 
-describe("signing in with Mojang's session handshake", () => {
-  it("issues a session for the account Mojang confirms", async () => {
-    const api = new Api();
-    const ch = await api.post("/v1/auth/challenge");
-    expect(ch.status).toBe(200);
-    expect(ch.body.serverId).toMatch(/^[0-9a-f]{40}$/);
-    join(ch.body.serverId, { uuid: "0123456789abcdef0123456789abcdef", name: "Notch" });
-    const v = await api.post("/v1/auth/verify", { username: "Notch", serverId: ch.body.serverId });
+const notch = { uuid: "0123456789abcdef0123456789abcdef", name: "Notch" };
+/** A client with a challenge of its own. */
+async function challenged() {
+  const api = new Api();
+  const ch = await api.post("/v1/auth/challenge");
+  return { api, challenge: ch.body.challenge as string };
+}
+
+describe("signing in with a Mojang certificate", () => {
+  it("issues a session for the account Mojang gave the key to", async () => {
+    const { api, challenge } = await challenged();
+    expect(challenge).toMatch(/^[0-9a-f]{64}$/);
+    const v = await api.post("/v1/auth/verify", await prove(challenge, notch));
     expect(v.status).toBe(200);
-    expect(v.body.uuid).toBe("0123456789abcdef0123456789abcdef");
+    expect(v.body.uuid).toBe(notch.uuid);
     expect(v.body.name).toBe("Notch");
     expect(v.body.token).toMatch(/^swp_[A-Za-z0-9_-]{43}$/);
     // Only the token's hash is stored.
@@ -33,53 +39,90 @@ describe("signing in with Mojang's session handshake", () => {
     expect(meRes.body).toEqual({ signedIn: true, uuid: v.body.uuid, name: "Notch", admin: false });
   });
 
-  it("asks Mojang with the username and serverId only", async () => {
+  it("has Mojang's own keys, whole", async () => {
+    for (const key of MOJANG_KEYS.slice(0, 2)) {
+      const spki = Uint8Array.from(atob(key), (c) => c.charCodeAt(0));
+      const algorithm = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-1" };
+      const read = await crypto.subtle.importKey("spki", spki, algorithm, false, ["verify"]);
+      expect((read.algorithm as { modulusLength?: number }).modulusLength).toBe(4096);
+    }
+  });
+
+  it("asks only for the player's name, by UUID", async () => {
     const before = outbound.length;
-    await signIn({ name: "Steve" });
-    const asked = outbound.slice(before).map((u) => new URL(u));
-    expect(asked).toHaveLength(1);
-    expect(asked[0]?.pathname).toBe("/session/minecraft/hasJoined");
-    expect([...(asked[0]?.searchParams.keys() ?? [])].sort()).toEqual(["serverId", "username"]);
+    const steve = await signIn({ name: "Steve" });
+    expect(outbound.slice(before)).toEqual([
+      `https://playerdb.co/api/player/minecraft/${steve.uuid}`,
+    ]);
   });
 
-  it("refuses when Mojang says the player didn't join", async () => {
-    const api = new Api();
-    const ch = await api.post("/v1/auth/challenge");
-    const v = await api.post("/v1/auth/verify", { username: "Alex", serverId: ch.body.serverId });
-    expect(v.status).toBe(401);
-    expect(v.body.error).toBe("not_joined");
-  });
-
-  it("takes each challenge once", async () => {
-    const api = new Api();
-    const ch = await api.post("/v1/auth/challenge");
-    join(ch.body.serverId, { uuid: "a".repeat(32), name: "Once" });
-    expect(
-      (await api.post("/v1/auth/verify", { username: "Once", serverId: ch.body.serverId })).status,
-    ).toBe(200);
-    const again = await api.post("/v1/auth/verify", {
-      username: "Once",
-      serverId: ch.body.serverId,
+  it("refuses a certificate for someone else, a changed one and an expired one", async () => {
+    const refused = async (change: (b: Record<string, string>) => void, expiresAt?: string) => {
+      const { api, challenge } = await challenged();
+      const body = await prove(challenge, notch, { expiresAt });
+      change(body);
+      const v = await api.post("/v1/auth/verify", body);
+      expect([v.status, v.body.error]).toEqual([401, "certificate_invalid"]);
+    };
+    await refused((b) => {
+      b.uuid = "f".repeat(32);
     });
-    expect(again.status).toBe(400);
-    expect(again.body.error).toBe("challenge_expired");
+    await refused((b) => {
+      b.expiresAt = new Date(Date.now() + 9_000_000).toISOString();
+    });
+    await refused(() => {}, new Date(Date.now() - 1000).toISOString());
+    await refused((b) => {
+      b.publicKeySignature = b.signature as string;
+    });
   });
 
-  it("refuses a made-up challenge and a bad name", async () => {
-    const api = new Api();
-    const made = await api.post("/v1/auth/verify", { username: "Bob", serverId: "f".repeat(40) });
-    expect(made.body.error).toBe("challenge_expired");
-    const bad = await api.post("/v1/auth/verify", { username: "no spaces!", serverId: "x" });
-    expect(bad.status).toBe(400);
+  it("refuses a signature over anything but this challenge and account", async () => {
+    const other = await challenged();
+    const { api, challenge } = await challenged();
+    for (const signed of [
+      proofMessage(other.challenge, notch.uuid),
+      proofMessage(challenge, "f".repeat(32)),
+      new TextEncoder().encode(challenge),
+    ]) {
+      const fresh = await challenged();
+      const v = await fresh.api.post(
+        "/v1/auth/verify",
+        await prove(fresh.challenge, notch, { signed }),
+      );
+      expect(v.body.error).toBe("certificate_invalid");
+    }
+    expect((await api.post("/v1/auth/verify", await prove(challenge, notch))).status).toBe(200);
   });
 
-  it("says so when Mojang is down", async () => {
+  it("takes each challenge once, also after a failed try", async () => {
+    const { api, challenge } = await challenged();
+    const body = await prove(challenge, notch);
+    expect((await api.post("/v1/auth/verify", { ...body, signature: "AAAA" })).status).toBe(401);
+    const again = await api.post("/v1/auth/verify", body);
+    expect([again.status, again.body.error]).toEqual([400, "challenge_expired"]);
+  });
+
+  it("refuses a made-up challenge and malformed fields", async () => {
     const api = new Api();
-    const ch = await api.post("/v1/auth/challenge");
+    const body = await prove("f".repeat(64), notch);
+    expect((await api.post("/v1/auth/verify", body)).body.error).toBe("challenge_expired");
+    for (const bad of [{ uuid: "x" }, { publicKey: "not base64!" }, { expiresAt: "tomorrow" }]) {
+      expect((await api.post("/v1/auth/verify", { ...body, ...bad })).status).toBe(400);
+    }
+  });
+
+  it("keeps the name it knew when names can't be looked up", async () => {
+    const known = { uuid: "c".repeat(32), name: "Known" };
+    await signIn(known);
     mojangDown.status = 503;
-    const v = await api.post("/v1/auth/verify", { username: "Down", serverId: ch.body.serverId });
-    expect(v.status).toBe(502);
-    expect(v.body.error).toBe("mojang_unavailable");
+    const { api, challenge } = await challenged();
+    const v = await api.post("/v1/auth/verify", await prove(challenge, known));
+    expect([v.status, v.body.name]).toEqual([200, "Known"]);
+    const next = await challenged();
+    const stranger = { uuid: "d".repeat(32), name: "Stranger" };
+    const s = await next.api.post("/v1/auth/verify", await prove(next.challenge, stranger));
+    expect([s.status, s.body.error]).toEqual([502, "lookup_unavailable"]);
+    profiles.delete("stranger");
   });
 
   it("rate-limits sign-in per address", async () => {

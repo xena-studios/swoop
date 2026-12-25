@@ -1,15 +1,11 @@
-// Who a request is from. Sign-in proves a Minecraft account with Mojang's session handshake,
-// the same one a Minecraft server uses when a player joins: the launcher tells Mojang it's
-// "joining" a server id we made up, and we ask Mojang whether that player did. The player's
-// Mojang access token goes only to Mojang, never here (docs/swoop-api.md, "Signing in").
+// Who a request is from. Sign-in proves a Minecraft account with the key Mojang gives each player
+// (mojang.ts). The player's Mojang access token goes only to Mojang, never here
+// (docs/swoop-api.md, "Signing in").
 
 import type { Context, MiddlewareHandler } from "hono";
 import type { AppEnv, Principal } from "./env.ts";
 import { ApiError, hashSecret, isAdmin, now } from "./util.ts";
 
-export const HAS_JOINED_URL = "https://sessionserver.mojang.com/session/minecraft/hasJoined";
-/** How long Mojang has to answer before sign-in gives up. */
-export const MOJANG_TIMEOUT = 10_000;
 /** A challenge lasts two minutes; a session thirty days. */
 export const CHALLENGE_SECONDS = 120;
 export const SESSION_SECONDS = 30 * 86400;
@@ -70,43 +66,4 @@ export function me(c: Context<AppEnv>): Principal {
   const p = c.get("principal");
   if (!p) throw new ApiError(401, "unauthorized", "Sign in with a Microsoft account first.");
   return p;
-}
-
-export interface JoinedProfile {
-  uuid: string;
-  name: string;
-}
-
-/** Asks Mojang whether `username` joined `serverId`; the profile if so, null if not. */
-export async function hasJoined(username: string, serverId: string): Promise<JoinedProfile | null> {
-  const url = `${HAS_JOINED_URL}?username=${encodeURIComponent(username)}&serverId=${encodeURIComponent(serverId)}`;
-  let res: Response;
-  try {
-    res = await fetch(url, { signal: AbortSignal.timeout(MOJANG_TIMEOUT) });
-  } catch {
-    throw new ApiError(
-      502,
-      "mojang_unavailable",
-      "Mojang's session server didn't answer. Try again.",
-    );
-  }
-  if (res.status === 204 || res.status === 404) return null;
-  if (!res.ok) {
-    throw new ApiError(
-      502,
-      "mojang_unavailable",
-      "Mojang's session server didn't answer. Try again.",
-    );
-  }
-  let body: unknown;
-  try {
-    body = await res.json();
-  } catch {
-    throw new ApiError(502, "mojang_unavailable", "Mojang's session server sent something odd.");
-  }
-  const { id, name } = (body ?? {}) as { id?: unknown; name?: unknown };
-  if (typeof id !== "string" || !/^[0-9a-f]{32}$/i.test(id) || typeof name !== "string") {
-    throw new ApiError(502, "mojang_unavailable", "Mojang's session server sent something odd.");
-  }
-  return { uuid: id.toLowerCase(), name: name.slice(0, 16) };
 }

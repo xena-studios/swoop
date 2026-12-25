@@ -18,6 +18,7 @@
 import { type Context, Hono } from "hono";
 import { me, requireAuth } from "../auth.ts";
 import type { AppEnv, Env, Principal } from "../env.ts";
+import { lookupPlayer } from "../players.ts";
 import {
   cleanText,
   type FriendSettings,
@@ -30,8 +31,6 @@ import {
 import { presenceOf, settingsOf } from "../presence/object.ts";
 import { ApiError, isConstraintError, LIMITS, newId, now, rateLimit, readBody } from "../util.ts";
 
-/** PlayerDB: Mojang refuses its own name lookup to Cloudflare Workers. */
-export const PROFILE_URL = "https://playerdb.co/api/player/minecraft/";
 /** Friends and your own outstanding requests, together. */
 export const MAX_FRIENDS = 300;
 
@@ -98,40 +97,6 @@ const friendLimit = () =>
 async function requireFriends(env: Env, p: Principal, other: string): Promise<void> {
   const row = await rowFor(env, p.uuid, other);
   if (row?.state !== "accepted") throw notFriends();
-}
-
-/** Asks PlayerDB who has `name` now. Null when nobody does. */
-export async function lookupName(name: string): Promise<{ uuid: string; name: string } | null> {
-  const down = () =>
-    new ApiError(
-      502,
-      "lookup_unavailable",
-      "Player names can't be looked up right now. Try again.",
-    );
-  type Answer = { code?: unknown; data?: { player?: { raw_id?: unknown; username?: unknown } } };
-  let body: Answer | null;
-  try {
-    const res = await fetch(`${PROFILE_URL}${encodeURIComponent(name)}`, {
-      headers: { "User-Agent": "minecraft-name-lookup" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    body = (await res.json()) as Answer | null;
-  } catch {
-    throw down();
-  }
-  if (body?.code === "minecraft.invalid_username") return null;
-  const player = body?.data?.player;
-  const uuid = typeof player?.raw_id === "string" ? player.raw_id.toLowerCase() : "";
-  // The name has to be the one asked for: it's who gets what's bought.
-  if (
-    body?.code !== "player.found" ||
-    !UUID_RE.test(uuid) ||
-    typeof player?.username !== "string" ||
-    player.username.toLowerCase() !== name.toLowerCase()
-  ) {
-    throw down();
-  }
-  return { uuid, name: player.username };
 }
 
 /** Whether x and y have a friend in common. */
@@ -253,7 +218,7 @@ friendRoutes.post("/requests", async (c) => {
   } else {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!NAME_RE.test(name)) throw new ApiError(400, "bad_request", "That isn't a Minecraft name.");
-    other = await lookupName(name);
+    other = await lookupPlayer(name);
     if (!other)
       throw new ApiError(404, "no_such_player", `No Minecraft account is called ${name}.`);
   }

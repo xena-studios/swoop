@@ -80,8 +80,8 @@ only the service has, from the service (checked against their hash).
 
 ## The service
 
-Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and checked with
-Mojang's session server, like the skin gallery ([swoop-api.md](swoop-api.md), "Cosmetics").
+Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and checked
+like the skin gallery's ([swoop-api.md](swoop-api.md), "Cosmetics").
 The service opens a PayNow checkout for a signed-in player (or, from the website, for a Minecraft
 name) and grants the item when PayNow's
 signed webhook says that checkout was paid; a refund or a lost chargeback takes it back

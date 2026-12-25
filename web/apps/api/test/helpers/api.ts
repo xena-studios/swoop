@@ -1,8 +1,8 @@
 // Test clients: an HTTP client with a bearer token and its own address, signing in through
-// the (stubbed) Mojang handshake, and skin pictures.
+// a (made-up) Mojang certificate, and skin pictures.
 import { exports } from "cloudflare:workers";
 import { encodePng } from "../../src/png.ts";
-import { join } from "./mojang.ts";
+import { prove } from "./mojang.ts";
 
 export const BASE = "https://api.swoopclient.com";
 export const ADMIN_UUID = "00000000000000000000000000ad0001";
@@ -69,8 +69,7 @@ export async function signIn(opts: { uuid?: string; name?: string } = {}): Promi
   const name = opts.name ?? `Player${n}`;
   const ch = await api.post("/v1/auth/challenge");
   if (ch.status !== 200) throw new Error(`challenge: ${ch.status}`);
-  join(ch.body.serverId, { uuid, name });
-  const v = await api.post("/v1/auth/verify", { username: name, serverId: ch.body.serverId });
+  const v = await api.post("/v1/auth/verify", await prove(ch.body.challenge, { uuid, name }));
   if (v.status !== 200) throw new Error(`verify: ${v.status} ${JSON.stringify(v.body)}`);
   api.token = v.body.token;
   api.uuid = uuid;
