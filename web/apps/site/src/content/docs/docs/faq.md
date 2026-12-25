@@ -7,6 +7,10 @@ description: Common questions about Swoop.
 
 Yes, and open source. The launcher, the in-game mod and the server plugin are developed in the open on [GitHub](https://github.com/xena-studios/swoop).
 
+## How does Swoop make money?
+
+Only from cosmetics: the capes and wings in the [store](/store/). They change how you look and nothing else. Swoop has no ads.
+
 ## Is it out yet?
 
 No. Swoop 0.1 is being finished. Until then you can [build it from source](/docs/getting-started/#build-from-source).

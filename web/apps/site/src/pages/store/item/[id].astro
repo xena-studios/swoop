@@ -4,6 +4,7 @@
 // Buy button, what's in it (bundles), the sets
 // it's in and related items.
 import Arrow from "../../../components/Arrow.astro";
+import Icon from "../../../components/Icon.astro";
 import BuyButton from "../../../components/store/BuyButton.astro";
 import ItemCard from "../../../components/store/ItemCard.astro";
 import Store from "../../../layouts/Store.astro";
@@ -133,6 +134,10 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
           <BuyButton kind="item" id={it.id} name={it.name} priceUsd={it.priceUsd} class="btn-lg mt-5 w-full" />
           <p class="mt-4 text-sm text-text-muted">
             To pay with Coins, buy it in the launcher's Store. Either way it's added to your cosmetics in the Wardrobe.
+          </p>
+          <p class="mt-3 flex gap-2 text-sm text-text-muted">
+            <Icon name="heart" size={18} class="mt-0.5 flex-none" />
+            Swoop is free, with no ads. Cosmetics are the only way it makes money, so buying one supports it.
           </p>
         </div>
 
