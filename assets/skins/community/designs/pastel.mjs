@@ -633,10 +633,7 @@ const W = {
       "front",
       1,
       1,
-      "v....v/wvwwvw/wwwwww/wwwwww/wwwwww/rrrrrr/wwwwww/wwwwww/wwwwww/wwwwww/wwwwww".replace(
-        "v....v",
-        "v....v",
-      ),
+      "v....v/wvwwvw/wwwwww/wwwwww/wwwwww/rrrrrr/wwwwww/wwwwww/wwwwww/wwwwww/wwwwww",
       w,
     );
     s.wrap("legs", "outer", 0, 3, (q) => dab(p.c(0), 0.1 + q.y * 0.08), { faces: ["front"] });

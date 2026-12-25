@@ -405,7 +405,7 @@ function face(s, who, tone, hairColour) {
   if (who.has("mole")) s.stamp("head", "base", "front", 1, 6, "K", pal);
   if (who.has("paint")) s.stamp("head", "base", "front", 0, 6, "PP....PP", pal);
   if (who.has("whiskers")) s.stamp("head", "base", "front", 0, 6, "m......m", pal);
-  if (who.has("scar")) s.stamp("head", "base", "front", 5, 5, ".h/h.".replace("h.", "h."), pal);
+  if (who.has("scar")) s.stamp("head", "base", "front", 5, 5, ".h/h.", pal);
   if (who.has("tear")) s.stamp("head", "base", "front", 6, 6, "t", pal);
   if (who.has("gem")) s.stamp("head", "outer", "front", 3, 2, "PP", pal);
   if (who.has("beard")) s.stamp("head", "base", "front", 2, 7, "BBBB", pal);
@@ -504,8 +504,7 @@ const C = {
       chest(
         s,
         "../.a/../.a/../.a/../.a/../.a"
-          .replaceAll(".a", "...ga".replace("ga", "ga"))
-          .replaceAll("../", "../"),
+          .replaceAll(".a", "...ga"),
         { g: dark(c), a: lit(p.c(1, "#f0c040")) },
         "base",
         1,
@@ -1173,7 +1172,7 @@ const C = {
       "front",
       5,
       1,
-      p.has("cross") ? "a.a/.a.".replace(".a.", ".a.") : p.has("flower") ? "a.a/.b./a.a" : "aa/bb",
+      p.has("cross") ? "a.a/.a." : p.has("flower") ? "a.a/.b./a.a" : "aa/bb",
       { a: lit(p.c(0)), b: lit(p.c(1, p.c(0))) },
     );
   },
@@ -1268,7 +1267,7 @@ const C = {
       p.has("shine")
         ? "awwaawwa/awwaawwa"
         : p.has("half")
-          ? "a..aa..a".replace("a..aa..a", "a..aa..a")
+          ? "a..aa..a"
           : "a..aa..a",
       k,
     );
@@ -1363,7 +1362,7 @@ function ears(s, kind, c, inner) {
     both(".b", "b.");
   }
   if (kind === "round") {
-    top(0, 2, "aa....aa/aii..iia/aii..iia/aa....aa".replaceAll("aii..iia", "aii..iia"));
+    top(0, 2, "aa....aa/aii..iia/aii..iia/aa....aa");
     front("aii..iia/aia..aia/.a....a.");
     both("aaaa/aaaa/.aa.", "aaaa/bbbb/.bb.");
   }

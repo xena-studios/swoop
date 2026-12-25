@@ -541,7 +541,7 @@ const P = {
         ? torn(s, 9, 2, m, 4)(q)
         : null,
     );
-    front(s, 0, 0, `${".llaall./.l....l.".replace("..aa..", "..aa..")}${"/.l....l.".repeat(9)}`, {
+    front(s, 0, 0, `${".llaall./.l....l."}${"/.l....l.".repeat(9)}`, {
       l: paper(s, lin),
       a: s.x,
     });
