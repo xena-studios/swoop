@@ -94,14 +94,22 @@ describe("checkout", () => {
     );
   });
 
-  it("is closed to players while the store is in test mode, where test cards pay", async () => {
-    paynowApi.live = false;
-    const cape = await forSale();
+  it("opens for whoever has a Minecraft name, without signing in", async () => {
     const player = await signIn();
-    const res = await player.post("/v1/me/checkout", { item: cape.id });
-    expect([res.status, res.body.error]).toEqual([403, "store_closed"]);
-    expect(paynowApi.checkouts).toHaveLength(0);
-    expect((await (await asAdmin()).post("/v1/me/checkout", { item: cape.id })).status).toBe(200);
+    const cape = await forSale();
+    const name = (await player.get("/v1/auth/me")).body.name as string;
+    const web = new Api();
+    const res = await web.post("/v1/checkout", { item: cape.id, username: name });
+    expect(res.body).toEqual({ url: "https://checkout.paynow.gg/?token=t" });
+    const purchase = paynowApi.checkouts.at(-1)?.metadata.purchase as string;
+    await paynow(order(fresh(), purchase, [cape.product]));
+    expect(await owned(player)).toEqual([cape.id]);
+    expect((await web.post("/v1/checkout", { item: cape.id, username: name })).status).toBe(409);
+    for (const username of ["Nobody_Has_This", "../x", "a b"]) {
+      const none = await web.post("/v1/checkout", { item: cape.id, username });
+      expect([none.status, none.body.error], username).toEqual([404, "no_such_player"]);
+    }
+    expect((await web.post("/v1/checkout", { item: cape.id })).status).toBe(400);
   });
 
   it("says when PayNow is down, and never sends the player anywhere else", async () => {
@@ -120,19 +128,13 @@ describe("checkout", () => {
     expect((await player.post("/v1/me/checkout", { item: cape.id })).body.error).toBe("store_down");
   });
 
-  it("lists what's for sale only while the store is live", async () => {
+  it("lists what's for sale", async () => {
     const cape = await forSale();
     const other = await addItem();
-    const sale = async () => {
-      const items = (await new Api().get("/v1/cosmetics")).body.items;
-      return [cape.id, other].map(
-        (id) => items.find((i: { id: string }) => i.id === id).forSale as boolean,
-      );
-    };
-    expect(await sale()).toEqual([true, false]);
-    paynowApi.live = false;
-    forgetLive();
-    expect(await sale()).toEqual([false, false]);
+    const items = (await new Api().get("/v1/cosmetics")).body.items;
+    expect(
+      [cape.id, other].map((id) => items.find((i: { id: string }) => i.id === id).forSale),
+    ).toEqual([true, false]);
   });
 });
 
@@ -183,6 +185,24 @@ describe("PayNow webhook", () => {
     expect(await owned(player)).toEqual([]);
     await paynow(order(fresh(), purchase, [dear.product]));
     expect(await owned(player)).toEqual([dear.id]);
+  });
+
+  it("gives players nothing for test mode orders, and asks again when it can't tell", async () => {
+    const cape = await forSale();
+    const player = await signIn();
+    const mod = await asAdmin();
+    paynowApi.live = false;
+    await paynow(order(fresh(), await checkout(player, cape.id), [cape.product]));
+    expect(await owned(player)).toEqual([]);
+    await paynow(order(fresh(), await checkout(mod, cape.id), [cape.product]));
+    expect(await owned(mod)).toContain(cape.id);
+    paynowApi.live = true;
+    const hook = order(fresh(), await checkout(player, cape.id), [cape.product]);
+    paynowApi.down = 500;
+    expect((await paynow(hook)).status).toBe(502);
+    paynowApi.down = null;
+    await paynow(hook);
+    expect(await owned(player)).toEqual([cape.id]);
   });
 
   it("takes items back after a lost chargeback, not an open or won one", async () => {
@@ -268,5 +288,98 @@ describe("PayNow webhook", () => {
     );
     expect(res.status).toBe(413);
     expect(sent).toBeLessThan(25);
+  });
+});
+
+describe("Coins", () => {
+  /** A pack on the service; returns its product. */
+  async function pack(id: string, coins: number): Promise<string> {
+    const product = freshProduct();
+    await env.DB.prepare("INSERT INTO coin_packs (id, coins, paynow_product) VALUES (?, ?, ?)")
+      .bind(id, coins, product)
+      .run();
+    return product;
+  }
+  async function buyPack(player: Api, id: string, product: string): Promise<string> {
+    expect((await player.post("/v1/me/checkout", { pack: id })).status).toBe(200);
+    const purchase = paynowApi.checkouts.at(-1)?.metadata.purchase as string;
+    const orderId = fresh();
+    await paynow(order(orderId, purchase, [product]));
+    await paynow(order(orderId, purchase, [product]));
+    return orderId;
+  }
+  async function priced(coins: number, opts: Parameters<typeof addItem>[0] = {}) {
+    const id = await addItem(opts);
+    const res = await (await asAdmin()).post("/v1/admin/cosmetics", { id, coins });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    return id;
+  }
+  const coins = async (player: Api) => (await player.get("/v1/me/cosmetics")).body.coins as number;
+  const buy = (player: Api, item: string) => player.post("/v1/me/cosmetics/buy", { item });
+
+  it("credits a paid pack once, and spends it on items at the service's price", async () => {
+    const player = await signIn();
+    const product = await pack("p-once", 500);
+    const cape = await priced(299);
+    const dear = await priced(300);
+    expect((await buy(player, cape)).body.error).toBe("not_enough_coins");
+    await buyPack(player, "p-once", product);
+    expect(await coins(player)).toBe(500);
+    const res = await buy(player, cape);
+    expect([res.status, res.body.coins]).toEqual([200, 201]);
+    expect(await owned(player)).toEqual([cape]);
+    expect((await buy(player, cape)).status).toBe(409);
+    expect((await buy(player, dear)).status).toBe(402);
+    expect((await buy(player, await addItem())).body.error).toBe("not_for_sale");
+    expect((await new Api().post("/v1/me/cosmetics/buy", { item: cape })).status).toBe(401);
+    expect(await coins(player)).toBe(201);
+  });
+
+  it("can't spend the same Coins twice at once", async () => {
+    const player = await signIn();
+    await buyPack(player, "p-race", await pack("p-race", 300));
+    const items = await Promise.all([priced(299), priced(299), priced(299)]);
+    const all = await Promise.all(items.map((i) => buy(player, i)));
+    expect(all.map((r) => r.status).sort()).toEqual([200, 402, 402]);
+    expect(await coins(player)).toBe(1);
+    expect(await owned(player)).toHaveLength(1);
+  });
+
+  it("takes a refunded pack back, and what it bought when that's spent, newest first", async () => {
+    const player = await signIn();
+    const first = await buyPack(player, "p-a", await pack("p-a", 500));
+    await buyPack(player, "p-b", await pack("p-b", 501));
+    const wings = await addItem({ kind: "wings" });
+    const cape = await priced(300);
+    const set = await priced(600, { kind: "bundle", items: [cape, wings] });
+    await buy(player, cape);
+    await buy(player, set);
+    expect(await coins(player)).toBe(101);
+    await player.post("/v1/me/cosmetics/equip", { item: wings });
+    await paynow(refunded(first));
+    await paynow(refunded(first));
+    // The set goes; the cape was bought on its own first, so it stays.
+    expect(await owned(player)).toEqual([cape]);
+    expect(await coins(player)).toBe(201);
+    expect((await player.get("/v1/me/cosmetics")).body.equipped).toEqual({});
+  });
+
+  it("credits nothing for a pack refunded before it was credited", async () => {
+    const player = await signIn();
+    const product = await pack("p-late", 500);
+    await player.post("/v1/me/checkout", { pack: "p-late" });
+    const purchase = paynowApi.checkouts.at(-1)?.metadata.purchase as string;
+    const id = fresh();
+    await paynow(refunded(id));
+    await paynow(order(id, purchase, [product]));
+    expect(await coins(player)).toBe(0);
+  });
+
+  it("lists the packs", async () => {
+    await pack("p-list", 7);
+    const packs = (await new Api().get("/v1/cosmetics")).body.coinPacks;
+    expect(packs).toContainEqual({ id: "p-list", coins: 7, forSale: true });
+    const player = await signIn();
+    expect((await player.post("/v1/me/checkout", { pack: "nope" })).status).toBe(404);
   });
 });

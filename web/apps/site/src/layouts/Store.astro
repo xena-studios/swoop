@@ -1,7 +1,8 @@
 ---
-// Every store page: the site's frame, then the preview notice (nothing is for sale yet) and
-// the store's own menu (home, each kind, Coins), then the page and PayNow's terms. The store's
-// shared pieces (stages, item cards, prices) are styled here, in `st-` classes.
+// Every store page: the site's frame, then the store's own menu (home, each kind,
+// Coins), the page, and the dialog its Buy buttons open. The store's shared pieces (stages,
+// item cards, prices) are styled here, in `st-` classes.
+import BuyDialog from "../components/store/BuyDialog.astro";
 import Base from "./Base.astro";
 import { art, categories, categoryIcon, categoryPath, COIN_ICON, inCategory, item } from "../data/store";
 
@@ -23,10 +24,6 @@ const menu = [
 <Base title={title} description={description}>
   <div class="wrap">
     <div class="st-top">
-      <p class="st-notice" role="note">
-        <span class="st-notice-dot" aria-hidden="true"></span>
-        <span><strong>Preview: nothing is for sale yet.</strong> Prices can still change before the store opens.</span>
-      </p>
       <nav aria-label="Store" class="st-menu">
         <ul>
           {
@@ -50,13 +47,7 @@ const menu = [
     </div>
   </div>
   <slot />
-  <!-- PayNow is the seller of record: its terms have to be linked from every store page. -->
-  <p class="wrap pb-12 text-sm text-text-muted">
-    Payments in the store are handled by <a href="https://paynow.gg" class="link">PayNow</a>. Its{" "}
-    <a href="https://paynow.gg/legal/terms-of-use" class="link">Terms of Use</a>,{" "}
-    <a href="https://paynow.gg/legal/buyer-agreement" class="link">Buyer Agreement</a> and{" "}
-    <a href="https://paynow.gg/legal/privacy-policy" class="link">Privacy Policy</a> apply when you buy something.
-  </p>
+  <BuyDialog />
 </Base>
 
 <style is:global>
@@ -92,33 +83,6 @@ const menu = [
     display: grid;
     gap: 1rem;
   }
-  .st-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.7rem;
-    justify-self: start;
-    padding: 0.6rem 1rem;
-    border-radius: 0.9rem;
-    background: var(--swoop-sunken);
-    box-shadow: inset 0 0 0 1px var(--swoop-rule);
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--swoop-text-muted);
-  }
-  .st-notice strong {
-    color: var(--swoop-text);
-    font-weight: 700;
-  }
-  .st-notice-dot {
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-top: 0.4rem;
-    border-radius: 2px;
-    background: var(--swoop-text);
-    opacity: 0.7;
-  }
-
   /* The store's menu: one row of pills, scrolling sideways on narrow screens. */
   .st-menu {
     margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1);

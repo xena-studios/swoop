@@ -1,0 +1,172 @@
+---
+// The dialog behind every Buy button on the store's pages ([data-buy], from BuyButton.astro):
+// asks whose Minecraft account it's for, then opens PayNow's checkout. The service looks the
+// name up and sets what's bought; the price is PayNow's (docs/swoop-api.md, "Buying").
+import { latestRelease } from "../../data/release";
+
+const released = (await latestRelease()) !== null;
+---
+
+<dialog class="st-dialog card" aria-labelledby="buy-title" data-buy-dialog>
+  <form method="dialog" data-buy-form>
+    <h2 id="buy-title" class="st-dialog-title"><span data-buy-name></span> <span class="soft" data-buy-price></span></h2>
+    <label for="buy-player" class="st-dialog-label">Minecraft name</label>
+    <input
+      id="buy-player"
+      name="username"
+      class="st-dialog-input"
+      type="text"
+      required
+      maxlength="16"
+      pattern="[A-Za-z0-9_]+"
+      title="Letters, numbers and underscores"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-describedby="buy-hint buy-error"
+    />
+    <p id="buy-hint" class="st-dialog-hint">
+      It goes to this account, so check the spelling.
+      {!released && " Swoop isn't out yet: what you buy waits on the account until it is."}
+    </p>
+    <p id="buy-error" class="st-dialog-error" role="alert"></p>
+    <div class="st-dialog-actions">
+      <button type="button" class="btn" data-buy-cancel>Cancel</button>
+      <button type="submit" class="btn btn-primary">Go to checkout</button>
+    </div>
+    <p class="st-dialog-hint mt-4">You pay on PayNow's page. Tax may be added there.</p>
+  </form>
+</dialog>
+
+<style>
+  .st-dialog {
+    width: min(27rem, calc(100vw - 2rem));
+    margin: auto;
+    padding: 1.5rem;
+    border: 0;
+    color: var(--swoop-text);
+  }
+  .st-dialog::backdrop {
+    background: rgb(9 9 8 / 0.6);
+  }
+  .st-dialog-title {
+    font-family: var(--swoop-font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .st-dialog-label {
+    display: block;
+    margin-top: 1.25rem;
+    font-weight: 700;
+  }
+  .st-dialog-input {
+    width: 100%;
+    min-height: 2.875rem;
+    margin-top: 0.4rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--swoop-text-muted);
+    border-radius: var(--radius-btn);
+    background: var(--swoop-sunken);
+    color: var(--swoop-text);
+    font: inherit;
+  }
+  .st-dialog-hint {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--swoop-text-muted);
+  }
+  .st-dialog-error {
+    margin-top: 0.6rem;
+    font-weight: 700;
+  }
+  .st-dialog-error:empty {
+    display: none;
+  }
+  .st-dialog-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .st-dialog {
+      transition:
+        opacity 160ms var(--ease-out-quint),
+        transform 160ms var(--ease-out-quint);
+    }
+    @starting-style {
+      .st-dialog[open] {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+    }
+  }
+</style>
+
+<script>
+  const API = "https://api.swoopclient.com/v1/checkout";
+  const dialog = document.querySelector<HTMLDialogElement>("[data-buy-dialog]");
+  const form = dialog?.querySelector<HTMLFormElement>("[data-buy-form]");
+  if (dialog && form) {
+    const input = form.querySelector("input")!;
+    const submit = form.querySelector<HTMLButtonElement>("[type=submit]")!;
+    const error = form.querySelector<HTMLElement>("#buy-error")!;
+    let what: Record<string, string> = {};
+    /** Counts openings, so an answer that comes after closing is dropped. */
+    let opened = 0;
+
+    const idle = () => {
+      submit.disabled = false;
+      submit.textContent = "Go to checkout";
+    };
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-buy]")) {
+      b.addEventListener("click", () => {
+        const { buy = "", id = "", name = "", price = "" } = b.dataset;
+        what = { [buy]: id };
+        dialog.querySelector("[data-buy-name]")!.textContent = name;
+        dialog.querySelector("[data-buy-price]")!.textContent = price;
+        error.textContent = "";
+        opened++;
+        idle();
+        dialog.showModal();
+        input.focus();
+      });
+    }
+    dialog.querySelector("[data-buy-cancel]")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => opened++);
+    // Back from the checkout, the page may come out of the browser's cache as it was left.
+    window.addEventListener("pageshow", idle);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mine = opened;
+      error.textContent = "";
+      submit.disabled = true;
+      submit.textContent = "Opening checkout…";
+      try {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...what, username: input.value.trim() }),
+        });
+        const body = (await res.json()) as { url?: string; message?: string };
+        if (mine !== opened) return;
+        if (res.ok && body.url) {
+          window.location.assign(body.url);
+          return;
+        }
+        error.textContent = body.message ?? "The checkout didn't open. Try again.";
+      } catch {
+        if (mine !== opened) return;
+        error.textContent = "The store couldn't be reached. Check your connection and try again.";
+      }
+      idle();
+      input.focus();
+    });
+  }
+</script>

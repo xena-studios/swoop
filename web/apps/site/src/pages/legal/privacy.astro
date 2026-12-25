@@ -297,9 +297,13 @@ const services: { who: string; hosts: string[]; when: string }[] = [
       yours.
     </li>
     <li>
-      <strong>PayNow,</strong> if you buy something: it runs the checkout and takes the payment. We send it your Minecraft name and
-      UUID and the item. What you type at the checkout goes to PayNow, and we never see your card. We keep the order's number, the
+      <strong>PayNow,</strong> if you buy something: it runs the checkout and takes the payment. On this
+      site, the Minecraft name you type is looked up first (see PlayerDB below). We send PayNow that name, its UUID and what you're buying. What you type at the checkout goes to PayNow, and we never see your card. We keep the order's number, the
       item and the date.
+    </li>
+    <li>
+      <strong>PlayerDB,</strong> which finds the account behind a Minecraft name: it gets the name you type when you buy something on
+      this site or add a friend by name, and nothing else.
     </li>
   </ul>
   <p>We don't sell any of it or use it for advertising.</p>

@@ -42,15 +42,13 @@ export function installMojang(): void {
       }
       return Response.json({ id: p.uuid, name: p.name, properties: [] });
     }
-    if (
-      url.origin === "https://api.mojang.com" &&
-      url.pathname.startsWith("/users/profiles/minecraft/")
-    ) {
+    if (url.origin === "https://playerdb.co") {
       if (mojangDown.status !== null) return new Response("down", { status: mojangDown.status });
-      const name = decodeURIComponent(url.pathname.slice("/users/profiles/minecraft/".length));
+      const name = decodeURIComponent(url.pathname.slice("/api/player/minecraft/".length));
       const p = profiles.get(name.toLowerCase());
-      if (!p) return new Response(null, { status: 404 });
-      return Response.json({ id: p.uuid, name: p.name });
+      if (!p) return Response.json({ code: "minecraft.invalid_username" }, { status: 400 });
+      const player = { raw_id: p.uuid, username: p.name };
+      return Response.json({ code: "player.found", success: true, data: { player } });
     }
     if (url.origin === "https://api.curseforge.com") return answerCurseforge(url, init);
     if (url.origin === "https://api.paynow.gg") return answerPaynow(url, init);

@@ -6,7 +6,7 @@
 import HudPreview from "./HudPreview.astro";
 
 /** "Needs sign-in": built, and it opens to players with Microsoft sign-in (waiting on Mojang). */
-type Status = "Working" | "Needs sign-in" | "Preview" | "In development";
+type Status = "Working" | "Needs sign-in" | "In development";
 const small: { title: string; text: string; status: Status }[] = [
   {
     title: "Profiles",
@@ -40,8 +40,8 @@ const small: { title: string; text: string; status: Status }[] = [
   },
   {
     title: "Store",
-    text: "Look through the cosmetics planned for Swoop. The items and prices are samples, and nothing is for sale yet.",
-    status: "Preview",
+    text: "Capes, wings and sets for your player, starting with the Winter collection.",
+    status: "Needs sign-in",
   },
   {
     title: "Microsoft sign-in",
@@ -52,7 +52,6 @@ const small: { title: string; text: string; status: Status }[] = [
 const statusClass: Record<Status, string> = {
   Working: "text-ok",
   "Needs sign-in": "text-text-muted",
-  Preview: "text-text-muted",
   "In development": "text-text-muted",
 };
 ---

@@ -117,7 +117,11 @@ describe("cosmetics: owning and wearing", () => {
     const wings = await addItem({ kind: "wings" });
     const other = await addItem();
 
-    expect((await player.get("/v1/me/cosmetics")).body).toEqual({ owned: [], equipped: {} });
+    expect((await player.get("/v1/me/cosmetics")).body).toEqual({
+      owned: [],
+      equipped: {},
+      coins: 0,
+    });
     const granted = await grantTo(player.uuid, [cape, wings]);
     expect(granted.status).toBe(200);
     expect(granted.body.granted).toEqual([cape, wings]);

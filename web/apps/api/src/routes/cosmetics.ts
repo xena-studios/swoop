@@ -1,20 +1,23 @@
 // Cosmetics (docs/swoop-api.md, "Cosmetics"): the items the service can grant, what a
 // signed-in player owns and wears, the public lookup the mod uses for other players, and the
-// admin routes that add items and grant or take them back. Nothing is bought here: ownership
-// comes from an admin or from PayNow's webhook (webhooks.ts). `/me/checkout` opens PayNow's page
-// for an item.
+// admin routes that add items and grant or take them back. `/me/checkout` opens PayNow's page for
+// an item or a pack of Coins; what's paid there comes from PayNow's webhook (webhooks.ts).
+// `/me/cosmetics/buy` spends Coins.
 
 import { type Context, Hono } from "hono";
 import { me, requireAuth } from "../auth.ts";
+import { balance, refundPack, spend, spent } from "../coins.ts";
 import type { AppEnv, Env } from "../env.ts";
-import { openCheckout, storeLive } from "../paynow.ts";
+import { openCheckout, storeReady } from "../paynow.ts";
 import { decodePng, encodePng, PngError } from "../png.ts";
 import {
   ApiError,
   auditStatement,
   cachedJson,
+  clientIp,
   decodeBase64,
   hex,
+  ipBucket,
   isConstraintError,
   LIMITS,
   limitAddress,
@@ -28,6 +31,7 @@ import {
   str,
   visibleText,
 } from "../util.ts";
+import { lookupName } from "./friends.ts";
 
 export const cosmeticRoutes = new Hono<AppEnv>();
 /** Mounted under /v1/admin/cosmetics, behind admin.ts's requireAdmin. */
@@ -68,8 +72,16 @@ interface CosmeticRow {
   name: string;
   asset_hash: string | null;
   paynow_product: string | null;
+  /** The price in Coins, or null: not for Coins. */
+  coins: number | null;
   retired: number;
   updated_at: number;
+}
+
+interface CoinPack {
+  id: string;
+  coins: number;
+  paynow_product: string | null;
 }
 
 interface Item {
@@ -81,6 +93,8 @@ interface Item {
   retired: boolean;
   /** Whether a player can buy it now (`POST /v1/me/checkout`). */
   forSale: boolean;
+  /** Its price in Coins (`POST /v1/me/cosmetics/buy`), or null. */
+  coins: number | null;
 }
 
 async function bundleItems(env: Env, ids: string[]): Promise<Map<string, string[]>> {
@@ -97,7 +111,7 @@ async function bundleItems(env: Env, ids: string[]): Promise<Map<string, string[
 }
 
 async function present(env: Env, rows: CosmeticRow[]): Promise<Item[]> {
-  const live = rows.some((r) => r.paynow_product) && (await storeLive(env));
+  const live = rows.some((r) => r.paynow_product) && storeReady(env);
   const bundles = await bundleItems(
     env,
     rows.filter((r) => r.kind === "bundle").map((r) => r.id),
@@ -110,6 +124,7 @@ async function present(env: Env, rows: CosmeticRow[]): Promise<Item[]> {
     ...(r.kind === "bundle" ? { items: bundles.get(r.id) ?? [] } : {}),
     retired: r.retired !== 0,
     forSale: live && r.paynow_product !== null && r.retired === 0,
+    coins: r.retired === 0 ? r.coins : null,
   }));
 }
 
@@ -223,6 +238,12 @@ export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
   )
     .bind(ref, now())
     .run();
+  const buyer = await refundPack(c.env, ref);
+  if (buyer) {
+    await giveBack(c, buyer);
+    await audited(c, "coins.refund", buyer, ref);
+    return 0;
+  }
   const rows = await c.env.DB.prepare(
     "SELECT uuid, cosmetic_id FROM cosmetic_ownership WHERE source = ? AND ref = ?",
   )
@@ -235,7 +256,6 @@ export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
       source,
       ref,
     ),
-    ...players.map((u) => unequipUnowned(c.env, u)),
     ...players.map((u) =>
       auditStatement(c, {
         action: "cosmetics.revoke",
@@ -247,19 +267,32 @@ export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
       }),
     ),
   ]);
-  for (const u of players) {
-    const kept = await c.env.DB.prepare(
-      `SELECT cosmetic_id, order_id FROM purchases WHERE uuid = ? AND order_id IS NOT NULL
-       AND order_id NOT IN (SELECT ref FROM refunded_payments)`,
-    )
-      .bind(u)
-      .all<{ cosmetic_id: string; order_id: string }>();
-    for (const k of kept.results) {
-      await grant(c, u, await rowsFor(c.env, [k.cosmetic_id]), source, k.order_id, null);
-    }
-    await forgetPlayer(c, u);
-  }
+  for (const u of players) await giveBack(c, u);
   return rows.results.length;
+}
+
+/** After taking something back: what `uuid` also paid for some other way (the same item in
+ *  another order, in a bundle, or with Coins) is theirs again, and anything they no longer own
+ *  comes off. */
+async function giveBack(c: Context<AppEnv>, uuid: string): Promise<void> {
+  const kept = await c.env.DB.prepare(
+    `SELECT cosmetic_id, order_id FROM purchases WHERE uuid = ? AND order_id IS NOT NULL
+     AND order_id NOT IN (SELECT ref FROM refunded_payments)`,
+  )
+    .bind(uuid)
+    .all<{ cosmetic_id: string; order_id: string }>();
+  for (const k of kept.results) {
+    await grant(c, uuid, await rowsFor(c.env, [k.cosmetic_id]), "paynow", k.order_id, null);
+  }
+  for (const s of await spent(c.env, uuid)) {
+    await grant(c, uuid, await rowsFor(c.env, [s.item]), "coins", s.id, null);
+  }
+  await unequipUnowned(c.env, uuid).run();
+  await forgetPlayer(c, uuid);
+}
+
+async function audited(c: Context<AppEnv>, action: string, target: string, detail: string) {
+  await auditStatement(c, { action, target, detail }).run();
 }
 
 // --- The public catalog and textures -------------------------------------------------------
@@ -267,8 +300,17 @@ export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
 cosmeticRoutes.get("/cosmetics", async (c) => {
   await limitAddress(c, c.env.GALLERY_LIMIT);
   const rows = await c.env.DB.prepare("SELECT * FROM cosmetics ORDER BY id").all<CosmeticRow>();
+  const packs = await c.env.DB.prepare("SELECT * FROM coin_packs ORDER BY coins").all<CoinPack>();
+  const live = packs.results.length > 0 && storeReady(c.env);
   c.header("Cache-Control", `public, max-age=${CATALOG_TTL}`);
-  return c.json({ items: await present(c.env, rows.results) });
+  return c.json({
+    items: await present(c.env, rows.results),
+    coinPacks: packs.results.map((k) => ({
+      id: k.id,
+      coins: k.coins,
+      forSale: live && k.paynow_product !== null,
+    })),
+  });
 });
 
 /** A texture by its hash, while an item has it: immutable, cached for good, readable from
@@ -314,22 +356,46 @@ async function equippedOf(env: Env, uuid: string): Promise<Record<string, string
   return Object.fromEntries(rows.results.map((r) => [r.slot, r.cosmetic_id]));
 }
 
-cosmeticRoutes.get("/me/cosmetics", requireAuth, async (c) => {
-  const p = me(c);
-  const owned = await c.env.DB.prepare(
+async function mine(env: Env, uuid: string) {
+  const owned = await env.DB.prepare(
     `SELECT cosmetic_id, source, granted_at FROM cosmetic_ownership WHERE uuid = ?
      ORDER BY granted_at, cosmetic_id`,
   )
-    .bind(p.uuid)
+    .bind(uuid)
     .all<{ cosmetic_id: string; source: string; granted_at: number }>();
-  return c.json({
+  return {
     owned: owned.results.map((r) => ({
       id: r.cosmetic_id,
       source: r.source,
       granted: r.granted_at,
     })),
-    equipped: await equippedOf(c.env, p.uuid),
-  });
+    equipped: await equippedOf(env, uuid),
+    coins: await balance(env, uuid),
+  };
+}
+
+cosmeticRoutes.get("/me/cosmetics", requireAuth, async (c) =>
+  c.json(await mine(c.env, me(c).uuid)),
+);
+
+/** Buys an item with Coins, for the price the service has. Answers like `GET /me/cosmetics`. */
+cosmeticRoutes.post("/me/cosmetics/buy", requireAuth, async (c) => {
+  const p = me(c);
+  const body = await readBody(c);
+  const id = reqStr(body, "item", 64);
+  await rateLimit(c.env, LIMITS.cosmetics, p.uuid);
+  const row = (await rowsFor(c.env, [id]))[0];
+  if (!row) throw new ApiError(404, "no_such_item", "There's no such cosmetic.");
+  if (row.coins === null || row.retired) {
+    throw new ApiError(400, "not_for_sale", `${row.name} can't be bought with Coins.`);
+  }
+  const gives = await expand(c.env, [row]);
+  if (!(await spend(c.env, p.uuid, id, row.coins, gives))) {
+    await refuseOwned(c.env, p, row.name, gives);
+    throw new ApiError(402, "not_enough_coins", `${row.name} costs ${row.coins} Coins.`);
+  }
+  await audited(c, "coins.buy", p.uuid, `${id} for ${row.coins}`);
+  return c.json(await mine(c.env, p.uuid));
 });
 
 cosmeticRoutes.post("/me/cosmetics/equip", requireAuth, async (c) => {
@@ -380,39 +446,84 @@ cosmeticRoutes.post("/me/cosmetics/unequip", requireAuth, async (c) => {
 /** Where a finished or cancelled checkout goes back to. */
 const SITE = "https://swoopclient.com";
 
-/** Opens PayNow's checkout for one item, for the signed-in player: `{ url }`. The price is
- *  PayNow's, never the caller's. The item is theirs once PayNow says it's paid. */
-cosmeticRoutes.post("/me/checkout", requireAuth, async (c) => {
-  const p = me(c);
-  const body = await readBody(c);
-  const id = reqStr(body, "item", 64);
-  await rateLimit(c.env, LIMITS.checkout, p.uuid);
-  const row = (await rowsFor(c.env, [id]))[0];
-  if (!row) throw new ApiError(404, "no_such_item", "There's no such cosmetic.");
-  if (!row.paynow_product || row.retired) {
-    throw new ApiError(400, "not_for_sale", `${row.name} isn't for sale.`);
-  }
-  // In PayNow's test mode a test card pays for anything: only admins may try it.
-  if (!p.admin && !(await storeLive(c.env))) {
-    throw new ApiError(403, "store_closed", "The store isn't open yet.");
-  }
-  const gives = await expand(c.env, [row]);
-  const owned = await c.env.DB.prepare(
+/** 409 when everything `gives` lists is owned already. */
+async function refuseOwned(
+  env: Env,
+  player: { uuid: string; name: string },
+  name: string,
+  gives: string[],
+) {
+  const owned = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM cosmetic_ownership WHERE uuid = ? AND cosmetic_id IN
      (${gives.map(() => "?").join(", ")})`,
   )
-    .bind(p.uuid, ...gives)
+    .bind(player.uuid, ...gives)
     .first<{ n: number }>();
   if (owned?.n === gives.length) {
-    throw new ApiError(409, "already_owned", `You already own ${row.name}.`);
+    throw new ApiError(409, "already_owned", `${player.name} already owns ${name}.`);
   }
-  const purchase = newId("buy");
-  await c.env.DB.prepare(
-    "INSERT INTO purchases (id, uuid, cosmetic_id, product, created_at) VALUES (?, ?, ?, ?, ?)",
-  )
-    .bind(purchase, p.uuid, id, row.paynow_product, now())
-    .run();
-  return c.json({ url: await openCheckout(c.env, p, row.paynow_product, purchase, SITE) });
+}
+
+/** Opens PayNow's checkout for one item (`item`) or a pack of Coins (`pack`), for `player`:
+ *  `{ url }`. The price is PayNow's, never the caller's. It's theirs once PayNow says it's paid. */
+async function checkout(
+  c: Context<AppEnv>,
+  player: { uuid: string; name: string },
+  body: Record<string, unknown>,
+) {
+  let product: string;
+  let purchase: string;
+  if (body.pack !== undefined) {
+    const pack = await c.env.DB.prepare("SELECT * FROM coin_packs WHERE id = ?")
+      .bind(reqStr(body, "pack", 64))
+      .first<CoinPack>();
+    if (!pack) throw new ApiError(404, "no_such_item", "There's no such pack of Coins.");
+    if (!pack.paynow_product) throw new ApiError(400, "not_for_sale", "That pack isn't for sale.");
+    product = pack.paynow_product;
+    purchase = newId("coins");
+    await c.env.DB.prepare(
+      `INSERT INTO coin_purchases (id, uuid, pack_id, coins, product, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(purchase, player.uuid, pack.id, pack.coins, product, now())
+      .run();
+  } else {
+    const id = reqStr(body, "item", 64);
+    const row = (await rowsFor(c.env, [id]))[0];
+    if (!row) throw new ApiError(404, "no_such_item", "There's no such cosmetic.");
+    if (!row.paynow_product || row.retired) {
+      throw new ApiError(400, "not_for_sale", `${row.name} isn't for sale.`);
+    }
+    await refuseOwned(c.env, player, row.name, await expand(c.env, [row]));
+    product = row.paynow_product;
+    purchase = newId("buy");
+    await c.env.DB.prepare(
+      "INSERT INTO purchases (id, uuid, cosmetic_id, product, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(purchase, player.uuid, id, product, now())
+      .run();
+  }
+  return c.json({ url: await openCheckout(c.env, player, product, purchase, SITE) });
+}
+
+/** The launcher's Buy button: for the signed-in player. */
+cosmeticRoutes.post("/me/checkout", requireAuth, async (c) => {
+  const p = me(c);
+  const body = await readBody(c);
+  await rateLimit(c.env, LIMITS.checkout, p.uuid);
+  return checkout(c, p, body);
+});
+
+/** The website's: for whoever has the Minecraft name typed in, so it can be a present. */
+cosmeticRoutes.post("/checkout", async (c) => {
+  const body = await readBody(c);
+  const name = reqStr(body, "username", 16);
+  await rateLimit(c.env, LIMITS.checkout, ipBucket(clientIp(c)));
+  const player = /^[A-Za-z0-9_]{1,16}$/.test(name) ? await lookupName(name) : null;
+  if (!player) {
+    throw new ApiError(404, "no_such_player", "There's no Minecraft account with that name.");
+  }
+  return checkout(c, player, body);
 });
 
 async function settingsOf(env: Env, uuid: string): Promise<{ showBadge: boolean }> {
@@ -623,6 +734,14 @@ cosmeticAdminRoutes.post("/", async (c) => {
     }
     paynowProduct = v as string | null;
   }
+  let coins: number | null | undefined;
+  if (body.coins !== undefined) {
+    const v = body.coins;
+    if (v !== null && !(typeof v === "number" && Number.isInteger(v) && v > 0 && v <= 1_000_000)) {
+      throw new ApiError(400, "bad_request", '"coins" is a whole number of Coins or null.');
+    }
+    coins = v as number | null;
+  }
   let retired: number | undefined;
   if (body.retired !== undefined) {
     if (typeof body.retired !== "boolean") {
@@ -664,12 +783,13 @@ cosmeticAdminRoutes.post("/", async (c) => {
   if (existing) {
     statements.push(
       c.env.DB.prepare(
-        `UPDATE cosmetics SET name = ?, asset_hash = ?, paynow_product = ?, retired = ?,
+        `UPDATE cosmetics SET name = ?, asset_hash = ?, paynow_product = ?, coins = ?, retired = ?,
          updated_at = ? WHERE id = ?`,
       ).bind(
         name ?? existing.name,
         hash === undefined ? existing.asset_hash : hash,
         paynowProduct === undefined ? existing.paynow_product : paynowProduct,
+        coins === undefined ? existing.coins : coins,
         retired ?? existing.retired,
         t,
         id,
@@ -678,9 +798,9 @@ cosmeticAdminRoutes.post("/", async (c) => {
   } else {
     statements.push(
       c.env.DB.prepare(
-        `INSERT INTO cosmetics (id, kind, name, asset_hash, paynow_product, retired, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, kind, name, hash ?? null, paynowProduct ?? null, retired ?? 0, t),
+        `INSERT INTO cosmetics (id, kind, name, asset_hash, paynow_product, coins, retired, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(id, kind, name, hash ?? null, paynowProduct ?? null, coins ?? null, retired ?? 0, t),
     );
   }
   if (inner) {

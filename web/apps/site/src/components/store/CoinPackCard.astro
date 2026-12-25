@@ -1,13 +1,13 @@
 ---
-// A pack of Swoop Coins: the stack, how many Coins (and the bonus), the price, and a Buy
-// button that's off until the store opens (`reason` is the id of the line that says why).
-import { type CoinPack, coins, packIcon, price } from "../../data/store";
+// A pack of Swoop Coins: the stack, how many Coins (and the bonus), and a Buy button with the
+// price.
+import { type CoinPack, coins, packIcon } from "../../data/store";
+import BuyButton from "./BuyButton.astro";
 
 interface Props {
   pack: CoinPack;
-  reason: string;
 }
-const { pack, reason } = Astro.props;
+const { pack } = Astro.props;
 ---
 
 <li class="st-pack card">
@@ -19,9 +19,7 @@ const { pack, reason } = Astro.props;
     <p class="st-pack-bonus">
       {pack.bonus ? <span class="chip">+{coins(pack.bonus)} bonus</span> : <span class="text-text-muted">No bonus</span>}
     </p>
-    <button type="button" class="btn btn-primary mt-4 w-full" disabled aria-describedby={reason}>
-      Buy for {price(pack.priceUsd)}
-    </button>
+    <BuyButton kind="pack" id={pack.id} name={`${coins(pack.coins + pack.bonus)} Coins`} priceUsd={pack.priceUsd} class="mt-4 w-full" />
   </div>
 </li>
 

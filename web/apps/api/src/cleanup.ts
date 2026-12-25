@@ -32,6 +32,9 @@ export async function cleanup(env: Env): Promise<void> {
         db
           .prepare("DELETE FROM purchases WHERE order_id IS NULL AND created_at < ?")
           .bind(t - WEBHOOK_DAYS * 86400),
+        db
+          .prepare("DELETE FROM coin_purchases WHERE order_id IS NULL AND created_at < ?")
+          .bind(t - WEBHOOK_DAYS * 86400),
       ],
     ],
     ["rate limits", rateLimitCleanup(db, t)],

@@ -21,7 +21,7 @@ describe("friend requests", () => {
     expect(ask.body).toEqual({ uuid: bo.uuid, name: "Bo", state: "pending" });
     const asked = outbound.slice(before).map((u) => new URL(u));
     expect(asked.map((u) => `${u.host}${u.pathname}`)).toEqual([
-      "api.mojang.com/users/profiles/minecraft/bo",
+      "playerdb.co/api/player/minecraft/bo",
     ]);
 
     // Stored once, in UUID order.

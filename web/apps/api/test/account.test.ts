@@ -77,7 +77,11 @@ describe("deleting an account", () => {
     ] as const) {
       expect((await who.get(`/v1/friends/${other.uuid}/messages`)).body.messages).toEqual([]);
     }
-    expect((await again.get("/v1/me/cosmetics")).body).toEqual({ owned: [], equipped: {} });
+    expect((await again.get("/v1/me/cosmetics")).body).toEqual({
+      owned: [],
+      equipped: {},
+      coins: 0,
+    });
   });
 
   it("wipes a conversation with someone who's no longer a friend", async () => {

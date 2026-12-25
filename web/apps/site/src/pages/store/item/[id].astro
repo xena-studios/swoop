@@ -1,9 +1,10 @@
 ---
 // One item: a big preview (capes in 3D on a plain swoop player, loaded only here and only
-// for capes; everything else as its pixel icon), the price in dollars and Coins with Buy
-// buttons that are off until the store opens, what's in it (bundles), the sets
+// for capes; everything else as its pixel icon), the price in dollars and Coins with a
+// Buy button, what's in it (bundles), the sets
 // it's in and related items.
 import Arrow from "../../../components/Arrow.astro";
+import BuyButton from "../../../components/store/BuyButton.astro";
 import ItemCard from "../../../components/store/ItemCard.astro";
 import Store from "../../../layouts/Store.astro";
 import {
@@ -48,7 +49,7 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
 <Store
   title={`${it.name} · Store`}
   current={it.category}
-  description={`${it.name}, ${kindName[it.category].toLowerCase()} in the Swoop store, ${price(it.priceUsd)} or ${coins(it.coins)} Coins. A preview; nothing is for sale yet.`}
+  description={`${it.name}, ${kindName[it.category].toLowerCase()} in the Swoop store, ${price(it.priceUsd)} or ${coins(it.coins)} Coins.`}
 >
   <div class="wrap pt-8 pb-20">
     <nav aria-label="Breadcrumb" class="st-crumbs">
@@ -122,17 +123,9 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
               </p>
             )
           }
-          <div class="mt-5 grid gap-3 sm:grid-cols-2">
-            <button type="button" class="btn btn-primary btn-lg" disabled aria-describedby="buy-reason">
-              Buy for {price(it.priceUsd)}
-            </button>
-            <button type="button" class="btn btn-lg" disabled aria-describedby="buy-reason">
-              Use {coins(it.coins)} Coins
-            </button>
-          </div>
-          <p id="buy-reason" class="mt-4 text-sm text-text-muted">
-            Preview: nothing is for sale yet, so these buttons are off. The same item is in the launcher's Store, and what you own
-            goes to your cosmetics in the Wardrobe.
+          <BuyButton kind="item" id={it.id} name={it.name} priceUsd={it.priceUsd} class="btn-lg mt-5 w-full" />
+          <p class="mt-4 text-sm text-text-muted">
+            To pay with Coins, buy it in the launcher's Store. Either way it's added to your cosmetics in the Wardrobe.
           </p>
         </div>
 
@@ -151,7 +144,7 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
           }
           <div>
             <dt>Seen by</dt>
-            <dd>Other Swoop players, once the store opens</dd>
+            <dd>Other Swoop players</dd>
           </div>
           <div>
             <dt>On servers</dt>

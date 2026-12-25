@@ -1,7 +1,6 @@
 ---
 // The store's home: what the store is, the Winter collection on a capture, every item by kind,
-// the Coin packs and how cosmetics work. From assets/cosmetics/catalog.json; nothing is for
-// sale yet.
+// the Coin packs and how cosmetics work. From assets/cosmetics/catalog.json.
 import Arrow from "../../components/Arrow.astro";
 import CoinPackCard from "../../components/store/CoinPackCard.astro";
 import ItemCard from "../../components/store/ItemCard.astro";
@@ -27,7 +26,7 @@ const count = bundleItems(featured).length;
 const shown = FEATURED_SHOWN.map((id) => item(id)!);
 const rules = [
   "Cosmetics change how you look and nothing else. They never change what you can do in a game.",
-  "They'll belong to your Minecraft account, so they come with you to every instance and version.",
+  "They belong to your Minecraft account, so they come with you to every instance and version.",
   "They show in game, on you and to other players who use Swoop.",
   "Server owners can turn them off with Swoop Beacon, like any other module.",
   "Your own skins stay free, and work in the Wardrobe as they do now.",
@@ -37,7 +36,7 @@ const rules = [
 <Store
   title="Store"
   current="home"
-  description="The Swoop store: capes and wings for Swoop, starting with the Winter collection. A preview; nothing is for sale yet."
+  description="The Swoop store: capes and wings for Swoop, starting with the Winter collection."
 >
   <section class="wrap pt-10 pb-6" aria-labelledby="store-title">
     <div class="st-intro">
@@ -131,9 +130,8 @@ const rules = [
         <a href="/store/coins/" class="link-quiet">About Coins <Arrow /></a>
       </div>
       <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        {coinPacks.map((p) => <CoinPackCard pack={p} reason="packs-reason" />)}
+        {coinPacks.map((p) => <CoinPackCard pack={p} />)}
       </ul>
-      <p id="packs-reason" class="mt-6 text-sm text-text-muted">Preview: nothing is for sale yet, so the Buy buttons are off.</p>
     </div>
   </section>
 
