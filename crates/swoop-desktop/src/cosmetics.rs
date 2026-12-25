@@ -1,25 +1,21 @@
-//! The Store and Locker (docs/cosmetics.md): the catalog, the locker (owned items, Coins, what
-//! the current player wears). The logic is in `swoop_core::cosmetics`.
+//! The Store and the Wardrobe's cosmetics (docs/cosmetics.md): the catalog, what the current
+//! player owns and wears, and buying. The logic is in `swoop_core::cosmetics`.
 //!
-//! A Microsoft account signed in to Swoop uses the cosmetics service: what it owns and wears
-//! comes from the API, equipping goes to the API, and a copy is kept for offline launches.
-//! Everyone else (offline players, accounts not signed in) gets the local sample locker.
-//! Nothing is for sale yet.
+//! It all belongs to a Microsoft account signed in to Swoop: the API says what it owns, and a
+//! copy is kept for offline launches. Everyone else owns nothing. Paying happens in the
+//! browser, on PayNow's page; the web view asks for what's owned until the item arrives.
 
-use crate::cloud::{CloudError, CloudRes, cloud_err, forget_if_signed_out, token};
+use crate::cloud::{CloudError, CloudRes, cloud_err, forget_if_signed_out, signed_out, token};
 use crate::{AppState, Res, load_settings};
 use serde::Serialize;
 use std::collections::BTreeMap;
-use std::sync::Mutex;
 use std::time::Duration;
 use swoop_core::cloud::{Cloud, SessionStore, unix_now};
-use swoop_core::cosmetics::{self, Bundled, Catalog, Locker, Remote, Slot};
+use swoop_core::cosmetics::{self, Bundled, Catalog, Purchase, Remote, Slot};
 use swoop_core::{Account, AccountStore};
-use tauri::State;
 use tauri::async_runtime::JoinHandle;
-
-/// Equip and unequip read, change and save the locker; one at a time.
-static LOCKER: Mutex<()> = Mutex::new(());
+use tauri::{AppHandle, State};
+use tauri_plugin_opener::OpenerExt;
 
 /// How much longer a launch that's ready to go waits for the service before using the last copy.
 const LAUNCH_WAIT: Duration = Duration::from_millis(400);
@@ -52,10 +48,10 @@ fn signed_in(state: &AppState) -> Option<String> {
 
 #[derive(Serialize)]
 pub struct LockerView {
-    /// Sample items and Coins, not bought.
-    sample: bool,
-    /// "service" (signed in to Swoop) or "sample" (the local locker).
-    source: &'static str,
+    /// The player uses a Microsoft account, which buying needs.
+    microsoft: bool,
+    /// That account is signed in to Swoop. When it isn't, nothing is known to be owned.
+    signed_in: bool,
     coins: u64,
     /// Owned item ids, bundles opened up, in catalog order.
     owned: Vec<String>,
@@ -66,30 +62,15 @@ pub struct LockerView {
     uuid: String,
 }
 
-fn view(state: &AppState, catalog: &Catalog, locker: &Locker) -> LockerView {
+/// What the current player has; `remote` is None when they aren't signed in to Swoop.
+fn view(state: &AppState, remote: Option<&Remote>) -> LockerView {
+    let catalog = cosmetics::bundled();
     let (name, uuid) = player(state);
+    let owned = remote.map(Remote::owned_ids).unwrap_or_default();
     LockerView {
-        sample: locker.sample,
-        source: "sample",
-        coins: locker.coins,
-        owned: locker
-            .owned_items(catalog)
-            .into_iter()
-            .map(|i| i.id.clone())
-            .collect(),
-        equipped: locker.equipped_for(catalog, &uuid),
-        player: name,
-        uuid: cosmetics::player_key(&uuid).unwrap_or(uuid),
-    }
-}
-
-fn remote_view(state: &AppState, catalog: &Catalog, remote: &Remote) -> LockerView {
-    let (name, uuid) = player(state);
-    let owned = remote.owned_ids();
-    LockerView {
-        sample: false,
-        source: "service",
-        coins: 0,
+        microsoft: load_settings(&state.dirs).active_account.is_some(),
+        signed_in: remote.is_some(),
+        coins: remote.map_or(0, |r| r.mine.coins),
         // Catalog order first, then anything this build's catalog doesn't know.
         owned: catalog
             .items
@@ -103,7 +84,7 @@ fn remote_view(state: &AppState, catalog: &Catalog, remote: &Remote) -> LockerVi
                     .cloned(),
             )
             .collect(),
-        equipped: remote.wearable(catalog),
+        equipped: remote.map(|r| r.wearable(&catalog)).unwrap_or_default(),
         player: name,
         uuid: cosmetics::player_key(&uuid).unwrap_or(uuid),
     }
@@ -120,28 +101,29 @@ pub async fn cosmetics_locker(state: State<'_, AppState>) -> Res<LockerView> {
 }
 
 async fn locker(state: &AppState) -> CloudRes<LockerView> {
-    let catalog = cosmetics::bundled();
     let Some(uuid) = signed_in(state) else {
-        let locker = Locker::load(&state.dirs, &catalog);
-        return Ok(view(state, &catalog, &locker));
+        return Ok(view(state, None));
     };
     let tok = token(state, &uuid)?;
     let synced = cosmetics::sync(&Cloud::new(&state.net), &state.dirs, &tok, &uuid)
         .await
         .map_err(cloud_err);
-    let remote = match forget_if_signed_out(state, &uuid, synced) {
-        Ok(r) => r,
-        // Offline or the service is down: the last copy, else the sample locker.
-        Err(e) if e.code() != "signed_out" => match Remote::load(&state.dirs, &uuid) {
-            Some(r) => r,
-            None => return Err(e),
+    match forget_if_signed_out(state, &uuid, synced) {
+        Ok(r) => Ok(view(state, Some(&r))),
+        Err(e) if e.code() == "signed_out" => Ok(view(state, None)),
+        // Offline or the service is down: the last copy.
+        Err(e) => match Remote::load(&state.dirs, &uuid) {
+            Some(r) => Ok(view(state, Some(&r))),
+            None => Err(e),
         },
-        Err(_) => {
-            let locker = Locker::load(&state.dirs, &catalog);
-            return Ok(view(state, &catalog, &locker));
-        }
-    };
-    Ok(remote_view(state, &catalog, &remote))
+    }
+}
+
+/// The signed-in player's UUID and token, for a call that needs them.
+fn session(state: &AppState) -> CloudRes<(String, String)> {
+    let uuid = signed_in(state).ok_or_else(signed_out)?;
+    let tok = token(state, &uuid)?;
+    Ok((uuid, tok))
 }
 
 #[tauri::command]
@@ -150,23 +132,11 @@ pub async fn cosmetics_equip(state: State<'_, AppState>, item: String) -> Res<Lo
 }
 
 async fn equip(state: &AppState, item: &str) -> CloudRes<LockerView> {
-    let catalog = cosmetics::bundled();
-    if let Some(uuid) = signed_in(state) {
-        let tok = token(state, &uuid)?;
-        let cloud = Cloud::new(&state.net);
-        let r = cloud.equip(&tok, item).await.map_err(cloud_err);
-        let equipped = forget_if_signed_out(state, &uuid, r)?;
-        let remote = cosmetics::set_equipped(&cloud, &state.dirs, &uuid, equipped)
-            .await
-            .map_err(cloud_err)?;
-        return Ok(remote_view(state, &catalog, &remote));
-    }
-    let _guard = LOCKER.lock().unwrap_or_else(|e| e.into_inner());
-    let mut locker = Locker::load(&state.dirs, &catalog);
-    let (_, uuid) = player(state);
-    locker.equip(&catalog, &uuid, item).map_err(cloud_err)?;
-    locker.save(&state.dirs).map_err(cloud_err)?;
-    Ok(view(state, &catalog, &locker))
+    let (uuid, tok) = session(state)?;
+    let cloud = Cloud::new(&state.net);
+    let r = cloud.equip(&tok, item).await.map_err(cloud_err);
+    let equipped = forget_if_signed_out(state, &uuid, r)?;
+    wearing(state, &cloud, &uuid, equipped).await
 }
 
 #[tauri::command]
@@ -177,23 +147,66 @@ pub async fn cosmetics_unequip(state: State<'_, AppState>, slot: Slot) -> Res<Lo
 }
 
 async fn unequip(state: &AppState, slot: Slot) -> CloudRes<LockerView> {
-    let catalog = cosmetics::bundled();
-    if let Some(uuid) = signed_in(state) {
-        let tok = token(state, &uuid)?;
-        let cloud = Cloud::new(&state.net);
-        let r = cloud.unequip(&tok, slot).await.map_err(cloud_err);
-        let equipped = forget_if_signed_out(state, &uuid, r)?;
-        let remote = cosmetics::set_equipped(&cloud, &state.dirs, &uuid, equipped)
-            .await
-            .map_err(cloud_err)?;
-        return Ok(remote_view(state, &catalog, &remote));
-    }
-    let _guard = LOCKER.lock().unwrap_or_else(|e| e.into_inner());
-    let mut locker = Locker::load(&state.dirs, &catalog);
-    let (_, uuid) = player(state);
-    locker.unequip(&uuid, slot).map_err(cloud_err)?;
-    locker.save(&state.dirs).map_err(cloud_err)?;
-    Ok(view(state, &catalog, &locker))
+    let (uuid, tok) = session(state)?;
+    let cloud = Cloud::new(&state.net);
+    let r = cloud.unequip(&tok, slot).await.map_err(cloud_err);
+    let equipped = forget_if_signed_out(state, &uuid, r)?;
+    wearing(state, &cloud, &uuid, equipped).await
+}
+
+/// Keeps a new equipped set and shows it.
+async fn wearing(
+    state: &AppState,
+    cloud: &Cloud,
+    uuid: &str,
+    equipped: BTreeMap<Slot, String>,
+) -> CloudRes<LockerView> {
+    let remote = cosmetics::set_equipped(cloud, &state.dirs, uuid, equipped)
+        .await
+        .map_err(cloud_err)?;
+    Ok(view(state, Some(&remote)))
+}
+
+/// Opens the browser on PayNow's checkout for an item or a pack of Coins. It's the player's
+/// once PayNow says it's paid.
+#[tauri::command]
+pub async fn cosmetics_checkout(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    what: Purchase,
+) -> Res<()> {
+    let url = checkout(&state, &what)
+        .await
+        .map_err(CloudError::into_message)?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| format!("Couldn't open your browser: {e}"))
+}
+
+async fn checkout(state: &AppState, what: &Purchase) -> CloudRes<String> {
+    let (uuid, tok) = session(state)?;
+    let r = Cloud::new(&state.net)
+        .checkout(&tok, what)
+        .await
+        .map_err(cloud_err);
+    forget_if_signed_out(state, &uuid, r)
+}
+
+/// Buys an item with the player's Coins.
+#[tauri::command]
+pub async fn cosmetics_buy(state: State<'_, AppState>, item: String) -> Res<LockerView> {
+    buy(&state, &item).await.map_err(CloudError::into_message)
+}
+
+async fn buy(state: &AppState, item: &str) -> CloudRes<LockerView> {
+    let (uuid, tok) = session(state)?;
+    let cloud = Cloud::new(&state.net);
+    let r = cloud.buy_with_coins(&tok, item).await.map_err(cloud_err);
+    let mine = forget_if_signed_out(state, &uuid, r)?;
+    let remote = cosmetics::set_mine(&cloud, &state.dirs, &uuid, mine)
+        .await
+        .map_err(cloud_err)?;
+    Ok(view(state, Some(&remote)))
 }
 
 /// Before a launch with a Microsoft account signed in to Swoop: bring what it wears up to

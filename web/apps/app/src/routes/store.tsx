@@ -1,11 +1,11 @@
 // The Store: Swoop's cosmetics (docs/cosmetics.md). What you own is worn from the Wardrobe's
-// Cosmetics tab. It's a preview: prices are shown, Buy is off, and a few sample items are owned so equipping
-// works end to end (the launcher writes what's worn into each game it starts).
+// Cosmetics tab (the launcher writes what's worn into each game it starts). Buying is in lib/buy.ts.
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Lock, Users } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { ArrowLeft, ChevronRight, Heart, Users } from "lucide-react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { ScreenTitle } from "@/components/card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import {
   Badge,
   CoinGlyph,
@@ -19,6 +19,7 @@ import { useCosmeticMenu, useEquip } from "@/components/cosmetic-menu";
 import { Segmented } from "@/components/segmented";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/menu";
+import { useCheckout, useCoins } from "@/lib/buy";
 import { cn } from "@/lib/cn";
 import {
   bundleWorth,
@@ -29,10 +30,11 @@ import {
   featured,
   formatCoins,
   formatUsd,
-  NOT_FOR_SALE,
+  type LockerView,
   packTotal,
 } from "@/lib/cosmetics";
 import { useEntrance } from "@/lib/motion";
+import { signInLink } from "@/lib/player";
 import { PlayerPreview } from "@/routes/wardrobe-cosmetics";
 
 export function StoreScreen() {
@@ -42,10 +44,7 @@ export function StoreScreen() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <ScreenTitle
-        title="Store"
-        actions={<CoinsBalance coins={locker.data?.coins} sample={locker.data?.sample} />}
-      >
+      <ScreenTitle title="Store" actions={<CoinsBalance coins={locker.data?.coins} />}>
         Capes, wings and more. They change how you look, never how the game plays.
       </ScreenTitle>
       <div className="flex flex-col gap-8 px-8 pb-12">
@@ -57,6 +56,7 @@ export function StoreScreen() {
           <ShopTab
             catalog={catalog.data}
             owned={locker.data?.owned ?? []}
+            microsoft={locker.data?.microsoft ?? false}
             category={search.category}
             partner={search.partner}
           />
@@ -86,16 +86,6 @@ function Problem({ message }: { message: string }) {
   );
 }
 
-/** Says, once and plainly, that this is a preview. */
-function PreviewNote() {
-  return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-sunken px-5 py-3.5 text-sm text-muted-foreground">
-      <span className="chip text-foreground">Preview</span>
-      Nothing is for sale yet. The items and prices here are samples while the store is built.
-    </p>
-  );
-}
-
 function SectionHead({
   title,
   id,
@@ -120,21 +110,21 @@ function SectionHead({
 function ShopTab({
   catalog,
   owned,
+  microsoft,
   category,
   partner,
 }: {
   catalog: Catalog;
   owned: string[];
+  /** The player can buy: they use a Microsoft account. */
+  microsoft: boolean;
   category?: string;
   partner?: string;
 }) {
   const navigate = useNavigate();
   const entering = useEntrance();
-  // A made-up partner says so wherever its name shows.
-  const partnerName = (id: string | null) => {
-    const p = catalog.partners.find((x) => x.id === id);
-    return p ? (p.sample ? `${p.name} (made up)` : p.name) : null;
-  };
+  const partnerName = (id: string | null) =>
+    catalog.partners.find((x) => x.id === id)?.name ?? null;
 
   if (catalog.items.length === 0)
     return (
@@ -155,8 +145,6 @@ function ShopTab({
 
   return (
     <>
-      {catalog.sample && <PreviewNote />}
-
       {lead.length > 0 && !cat && !byPartner && (
         <section aria-labelledby="store-featured" className="flex flex-col gap-4">
           <SectionHead title="Featured" id="store-featured" />
@@ -185,7 +173,6 @@ function ShopTab({
           </h2>
           {byPartner ? (
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              {byPartner.sample && <span className="chip text-foreground">Made up</span>}
               <span>{byPartner.bio}</span>
               <Link
                 to="/store"
@@ -253,10 +240,7 @@ function ShopTab({
                     <Users className="size-5" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-extrabold">{p.name}</span>
-                      {p.sample && <span className="pixel-label text-[0.6875rem]">Made up</span>}
-                    </span>
+                    <span className="font-extrabold">{p.name}</span>
                     <span className="text-sm text-muted-foreground">{p.bio}</span>
                     <span className="pixel-label mt-1 text-[0.6875rem]">
                       {count === 1 ? "1 item" : `${count} items`}
@@ -279,11 +263,18 @@ function ShopTab({
           </SectionHead>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-5">
             {catalog.coinPacks.map((p, n) => (
-              <CoinPackCard key={p.id} pack={p} index={n} sample={catalog.sample} />
+              <CoinPackCard key={p.id} pack={p} index={n} microsoft={microsoft} />
             ))}
           </div>
+          {!microsoft && (
+            <p className="text-sm text-muted-foreground">
+              Buying needs a Microsoft account: that's where your Coins are kept.
+            </p>
+          )}
         </section>
       )}
+
+      <SupportNote />
     </>
   );
 }
@@ -349,7 +340,17 @@ function FeatureCard({
   );
 }
 
-function CoinPackCard({ pack, index, sample }: { pack: CoinPack; index: number; sample: boolean }) {
+function CoinPackCard({
+  pack,
+  index,
+  microsoft,
+}: {
+  pack: CoinPack;
+  index: number;
+  microsoft: boolean;
+}) {
+  const { start, waiting } = useCheckout({ pack });
+  const total = formatCoins(packTotal(pack));
   return (
     <div className="chunky flex flex-col gap-4 p-5" style={{ "--i": index } as CSSProperties}>
       <div className="flex items-center gap-3">
@@ -357,18 +358,97 @@ function CoinPackCard({ pack, index, sample }: { pack: CoinPack; index: number; 
           <CoinGlyph className="size-[1.125rem]" />
         </span>
         <div className="flex flex-col">
-          <span className="display text-3xl leading-none tabular-nums">
-            {formatCoins(packTotal(pack))}
-          </span>
+          <span className="display text-3xl leading-none tabular-nums">{total}</span>
           <span className="pixel-label mt-1 text-[0.6875rem]">
             {pack.bonus > 0 ? `${formatCoins(pack.bonus)} bonus` : "Coins"}
           </span>
         </div>
       </div>
-      <Button variant="secondary" disabled title={sample ? NOT_FOR_SALE : undefined}>
-        {sample && <Lock />} {formatUsd(pack.priceUsd)}
+      <Button
+        variant="secondary"
+        disabled={!microsoft || start.isPending}
+        aria-label={`Buy ${total} Coins for ${formatUsd(pack.priceUsd)}`}
+        onClick={() => start.mutate()}
+      >
+        {start.isPending ? "Opening…" : formatUsd(pack.priceUsd)}
       </Button>
+      {waiting && (
+        <p role="status" className="text-xs text-muted-foreground">
+          Finish paying in your browser.
+        </p>
+      )}
     </div>
+  );
+}
+
+/** Buy in the browser, or with Coins. */
+function BuyButtons({ item, locker }: { item: CosmeticItem; locker: LockerView }) {
+  const { start, waiting } = useCheckout({ item });
+  const [asking, setAsking] = useState(false);
+  const coins = useCoins(item, () => setAsking(false));
+  const short = item.coins - locker.coins;
+
+  if (!locker.microsoft)
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <Link {...signInLink} className={buttonVariants({ size: "lg" })}>
+          Sign in with Microsoft to buy
+        </Link>
+        <p className="text-sm text-muted-foreground">
+          What you buy is kept with your Microsoft account, so it's there on any computer.
+        </p>
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-3">
+        <Button size="lg" disabled={start.isPending} onClick={() => start.mutate()}>
+          {start.isPending ? "Opening your browser…" : `Buy for ${formatUsd(item.priceUsd)}`}
+        </Button>
+        {locker.signed_in && (
+          <Button
+            size="lg"
+            variant="secondary"
+            disabled={short > 0 || coins.isPending}
+            onClick={() => setAsking(true)}
+          >
+            <CoinGlyph /> Use {formatCoins(item.coins)} Coins
+          </Button>
+        )}
+      </div>
+      <p role="status" className="text-sm text-muted-foreground">
+        {waiting
+          ? `Finish paying in your browser. ${item.name} shows up here once it's paid for.`
+          : "You pay in your browser, through PayNow. Tax is added there."}
+      </p>
+      {locker.signed_in && short > 0 && (
+        <p className="text-sm text-muted-foreground">
+          You need {formatCoins(short)} more Coins to buy it that way.
+        </p>
+      )}
+      <ConfirmDialog
+        open={asking}
+        title={`Buy ${item.name}?`}
+        body={`It costs ${formatCoins(item.coins)} Coins. You'll have ${formatCoins(Math.max(0, -short))} left.`}
+        action={`Use ${formatCoins(item.coins)} Coins`}
+        cancel="Not now"
+        tone="default"
+        busy={coins.isPending}
+        onConfirm={() => coins.mutate()}
+        onClose={() => setAsking(false)}
+      />
+    </div>
+  );
+}
+
+/** Where the money goes. */
+function SupportNote() {
+  return (
+    <p className="flex items-start gap-3 rounded-xl bg-sunken px-5 py-3.5 text-sm text-muted-foreground">
+      <Heart aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      Swoop is free and open source, with no ads. Selling cosmetics is the only way it makes money,
+      so buying something here helps keep it going.
+    </p>
   );
 }
 
@@ -399,14 +479,7 @@ function Item({ id }: { id: string }) {
         <div className="skeleton h-96 max-w-4xl rounded-xl" />
       </div>
     );
-  return (
-    <ItemDetail
-      catalog={catalog.data}
-      item={item}
-      ownedIds={locker.data?.owned ?? []}
-      worn={Object.values(locker.data?.equipped ?? {}).includes(item.id)}
-    />
-  );
+  return <ItemDetail catalog={catalog.data} item={item} locker={locker.data} />;
 }
 
 function BackToStore() {
@@ -420,14 +493,14 @@ function BackToStore() {
 function ItemDetail({
   catalog,
   item,
-  ownedIds,
-  worn,
+  locker,
 }: {
   catalog: Catalog;
   item: CosmeticItem;
-  ownedIds: string[];
-  worn: boolean;
+  locker: LockerView | undefined;
 }) {
+  const ownedIds = locker?.owned ?? [];
+  const worn = Object.values(locker?.equipped ?? {}).includes(item.id);
   const owned = ownedIds.includes(item.id);
   const more = catalog.items
     .filter((i) => i.category === item.category && i.id !== item.id)
@@ -452,10 +525,7 @@ function ItemDetail({
 
         <div className="flex max-w-xl min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <span className="flex items-center gap-3">
-              <span className="pixel-label">{category?.name ?? item.category}</span>
-              {catalog.sample && <span className="chip">Preview</span>}
-            </span>
+            <span className="pixel-label">{category?.name ?? item.category}</span>
             <h1 className="display text-5xl leading-none">{item.name}</h1>
             {partner && (
               <p className="text-sm text-muted-foreground">
@@ -467,7 +537,6 @@ function ItemDetail({
                 >
                   {partner.name}
                 </Link>
-                {partner.sample && ", a made-up partner for the preview"}
               </p>
             )}
             <p className="text-base text-muted-foreground">{item.description ?? category?.blurb}</p>
@@ -518,17 +587,7 @@ function ItemDetail({
                 </Link>
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap gap-3">
-                  <Button size="lg" disabled>
-                    <Lock /> Buy for {formatUsd(item.priceUsd)}
-                  </Button>
-                  <Button size="lg" variant="secondary" disabled>
-                    <CoinGlyph /> Use {formatCoins(item.coins)} Coins
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">{NOT_FOR_SALE}.</p>
-              </div>
+              locker && <BuyButtons item={item} locker={locker} />
             )}
           </div>
 

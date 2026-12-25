@@ -171,14 +171,14 @@ export function CoinGlyph({ className }: { className?: string }) {
 }
 
 /** The Coins balance, as a chip. */
-export function CoinsBalance({ coins, sample }: { coins: number | undefined; sample?: boolean }) {
+export function CoinsBalance({ coins }: { coins: number | undefined }) {
   return (
     <div className="flex h-12 items-center gap-3 rounded-md bg-sunken px-4 shadow-[0_4px_0_var(--color-edge)]">
       <CoinGlyph className="size-[1.125rem] text-muted-foreground" />
       <span className="display text-xl tabular-nums">
         {coins === undefined ? "–" : formatCoins(coins)}
       </span>
-      <span className="pixel-label">{sample ? "Sample Coins" : "Coins"}</span>
+      <span className="pixel-label">Coins</span>
     </div>
   );
 }

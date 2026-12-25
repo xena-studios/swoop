@@ -10,6 +10,7 @@ import { useCosmeticMenu, useEquip } from "@/components/cosmetic-menu";
 import { SkinViewer, type SkinViewerHandle } from "@/components/skin-viewer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ContextMenu } from "@/components/ui/menu";
+import { useStoreSignIn } from "@/lib/buy";
 import { cn } from "@/lib/cn";
 import {
   type Catalog,
@@ -21,6 +22,7 @@ import {
   slotOf,
 } from "@/lib/cosmetics";
 import { useEntrance } from "@/lib/motion";
+import { signInLink } from "@/lib/player";
 import { skinQueries } from "@/lib/skins";
 
 /** The player in 3D, in their own skin, with a cape and wings (data: URLs) or none. Turned to show
@@ -78,6 +80,7 @@ export function CosmeticsTab({ focus }: { focus?: string }) {
   const catalog = useQuery(cosmeticQueries.catalog());
   const locker = useQuery(cosmeticQueries.locker());
   const equip = useEquip();
+  const signIn = useStoreSignIn();
   const entering = useEntrance();
   const data = locker.data;
   const ready = Boolean(data && catalog.data);
@@ -113,13 +116,6 @@ export function CosmeticsTab({ focus }: { focus?: string }) {
 
   return (
     <section aria-label="Cosmetics" className="flex flex-col gap-8">
-      {data.sample && (
-        <p className="rounded-xl bg-sunken px-5 py-3.5 text-sm text-muted-foreground">
-          <span className="chip mr-3 text-foreground">Sample</span>
-          These items are here so you can try cosmetics out. Capes and wings you wear here show in
-          game from the next time you play, on the versions that draw them.
-        </p>
-      )}
       <Wearing
         catalog={catalog.data}
         locker={data}
@@ -127,13 +123,29 @@ export function CosmeticsTab({ focus }: { focus?: string }) {
       />
       {bySlot.length === 0 ? (
         <div className="grid place-items-center gap-3 rounded-xl border-2 border-dashed border-rule p-12 text-center">
-          <p className="font-extrabold">No cosmetics yet</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Things you get from the Store are kept here, ready to wear.
+          <p className="font-extrabold">
+            {data.signed_in ? "No cosmetics yet" : "Sign in to see your cosmetics"}
           </p>
-          <Link to="/store" search={{}} className={buttonVariants({ variant: "secondary" })}>
-            Go to the Store
-          </Link>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            {data.signed_in
+              ? "Things you get from the Store are kept here, ready to wear."
+              : "What you own is kept with your Microsoft account, so it's there on any computer."}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {!data.signed_in &&
+              (data.microsoft ? (
+                <Button disabled={signIn.isPending} onClick={() => signIn.mutate()}>
+                  {signIn.isPending ? "Signing in…" : "Sign in to Swoop"}
+                </Button>
+              ) : (
+                <Link {...signInLink} className={buttonVariants()}>
+                  Sign in with Microsoft
+                </Link>
+              ))}
+            <Link to="/store" search={{}} className={buttonVariants({ variant: "secondary" })}>
+              Go to the Store
+            </Link>
+          </div>
         </div>
       ) : (
         bySlot.map((s) => (

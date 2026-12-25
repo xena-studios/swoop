@@ -1,6 +1,7 @@
-// The Store and the Wardrobe's cosmetics on the fake backend (`?fake`, `pnpm app`): a small sample catalog, a
-// sample locker with a few owned items, and capes drawn on a canvas, so the screens work
-// without Rust. When assets/cosmetics/catalog.json exists it's used instead of the fixture.
+// The Store and the Wardrobe's cosmetics on the fake backend (`?fake`, `pnpm app`): a small catalog, a player
+// with a few owned items, and capes drawn on a canvas, so the screens work without Rust. A
+// checkout opens nothing and counts as paid the second time the launcher asks. `?signed-out` is
+// a player without a Microsoft account, `?signedout` one whose account isn't signed in to Swoop. When assets/cosmetics/catalog.json exists it's used instead of the fixture.
 import type { Catalog, CosmeticItem, LockerView, Slot } from "../cosmetics";
 import { artUrl, slotOf } from "../cosmetics";
 
@@ -23,10 +24,9 @@ const item = (
   ...extra,
 });
 
-/** The fixture: sample data, shaped like assets/cosmetics/catalog.json. */
+/** The fixture: made up, shaped like assets/cosmetics/catalog.json. */
 export const FIXTURE_CATALOG: Catalog = {
   version: 1,
-  sample: true,
   categories: [
     { id: "capes", name: "Capes", blurb: "Hang off your back and move as you run." },
     { id: "wings", name: "Wings", blurb: "Fold in while you walk, open when you fall." },
@@ -90,7 +90,7 @@ export const FIXTURE_CATALOG: Catalog = {
 };
 
 const realCatalog = Object.values(
-  import.meta.glob("../../../../../assets/cosmetics/catalog.json", {
+  import.meta.glob("../../../../../../assets/cosmetics/catalog.json", {
     eager: true,
     import: "default",
   }),
@@ -110,8 +110,8 @@ export function withDefaults(catalog: Catalog): Catalog {
   };
 }
 
-/** Mirrors swoop-core `sample_owned`: the first non-partner cape (two), wings, hat and pet. */
-export function sampleOwned(catalog: Catalog): string[] {
+/** What the stand-in player owns: the first two capes, and the first wings, hat and pet. */
+export function startingItems(catalog: Catalog): string[] {
   const out: string[] = [];
   for (const category of ["capes", "wings", "hats", "pets"]) {
     const own = catalog.items.filter((i) => i.category === category && !i.partner);
@@ -120,7 +120,7 @@ export function sampleOwned(catalog: Catalog): string[] {
   return out;
 }
 
-/** Owned directly or through a bundle (swoop-core `Locker::owns`). */
+/** Owned directly or through a bundle. */
 function owns(catalog: Catalog, owned: string[], id: string): boolean {
   return owned.some(
     (o) => o === id || (catalog.items.find((i) => i.id === o)?.items.includes(id) ?? false),
@@ -128,30 +128,59 @@ function owns(catalog: Catalog, owned: string[], id: string): boolean {
 }
 
 /** A fake backend over one catalog; `createCosmeticsFake(FIXTURE_CATALOG)` in tests. */
-export function createCosmeticsFake(catalog: Catalog) {
-  const owned = sampleOwned(catalog);
+export function createCosmeticsFake(catalog: Catalog, { microsoft = true, signedIn = true } = {}) {
+  const owned = startingItems(catalog);
+  let coins = 1250;
+  let paying: (() => void) | null = null;
+  let asked = 0;
   let equipped: Partial<Record<Slot, string>> = {};
   const first = catalog.items.find((i) => i.id === owned[0]);
   if (first && slotOf(first)) equipped = { [slotOf(first) as Slot]: first.id };
 
   const view = (): LockerView => ({
-    sample: true,
-    source: "sample",
-    coins: 1250,
-    owned: catalog.items.filter((i) => owns(catalog, owned, i.id)).map((i) => i.id),
-    equipped: { ...equipped },
+    microsoft,
+    signed_in: signedIn,
+    coins: signedIn ? coins : 0,
+    owned: signedIn ? catalog.items.filter((i) => owns(catalog, owned, i.id)).map((i) => i.id) : [],
+    equipped: signedIn ? { ...equipped } : {},
     player: "Steve_Builds",
     uuid: "5627dd98e6be3c21b8a8e92344183641",
   });
 
   return {
     handles: (command: string) => command.startsWith("cosmetics_"),
+    signIn() {
+      signedIn = microsoft;
+    },
     call(command: string, args: Record<string, unknown>): unknown {
       switch (command) {
         case "cosmetics_catalog":
           return catalog;
         case "cosmetics_locker":
+          if (paying && ++asked >= 2) {
+            paying();
+            paying = null;
+          }
           return view();
+        case "cosmetics_checkout": {
+          if (!signedIn) throw new Error("Sign in to Swoop with your Microsoft account first.");
+          const what = args.what as { item?: string; pack?: string };
+          const pack = catalog.coinPacks.find((p) => p.id === what.pack);
+          asked = 0;
+          paying = () => {
+            if (pack) coins += pack.coins + pack.bonus;
+            else if (what.item) owned.push(what.item);
+          };
+          return null;
+        }
+        case "cosmetics_buy": {
+          const it = catalog.items.find((i) => i.id === args.item);
+          if (!it) throw new Error("There's no such cosmetic.");
+          if (coins < it.coins) throw new Error(`${it.name} costs ${it.coins} Coins.`);
+          coins -= it.coins;
+          owned.push(it.id);
+          return view();
+        }
         case "cosmetics_equip": {
           const it = catalog.items.find((i) => i.id === args.item);
           if (!it) throw new Error(`There's no cosmetic called ${String(args.item)}`);
@@ -182,17 +211,27 @@ export function createCosmeticsFake(catalog: Catalog) {
 // Made on first use: lib/cosmetics.ts → swoop.ts → fake.ts → here is an import cycle, so
 // nothing from lib/cosmetics.ts may run while modules load.
 let shared: ReturnType<typeof createCosmeticsFake> | null = null;
+function fake() {
+  const flag = (name: string) =>
+    typeof location !== "undefined" && new URLSearchParams(location.search).has(name);
+  shared ??= createCosmeticsFake(realCatalog ? withDefaults(realCatalog) : FIXTURE_CATALOG, {
+    microsoft: !flag("signed-out"),
+    signedIn: !flag("signed-out") && !flag("signedout"),
+  });
+  return shared;
+}
+/** The stand-in account signed in to Swoop (lib/fake/cloud.ts). */
+export const storeSignIn = () => fake().signIn();
 export const cosmeticsFake = {
   handles: (command: string) => command.startsWith("cosmetics_"),
   call(command: string, args: Record<string, unknown>): unknown {
-    shared ??= createCosmeticsFake(realCatalog ? withDefaults(realCatalog) : FIXTURE_CATALOG);
-    return shared.call(command, args);
+    return fake().call(command, args);
   },
 };
 
 // ---------- Stand-in capes ----------
 
-/** Two greys and a mark per sample cape; anything else gets a plain grey. */
+/** Two greys and a mark per made-up cape; anything else gets a plain grey. */
 const CAPE_LOOKS: Record<string, [base: string, mark: string]> = {
   "cape-alabaster": ["#d9d9d6", "#8c8c88"],
   "cape-slate": ["#4a4d52", "#2f3135"],

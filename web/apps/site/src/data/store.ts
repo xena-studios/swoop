@@ -29,7 +29,6 @@ export interface Item {
 }
 export interface Catalog {
   version: number;
-  sample: boolean;
   categories: Category[];
   coinPacks: CoinPack[];
   items: Item[];

@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "sample": true,
   "categories": [
     { "id": "capes", "name": "Capes", "blurb": "Worn on your back." },
     { "id": "wings", "name": "Wings", "blurb": "Fold when you walk." },
@@ -8,7 +7,7 @@
     { "id": "bundles", "name": "Bundles", "blurb": "A few items together." }
   ],
   "partners": [
-    { "id": "test-partner", "name": "Test Partner", "bio": "A made-up partner for tests.", "sample": true }
+    { "id": "test-partner", "name": "Test Partner", "bio": "A made-up partner for tests." }
   ],
   "coinPacks": [
     { "id": "coins-500", "coins": 500, "bonus": 0, "priceUsd": 4.99 },

@@ -1,10 +1,8 @@
-//! Cosmetics (docs/cosmetics.md): the catalog, the local sample locker (owned items, Coins,
-//! what each Minecraft account has equipped), and `<game dir>/swoop/cosmetics.json`, the file
-//! the mod reads to dress the local player.
+//! Cosmetics (docs/cosmetics.md): the catalog, what a signed-in account owns and wears (from
+//! Swoop's service, with a copy kept for offline launches), buying, and
+//! `<game dir>/swoop/cosmetics.json`, the file the mod reads to dress the local player.
 //!
-//! Nothing is for sale yet. Ownership and Coins live on Swoop's service later; until then the
-//! locker is a local file, `$SWOOP_HOME/cosmetics/locker.json`, seeded with a few sample items
-//! so there is something to equip. Buying is the service's (`POST /v1/me/checkout`).
+//! Only the service says who owns what: nothing on this computer gives an item away.
 
 use crate::{Account, Dirs};
 use anyhow::{Context, Result, bail};
@@ -23,8 +21,6 @@ mod bundle {
 #[serde(rename_all = "camelCase", default)]
 pub struct Catalog {
     pub version: u32,
-    /// Sample data: nothing in it is for sale.
-    pub sample: bool,
     pub categories: Vec<Category>,
     pub partners: Vec<Partner>,
     pub coin_packs: Vec<CoinPack>,
@@ -35,7 +31,6 @@ impl Default for Catalog {
     fn default() -> Self {
         Catalog {
             version: 1,
-            sample: true,
             categories: Vec::new(),
             partners: Vec::new(),
             coin_packs: Vec::new(),
@@ -60,8 +55,6 @@ pub struct Partner {
     pub name: String,
     #[serde(default)]
     pub bio: String,
-    #[serde(default)]
-    pub sample: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -174,161 +167,6 @@ pub fn player_key(uuid: &str) -> Result<String> {
     Ok(key)
 }
 
-// ---------- The locker ----------
-
-/// Coins a sample locker starts with.
-pub const SAMPLE_COINS: u64 = 1250;
-
-/// What the player owns and wears. Local and sample-only until the service exists.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Locker {
-    /// Made up for the preview, not bought.
-    pub sample: bool,
-    pub coins: u64,
-    /// Item ids, bundles included (a bundle owns what's inside it).
-    pub owned: Vec<String>,
-    /// Player UUID (no dashes) → slot → item id.
-    pub equipped: BTreeMap<String, BTreeMap<Slot, String>>,
-}
-
-fn locker_path(dirs: &Dirs) -> PathBuf {
-    dirs.root.join("cosmetics").join("locker.json")
-}
-
-/// A few items to try on, one of each kind the game draws first: the first cape, wings, hat
-/// and pet in the catalog that aren't from a partner.
-pub fn sample_owned(catalog: &Catalog) -> Vec<String> {
-    let mut out = Vec::new();
-    for category in ["capes", "wings", "hats", "pets"] {
-        let mut own = catalog
-            .items
-            .iter()
-            .filter(|i| i.category == category && i.partner.is_none());
-        if let Some(item) = own.next() {
-            out.push(item.id.clone());
-        }
-        // Two capes, so the locker has a choice to make.
-        if category == "capes"
-            && let Some(item) = own.next()
-        {
-            out.push(item.id.clone());
-        }
-    }
-    out
-}
-
-impl Locker {
-    pub fn sample(catalog: &Catalog) -> Self {
-        Locker {
-            sample: true,
-            coins: SAMPLE_COINS,
-            owned: sample_owned(catalog),
-            equipped: BTreeMap::new(),
-        }
-    }
-
-    /// The saved locker, or a sample one while the catalog is a preview. Once things are sold,
-    /// only the service says who owns what: nobody owns anything here. A sample locker whose items are all gone from a
-    /// non-empty catalog (the catalog was replaced) is seeded again.
-    pub fn load(dirs: &Dirs, catalog: &Catalog) -> Self {
-        if !catalog.sample {
-            return Locker::default();
-        }
-        let saved: Option<Locker> = std::fs::read(locker_path(dirs))
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok());
-        match saved {
-            Some(l)
-                if l.sample
-                    && !catalog.items.is_empty()
-                    && !l.owned.iter().any(|id| catalog.item(id).is_some()) =>
-            {
-                Locker {
-                    owned: sample_owned(catalog),
-                    ..l
-                }
-            }
-            Some(l) => l,
-            None => Locker::sample(catalog),
-        }
-    }
-
-    pub fn save(&self, dirs: &Dirs) -> Result<()> {
-        crate::net::write_atomic(&locker_path(dirs), &serde_json::to_vec_pretty(self)?)
-    }
-
-    /// Whether `id` is owned, directly or through a bundle.
-    pub fn owns(&self, catalog: &Catalog, id: &str) -> bool {
-        self.owned.iter().any(|o| {
-            o == id
-                || catalog
-                    .item(o)
-                    .is_some_and(|b| b.items.iter().any(|inner| inner == id))
-        })
-    }
-
-    /// Every owned item that's in the catalog, bundles opened up, in catalog order.
-    pub fn owned_items<'a>(&self, catalog: &'a Catalog) -> Vec<&'a Item> {
-        catalog
-            .items
-            .iter()
-            .filter(|i| self.owns(catalog, &i.id))
-            .collect()
-    }
-
-    /// What `player` wears, without anything no longer in the catalog, owned, or in that slot.
-    pub fn equipped_for(&self, catalog: &Catalog, player: &str) -> BTreeMap<Slot, String> {
-        let Ok(key) = player_key(player) else {
-            return BTreeMap::new();
-        };
-        self.equipped
-            .get(&key)
-            .map(|slots| {
-                slots
-                    .iter()
-                    .filter(|(slot, id)| {
-                        catalog.item(id).is_some_and(|i| i.slot() == Some(**slot))
-                            && self.owns(catalog, id)
-                    })
-                    .map(|(s, id)| (*s, id.clone()))
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
-    /// Wear an owned item in its slot, replacing what was there.
-    pub fn equip(&mut self, catalog: &Catalog, player: &str, id: &str) -> Result<Slot> {
-        let key = player_key(player)?;
-        let item = catalog
-            .item(id)
-            .with_context(|| format!("There's no cosmetic called {id}"))?;
-        let slot = item
-            .slot()
-            .with_context(|| format!("{} isn't something you wear", item.name))?;
-        if !self.owns(catalog, id) {
-            bail!("You don't own {} yet", item.name);
-        }
-        self.equipped
-            .entry(key)
-            .or_default()
-            .insert(slot, id.to_string());
-        Ok(slot)
-    }
-
-    /// Take off whatever is in `slot`.
-    pub fn unequip(&mut self, player: &str, slot: Slot) -> Result<()> {
-        let key = player_key(player)?;
-        if let Some(slots) = self.equipped.get_mut(&key) {
-            slots.remove(&slot);
-            if slots.is_empty() {
-                self.equipped.remove(&key);
-            }
-        }
-        Ok(())
-    }
-}
-
 // ---------- What the game wears ----------
 
 /// Where texture files come from: the build's bundle, or a folder laid out like
@@ -384,25 +222,10 @@ pub fn texture(catalog: &Catalog, textures: &dyn Textures, id: &str) -> Option<V
     textures.read(path)
 }
 
-/// Writes `<game_dir>/swoop/cosmetics.json` for `account` and copies the equipped items'
-/// textures into `<game_dir>/swoop/cosmetics/`. Textures of items no longer worn are removed;
-/// anything else in the folder is left alone. An equipped item whose texture this build
-/// doesn't have is still listed as equipped, just without a texture.
-pub fn write_game_file(
-    game_dir: &Path,
-    account: &Account,
-    catalog: &Catalog,
-    locker: &Locker,
-    textures: &dyn Textures,
-) -> Result<GameFile> {
-    let player = player_key(&account.uuid)?;
-    let equipped = locker.equipped_for(catalog, &player);
-    write_equipped(game_dir, &player, equipped, &|id| {
-        texture(catalog, textures, id)
-    })
-}
-
-/// The game file for what `player` wears, with `texture_of` giving each item's PNG.
+/// Writes `<game_dir>/swoop/cosmetics.json` for what `player` wears, and copies the items'
+/// textures (`texture_of` gives each one's PNG) into `<game_dir>/swoop/cosmetics/`. Textures of
+/// items no longer worn are removed; anything else in the folder is left alone. An item without
+/// a texture is still listed as equipped.
 fn write_equipped(
     game_dir: &Path,
     player: &str,
@@ -450,8 +273,7 @@ fn write_equipped(
 }
 
 /// Before a launch: the current file for `account`. A Microsoft account signed in to Swoop
-/// wears what the service says (as last synced, see [`sync`]); anyone else, or an account
-/// never synced, wears the local sample locker.
+/// wears what the service says (as last synced, see [`sync`]); anyone else wears nothing.
 ///
 /// For the in-game checks, `SWOOP_TEST_COSMETICS` names a folder of test cosmetics instead
 /// (see [`write_test_folder`]).
@@ -459,16 +281,14 @@ pub fn write_for_launch(dirs: &Dirs, game_dir: &Path, account: &Account) -> Resu
     if let Some(folder) = std::env::var_os("SWOOP_TEST_COSMETICS").filter(|f| !f.is_empty()) {
         return write_test_folder(game_dir, account, Path::new(&folder));
     }
+    let player = player_key(&account.uuid)?;
+    let Some(remote) = Remote::for_account(dirs, account) else {
+        return write_equipped(game_dir, &player, BTreeMap::new(), &|_| None);
+    };
     let catalog = bundled();
-    if let Some(remote) = Remote::for_account(dirs, account) {
-        let player = player_key(&account.uuid)?;
-        let equipped = remote.wearable(&catalog);
-        return write_equipped(game_dir, &player, equipped, &|id| {
-            texture(&catalog, &Bundled, id).or_else(|| remote.cached_texture(dirs, id))
-        });
-    }
-    let locker = Locker::load(dirs, &catalog);
-    write_game_file(game_dir, account, &catalog, &locker, &Bundled)
+    write_equipped(game_dir, &player, remote.wearable(&catalog), &|id| {
+        texture(&catalog, &Bundled, id).or_else(|| remote.cached_texture(dirs, id))
+    })
 }
 
 /// The game file for test cosmetics that aren't in the catalog: `folder` holds a
@@ -504,6 +324,8 @@ pub struct Owned {
 pub struct MyCosmetics {
     pub owned: Vec<Owned>,
     pub equipped: BTreeMap<Slot, String>,
+    #[serde(default)]
+    pub coins: u64,
 }
 
 /// An item as the service describes it (`GET /v1/cosmetics`).
@@ -615,6 +437,24 @@ impl Remote {
     }
 }
 
+/// What a checkout is for, by catalog id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Purchase {
+    Item(String),
+    /// A pack of Coins.
+    Pack(String),
+}
+
+/// Whether `url` is a page of PayNow's: the only place a checkout may send the browser.
+fn is_paynow(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str()
+                .is_some_and(|h| h == "paynow.gg" || h.ends_with(".paynow.gg"))
+    })
+}
+
 /// Textures bigger than this aren't fetched.
 const MAX_TEXTURE: usize = 512 * 1024;
 
@@ -644,6 +484,35 @@ impl crate::cloud::Cloud {
             .send(self.client().get(self.url("/v1/cosmetics")), None)
             .await?;
         Ok(i.items)
+    }
+
+    /// Opens a checkout for the signed-in player and gives its address, for the browser.
+    pub async fn checkout(&self, token: &str, what: &Purchase) -> Result<String> {
+        #[derive(Deserialize)]
+        struct Checkout {
+            url: String,
+        }
+        let c: Checkout = self
+            .send(
+                self.client().post(self.url("/v1/me/checkout")).json(what),
+                Some(token),
+            )
+            .await?;
+        if !is_paynow(&c.url) {
+            bail!("The checkout didn't open. Try again in a moment.");
+        }
+        Ok(c.url)
+    }
+
+    /// Buys an item with Coins. Returns what's owned after it.
+    pub async fn buy_with_coins(&self, token: &str, item: &str) -> Result<MyCosmetics> {
+        self.send(
+            self.client()
+                .post(self.url("/v1/me/cosmetics/buy"))
+                .json(&serde_json::json!({ "item": item })),
+            Some(token),
+        )
+        .await
     }
 
     pub async fn equip(&self, token: &str, item: &str) -> Result<BTreeMap<Slot, String>> {
@@ -714,6 +583,16 @@ pub async fn sync(
     uuid: &str,
 ) -> Result<Remote> {
     let mine = cloud.my_cosmetics(token).await?;
+    set_mine(cloud, dirs, uuid, mine).await
+}
+
+/// Saves what the service says is owned and worn into the local copy, fetching textures.
+pub async fn set_mine(
+    cloud: &crate::cloud::Cloud,
+    dirs: &Dirs,
+    uuid: &str,
+    mine: MyCosmetics,
+) -> Result<Remote> {
     let mut remote = Remote::load(dirs, uuid).unwrap_or_default();
     remote.mine = mine;
     remote.synced = crate::cloud::unix_now();
@@ -809,7 +688,6 @@ mod tests {
     fn parses_the_contract_shape() {
         let c = fixture();
         assert_eq!(c.version, 1);
-        assert!(c.sample);
         assert_eq!(c.categories.len(), 4);
         assert_eq!(c.partners[0].id, "test-partner");
         assert_eq!(c.coin_packs[1].bonus, 100);
@@ -880,115 +758,19 @@ mod tests {
     }
 
     #[test]
-    fn sample_locker_owns_a_few_things() {
-        let c = fixture();
-        let l = Locker::sample(&c);
-        assert!(l.sample);
-        assert_eq!(l.coins, SAMPLE_COINS);
-        // The first non-partner cape, wings and hat; no partner items.
-        assert_eq!(l.owned, ["cape-test", "wings-test", "hat-test"]);
-        assert!(Locker::sample(&Catalog::default()).owned.is_empty());
-    }
-
-    #[test]
-    fn locker_loads_saves_and_reseeds() {
-        let root = temp("locker");
-        let dirs = Dirs { root: root.clone() };
-        let c = fixture();
-        // Nothing saved: a sample one, not written until something changes.
-        let mut l = Locker::load(&dirs, &c);
-        assert_eq!(l, Locker::sample(&c));
-        assert!(!locker_path(&dirs).exists());
-        l.equip(&c, UUID, "cape-test").unwrap();
-        l.save(&dirs).unwrap();
-        assert_eq!(Locker::load(&dirs, &c), l);
-        // The catalog was replaced: a sample locker gets new sample items, keeps its Coins.
-        let other = Catalog::parse(
-            r#"{"items":[{"id":"cape-new","name":"New","category":"capes","priceUsd":1,"coins":1}]}"#,
-        )
-        .unwrap();
-        let reseeded = Locker::load(&dirs, &other);
-        assert_eq!(reseeded.owned, ["cape-new"]);
-        assert_eq!(reseeded.coins, SAMPLE_COINS);
-        // On sale: a locker file on this computer gives nothing away.
-        let on_sale = Catalog { sample: false, ..c };
-        assert_eq!(Locker::load(&dirs, &on_sale), Locker::default());
-        let _ = std::fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn bundles_own_their_items() {
-        let c = fixture();
-        let l = Locker {
-            owned: vec!["bundle-test".into()],
-            ..Locker::default()
-        };
-        assert!(l.owns(&c, "cape-partner"));
-        assert!(l.owns(&c, "hat-test"));
-        assert!(!l.owns(&c, "cape-test"));
-        let ids: Vec<_> = l.owned_items(&c).iter().map(|i| i.id.as_str()).collect();
-        assert_eq!(ids, ["cape-partner", "hat-test", "bundle-test"]);
-    }
-
-    #[test]
-    fn equip_and_unequip_per_account() {
-        let c = fixture();
-        let mut l = Locker::sample(&c);
-        assert_eq!(l.equip(&c, UUID, "cape-test").unwrap(), Slot::Cape);
-        assert_eq!(l.equip(&c, UUID, "wings-test").unwrap(), Slot::Wings);
-        // Another account wears nothing.
-        let other = "00000000000000000000000000000001";
-        assert!(l.equipped_for(&c, other).is_empty());
-        l.equip(&c, other, "hat-test").unwrap();
-        assert_eq!(l.equipped_for(&c, KEY).len(), 2);
-        assert_eq!(l.equipped_for(&c, other)[&Slot::Hat], "hat-test");
-
-        // Not owned, not wearable, not real.
-        assert!(l.equip(&c, UUID, "cape-partner").is_err());
-        assert!(l.equip(&c, UUID, "bundle-test").is_err());
-        assert!(l.equip(&c, UUID, "nope").is_err());
-        assert!(l.equip(&c, "not-a-uuid", "cape-test").is_err());
-
-        l.unequip(UUID, Slot::Cape).unwrap();
-        assert_eq!(
-            l.equipped_for(&c, UUID).into_iter().collect::<Vec<_>>(),
-            [(Slot::Wings, "wings-test".to_string())]
-        );
-        l.unequip(UUID, Slot::Wings).unwrap();
-        assert!(!l.equipped.contains_key(KEY));
-    }
-
-    #[test]
-    fn equipped_drops_what_is_gone() {
-        let c = fixture();
-        let mut l = Locker::sample(&c);
-        let mut slots = BTreeMap::new();
-        slots.insert(Slot::Cape, "cape-gone".to_string());
-        slots.insert(Slot::Wings, "cape-test".to_string()); // wrong slot
-        slots.insert(Slot::Hat, "hat-test".to_string());
-        l.equipped.insert(KEY.into(), slots);
-        let worn = l.equipped_for(&c, UUID);
-        assert_eq!(worn.len(), 1);
-        assert_eq!(worn[&Slot::Hat], "hat-test");
-    }
-
-    #[test]
     fn writes_the_game_file_per_the_contract() {
         let game = temp("game");
         let c = fixture();
-        let mut l = Locker {
-            owned: vec![
-                "cape-test".into(),
-                "wings-test".into(),
-                "bundle-test".into(),
-            ],
-            ..Locker::sample(&c)
+        let wear = |items: &[(Slot, &str)]| {
+            let worn = items.iter().map(|(s, id)| (*s, id.to_string())).collect();
+            let textures = fixture_textures();
+            write_equipped(&game, KEY, worn, &|id| texture(&c, &textures, id)).unwrap()
         };
-        l.equip(&c, UUID, "cape-test").unwrap();
-        l.equip(&c, UUID, "wings-test").unwrap();
-        l.equip(&c, UUID, "hat-test").unwrap();
-
-        let f = write_game_file(&game, &account(), &c, &l, &fixture_textures()).unwrap();
+        let f = wear(&[
+            (Slot::Cape, "cape-test"),
+            (Slot::Wings, "wings-test"),
+            (Slot::Hat, "hat-test"),
+        ]);
         let written: serde_json::Value =
             serde_json::from_slice(&std::fs::read(game.join("swoop/cosmetics.json")).unwrap())
                 .unwrap();
@@ -1005,21 +787,16 @@ mod tests {
             })
         );
         assert_eq!(f.textures.len(), 2);
-        let fixture_png =
-            std::fs::read(fixture_textures().0.join("textures/capes/cape-test.png")).unwrap();
         assert_eq!(
             std::fs::read(game.join("swoop/cosmetics/cape-test.png")).unwrap(),
-            fixture_png
+            std::fs::read(fixture_textures().0.join("textures/capes/cape-test.png")).unwrap()
         );
         assert!(game.join("swoop/cosmetics/wings-test.png").exists());
 
         // Next launch with the cape swapped for one with no texture in this build: the old
         // cape's file goes, the new one is still listed as worn, other files stay.
         std::fs::write(game.join("swoop/cosmetics/notes.txt"), "mine").unwrap();
-        l.owned.push("cape-partner".into());
-        l.equip(&c, UUID, "cape-partner").unwrap();
-        l.unequip(UUID, Slot::Wings).unwrap();
-        let f = write_game_file(&game, &account(), &c, &l, &fixture_textures()).unwrap();
+        let f = wear(&[(Slot::Cape, "cape-partner"), (Slot::Hat, "hat-test")]);
         assert_eq!(f.equipped[&Slot::Cape], "cape-partner");
         assert!(f.textures.is_empty());
         assert!(!game.join("swoop/cosmetics/cape-test.png").exists());
@@ -1029,27 +806,83 @@ mod tests {
     }
 
     #[test]
-    fn writes_an_empty_file_when_nothing_is_worn() {
-        let game = temp("empty");
-        let f = write_game_file(
-            &game,
-            &Account::offline("Steve"),
-            &fixture(),
-            &Locker::default(),
-            &fixture_textures(),
-        )
-        .unwrap();
-        assert!(f.equipped.is_empty());
-        let v: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(game.join("swoop/cosmetics.json")).unwrap())
-                .unwrap();
-        assert_eq!(v["equipped"], serde_json::json!({}));
-        assert_eq!(v["player"].as_str().unwrap().len(), 32);
-        let _ = std::fs::remove_dir_all(game);
+    fn wearable_drops_what_is_in_the_wrong_slot() {
+        let remote = Remote {
+            mine: MyCosmetics {
+                equipped: BTreeMap::from([
+                    (Slot::Wings, "cape-test".to_string()),
+                    (Slot::Hat, "hat-test".to_string()),
+                    (Slot::Pet, "pet-newer-than-this-build".to_string()),
+                ]),
+                ..MyCosmetics::default()
+            },
+            ..Remote::default()
+        };
+        let worn = remote.wearable(&fixture());
+        assert_eq!(worn.len(), 2);
+        assert_eq!(worn[&Slot::Hat], "hat-test");
+        assert_eq!(worn[&Slot::Pet], "pet-newer-than-this-build");
     }
 
     #[test]
-    fn launch_file_uses_the_saved_locker() {
+    fn checkouts_only_go_to_paynow() {
+        assert!(is_paynow("https://checkout.paynow.gg/abc?x=1"));
+        assert!(is_paynow("https://paynow.gg/c"));
+        for bad in [
+            "http://checkout.paynow.gg/abc",
+            "https://paynow.gg.evil.example/",
+            "https://notpaynow.gg/",
+            "https://evil.example/?https://paynow.gg",
+            "https://paynow.gg@evil.example/",
+            "file:///etc/hosts",
+            "",
+        ] {
+            assert!(!is_paynow(bad), "{bad}");
+        }
+    }
+
+    #[tokio::test]
+    async fn buys_in_the_browser_or_with_coins() {
+        use crate::cloud::tests::{Seen, mock};
+        use std::sync::Arc;
+        let (api, seen) = mock(Arc::new(|r: &Seen| {
+            let body = match r.path.as_str() {
+                "/v1/me/checkout" if r.body.contains("pack") => {
+                    r#"{"url":"https://evil.example/pay"}"#
+                }
+                "/v1/me/checkout" => r#"{"url":"https://checkout.paynow.gg/abc"}"#,
+                "/v1/me/cosmetics/buy" => {
+                    r#"{"owned":[{"id":"cape-test","source":"coins","granted":5}],
+                    "equipped":{},"coins":201}"#
+                }
+                _ => return (404, vec![], "{}".into()),
+            };
+            (200, vec![], body.to_string())
+        }))
+        .await;
+        let cloud = crate::cloud::Cloud::with_urls(&crate::Net::new().unwrap(), &api, &api);
+        let url = cloud
+            .checkout("tok", &Purchase::Item("cape-test".into()))
+            .await
+            .unwrap();
+        assert_eq!(url, "https://checkout.paynow.gg/abc");
+        assert!(
+            cloud
+                .checkout("tok", &Purchase::Pack("coins-500".into()))
+                .await
+                .is_err()
+        );
+        let mine = cloud.buy_with_coins("tok", "cape-test").await.unwrap();
+        assert_eq!(mine.coins, 201);
+        assert_eq!(mine.owned[0].id, "cape-test");
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen[0].body, r#"{"item":"cape-test"}"#);
+        assert_eq!(seen[1].body, r#"{"pack":"coins-500"}"#);
+        assert!(seen.iter().all(|s| s.auth.as_deref() == Some("Bearer tok")));
+    }
+
+    #[test]
+    fn launch_file_is_empty_without_a_swoop_sign_in() {
         let root = temp("launch");
         let dirs = Dirs {
             root: root.join("data"),
@@ -1057,7 +890,20 @@ mod tests {
         let game = root.join("game");
         let f = write_for_launch(&dirs, &game, &account()).unwrap();
         assert_eq!(f.player, KEY);
+        assert!(f.equipped.is_empty());
         assert!(game.join("swoop/cosmetics.json").exists());
+        // A locker file from an older build gives nothing away.
+        let old = dirs.root.join("cosmetics/locker.json");
+        std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+        std::fs::write(
+            &old,
+            format!(
+                r#"{{"owned":["cape-aurora"],"equipped":{{"{KEY}":{{"cape":"cape-aurora"}}}}}}"#
+            ),
+        )
+        .unwrap();
+        let f = write_for_launch(&dirs, &game, &account()).unwrap();
+        assert!(f.equipped.is_empty());
         let _ = std::fs::remove_dir_all(root);
     }
 
@@ -1133,7 +979,7 @@ mod tests {
                     "/v1/me/cosmetics" => {
                         r#"{"owned":[{"id":"cape-new","source":"paynow","granted":5},
                         {"id":"wings-test","source":"admin","granted":6}],
-                        "equipped":{"cape":"cape-new","hat":"Bad Id"}}"#
+                        "equipped":{"cape":"cape-new","hat":"Bad Id"},"coins":1100}"#
                             .to_string()
                     }
                     "/v1/cosmetics" => format!(
@@ -1153,6 +999,7 @@ mod tests {
 
         let remote = sync(&cloud, &dirs, "tok", KEY).await.unwrap();
         assert_eq!(remote.owned_ids(), ["cape-new", "wings-test"]);
+        assert_eq!(remote.mine.coins, 1100);
         assert_eq!(
             remote.cached_texture(&dirs, "cape-new").unwrap(),
             png.as_bytes()
@@ -1173,7 +1020,7 @@ mod tests {
             .unwrap();
         assert_eq!(remote.mine.equipped.len(), 2);
 
-        // Not signed in: the local locker. Signed in: what the service said, bad ids dropped.
+        // Not signed in: nothing. Signed in: what the service said, bad ids dropped.
         let game = root.join("game");
         let f = write_for_launch(&dirs, &game, &msa()).unwrap();
         assert!(f.equipped.is_empty());

@@ -983,6 +983,8 @@ fn main() {
             cosmetics::cosmetics_locker,
             cosmetics::cosmetics_equip,
             cosmetics::cosmetics_unequip,
+            cosmetics::cosmetics_checkout,
+            cosmetics::cosmetics_buy,
             cosmetics::cosmetics_texture,
             cosmetics::swoop_badge,
             cosmetics::set_swoop_badge,

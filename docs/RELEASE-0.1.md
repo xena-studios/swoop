@@ -43,8 +43,7 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 - Wardrobe: skin library, skin editor, Microsoft skin and cape changes, 3D viewer.
 - Wardrobe cosmetics, and the community gallery for sharing skins (moderated: `ADMIN_UUIDS` must
   be set before uploads open).
-- Store: the cosmetics catalogue. It says "Preview" until PayNow is set up and something is
-  really for sale.
+- Store: the Winter Collection, bought through PayNow in the browser or with Swoop Coins.
 - Friends: requests, who's online, messages and party invites.
 - News, Discord presence, crash notice with safety net, in-app updates, macOS menus and About.
 
@@ -124,7 +123,6 @@ The steps for each are in `docs/OWNER-TODO.md` (same order).
 | Apple Developer ID + notarization, Windows signing | Zachary | Installers that don't trip OS warnings |
 | Mojang approval of the Azure app ID | Zachary (form submitted 2026-12-23, waiting on Mojang) | Microsoft sign-in, skins, online-mode servers |
 | `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Gallery uploads, and reviewing reports |
-| PayNow: the identity check, its two secrets on the API, the store's review (docs/cosmetics.md) | Zachary | Selling anything in the Store; until then it's a preview |
 | CurseForge API key, then `wrangler secret put CURSEFORGE_API_KEY` after the API deploy | Zachary | CurseForge search and installs through Swoop's proxy |
 | Manual test matrix on every platform (above) | A person per platform | The Platforms gate |
 | Modrinth account/token | Zachary | Standalone modpack (stretch) |

@@ -2,9 +2,9 @@
 
 Swoop's cosmetics (capes, wings, pets, bodywear, hats, emotes, bundles, partner collections)
 and the store that sells them. This file is the contract the site, the launcher and the mods
-share. Status: **in development, nothing is for sale**. Payments go through **PayNow** (merchant
-of record); until its store is live everything runs on sample data. Prices are in US dollars, and
-every item also has a price in **Swoop Coins** (packs, with bonus Coins on the larger ones).
+share. Status: **on sale**. Payments go through **PayNow** (merchant of record), live
+since December 2026. Prices are in US dollars, and every item also has a price in **Swoop Coins**
+(packs, with bonus Coins on the larger ones).
 
 The first collection is the **Winter Collection**: eight capes, four pairs of wings and four sets.
 It has only capes and wings because those are what the game draws. Prices sit well under other
@@ -23,9 +23,8 @@ them there, with each one's texture and PayNow product from `paynow.json`). Shap
 ```jsonc
 {
   "version": 1,
-  "sample": true,                       // sample data: every page says "Preview, not for sale"
   "categories": [ { "id": "capes", "name": "Capes", "blurb": "..." } ],   // only the ones with items: capes, wings, bundles
-  "partners":   [ { "id": "...", "name": "...", "bio": "...", "sample": true } ],
+  "partners":   [ { "id": "...", "name": "...", "bio": "..." } ],
   "coinPacks":  [ { "id": "coins-1000", "coins": 1000, "bonus": 0, "priceUsd": 9.99 } ],
   "items": [
     {
@@ -53,8 +52,6 @@ them there, with each one's texture and PayNow product from `paynow.json`). Shap
   the launcher or the service.
 - The website's item pages and the launcher show capes and wings on a player in 3D. The wings are
   `web/packages/wings3d`, a copy of the game's shape and pose (`WingMesh`, `WingFlap`).
-- `sample: true` also fills the local locker with sample items. Set it to `false` when the store
-  opens: from then on the locker holds only what the service says a player owns.
 - `partners` is empty: there are no partner collections for now, and the site has no pages for
   them. The launcher shows its partner sections only when the catalog lists some. No creator,
   brand or logo appears until there's a deal.
@@ -81,7 +78,7 @@ wears is public: anyone can ask for it by UUID.
 
 Where `equipped` comes from: a Microsoft account signed in to Swoop wears what the service
 says (synced before each launch, the last copy when offline); offline players and accounts not
-signed in wear the local sample locker. Textures come from the build's bundle, or for items
+signed in wear nothing. Textures come from the build's bundle, or for items
 only the service has, from the service (checked against their hash).
 
 ## The service
@@ -103,11 +100,17 @@ What keeps it honest:
 - While the store is in PayNow's test mode, an order gives players nothing.
 - Coins are a ledger on the service, spent and granted in one transaction
   ([swoop-api.md](swoop-api.md), "Coins").
-
-- The launcher keeps the local sample "owned" list for offline players and accounts not signed
-  in to Swoop.
 - Deleting a Swoop account deletes what it owns, bought items too ([swoop-api.md](swoop-api.md),
   "Deleting an account").
+
+## Buying in the launcher
+
+Buying needs a Microsoft account. **Buy** signs it in to Swoop if it isn't yet, opens PayNow's
+checkout in the browser (the launcher opens only `https` pages on `paynow.gg`), and then asks the
+service every five seconds, for up to 15 minutes, whether the item or the Coins have arrived. A
+payment that clears later shows up the next time the Store or the Wardrobe opens. **Use Coins**
+asks first, then buys on the service. The code is `web/apps/app/src/lib/buy.ts`,
+`crates/swoop-desktop/src/cosmetics.rs` and `Cloud::checkout` in `swoop-core`.
 
 ## In game (the mod)
 
