@@ -1822,7 +1822,7 @@ const G = {
       d: b[2],
     });
     s.stamp("head", "outer", p.has("backwards") ? "back" : "front", 1, 3, "dddddd", { d: b[1] });
-    s.stamp("head", "outer", "top", 0, 0, "......../...dd...".replace("\\", ""), { d: r[5] });
+    s.stamp("head", "outer", "top", 0, 0, "......../...dd...", { d: r[5] });
     if (p.has("backwards")) s.stamp("head", "outer", "front", 2, 1, ".dd./d..d", { d: r[1] });
     const e = p.one(Object.keys(ART));
     if (e) s.stamp("head", "outer", "front", 3, 0, "ww/ww", { w: shades(p.c(2, "#f1ede6"), 5) });
