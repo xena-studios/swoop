@@ -113,6 +113,8 @@ if (zoom.isActive() && factor.getFloat() > 2) { ... }
 - HUD elements extend `mc.hud.HudModule` (or `TextHudModule` for a labelled value) and draw through
   `HudPainter`, so they get the 4 HUD styles (Panel, Box, Text, Badge), the shared "HUD style" and
   the per-element "Customise this element" switch with no extra work.
+- One labelled value ("Light 7") is a line in `common.hud.InfoElement` and a case in `InfoReader`;
+  each mod's `GameInfo` answers what they ask of the game. The same for every version.
 - Keep options few: a setting earns its place when players actually change it. Prefer a good
   default (Keystrokes' pressed text picks dark or light from the pressed colour; armour is always
   coloured by durability; a combo always resets after 2 s).
@@ -123,7 +125,8 @@ if (zoom.isActive() && factor.getFloat() > 2) { ... }
 
 ## Module ids (stable: the server API and configs use them)
 
-HUD: `fps`, `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `clock`, `combo`, `reach`.
+HUD: `fps`, `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `clock`, `combo`, `reach`,
+`compass`, `memory`, `session`, `stopwatch`, `server`, `online`, `worldtime`, `day`, `light`, `speed`, `rotation`, `nethercoords`, `saturation`, `xp`, `arrows`, `helditems`, `totems`, `freeslots`.
 TWEAKS: `togglesprint`, `zoom`, `crosshair`, `oldanimations`, `hitcolor`, `lowfire`, `particles`,
 `clearwater`, `nofog`, `fullbright`, `hitboxes`, `itemmodel`.
 PERF: `perf.entityculling`, `perf.fastfont`, `perf.batching`, `perf.chunks`, `perf.memory`, `perf.startup`.

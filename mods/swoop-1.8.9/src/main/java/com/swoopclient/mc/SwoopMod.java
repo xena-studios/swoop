@@ -41,6 +41,7 @@ public final class SwoopMod {
 		// 3D skin layers hook the player and skull models (on 1.7.10, its biped model's hat).
 		com.swoopclient.mc.skins.Skins3D.register(MODULES);
 		SwoopCore.addKey(Hud.EDIT_KEY);
+		SwoopCore.addKey(Hud.STOPWATCH_KEY);
 		SwoopCore.setFeatures(new FullFeatures());
 	}
 
@@ -54,6 +55,7 @@ public final class SwoopMod {
 
 	/** Called once by the loader's entry point (fabric or forge), after Swoop Core's. */
 	public static void init() {
+		SwoopCore.addKey(Hud.STOPWATCH_KEY);
 		SwoopCore.addKey(Hud.EDIT_KEY); // again: null above if Hud was loading then
 		BuiltinPack.install(com.swoopclient.mc.core.Platform.gameDir());
 		com.swoopclient.mc.safety.Session.start(MODULES); // again, now with the full mod's modules

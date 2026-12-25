@@ -608,18 +608,26 @@ public final class DevShots {
 				for (HudModule m : Hud.all()) {
 					m.setUserEnabled(true);
 				}
+				// Something for the counting elements to count (when the player is an operator).
+				Mc.command("give @s arrow 70");
+				step++;
+				wait = 20;
+				break;
+			case 1:
+				Mc.command("give @s totem_of_undying 2");
+				com.swoopclient.common.hud.Stopwatch.INSTANCE.press(System.nanoTime() / 1000000L);
 				step++;
 				wait = 60;
 				break;
-			case 1:
+			case 2:
 				shot("hud-all", 10);
 				break;
-			case 2:
+			case 3:
 				Mc.setScreen(new HudEditorScreen(null));
 				step++;
 				wait = 30;
 				break;
-			case 3:
+			case 4:
 				shot("hud-editor", 10);
 				break;
 			default:

@@ -106,7 +106,7 @@ public final class Waypoints {
 	private static Object dimensionKey;
 	private static int dimension;
 
-	static int dimension(Minecraft client) {
+	public static int dimension(Minecraft client) {
 		//? if >=1.16 {
 		Object key = client.level.dimension();
 		//?} else {

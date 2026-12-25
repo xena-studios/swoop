@@ -191,12 +191,12 @@ disconnects or leaves the world.
 ### Module ids
 
 HUD: `cps`, `keystrokes`, `armor`, `potions`, `coords`, `ping`, `combo`,
-`reach`. PvP and visual: `togglesprint`, `zoom`, `crosshair`, `hitcolor`,
+`reach`, `compass`, `server`, `online`, `worldtime`, `day`, `light`, `speed`, `rotation`, `nethercoords`, `saturation`, `xp`, `arrows`, `helditems`, `totems`, `freeslots`. PvP and visual: `togglesprint`, `zoom`, `crosshair`, `hitcolor`,
 `lowfire`, `particles`, `clearwater`, `nofog`, `fullbright`, `hitboxes`,
 `itemmodel`. Other: `waypoints`, `cosmetics` (Swoop capes and wings;
 docs/cosmetics.md), `badges`, `friendtoasts` (docs/core-social.md).
 
-`fps`, `clock`, `oldanimations` and the performance modules (`perf.*`) can't be
+`fps`, `clock`, `memory`, `session`, `stopwatch`, `oldanimations` and the performance modules (`perf.*`) can't be
 turned off by servers: a `policy` naming them has no effect.
 
 `freelook` and `minimap` are reserved. Swoop has no such module yet, so naming
@@ -209,7 +209,7 @@ settings, and a toast on join lists what the server turned off.
 ### Hidden coordinates
 
 Where the server sets the `reducedDebugInfo` game rule, Swoop hides the same things
-vanilla's F3 does (1.8 and later): the Coordinates element, distances on waypoints, and
+vanilla's F3 does (1.8 and later): the Coordinates, Nether coordinates, Compass, Rotation and Light level elements, distances on waypoints, and
 the coordinates in the waypoint screens. The waypoints themselves still show.
 
 ## Compatibility with Badlion and Lunar
@@ -241,20 +241,27 @@ can't turn off, above, stay on):
 | `cps` | CPS | cps |
 | `keystrokes` | Keystrokes | keystrokes |
 | `armor` | Armor Status | armorstatus |
-| `potions` | Potion Status | potioneffects |
+| `potions` | Potion Status | potion-effects |
 | `coords` | Coordinates | coordinates |
 | `ping` | Ping | ping |
 | `clock` | Clock | clock |
 | `combo` | Combo Counter | combo |
-| `reach` | Reach Display | reachdisplay |
+| `reach` | Reach Display | reach-display |
 | `crosshair` | Crosshair | crosshair |
-| `hitcolor` | Hit Color | hitcolor |
-| `oldanimations` | Animations | onesevenvisuals |
-| `particles` | Particles | particlechanger |
+| `hitcolor` | Hit Color | hit-color |
+| `oldanimations` | Animations | one-seven-visuals |
+| `particles` | Particles | particle-changer |
 | `nofog` | Fog Customizer | fog |
 | `fullbright` | Fullbright | lighting |
-| `togglesprint` | ToggleSprint | togglesneak |
+| `togglesprint` | ToggleSprint | toggle-sneak |
 | `itemmodel` | Item Size | none |
+| `speed` | none | momentum |
+| `day` | none | day-counter |
+| `server` | none | server-address |
+| `compass` | none | direction-hud |
+| `saturation` | none | saturation |
+| `helditems` | none | item-counter |
+| `rotation` | none | view-angles |
 
 ## With the beacon
 

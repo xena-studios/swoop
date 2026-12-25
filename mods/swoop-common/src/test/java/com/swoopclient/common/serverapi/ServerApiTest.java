@@ -205,7 +205,10 @@ class ServerApiTest {
 		assertEquals("armor", ModNames.fromBadlion("Armor Status"));
 		assertEquals("freelook", ModNames.fromBadlion("perspective"));
 		assertEquals("minimap", ModNames.fromBadlion("Minimap"));
-		assertEquals("potions", ModNames.fromLunar("potioneffects"));
+		assertEquals("potions", ModNames.fromLunar("potion-effects"));
+		assertEquals("reach", ModNames.fromLunar("reach-display"));
+		assertEquals("oldanimations", ModNames.fromLunar("one-seven-visuals"));
+		assertEquals("compass", ModNames.fromLunar("direction-hud"));
 		assertNull(ModNames.fromLunar("hypixelbedwars"));
 	}
 
