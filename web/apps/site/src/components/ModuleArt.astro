@@ -3,7 +3,7 @@
 // one of our captures in the HUD's pixel face. Pointing at the card plays it once. Decorative: the card's text says what it does.
 // A module without a drawing here gets the plain capture.
 import swoop from "../assets/brand/swoop.svg?raw";
-import { paint, players } from "../data/pixels";
+import { paint } from "../data/pixels";
 
 interface Props {
   name: string;
@@ -45,27 +45,6 @@ const scene: Record<string, string> = {
 };
 const photo = `/backgrounds/${scene[name] ?? "village-day"}-640.webp`;
 
-const player = players[0];
-const sword = paint(
-  [
-    ".............mmm",
-    "............mllm",
-    "...........mllm.",
-    "..........mllm..",
-    ".........mllm...",
-    "........mllm....",
-    ".......mllm.....",
-    "..m...mllm......",
-    "..mm.mllm.......",
-    "...mmllm........",
-    "....mmm.........",
-    "...wbmmm........",
-    "..wb..mm........",
-    "mwb.............",
-    "mm..............",
-  ],
-  { m: "#3d5963", l: "#bfe6ea", w: "#8a5a33", b: "#5c3a1e" },
-);
 const flame = paint(
   [
     "....y.......y.......y...",
@@ -78,6 +57,8 @@ const flame = paint(
   { y: "#ffd76a", o: "#f08a24", r: "#c8421a" },
 );
 const spark = paint(["..x..", "..x..", "xxxxx", "..x..", "..x.."], { x: "#f7f4ee" });
+// Rendered from our community skins, with the game's proportions. Sizes are the files'.
+const render = (file: string) => ({ src: `/modules/${file}.webp`, alt: "", loading: "lazy", decoding: "async" }) as const;
 const armour = [92, 78, 61, 34];
 ---
 
@@ -116,26 +97,38 @@ const armour = [92, 78, 61, 34];
   {name === "Zoom" && <span class="p-key p-corner">C</span>}
   {name === "Crosshair" && <span class="p-cross"><i /><i /></span>}
   {
-    ["Hit Colour", "Hitboxes", "Entity culling", "3D Skin Layers"].includes(name) && (
-      <span class="p-player" data-look={name}>
-        <svg viewBox="0 0 12 18" shape-rendering="crispEdges">
-          {player.map(([x, y, c]) => (
-            <rect x={x} y={y} width="1.02" height="1.02" fill={c} />
-          ))}
-          {name === "Hit Colour" && player.filter(([x]) => x > 5).map(([x, y]) => <rect x={x} y={y} width="1.02" height="1.02" fill="#e0321f" opacity="0.55" />)}
-        </svg>
-        {name === "3D Skin Layers" && <i class="p-hat" />}
+    name === "Hit Colour" && (
+      <span class="p-hits">
+        <img {...render("hit-gold")} width="254" height="360" />
+        <img {...render("hit-violet")} width="286" height="360" />
+        <img {...render("hit-red")} width="286" height="360" />
       </span>
     )
   }
-  {name === "Entity culling" && <span class="p-wall" />}
   {
-    ["1.7 Animations", "Held Item"].includes(name) && (
-      <svg viewBox="0 0 16 15" shape-rendering="crispEdges" class={name === "Held Item" ? "p-held" : "p-sword"}>
-        {sword.map(([x, y, c]) => (
-          <rect x={x} y={y} width="1.02" height="1.02" fill={c} />
-        ))}
-      </svg>
+    name === "3D Skin Layers" && (
+      <span class="p-bust">
+        <img {...render("layers-flat")} width="272" height="360" />
+        <img {...render("layers-3d")} width="281" height="360" />
+      </span>
+    )
+  }
+  {name === "Hitboxes" && <img {...render("hitbox")} width="207" height="360" class="p-boxed" />}
+  {
+    name === "Held Item" && (
+      <span class="p-held">
+        <img {...render("held")} width="208" height="360" />
+        <img {...render("held")} width="208" height="360" />
+      </span>
+    )
+  }
+  {name === "1.7 Animations" && <img {...render("blockhit")} width="703" height="360" class="p-blockhit" />}
+  {
+    name === "Entity culling" && (
+      <>
+        <span class="p-wall" />
+        <img {...render("stand")} width="163" height="360" class="p-behind" />
+      </>
     )
   }
   {
@@ -222,6 +215,7 @@ const armour = [92, 78, 61, 34];
   .ma {
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
     display: grid;
     place-items: center;
     height: 9rem;
@@ -347,41 +341,74 @@ const armour = [92, 78, 61, 34];
   .p-cross i + i {
     rotate: 90deg;
   }
-  .p-player {
+  .p-hits img,
+  .p-bust img,
+  .p-held img,
+  .p-boxed,
+  .p-blockhit,
+  .p-behind {
     position: absolute;
-    bottom: -1.6rem;
-    width: 5rem;
+    width: auto;
+    max-width: none;
   }
-  .p-player svg {
-    display: block;
-    width: 100%;
+  .p-hits img {
+    top: 1.4rem;
+    left: 50%;
+    height: 9.5rem;
+    translate: calc(-50% + var(--x)) 0;
   }
-  .p-player[data-look="Hitboxes"] {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
+  .p-hits img:nth-child(1) {
+    --x: max(-5.6rem, -31cqw);
+    top: 2.1rem;
   }
-  .p-player[data-look="Hitboxes"]::after {
-    content: "";
-    position: absolute;
-    inset: 19% -2px auto;
-    border-top: 2px solid #e0523f;
+  .p-hits img:nth-child(2) {
+    --x: min(5.6rem, 31cqw);
+    top: 2.1rem;
   }
-  .p-player[data-look="Entity culling"] {
+  .p-hits img:nth-child(3) {
+    --x: 0rem;
+    top: 0.75rem;
+    height: 11rem;
+  }
+  .p-bust img {
+    top: 0.6rem;
+    left: 50%;
+    height: 11.5rem;
+    translate: -50% 0;
+  }
+  /* The flat skin is only there to grow from, when the card is pointed at. */
+  .p-bust img:first-child {
+    opacity: 0;
+  }
+  .p-boxed {
+    top: 0.5rem;
+    height: 12.5rem;
+  }
+  .p-behind {
+    top: 1.5rem;
+    height: 9rem;
     filter: brightness(0) invert(1);
-    opacity: 0.5;
+    opacity: 0.42;
   }
-  .p-player[data-look="3D Skin Layers"] {
-    bottom: -4.4rem;
-    width: 7rem;
+  .p-held img,
+  .p-blockhit {
+    right: 0.5rem;
+    bottom: -1.4rem;
+    height: 9.6rem;
+    transform-origin: 90% 100%;
   }
-  .p-hat {
-    position: absolute;
-    inset: -4% 11% auto;
-    height: 20%;
-    background: #54402c;
-    box-shadow:
-      0 0.35rem 0 #2a1d12,
-      inset 0 0.3rem 0 #6b5238;
+  /* Where the game holds it, behind where you put it. */
+  .p-held img:first-child {
+    height: 11rem;
+    right: 3.2rem;
+    opacity: 0.3;
+    filter: brightness(1.6) grayscale(1);
+  }
+  .p-blockhit {
+    right: 0;
+    bottom: -0.75rem;
+    width: min(17.5rem, 108%);
+    height: auto;
   }
   .p-wall {
     position: absolute;
@@ -390,17 +417,6 @@ const armour = [92, 78, 61, 34];
       linear-gradient(rgb(0 0 0 / 0.35) 2px, transparent 2px) 0 0 / 100% 1.4rem,
       linear-gradient(90deg, rgb(0 0 0 / 0.35) 2px, transparent 2px) 0 0 / 2.8rem 100%,
       rgb(126 118 108 / 0.86);
-  }
-  .p-sword {
-    width: 5.5rem;
-    rotate: -38deg;
-  }
-  .p-held {
-    position: absolute;
-    right: 6%;
-    bottom: -18%;
-    width: 7rem;
-    scale: -1 1;
   }
   .p-items {
     display: flex;
@@ -527,7 +543,8 @@ const armour = [92, 78, 61, 34];
     .p-half,
     .p-fire,
     .p-cross,
-    .p-player[data-look="Entity culling"] {
+    .p-behind,
+    .p-hits img {
       transition:
         scale 600ms var(--ease-out-quint),
         translate 600ms var(--ease-out-quint),
@@ -549,7 +566,7 @@ const armour = [92, 78, 61, 34];
     :global([data-module]:hover) .p-cross {
       rotate: 90deg;
     }
-    :global([data-module]:hover) .p-player[data-look="Entity culling"] {
+    :global([data-module]:hover) .p-behind {
       opacity: 0;
     }
     :global([data-module]:hover) .p-keys i {
@@ -564,8 +581,20 @@ const armour = [92, 78, 61, 34];
     :global([data-module]:hover) .p-keys i:nth-child(4) {
       animation-delay: 540ms;
     }
-    :global([data-module]:hover) :is(.p-sword, .p-held) {
+    :global([data-module]:hover) .p-blockhit {
       animation: p-swing 420ms var(--ease-out-quint);
+    }
+    :global([data-module]:hover) .p-held img:last-child {
+      animation: p-place 600ms var(--ease-out-quint);
+    }
+    :global([data-module]:hover) .p-hits img {
+      animation: p-knock 420ms var(--ease-out-quint);
+    }
+    :global([data-module]:hover) .p-bust img:last-child {
+      animation: p-grow-layer 500ms steps(1);
+    }
+    :global([data-module]:hover) .p-bust img:first-child {
+      animation: p-flat 500ms steps(1);
     }
     :global([data-module]:hover) .p-spark {
       animation: p-burst 500ms var(--ease-out-quint);
@@ -594,6 +623,31 @@ const armour = [92, 78, 61, 34];
   @keyframes p-swing {
     30% {
       transform: translate(-0.6rem, 0.5rem) rotate(-42deg);
+    }
+  }
+  /* From where the game holds it to where you want it. */
+  @keyframes p-place {
+    from {
+      transform: translate(-2.5rem, 0) scale(1.35);
+    }
+  }
+  /* Up and back, like a player who's been hit. */
+  @keyframes p-knock {
+    0% {
+      filter: brightness(1.5);
+    }
+    35% {
+      transform: translateY(-0.6rem);
+    }
+  }
+  @keyframes p-flat {
+    0% {
+      opacity: 1;
+    }
+  }
+  @keyframes p-grow-layer {
+    0% {
+      opacity: 0;
     }
   }
   @keyframes p-burst {
