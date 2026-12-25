@@ -29,6 +29,8 @@ for (const [width, height, zoom] of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     const wide: string[] = [];
     for (const path of ROUTES) {
+      // The first start only shows on a computer that hasn't been set up.
+      if (path.includes("empty")) await page.evaluate(() => localStorage.clear());
       await page.goto(path);
       await settle(page);
       const over = await page.evaluate(

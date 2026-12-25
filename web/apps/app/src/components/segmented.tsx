@@ -44,7 +44,8 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
-            tabIndex={on ? 0 : -1}
+            // None picked (another control has the choice): Tab still reaches the first.
+            tabIndex={on || (i === 0 && !options.some((x) => x.value === value)) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
               const step =

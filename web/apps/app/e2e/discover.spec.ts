@@ -56,7 +56,7 @@ test("CurseForge out of reach explains, and offers your own key", async ({ page 
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.getByRole("button", { name: "Use your own key" }).click();
   await expect(page).toHaveURL(/#\/settings\?setting=curseforge-key/);
-  // A deep link shows the advanced option even with advanced options off.
+  // A deep link opens "More" for it.
   await expect(page.getByRole("textbox", { name: "CurseForge API key" })).toBeVisible();
   await page.getByRole("textbox", { name: "CurseForge API key" }).fill("my-own-key");
   await page.getByRole("button", { name: "Save" }).click();

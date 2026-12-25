@@ -90,7 +90,7 @@ export function InstanceCover({
   bare?: boolean;
 }) {
   const cover = coverFor(inst.game_version);
-  const custom = inst.icon?.startsWith("data:image") || Boolean(inst.pack);
+  const custom = /^(?:data:image|https:)/.test(inst.icon ?? "") || Boolean(inst.pack);
   if (!custom) return <CoverArt cover={cover} className={className} bare={bare} />;
   return (
     <div
@@ -101,7 +101,7 @@ export function InstanceCover({
     >
       <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:16px_16px]" />
       <div className="cover-img relative grid size-[46%] place-items-center rounded-xl bg-sunken shadow-[0_6px_0_var(--color-edge)]">
-        <InstanceIcon icon={inst.icon} className="size-[70%]" />
+        <InstanceIcon inst={inst} className="size-[70%]" />
       </div>
     </div>
   );

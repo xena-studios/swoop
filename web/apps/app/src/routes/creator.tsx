@@ -1,5 +1,5 @@
 // "New instance": a full screen, not a popup. Start (where it comes from: Swoop, Modrinth,
-// Vanilla, Import, or Custom with advanced options; docs/instances.md), then a step for that
+// Vanilla, Import, or Custom with a mod loader; docs/instances.md), then a step for that
 // source (a version, a modpack, a file), then one summary with "Create and play", with a live
 // preview of the library card beside it. Steps live in the address (?step=), so Back and Forward
 // move between them; the choices live in this screen's state, so going back keeps them.
@@ -13,12 +13,12 @@ import { ImportStep } from "@/components/creator/import-step";
 import { ModpackStep } from "@/components/creator/modpack-step";
 import { EXTRAS, SummaryStep } from "@/components/creator/summary-step";
 import { VersionStep } from "@/components/creator/version-step";
+import { packIcon } from "@/components/icon-picker";
 import { InstanceCard } from "@/components/instance-card";
 import { MEMORY_STEPS } from "@/components/memory-slider";
 import { type PackProvider, SourceChooser } from "@/components/start-chooser";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { clearPackHandoff, readPackHandoff } from "@/lib/discover";
 import { ExplainedError } from "@/lib/errors";
@@ -56,7 +56,6 @@ export function Creator() {
   const prefs = useQuery(powerQueries.prefs());
   const latest = versions.data?.find((v) => v.kind === "release")?.id;
 
-  const advanced = useAdvanced();
   // A modpack picked in Discover arrives chosen, on the summary.
   const [handoff] = useState(() => (search.from === "discover" ? readPackHandoff() : null));
   useEffect(() => clearPackHandoff(), []);
@@ -83,7 +82,7 @@ export function Creator() {
       : null,
     name: "",
     named: false,
-    icon: "grass",
+    icon: null,
     features: ["essentials", "hud"],
     memoryStep: null,
     core: true,
@@ -138,7 +137,7 @@ export function Creator() {
     loader,
     memory_mb: MEMORY_STEPS[memoryStep] ?? recommended,
     created: 0,
-    icon: c.icon,
+    icon: c.icon ?? c.pack?.iconUrl ?? null,
     // Only extras this version can use: none on vanilla, no shaders before 1.14, and the
     // HUD only where Swoop's own mod exists for this version and loader.
     // Swoop instances get the Swoop modpack; Modrinth packs come as their author made them;
@@ -179,6 +178,7 @@ export function Creator() {
         });
         return { inst, over: null };
       }
+      const icon = c.icon ?? (c.pack?.iconUrl ? await packIcon(c.pack.iconUrl) : null);
       const { made: inst, over } = await withInstall(name.trim(), () =>
         call("create_instance", {
           spec: {
@@ -187,7 +187,7 @@ export function Creator() {
             vanilla: c.vanilla,
             loader: c.vanilla || c.pack ? null : c.loaderPick,
             loader_version: c.vanilla || c.pack ? null : c.loaderVersion,
-            icon: c.icon,
+            icon,
             memory_mb: preview.memory_mb,
             features: preview.features ?? [],
             pack: c.pack?.source ?? null,
@@ -303,15 +303,7 @@ export function Creator() {
                   set({ version, pack: null, memoryStep: null, loaderVersion: null });
                 }}
                 onVanilla={(vanilla) => set({ vanilla, loaderPick: null, loaderVersion: null })}
-                loaderMode={
-                  c.kind === "vanilla"
-                    ? "none"
-                    : c.kind === "custom"
-                      ? "full"
-                      : advanced
-                        ? "swoop"
-                        : "none"
-                }
+                loaderMode={c.kind === "vanilla" ? "none" : c.kind === "custom" ? "full" : "swoop"}
                 loaderPick={c.loaderPick}
                 loaderVersion={c.loaderVersion}
                 onLoader={setLoader}
@@ -346,11 +338,11 @@ export function Creator() {
             {step === "customize" && (
               <SummaryStep
                 kind={c.kind}
-                advanced={advanced}
                 preview={preview}
                 name={name}
                 suggested={suggested}
                 onName={(n) => set({ name: n, named: n.trim() !== "" })}
+                packIcon={c.pack?.iconUrl ?? null}
                 icon={c.icon}
                 onIcon={(icon) => set({ icon })}
                 features={c.features}

@@ -1,6 +1,9 @@
 import { Mark } from "@/components/brand";
 import { cn } from "@/lib/cn";
 import { type PixelArt as Art, DEFAULT_HEAD, ICONS, LOGO, runs } from "@/lib/icons";
+import { LOADER_MARKS } from "@/lib/marks";
+import { sourceOf } from "@/lib/pack";
+import type { Instance } from "@/lib/swoop";
 
 export function PixelArt({
   art,
@@ -34,18 +37,42 @@ export function Logo({ className }: { className?: string }) {
   return <Mark className={className} />;
 }
 
-/** An instance's icon: one of the pixel icons, an uploaded PNG, or the grass block. */
-export function InstanceIcon({ icon, className }: { icon?: string | null; className?: string }) {
-  if (icon?.startsWith("data:image/png"))
+/** An instance's icon: the one the player picked or its modpack's own, and without either, what
+ *  it is: Swoop's bird, its mod loader's mark, or the grass block for plain Minecraft. */
+export function InstanceIcon({
+  inst,
+  className,
+}: {
+  inst: Pick<Instance, "icon" | "source" | "loader" | "pack" | "modpack" | "features">;
+  className?: string;
+}) {
+  const { icon } = inst;
+  if (icon && /^(?:data:image\/|https:)/.test(icon))
     return (
       <img
         src={icon}
         alt=""
+        draggable={false}
         className={cn("pixelated size-6 rounded-sm object-cover", className)}
       />
     );
-  const def = ICONS[icon ?? ""] ?? ICONS.grass;
-  return <PixelArt art={def?.art ?? LOGO} className={className} />;
+  const picked = icon ? ICONS[icon] : undefined;
+  if (picked) return <PixelArt art={picked.art} className={className} />;
+  const source = sourceOf(inst);
+  if (source === "swoop") return <Logo className={cn("size-6", className)} />;
+  if (source === "modrinth")
+    return <PixelArt art={ICONS.potion?.art ?? LOGO} className={className} />;
+  if (inst.loader === "vanilla")
+    return <PixelArt art={ICONS.grass?.art ?? LOGO} className={className} />;
+  const mark = LOADER_MARKS[inst.loader];
+  return (
+    <img
+      src={mark.src}
+      alt=""
+      draggable={false}
+      className={cn("size-6 object-contain", mark.pixel && "pixelated", className)}
+    />
+  );
 }
 
 /** A player's face. Microsoft accounts use their real skin through Crafatar

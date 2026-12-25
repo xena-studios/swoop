@@ -1,5 +1,5 @@
 //! Launcher-wide preferences that the core honours (`$SWOOP_HOME/prefs.json`): showing
-//! advanced options, download concurrency, a proxy, the default Java per major version,
+//! download concurrency, a proxy, the default Java per major version,
 //! and moving the data folder.
 
 use crate::{Dirs, Event, Reporter, settings};
@@ -15,9 +15,6 @@ const LOCATION_FILE: &str = "location.json";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Prefs {
-    /// Show extra columns, menus and controls everywhere (off by default).
-    #[serde(default)]
-    pub show_advanced: bool,
     /// Downloads at once; Swoop's default when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parallel_downloads: Option<usize>,
@@ -251,7 +248,6 @@ mod tests {
         assert_eq!(Prefs::load(&dirs), Prefs::default());
         assert_eq!(Prefs::default().parallel(), DEFAULT_PARALLEL_DOWNLOADS);
         let p = Prefs::update(&dirs, |p| {
-            p.show_advanced = true;
             p.parallel_downloads = Some(4);
             Ok(())
         })
@@ -297,22 +293,22 @@ mod tests {
         assert_eq!(p.parallel_downloads, None);
         assert_eq!(p.proxy.as_deref(), Some("http://p:1"));
         assert_eq!(p.java_defaults["8"], "/j");
-        let advanced = |p: &mut Prefs| {
-            p.show_advanced = true;
+        let memory = |p: &mut Prefs| {
+            p.default_memory_mb = Some(4096);
             Ok(())
         };
-        Prefs::update(&dirs, advanced).unwrap();
+        Prefs::update(&dirs, memory).unwrap();
         let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
         assert_eq!(v["parallel_downloads"], "many");
         assert_eq!(
-            (&v["later"], &v["show_advanced"]),
-            (&1.into(), &true.into())
+            (&v["later"], &v["default_memory_mb"]),
+            (&1.into(), &4096.into())
         );
 
         std::fs::write(&file, "{\"proxy\": ").unwrap();
         assert_eq!(Prefs::load(&dirs), Prefs::default());
-        Prefs::update(&dirs, advanced).unwrap();
-        assert!(Prefs::load(&dirs).show_advanced);
+        Prefs::update(&dirs, memory).unwrap();
+        assert_eq!(Prefs::load(&dirs).default_memory_mb, Some(4096));
         let kept = std::fs::read_to_string(dirs.root.join("prefs.json.bad")).unwrap();
         assert_eq!(kept, "{\"proxy\": ");
         let _ = std::fs::remove_dir_all(&dirs.root);

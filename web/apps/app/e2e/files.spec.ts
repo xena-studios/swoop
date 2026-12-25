@@ -46,20 +46,17 @@ async function snap(page: Page, name: string) {
   if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: false });
 }
 
-/** Turn on "Show advanced options" (Console and Logs), then open the instance. */
 async function openInstance(page: Page, search = "") {
-  await page.goto(`/${search}#/settings`);
-  await settle(page);
-  await page.getByRole("switch", { name: /Show advanced options/ }).click();
-  await page.waitForTimeout(300);
-  await page.evaluate((hash) => {
-    location.hash = hash;
-  }, INSTANCE.slice(1));
+  await page.goto(`/${search}${INSTANCE.slice(1)}`);
   await settle(page);
 }
 
 async function tab(page: Page, name: string) {
-  await page.getByRole("radio", { name }).click();
+  if (["Console", "Logs", "Version"].includes(name)) {
+    // The rarely needed ones are in the More menu.
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitemradio", { name }).click();
+  } else await page.getByRole("radio", { name }).click();
   await page.waitForTimeout(500);
 }
 

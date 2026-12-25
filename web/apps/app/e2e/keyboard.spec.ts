@@ -39,15 +39,14 @@ for (const [label, path] of [
   });
 }
 
-test("first run: a starting point can be chosen with the keyboard", async ({ page }) => {
+test("first start: can be done with the keyboard", async ({ page }) => {
   await page.goto("/?empty#/");
   await settle(page);
-  const card = page.getByRole("button", { name: /PvP 1\.8\.9/ }).first();
-  await card.focus();
+  const skip = page.getByRole("button", { name: "Continue without signing in" });
+  await skip.focus();
   expect(await focusIsVisible(page)).toBe(true);
   await page.keyboard.press("Enter");
-  // The quick pick creates an instance and starts installing it.
-  await expect(page.getByText(/Installing|Downloading|Starting|Play/).first()).toBeVisible();
+  await expect(page.getByRole("progressbar")).toBeVisible();
 });
 
 test("command palette: Ctrl+K opens, arrows and Enter run, Escape closes and restores focus", async ({

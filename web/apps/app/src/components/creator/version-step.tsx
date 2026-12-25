@@ -34,8 +34,8 @@ export function VersionStep({
   onlyLoader: LoaderId | null;
   /** The Swoop modpack: only 1.7 and newer (older releases launch, but the pack isn't made for them). */
   packOnly: boolean;
-  /** "none": Swoop picks (Swoop without advanced options, Vanilla); "swoop": Fabric family
-   *  preselected with the other loaders on offer; "full": every loader and Vanilla (Custom). */
+  /** "none": Vanilla; "swoop": Fabric preselected with the other loaders on offer; "full": every
+   *  loader and Vanilla (Custom). */
   loaderMode: LoaderMode;
   entering: boolean;
   versions: GameVersion[] | undefined;
@@ -361,34 +361,35 @@ function VersionDetail({
         </select>
       </label>
       {loaderMode === "none" ? (
-        <p className="text-sm text-muted-foreground">
-          {vanilla
-            ? "Plain Minecraft, no mods."
-            : `Swoop sets up ${loaderLabel[auto]} for this version.`}
-          {!vanilla && missing && ` ${missing}.`}
-        </p>
+        <p className="text-sm text-muted-foreground">Plain Minecraft, no mods.</p>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <span className="pixel-label">Loader</span>
-          <Segmented<string>
-            label="Mod loader"
-            value={vanilla ? "vanilla" : (picked?.loader ?? "auto")}
-            onChange={(v) => {
-              if (v === "vanilla") onVanilla(true);
-              else if (v === "auto") onLoader(null, null);
-              else onLoader(v as LoaderId, null);
-            }}
-            options={[
-              { value: "auto", label: loaderLabel[auto] },
-              ...others.map((ch) => ({
-                value: ch.loader as string,
-                label: loaderLabel[ch.loader],
-              })),
-              ...(loaderMode === "full" && auto !== "vanilla"
-                ? [{ value: "vanilla", label: "Vanilla" }]
-                : []),
-            ]}
-          />
+          <label className="flex flex-col gap-1.5">
+            <span className="pixel-label">Mod loader</span>
+            <select
+              value={vanilla ? "vanilla" : (picked?.loader ?? "auto")}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "vanilla") onVanilla(true);
+                else if (v === "auto") onLoader(null, null);
+                else onLoader(v as LoaderId, null);
+              }}
+              className="h-11 rounded-md bg-sunken px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/45"
+            >
+              <option value="auto">
+                {loaderLabel[auto]}
+                {others.length > 0 ? " (recommended)" : ""}
+              </option>
+              {others.map((ch) => (
+                <option key={ch.loader} value={ch.loader}>
+                  {loaderLabel[ch.loader]}
+                </option>
+              ))}
+              {loaderMode === "full" && auto !== "vanilla" && (
+                <option value="vanilla">Vanilla</option>
+              )}
+            </select>
+          </label>
           <p className="text-xs text-muted-foreground">
             {loaderWhy[shownLoader]}
             {missing && ` ${missing}.`}

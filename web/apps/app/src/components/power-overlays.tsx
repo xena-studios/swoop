@@ -15,16 +15,14 @@ import {
   Settings,
   Shirt,
   ShoppingBag,
-  SlidersHorizontal,
   Sparkles,
   SquareTerminal,
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ImportDialog } from "@/components/import-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { playFailed, power, powerQueries } from "@/lib/power";
+import { playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { type ShortcutId, shortcutLabel } from "@/lib/shortcuts";
 import { call, inDesktop } from "@/lib/swoop";
@@ -74,9 +72,9 @@ function CommandPalette() {
   const [active, setActive] = useState(0);
   const [importing, setImporting] = useState(false);
   const navigate = useNavigate();
-  const qc = useQueryClient();
+  const _qc = useQueryClient();
   const instances = useQuery(queries.instances());
-  const prefs = useQuery(powerQueries.prefs());
+  const _prefs = useQuery(powerQueries.prefs());
   // Settings' own list, fetched when the palette first opens: it brings every control with it.
   const [registry, setRegistry] = useState<typeof import("@/components/settings/registry")>();
   useEffect(() => {
@@ -150,21 +148,6 @@ function CommandPalette() {
         group: "Do",
         run: () => setImporting(true),
       },
-      {
-        id: "advanced",
-        label: prefs.data?.show_advanced ? "Hide advanced options" : "Show advanced options",
-        icon: <SlidersHorizontal />,
-        group: "Do",
-        run: () =>
-          void power("prefs_set", {
-            prefs: {
-              ...(prefs.data ?? { show_advanced: false }),
-              show_advanced: !prefs.data?.show_advanced,
-            },
-          })
-            .then(() => qc.invalidateQueries({ queryKey: powerQueries.prefs().queryKey }))
-            .catch((e: Error) => toast.error("Couldn't change that", e.message)),
-      },
     ];
     const inst: Entry[] = (instances.data ?? []).flatMap((i) => [
       {
@@ -188,7 +171,6 @@ function CommandPalette() {
       },
     ]);
     // Every Settings category and setting (components/settings/registry.tsx), when searched.
-    const advanced = prefs.data?.show_advanced ?? false;
     const settings: Entry[] = [
       ...(registry?.CATEGORIES ?? []).map((c) => ({
         id: `settings:${c.id}`,
@@ -197,22 +179,20 @@ function CommandPalette() {
         group: "Settings",
         run: () => void navigate({ to: "/settings", search: { category: c.id } }),
       })),
-      ...(registry?.SETTINGS ?? [])
-        .filter((d) => !d.advanced || advanced)
-        .map((d) => ({
-          id: `setting:${d.id}`,
-          label: d.label,
-          hint: registry?.categoryById(d.category)?.label ?? "Settings",
-          keywords: (d.keywords ?? []).join(" "),
-          icon: <Settings />,
-          group: "Settings",
-          run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
-        })),
+      ...(registry?.SETTINGS ?? []).map((d) => ({
+        id: `setting:${d.id}`,
+        label: d.label,
+        hint: registry?.categoryById(d.category)?.label ?? "Settings",
+        keywords: (d.keywords ?? []).join(" "),
+        icon: <Settings />,
+        group: "Settings",
+        run: () => void navigate({ to: "/settings", search: { setting: d.id } }),
+      })),
     ];
     // The menu bar's keys for the same commands (lib/shortcuts.ts).
     for (const e of nav) if (e.id in PALETTE_KEYS) e.shortcut = PALETTE_KEYS[e.id];
     return [...nav, ...inst, ...settings];
-  }, [instances.data, prefs.data, registry, navigate, qc]);
+  }, [instances.data, registry, navigate]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

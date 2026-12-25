@@ -100,7 +100,7 @@ describe("formatting", () => {
 describe("savePrefs", () => {
   it("merges quick saves onto each other and writes them one at a time", async () => {
     const client = new QueryClient();
-    client.setQueryData<Prefs>(["prefs"], { show_advanced: false, proxy: null });
+    client.setQueryData<Prefs>(["prefs"], { parallel_downloads: 8, proxy: null });
     const writes: Prefs[] = [];
     let open = 0;
     let most = 0;
@@ -117,7 +117,7 @@ describe("savePrefs", () => {
     ]);
     expect(most).toBe(1);
     expect(writes.at(-1)).toEqual({
-      show_advanced: false,
+      parallel_downloads: 8,
       proxy: null,
       default_memory_mb: 4096,
       default_jvm_args: ["-XX:+UseZGC"],
@@ -128,7 +128,7 @@ describe("savePrefs", () => {
     const client = new QueryClient();
     const writes: Prefs[] = [];
     const failed = savePrefs(client, { proxy: "x" }, () => Promise.reject(new Error("disk")));
-    const next = savePrefs(client, { show_advanced: true }, async (p) => {
+    const next = savePrefs(client, { parallel_downloads: 4 }, async (p) => {
       writes.push(p);
     });
     await expect(failed).rejects.toThrow("disk");

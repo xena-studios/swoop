@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { Card, ScreenTitle } from "@/components/card";
+import { ScenePicker, useScene } from "@/components/scene-picker";
 import { Segmented } from "@/components/segmented";
 import { CapeThumb, SkinThumb } from "@/components/skin-thumb";
 import { SkinViewer, type SkinViewerHandle, type ViewerAnimation } from "@/components/skin-viewer";
@@ -31,7 +32,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { ContextMenu, type MenuList } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
-import { backgrounds } from "@/lib/art";
 import { cn } from "@/lib/cn";
 import { cosmeticQueries } from "@/lib/cosmetics";
 import { claimDrops } from "@/lib/drop-target";
@@ -92,8 +92,9 @@ export function WardrobeScreen() {
   /** undefined: the account's current cape; null: no cape; else a cape id. */
   const [capePreview, setCapePreview] = useState<string | null | undefined>(undefined);
   const [animation, setAnimation] = useState<ViewerAnimation>("idle");
-  const [bg, setBg] = useState<string | null>(backgrounds[0]?.src ?? null);
+  const [scene, setScene] = useScene();
   const viewer = useRef<SkinViewerHandle>(null);
+  const stage = useRef<HTMLElement>(null);
 
   const pickedEntry = library.data?.skins.find((s) => s.id === picked) ?? null;
   const pickedImage = useQuery({ ...skinQueries.image(picked ?? ""), enabled: Boolean(picked) });
@@ -134,7 +135,7 @@ export function WardrobeScreen() {
       <ScreenTitle title="Wardrobe">Your skin, capes, and how you look in game.</ScreenTitle>
       <div className="grid gap-8 px-8 pb-10 xl:grid-cols-[minmax(320px,420px)_1fr]">
         <div className="mx-auto flex w-full max-w-[22rem] min-w-0 flex-col gap-4 xl:sticky xl:top-6 xl:max-w-none xl:self-start">
-          <section className="chunky relative overflow-hidden">
+          <section ref={stage} className="chunky relative overflow-hidden">
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,color-mix(in_oklab,var(--color-primary)_14%,transparent),transparent)]"
@@ -145,7 +146,7 @@ export function WardrobeScreen() {
               variant={variant}
               cape={shownCape}
               animation={animation}
-              background={bg}
+              background={scene?.src ?? null}
               autoRotate={tab === "capes" || tab === "cosmetics"}
               zoom={0.72}
               className="relative aspect-[4/5] w-full"
@@ -164,20 +165,8 @@ export function WardrobeScreen() {
                 { value: "wave", label: "Wave" },
               ]}
             />
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="pixel-label mr-1 text-xs">Background</span>
-              <BgSwatch on={bg === null} onClick={() => setBg(null)} label="None" />
-              {backgrounds.slice(0, 6).map((b) => (
-                <BgSwatch
-                  key={b.id}
-                  on={bg === b.src}
-                  onClick={() => setBg(b.src)}
-                  label={b.id.replaceAll("-", " ")}
-                  image={b.placeholder}
-                />
-              ))}
-            </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <ScenePicker beside={stage} value={scene} onChange={setScene} />
               <Button variant="secondary" onClick={() => viewer.current?.resetPose()}>
                 <RotateCcw /> Reset view
               </Button>
@@ -236,32 +225,6 @@ function AccountBadge({ account }: { account: AccountSkin | undefined }) {
         {needsSignIn ? player?.label : account.kind === "msa" ? "Microsoft" : "Offline"}
       </span>
     </div>
-  );
-}
-
-function BgSwatch({
-  on,
-  onClick,
-  label,
-  image,
-}: {
-  on: boolean;
-  onClick: () => void;
-  label: string;
-  image?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={`Background: ${label}`}
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        "size-9 overflow-hidden rounded-sm bg-sunken bg-cover bg-center outline-none ring-offset-2 ring-offset-background transition-[box-shadow,scale] duration-150 focus-visible:ring-3 focus-visible:ring-ring/45 active:scale-95",
-        on ? "ring-2 ring-primary" : "ring-1 ring-rule",
-      )}
-      style={image ? { backgroundImage: `url(${image})` } : undefined}
-    />
   );
 }
 

@@ -15,14 +15,14 @@ const inst: Instance = {
 
 describe("defaults for instances", () => {
   it("uses the instance's own until it chooses the default", () => {
-    const prefs = { show_advanced: false, default_memory_mb: 6144, default_jvm_args: ["-Dg=1"] };
+    const prefs = { default_memory_mb: 6144, default_jvm_args: ["-Dg=1"] };
     expect(effectiveMemory(inst, prefs)).toBe(3072);
     expect(effectiveJvmArgs(inst, prefs)).toEqual(["-Down=1"]);
     const using = { ...inst, launch: { default_memory: true, default_jvm_args: true } };
     expect(effectiveMemory(using, prefs)).toBe(6144);
     expect(effectiveJvmArgs(using, prefs)).toEqual(["-Dg=1"]);
     // No default set: its own memory.
-    expect(effectiveMemory(using, { show_advanced: false })).toBe(3072);
+    expect(effectiveMemory(using, {})).toBe(3072);
   });
 
   it("keeps 'close the launcher' when cleaning a form", () => {

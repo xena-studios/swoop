@@ -63,10 +63,12 @@ All colours come from `tokens.json`. The mod copies the dark palette into
   surfaces, ink text. Both switch with the system.
 - **No brand colour.** `accent` is warm white in dark and ink in light. It marks the one main
   action on a screen, focus and what's live; never large fills or decoration.
-- **Accent themes** (launcher only, Settings → Appearance): Monotone (the default), Gold,
-  Jade, Lapis, Coral and Amethyst. A theme sets only the accent variables, and each one passes
-  the same contrast pairs as the tokens (`web/apps/app/src/lib/accent.ts`). The site stays
-  monotone.
+- **Accent themes** (launcher only, Settings → Appearance): Monotone (the default), Sandstone,
+  Gold, Copper, Coral, Cherry, Chorus, Amethyst, Lapis, Diamond, Jade and Moss, named after things
+  in Minecraft. A theme sets only the accent variables, and each one passes the same contrast pairs
+  as the tokens (`web/apps/app/src/lib/accent.ts`). They share one lightness and strength per mode
+  so they sit equally well on the ink and warm white, and none is red or plain green, which mean
+  "danger" and "ok". Each has its own background scenes (`scenes` there). The site stays monotone.
 - Status colours (`ok`, `warn`, `danger`) are for status only, and a status is always spelled
   out in words too (`[ RUNNING ]`), never shown by colour alone.
 - Colour in pictures comes from our own in-game captures, not from the interface.

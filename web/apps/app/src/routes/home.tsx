@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { ArrowUpRight, Check, ChevronsUpDown, Plus, Server, Users, Wifi, X } from "lucide-react";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AccountPopover } from "@/components/account-skin";
@@ -15,8 +15,8 @@ import { useJoin } from "@/components/join";
 import { InstanceIcon, PlayerHead } from "@/components/pixel";
 import { PlayButton } from "@/components/play-button";
 import { PlayProblem } from "@/components/play-problem";
-import { FirstRunChooser } from "@/components/start-chooser";
 import { StateLabel } from "@/components/state";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { loaderLabel, percent } from "@/lib/format";
 import { openPage } from "@/lib/help";
@@ -43,12 +43,10 @@ export function Home() {
   const list = instances.data ?? [];
   const current = list.find((i) => i.name === selected) ?? list[0];
   const search = useSearch({ from: "/" });
-  const entering = useEntrance();
-  // The menu's "Join Server…" and the first-run "Join a server" card.
+  // The menu's "Join Server…".
   useEffect(() => {
     if (search.join) requestAnimationFrame(focusJoin);
   }, [search.join]);
-  const firstRun = !instances.isPending && list.length === 0;
 
   return (
     <div className="relative flex min-h-0 flex-1">
@@ -65,23 +63,19 @@ export function Home() {
             </div>
             <AccountChip />
           </header>
-          {firstRun ? (
-            <div className="mt-10">
-              <FirstRunChooser onJoin={focusJoin} entering={entering} />
-            </div>
+          <div className="flex-1" />
+          {!instances.isPending && list.length === 0 ? (
+            <NoInstances />
           ) : (
-            <>
-              <div className="flex-1" />
-              <PlayPanel
-                instances={list}
-                current={current}
-                loading={instances.isPending}
-                onSelect={(name) => {
-                  setSelected(name);
-                  saveSelected(name);
-                }}
-              />
-            </>
+            <PlayPanel
+              instances={list}
+              current={current}
+              loading={instances.isPending}
+              onSelect={(name) => {
+                setSelected(name);
+                saveSelected(name);
+              }}
+            />
           )}
           {/* Narrow windows have no side column: joining comes along under Play. */}
           <div className="mt-6 w-full max-w-md lg:hidden">
@@ -93,6 +87,23 @@ export function Home() {
           <NewsCard />
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Everything was deleted, or setting up was skipped. */
+function NoInstances() {
+  return (
+    <div className="flex max-w-md flex-col items-start gap-4">
+      <div>
+        <h2 className="display text-3xl leading-none">No instances yet</h2>
+        <p className="mt-3 text-muted-foreground">
+          An instance is one Minecraft version with its own mods, worlds and settings.
+        </p>
+      </div>
+      <Link to="/instances/new" className={buttonVariants({ size: "lg" })}>
+        <Plus /> New instance
+      </Link>
     </div>
   );
 }
@@ -149,7 +160,7 @@ function PlayPanel({
         <Menu.Root>
           <Menu.Trigger className="group flex w-fit max-w-full items-center gap-4 rounded-lg bg-raised/90 py-3 pr-5 pl-3 text-left shadow-[0_4px_0_var(--color-edge)] backdrop-blur outline-none transition-[translate,box-shadow] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none">
             <span className="grid size-14 place-items-center rounded-md bg-sunken">
-              <InstanceIcon icon={current.icon} className="size-9" />
+              <InstanceIcon inst={current} className="size-9" />
             </span>
             <span className="min-w-0">
               <span className="block truncate text-xl font-extrabold">{current.name}</span>
@@ -168,7 +179,7 @@ function PlayPanel({
                     onClick={() => onSelect(i.name)}
                     className="flex cursor-default items-center gap-3 rounded-md px-2.5 py-2 outline-none select-none data-highlighted:bg-muted"
                   >
-                    <InstanceIcon icon={i.icon} className="size-6" />
+                    <InstanceIcon inst={i} className="size-6" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{i.name}</span>
                       <span className="pixel-label text-[0.6875rem]">{i.game_version}</span>

@@ -22,15 +22,26 @@ which Mojang's usage guidelines allow.
 | `ice-spikes.webp` | Ice spikes around a frozen lake, overcast |
 | `ice-spikes-night.webp` | The same ice spikes by moonlight |
 | `ice-cave.webp` | A pale ice cave, softly lit |
+| `cherry-hill.webp` | A cherry tree on a green hillside on a clear morning |
+| `cherry-dusk.webp` | The same tree against the setting sun |
+| `sunflower-meadow.webp` | Sunflowers in a meadow with autumn trees behind |
+| `jungle-hills.webp` | Jungle trees and bamboo on a hill |
+| `desert-temple.webp` | A desert pyramid among the dunes |
+| `badlands.webp` | Eroded badlands, layered red rock |
+| `coral-reef.webp` | A coral reef under beams of light |
+| `lush-cave.webp` | A lush cave with glow berries |
+| `ancient-city.webp` | An ancient city in the deep dark |
+| `crimson-forest.webp` | A crimson forest in the Nether |
+| `end-city.webp` | An End city on the outer islands |
 
-Each is 2560×1440 WebP, with a 32×18 blurred `*.placeholder.webp` to show while it loads.
+Each is a 2560×1440 WebP (2400×1350 for the third set), with a 32×18 blurred `*.placeholder.webp`
+to show while it loads.
 
-`backgrounds.json` is the launcher's rotation, in the order it plays: the Swoop set and
-`snowy-peaks`, each with its average colour, and `night` on the two night scenes (the
-launcher opens on `quartz-temple-night` in dark mode and `quartz-temple` in light mode, and
-leaves the night scenes out in light mode). The six warm captures (`sunset-forest` to
-`snowy-village-night`) stay here for the site's news covers, but
-the launcher doesn't use or bundle them (lib/art.ts).
+`backgrounds.json` lists every scene for the launcher: its name, its `place` in the Wardrobe's
+picker (`day`, `evening`, `below`, `beyond`), its average colour, and `dark` on the ones too dark for
+light mode. The Wardrobe offers all of them. Behind the launcher only the ones that suit the
+chosen accent play, in the order `web/apps/app/src/lib/accent.ts` gives; Monotone opens on the
+quartz temple, at night in dark mode and by day in light mode.
 
 ## How they were made
 
@@ -99,5 +110,24 @@ Goats and dropped items around it were removed with `kill @e[type=minecraft:goat
 | `ice-spikes` | Ice spikes (`locate biome minecraft:ice_spikes`, `544 ~ 512`). `time set 6000`, `tp CoverCam 530 67 600 100 -3` |
 | `ice-spikes-night` | `time set 18000`, night vision, `tp CoverCam 530 67 600 100 -3` |
 | `ice-cave` | The ice caves from the `26.4` cover (`-16 5 80`, already lit with level-15 light blocks), night vision. `execute at CoverCam run kill @e[type=!minecraft:player,distance=..60]`, `tp CoverCam 0 17 76 -90 8` |
+
+### The third set (scenes for the accents)
+
+Minecraft 26.4.1 with Sodium 0.9.4, Iris 1.12.5 and Photon v1.4, on the seed `1771007598`, at the
+covers' places without their mobs. Window 2400×1350, `CoverCam` in spectator mode.
+
+| File | Commands |
+|---|---|
+| `cherry-hill` | `time set 1000`, `tp CoverCam -1244.5 127 42 90 3` |
+| `cherry-dusk` | `time set 12300`, same place |
+| `sunflower-meadow` | `time set 1000`, `tp CoverCam 372.5 69 -1650.5 90 4` |
+| `jungle-hills` | `time set 11000`, `tp CoverCam -1940 128 3582 -90 6` |
+| `desert-temple` | `time set 11600`, `tp CoverCam -2854 77 -1693 180 6` |
+| `badlands` | `time set 11500`, `tp CoverCam -2290 90 -2800 -160 6` |
+| `coral-reef` | `time set 5000`, night vision and conduit power, wait 25 s, `tp CoverCam -2510.8 52.2 -1602.5 0 -6` |
+| `lush-cave` | Night vision, `tp CoverCam 489.5 -9 -262.6 90 4` |
+| `ancient-city` | Night vision, `tp CoverCam 895.5 -44 -245 180 4` |
+| `crimson-forest` | Nether, night vision, `tp CoverCam 34 76 -30 215 10` |
+| `end-city` | The End, night vision, `tp CoverCam -880 126 -1150 128 6` |
 
 To add more, use the same setup so the set stays consistent.

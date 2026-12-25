@@ -404,7 +404,7 @@ function InstanceStep({
               inst?.name === i.name && "ring-3 ring-brand",
             )}
           >
-            <InstanceIcon icon={i.icon} className="size-12 shrink-0" />
+            <InstanceIcon inst={i} className="size-12 shrink-0" />
             <span className="min-w-0">
               <span className="block truncate font-extrabold">{i.name}</span>
               <span className="font-mono text-xs text-muted-foreground">{i.game_version}</span>

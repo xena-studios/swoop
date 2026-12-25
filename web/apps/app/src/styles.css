@@ -285,6 +285,22 @@
 }
 
 /* Skeletons: a slow linear sweep over the sunken surface. Reduced motion: still. */
+/* One element's part in an entrance, where the container can't carry [data-enter]. */
+.enter-rise {
+  animation: rise 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* The first start (components/onboarding.tsx). A finished step's tick lands. */
+@keyframes tick-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.tick-pop {
+  animation: tick-pop 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
 @keyframes shimmer {
   from {
     transform: translateX(-100%);
@@ -376,6 +392,20 @@ html:active-view-transition-type(drill-out)::view-transition-new(screen) {
 }
 /* Creator steps: the step body slides the way you're going; the title cross-fades. */
 /* Asymmetric: the old step leaves quickly so the two don't sit on top of each other. */
+/* Setup to app (lib/first-setup.ts): the setup fades where it is as Play arrives, and the bird
+   crosses to the rail's logo. Named only then, so other screen changes leave the rail alone. */
+html[data-leaving-setup] [data-splash-target] {
+  view-transition-name: swoop-bird;
+}
+::view-transition-group(swoop-bird) {
+  z-index: 1;
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-old(setup) {
+  animation: screen-out 260ms var(--ease-out) both;
+}
+
 ::view-transition-old(creator-step) {
   animation-duration: 160ms;
   animation-timing-function: var(--ease-out);
@@ -442,6 +472,10 @@ html:active-view-transition-type(step-back)::view-transition-new(screen) {
   ::view-transition-new(*) {
     animation: backdrop-in 120ms ease both;
   }
+  .tick-pop {
+    animation-name: none;
+  }
+  .enter-rise,
   [data-enter] > * {
     animation-name: backdrop-in;
   }

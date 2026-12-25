@@ -21,7 +21,7 @@ export function InstanceCard({ inst }: { inst: Instance }) {
         <InstanceCover inst={inst} className="absolute inset-0" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(0_0_0/0.55))]" />
         <div className="relative grid size-16 place-items-center rounded-md bg-sunken shadow-[0_4px_0_var(--color-edge)]">
-          <InstanceIcon icon={inst.icon} className="size-10" />
+          <InstanceIcon inst={inst} className="size-10" />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 border-t p-5">

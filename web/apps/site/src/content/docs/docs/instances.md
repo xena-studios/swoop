@@ -11,7 +11,7 @@ Swoop isn't released yet. This page describes today's development builds.
 
 ## Where an instance comes from
 
-Press **New instance** and pick where it starts from. You choose between **Swoop**, **A modpack**, **Vanilla** and **Import**. With **Settings → Show advanced options** on, the list also has each modpack site, the mod loaders and copying one of your instances:
+The first time you open Swoop, it sets up the newest Minecraft with the Swoop modpack for you. To add another, press **New instance** and pick where it starts from:
 
 | Source | What you get | Updates |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ The Swoop modpack is one pack per Minecraft version and loader, from 1.7 on. It 
 - The performance mods Swoop has checked for that version and loader.
 - The Swoop resource pack and Swoop's default settings.
 
-Swoop uses Fabric for 1.14 and newer and Legacy Fabric for older versions. With **Settings → Show advanced options** on, the version step also lets you pick Quilt, NeoForge or Forge where they have a build for that version. What each loader gets for performance:
+Swoop uses Fabric for 1.14 and newer and Legacy Fabric for older versions. The version step also has a **Mod loader** list, where you can pick Quilt, NeoForge or Forge where they have a build for that version. What each loader gets for performance:
 
 | Loader | Performance |
 | --- | --- |

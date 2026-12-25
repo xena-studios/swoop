@@ -46,23 +46,53 @@ test("joining from Play leads to signing in", async ({ page }) => {
   await expect(page).toHaveURL(/#\/settings\?setting=account/);
 });
 
-test("first run: a quick pick leads to signing in and makes no instance", async ({ page }) => {
+test("first start: fills the window, and sets up without signing in", async ({ page }) => {
   await page.goto("/?empty&signed-out#/");
   await settle(page);
-  await expect(page.getByText(/You can look around and set up instances first/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome to Swoop" })).toBeVisible();
+  // Nothing of the app shows until it's done.
+  await expect(page.getByRole("navigation")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
-  const pick = page.getByRole("button", { name: /PvP 1\.8\.9/ }).first();
-  await expect(pick).toContainText("Sign in to play");
-  await pick.click();
-  await expect(page).toHaveURL(/#\/settings\?setting=account/);
-  await page.getByRole("link", { name: "Library" }).click();
-  await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
-  await expect(page.getByText("PvP 1.8.9")).toHaveCount(0);
+  await page.getByRole("button", { name: "Continue without signing in" }).click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await expect(page.getByText("Minecraft 1.21.4 is ready to play.")).toBeVisible();
+  // Then Play, which leads to signing in.
+  await expect(page.locator('button[data-phase="ready"]')).toContainText("Sign in to play");
+  await expect(page.getByRole("navigation", { name: "Swoop" })).toBeVisible();
+});
+
+test("first start: signing in goes on to setting up by itself", async ({ page }) => {
+  await page.goto("/?empty&signed-out&signs-in#/");
+  await settle(page);
+  await page.getByRole("button", { name: "Sign in with Microsoft" }).click();
+  await expect(page.getByText("ABCD1234")).toBeVisible();
+  await expect(page.getByText("Signed in as Alex_Mines.")).toBeVisible();
+  const play = page.locator('button[data-phase="ready"]');
+  await expect(play).toHaveText(/^Play/, { timeout: 15_000 });
+  await expect(play).toBeFocused();
+  // It never comes back, not even with nothing in the library.
+  await page.reload();
+  await settle(page);
+  await expect(page.getByRole("heading", { name: "No instances yet" })).toBeVisible();
+});
+
+test("first start: says why when sign-in isn't approved, and when a download fails", async ({
+  page,
+}) => {
+  await page.goto("/?empty&signed-out&installfail#/");
+  await settle(page);
+  await page.getByRole("button", { name: "Sign in with Microsoft" }).click();
+  await expect(page.getByRole("alert")).toContainText("Microsoft sign-in isn't available yet");
+  await page.getByRole("button", { name: "Continue without signing in" }).click();
+  await expect(page.getByRole("alert")).toContainText("couldn't reach the internet");
+  await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled();
+  await page.getByRole("button", { name: "skip setup" }).click();
+  await expect(page.getByRole("link", { name: "New instance" })).toBeVisible();
 });
 
 test("an instance can still be set up, without trying to start it", async ({ page }) => {
-  await page.goto("/?empty&signed-out#/instances/new?step=customize");
+  await page.goto("/?signed-out#/instances/new?step=customize");
   await settle(page);
   await expect(page.getByText(/To play it, sign in with the Microsoft account/)).toBeVisible();
   await page.getByRole("button", { name: "Create instance" }).click();

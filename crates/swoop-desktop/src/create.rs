@@ -391,6 +391,41 @@ pub struct NewInstance {
     pub server: Option<String>,
 }
 
+/// The image servers of the sites modpacks come from.
+const ICON_HOSTS: [&str; 5] = [
+    "modrinth.com",
+    "forgecdn.net",
+    "feed-the-beast.com",
+    "atlcdn.net",
+    "technicpack.net",
+];
+const MAX_ICON: usize = 4 * 1024 * 1024;
+
+fn icon_host(url: &str) -> bool {
+    tauri::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str().is_some_and(|host| {
+                ICON_HOSTS.iter().any(|h| {
+                    host == *h || host.strip_suffix(h).is_some_and(|sub| sub.ends_with('.'))
+                })
+            })
+    })
+}
+
+/// A modpack icon as it is on its site; the window shrinks it to the instance's own. Not all of
+/// them let a web page read their images.
+#[tauri::command]
+pub async fn pack_icon(state: State<'_, AppState>, url: String) -> Res<tauri::ipc::Response> {
+    if !icon_host(&url) {
+        return Err("that icon isn't from a modpack site".into());
+    }
+    let bytes = state.net.bytes(&url).await.map_err(err)?;
+    if bytes.len() > MAX_ICON {
+        return Err("that icon is too big".into());
+    }
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// Uploaded icons are small PNG data URLs; anything else must be a known icon id.
 fn check_icon(icon: &Option<String>) -> Res<()> {
     match icon {
@@ -673,6 +708,21 @@ mod tests {
     fn encodes_query_values() {
         assert_eq!(encode(r#"["fabric"]"#), "%5B%22fabric%22%5D");
         assert_eq!(encode("fabulously optimized"), "fabulously%20optimized");
+    }
+
+    #[test]
+    fn pack_icons_come_from_pack_sites() {
+        assert!(icon_host("https://cdn.modrinth.com/data/x/icon.webp"));
+        assert!(icon_host("https://media.forgecdn.net/avatars/1.png"));
+        for bad in [
+            "http://cdn.modrinth.com/x.png",
+            "https://evilmodrinth.com/x.png",
+            "https://modrinth.com.example.org/x.png",
+            "https://127.0.0.1/x.png",
+            "file:///etc/passwd",
+        ] {
+            assert!(!icon_host(bad), "{bad}");
+        }
     }
 
     #[test]

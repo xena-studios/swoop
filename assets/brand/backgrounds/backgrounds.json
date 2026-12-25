@@ -1,6 +1,8 @@
 [
   {
     "id": "quartz-temple",
+    "name": "Quartz temple",
+    "place": "day",
     "file": "quartz-temple.webp",
     "placeholder": "quartz-temple.placeholder.webp",
     "width": 2560,
@@ -9,6 +11,8 @@
   },
   {
     "id": "temple-ridge",
+    "name": "Temple ridge",
+    "place": "day",
     "file": "temple-ridge.webp",
     "placeholder": "temple-ridge.placeholder.webp",
     "width": 2560,
@@ -17,6 +21,8 @@
   },
   {
     "id": "sea-of-fog",
+    "name": "Sea of fog",
+    "place": "day",
     "file": "sea-of-fog.webp",
     "placeholder": "sea-of-fog.placeholder.webp",
     "width": 2560,
@@ -24,49 +30,9 @@
     "colour": "#8D807E"
   },
   {
-    "id": "ice-spikes-night",
-    "file": "ice-spikes-night.webp",
-    "placeholder": "ice-spikes-night.placeholder.webp",
-    "width": 2560,
-    "height": 1440,
-    "colour": "#44506D",
-    "night": true
-  },
-  {
-    "id": "frozen-sea",
-    "file": "frozen-sea.webp",
-    "placeholder": "frozen-sea.placeholder.webp",
-    "width": 2560,
-    "height": 1440,
-    "colour": "#8C8F9B"
-  },
-  {
-    "id": "temple-dawn",
-    "file": "temple-dawn.webp",
-    "placeholder": "temple-dawn.placeholder.webp",
-    "width": 2560,
-    "height": 1440,
-    "colour": "#867779"
-  },
-  {
-    "id": "ice-cave",
-    "file": "ice-cave.webp",
-    "placeholder": "ice-cave.placeholder.webp",
-    "width": 2560,
-    "height": 1440,
-    "colour": "#64606A"
-  },
-  {
-    "id": "quartz-temple-night",
-    "file": "quartz-temple-night.webp",
-    "placeholder": "quartz-temple-night.placeholder.webp",
-    "width": 2560,
-    "height": 1440,
-    "colour": "#4B4F57",
-    "night": true
-  },
-  {
     "id": "snowy-peaks",
+    "name": "Snowy peaks",
+    "place": "day",
     "file": "snowy-peaks.webp",
     "placeholder": "snowy-peaks.placeholder.webp",
     "width": 2560,
@@ -75,10 +41,240 @@
   },
   {
     "id": "ice-spikes",
+    "name": "Ice spikes",
+    "place": "day",
     "file": "ice-spikes.webp",
     "placeholder": "ice-spikes.placeholder.webp",
     "width": 2560,
     "height": 1440,
     "colour": "#A6A9B5"
+  },
+  {
+    "id": "frozen-sea",
+    "name": "Frozen sea",
+    "place": "day",
+    "file": "frozen-sea.webp",
+    "placeholder": "frozen-sea.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8C8F9B"
+  },
+  {
+    "id": "village-day",
+    "name": "Village",
+    "place": "day",
+    "file": "village-day.webp",
+    "placeholder": "village-day.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8F846B"
+  },
+  {
+    "id": "sunflower-meadow",
+    "name": "Sunflower meadow",
+    "place": "day",
+    "file": "sunflower-meadow.webp",
+    "placeholder": "sunflower-meadow.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#696557"
+  },
+  {
+    "id": "cherry-hill",
+    "name": "Cherry hill",
+    "place": "day",
+    "file": "cherry-hill.webp",
+    "placeholder": "cherry-hill.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#858376"
+  },
+  {
+    "id": "jungle-hills",
+    "name": "Jungle",
+    "place": "day",
+    "file": "jungle-hills.webp",
+    "placeholder": "jungle-hills.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#60774F"
+  },
+  {
+    "id": "autumn-valley",
+    "name": "Autumn valley",
+    "place": "day",
+    "file": "autumn-valley.webp",
+    "placeholder": "autumn-valley.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#85675F"
+  },
+  {
+    "id": "desert-temple",
+    "name": "Desert temple",
+    "place": "day",
+    "file": "desert-temple.webp",
+    "placeholder": "desert-temple.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#B1937D"
+  },
+  {
+    "id": "badlands",
+    "name": "Badlands",
+    "place": "day",
+    "file": "badlands.webp",
+    "placeholder": "badlands.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#976D5B"
+  },
+  {
+    "id": "temple-dawn",
+    "name": "Temple at dawn",
+    "place": "evening",
+    "file": "temple-dawn.webp",
+    "placeholder": "temple-dawn.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#867779"
+  },
+  {
+    "id": "meadow-dawn",
+    "name": "Meadow at dawn",
+    "place": "evening",
+    "file": "meadow-dawn.webp",
+    "placeholder": "meadow-dawn.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#3F2417",
+    "dark": true
+  },
+  {
+    "id": "sunset-forest",
+    "name": "Forest at sunset",
+    "place": "evening",
+    "file": "sunset-forest.webp",
+    "placeholder": "sunset-forest.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8A6E3C"
+  },
+  {
+    "id": "golden-sea",
+    "name": "Golden sea",
+    "place": "evening",
+    "file": "golden-sea.webp",
+    "placeholder": "golden-sea.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#8C6420"
+  },
+  {
+    "id": "cherry-dusk",
+    "name": "Cherry tree at dusk",
+    "place": "evening",
+    "file": "cherry-dusk.webp",
+    "placeholder": "cherry-dusk.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#7D5F44"
+  },
+  {
+    "id": "quartz-temple-night",
+    "name": "Temple at night",
+    "place": "evening",
+    "file": "quartz-temple-night.webp",
+    "placeholder": "quartz-temple-night.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#4B4F57",
+    "dark": true
+  },
+  {
+    "id": "ice-spikes-night",
+    "name": "Ice spikes at night",
+    "place": "evening",
+    "file": "ice-spikes-night.webp",
+    "placeholder": "ice-spikes-night.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#44506D",
+    "dark": true
+  },
+  {
+    "id": "snowy-village-night",
+    "name": "Village at night",
+    "place": "evening",
+    "file": "snowy-village-night.webp",
+    "placeholder": "snowy-village-night.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#2A2F42",
+    "dark": true
+  },
+  {
+    "id": "coral-reef",
+    "name": "Coral reef",
+    "place": "below",
+    "file": "coral-reef.webp",
+    "placeholder": "coral-reef.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#225E74"
+  },
+  {
+    "id": "lush-cave",
+    "name": "Lush cave",
+    "place": "below",
+    "file": "lush-cave.webp",
+    "placeholder": "lush-cave.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#31351E",
+    "dark": true
+  },
+  {
+    "id": "ice-cave",
+    "name": "Ice cave",
+    "place": "below",
+    "file": "ice-cave.webp",
+    "placeholder": "ice-cave.placeholder.webp",
+    "width": 2560,
+    "height": 1440,
+    "colour": "#64606A"
+  },
+  {
+    "id": "ancient-city",
+    "name": "Ancient city",
+    "place": "below",
+    "file": "ancient-city.webp",
+    "placeholder": "ancient-city.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#12181A",
+    "dark": true
+  },
+  {
+    "id": "crimson-forest",
+    "name": "Crimson forest",
+    "place": "beyond",
+    "file": "crimson-forest.webp",
+    "placeholder": "crimson-forest.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#4C0908",
+    "dark": true
+  },
+  {
+    "id": "end-city",
+    "name": "End city",
+    "place": "beyond",
+    "file": "end-city.webp",
+    "placeholder": "end-city.placeholder.webp",
+    "width": 2400,
+    "height": 1350,
+    "colour": "#361446",
+    "dark": true
   }
 ]

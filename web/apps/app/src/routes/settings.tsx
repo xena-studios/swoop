@@ -3,8 +3,8 @@
 // (lib/settings-link.ts): ?category=game opens a category; ?setting=java opens its category,
 // scrolls to it and highlights it for a moment.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SettingRow, SettingsSection } from "@/components/settings/parts";
 import {
   CATEGORIES,
@@ -14,9 +14,7 @@ import {
   type SettingDef,
   settingById,
 } from "@/components/settings/registry";
-import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
-import { settingsLink } from "@/lib/settings-link";
 import { searchSettings } from "@/lib/settings-search";
 
 const always = () => true;
@@ -25,7 +23,6 @@ const HIGHLIGHT_MS = 1800;
 export function SettingsScreen() {
   const search = useSearch({ from: "/settings" });
   const navigate = useNavigate();
-  const advanced = useAdvanced();
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -81,15 +78,14 @@ export function SettingsScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const visible = (def: SettingDef) => !def.advanced || advanced || def.id === target?.id;
   const results = useMemo(
     () =>
       searchSettings(
-        SETTINGS.filter((d) => !d.advanced || advanced),
+        SETTINGS,
         CATEGORIES.map((c) => c.id),
         query,
       ),
-    [query, advanced],
+    [query],
   );
   const searching = query.trim().length > 0;
   const count = results.reduce((n, g) => n + g.items.length, 0);
@@ -165,11 +161,7 @@ export function SettingsScreen() {
       <div className="flex min-h-0 flex-1 flex-col gap-x-10 px-8 md:flex-row">
         <nav aria-label="Settings categories" className="shrink-0 pb-4 md:w-56 md:pb-10">
           <ul className="flex flex-wrap gap-1 md:flex-col">
-            {CATEGORIES.filter(
-              // One with only advanced settings waits for them, unless a link opened it.
-              (cat) =>
-                cat.id === active.id || SETTINGS.some((d) => d.category === cat.id && visible(d)),
-            ).map((cat) => {
+            {CATEGORIES.map((cat) => {
               const current = !searching && cat.id === active.id;
               return (
                 <li key={cat.id}>
@@ -202,7 +194,6 @@ export function SettingsScreen() {
                   <h2 className="font-bold">No settings match</h2>
                   <p className="text-sm text-muted-foreground">
                     Try another word, or pick a category on the left.
-                    {!advanced && " Some settings only show with advanced options on (General)."}
                   </p>
                 </div>
               ) : (
@@ -221,7 +212,7 @@ export function SettingsScreen() {
             ) : (
               <CategoryPage
                 category={active}
-                visible={visible}
+                target={target}
                 highlight={highlight}
                 key={active.id}
               />
@@ -233,59 +224,87 @@ export function SettingsScreen() {
   );
 }
 
-/** One category: its title, then its settings under their section headings, with anything
- *  that removes or resets set apart at the end. */
+/** One category: its title, then its settings under their section headings, then the rarely
+ *  needed ones under "More", with anything that removes or resets set apart at the end. */
 function CategoryPage({
   category,
-  visible,
+  target,
   highlight,
 }: {
   category: Category;
-  visible: (def: SettingDef) => boolean;
+  /** The setting a link asked for. */
+  target: SettingDef | undefined;
   highlight: string | null;
 }) {
-  const defs = SETTINGS.filter((d) => d.category === category.id && visible(d));
-  const sections = [...new Set(defs.map((d) => `${d.danger ? "1" : "0"}${d.section}`))].sort(
-    (a, b) => Number(a[0]) - Number(b[0]),
-  );
+  const defs = SETTINGS.filter((d) => d.category === category.id);
+  // A category of only those shows them outright.
+  const folds = defs.some((d) => !d.advanced);
+  const more = folds ? defs.filter((d) => d.advanced) : [];
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (target?.advanced) setOpen(true);
+  }, [target]);
+  const shown = (danger: boolean) =>
+    defs.filter((d) => Boolean(d.danger) === danger && !more.includes(d));
   return (
     <section aria-labelledby="settings-category" className="flex flex-col gap-8">
       <h2 id="settings-category" className="display text-2xl leading-none">
         {category.label}
       </h2>
-      {defs.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Everything here is an advanced option. Turn on{" "}
-          <Link
-            {...settingsLink("show-advanced")}
-            className="rounded-sm font-bold text-brand outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/45"
+      <Sections category={category} defs={shown(false)} highlight={highlight} />
+      {more.length > 0 && (
+        <>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className="flex w-fit items-center gap-2 rounded-sm text-sm font-bold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/45"
           >
-            Show advanced options
-          </Link>{" "}
-          to see it.
-        </p>
+            <ChevronDown
+              className={cn(
+                "size-4 transition-transform duration-200 ease-[var(--ease-out)] motion-reduce:transition-none",
+                !open && "-rotate-90",
+              )}
+            />
+            More
+          </button>
+          {open && (
+            <div className="-mt-4 flex animate-[popover-in_180ms_var(--ease-out)_both] flex-col gap-8 motion-reduce:animate-none">
+              <Sections category={category} defs={more} highlight={highlight} />
+            </div>
+          )}
+        </>
       )}
-      {sections.map((key) => {
-        const danger = key[0] === "1";
-        const title = key.slice(1);
-        return (
-          <Fragment key={key}>
-            <SettingsSection
-              id={`${category.id}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-              title={title}
-              danger={danger}
-            >
-              {defs
-                .filter((d) => d.section === title && Boolean(d.danger) === danger)
-                .map((def) => (
-                  <SettingItem key={def.id} def={def} highlighted={highlight === def.id} />
-                ))}
-            </SettingsSection>
-          </Fragment>
-        );
-      })}
+      <Sections category={category} defs={shown(true)} highlight={highlight} danger />
     </section>
   );
+}
+
+function Sections({
+  category,
+  defs,
+  highlight,
+  danger,
+}: {
+  category: Category;
+  defs: SettingDef[];
+  highlight: string | null;
+  danger?: boolean;
+}) {
+  return [...new Set(defs.map((d) => d.section))].map((title) => (
+    <SettingsSection
+      key={title}
+      id={`${category.id}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}${defs[0]?.advanced ? "-more" : ""}`}
+      title={title}
+      danger={danger}
+    >
+      {defs
+        .filter((d) => d.section === title)
+        .map((def) => (
+          <SettingItem key={def.id} def={def} highlighted={highlight === def.id} />
+        ))}
+    </SettingsSection>
+  ));
 }
 
 function SettingItem({ def, highlighted }: { def: SettingDef; highlighted: boolean }) {

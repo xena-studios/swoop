@@ -9,8 +9,8 @@ browse as Modrinth, and as capable as Prism Launcher for people who want control
   the main path asks about Java, loaders, memory or arguments; Swoop picks good defaults.
 - **Power lives one step deeper, never in the way.** Advanced settings sit behind an "Advanced"
   section on the screen they belong to, or in an instance's settings, not on the main path.
-- **"Show advanced options"** (Settings, off by default) reveals extra columns, menus and
-  controls everywhere at once, for people who always want them.
+- **There's no "advanced mode" switch.** What's rarely needed is under a "More" or "Advanced"
+  that opens right where it belongs, the same for everyone.
 - **Nothing is hidden for good.** Every default can be changed, and every change can be undone
   or reset to Swoop's default.
 - **Defaults are measured, not guessed** (memory advice, JVM flags, performance modules).
@@ -22,7 +22,7 @@ browse as Modrinth, and as capable as Prism Launcher for people who want control
 | New or casual | Play a version or join a friend in one click | Home, Join box, invite links |
 | PvP | 1.8.9 that's fast and has the HUD they expect | Swoop mod, HUD editor, performance modules |
 | Modded | Modpacks and mods that just install | Mods, creator, `.mrpack` import |
-| Power user | Full control over instances, Java, launch, files | Instance settings → Advanced, "Show advanced options", the `swoop` CLI |
+| Power user | Full control over instances, Java, launch, files | Instance settings → Advanced, the "More" menus, the `swoop` CLI |
 | Server owner | Host for friends, control client features | Host tab (Powered by Raptr), Swoop Beacon |
 
 ## Rules for anyone building UI

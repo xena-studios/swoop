@@ -1,22 +1,31 @@
 // The background art: Swoop's own in-game scenery from assets/brand/backgrounds, bundled at
-// build time. backgrounds.json is the launcher's rotation, in order: each picture with a tiny
-// placeholder (shown blurred at once, while the full one loads), its average colour, and
-// `night` for the night scenes.
+// build time. backgrounds.json lists every scene with its name, where it belongs in the
+// Wardrobe's picker (`place`), a tiny placeholder (shown blurred at once, while the full one
+// loads), its average colour, and `dark` for the ones too dark for light mode. Which scenes play
+// behind the launcher depends on the accent (lib/accent.ts `scenes`).
+import { type AccentId, accentById } from "./accent";
+
+/** Where a scene belongs: by day, evening and night, underground and underwater, other worlds. */
+export type Place = "day" | "evening" | "below" | "beyond";
 
 interface Entry {
   id: string;
+  name: string;
+  place: Place;
   file: string;
   placeholder: string;
   colour: string;
-  night?: boolean;
+  dark?: boolean;
 }
 
 export interface Background {
   id: string;
+  name: string;
+  place: Place;
   src: string;
   placeholder: string;
   colour: string;
-  night: boolean;
+  dark: boolean;
 }
 
 const DIR = "../../../../../assets/brand/backgrounds/";
@@ -26,36 +35,36 @@ const manifest = Object.values(
     import: "default",
   }),
 )[0] as Entry[] | undefined;
-// The warm captures stay in the folder for the site's news covers; they aren't in
-// the rotation, so they're left out of the bundle too.
-const urls = import.meta.glob(
-  [
-    "../../../../../assets/brand/backgrounds/*.webp",
-    "!../../../../../assets/brand/backgrounds/{sunset-forest,golden-sea,autumn-valley,meadow-dawn,village-day,snowy-village-night}*",
-  ],
-  { eager: true, query: "?url", import: "default" },
-) as Record<string, string>;
+const urls = import.meta.glob("../../../../../assets/brand/backgrounds/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
 
 export const backgrounds: Background[] = (manifest ?? []).flatMap((e) => {
   const src = urls[DIR + e.file];
   const placeholder = urls[DIR + e.placeholder];
   return src && placeholder
-    ? [{ id: e.id, src, placeholder, colour: e.colour, night: e.night ?? false }]
+    ? [
+        {
+          id: e.id,
+          name: e.name,
+          place: e.place,
+          src,
+          placeholder,
+          colour: e.colour,
+          dark: e.dark ?? false,
+        },
+      ]
     : [];
 });
 
-/** The rotation for a theme, and where it starts: the temple at night in dark mode, by day in
- *  light mode (which leaves the night scenes out, as they turn grey under its pale scrims). */
-export function rotation(mode: "dark" | "light"): { list: Background[]; start: number } {
-  const list = mode === "light" ? backgrounds.filter((b) => !b.night) : backgrounds;
-  const first = mode === "light" ? "quartz-temple" : "quartz-temple-night";
-  return {
-    list,
-    start: Math.max(
-      0,
-      list.findIndex((b) => b.id === first),
-    ),
-  };
+/** The scenes that play behind the launcher for an accent, in order. Light mode leaves the dark
+ *  ones out: they turn grey under its pale scrims. */
+export function rotation(mode: "dark" | "light", accent: AccentId): Background[] {
+  return accentById(accent)
+    .scenes.flatMap((id) => backgrounds.find((b) => b.id === id) ?? [])
+    .filter((b) => mode === "dark" || !b.dark);
 }
 
 // The version covers: one capture per version family, from assets/brand/covers, bundled the

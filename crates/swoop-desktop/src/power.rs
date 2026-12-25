@@ -499,7 +499,6 @@ pub fn prefs_get(state: State<'_, AppState>) -> Prefs {
 #[tauri::command(async)]
 pub fn prefs_set(state: State<'_, AppState>, prefs: Prefs) -> Res<()> {
     Prefs::update(&state.dirs, |current| {
-        current.show_advanced = prefs.show_advanced;
         current.parallel_downloads = prefs.parallel_downloads;
         current.proxy = prefs.proxy.filter(|p| !p.trim().is_empty());
         Ok(())

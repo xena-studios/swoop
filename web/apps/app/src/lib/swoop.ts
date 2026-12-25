@@ -311,6 +311,8 @@ interface Commands {
   stop: [{ name: string }, null];
   accounts: [Record<string, never>, AccountsView];
   set_player: [{ offlineName: string; activeAccount: string | null }, null];
+  /** A modpack icon's bytes, from one of the modpack sites. */
+  pack_icon: [{ url: string }, ArrayBuffer];
   msa_start: [Record<string, never>, DeviceCode];
   msa_finish: [Record<string, never>, AccountInfo];
   remove_account: [{ name: string }, null];

@@ -1094,6 +1094,7 @@ fn main() {
             game_versions,
             list_instances,
             create::create_instance,
+            create::pack_icon,
             create::modrinth_search,
             create::loader_choices,
             create::loader_games,

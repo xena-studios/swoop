@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { useAdvanced } from "@/lib/advanced";
 import { cn } from "@/lib/cn";
 import { checkJvmArgs, formatJvmArgs, parseJvmArgs } from "@/lib/jvm-args";
 import { useLive } from "@/lib/live";
@@ -72,7 +71,7 @@ function EditForm({
   const instances = useQuery(queries.instances());
   const busy = useLive(inst.name).state !== "stopped";
   const [name, setName] = useState(inst.name);
-  const [icon, setIcon] = useState(inst.icon ?? "grass");
+  const [icon, setIcon] = useState(inst.icon ?? null);
   const [group, setGroup] = useState(inst.group ?? "");
   const [notes, setNotes] = useState(inst.notes ?? "");
   const [account, setAccount] = useState(inst.account ?? "");
@@ -93,9 +92,7 @@ function EditForm({
     setTypedArgs(null);
     setArgsDefault(true);
   };
-  const advanced = useAdvanced();
-  const [open, setOpen] = useState<boolean | null>(null);
-  const expanded = open ?? advanced;
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     setO(inst.launch ?? {});
@@ -126,7 +123,7 @@ function EditForm({
   const newName = name.trim();
   const dirty =
     newName !== inst.name ||
-    (inst.icon ?? "grass") !== icon ||
+    (inst.icon ?? null) !== icon ||
     (inst.group ?? "") !== (next.group ?? "") ||
     (inst.notes ?? "") !== (next.notes ?? "") ||
     (inst.account ?? "") !== (next.account ?? "") ||
@@ -198,40 +195,37 @@ function EditForm({
             />
           </Field>
           <Field label="Icon">
-            <IconPicker icon={icon} onIcon={setIcon} size="sm" />
+            <IconPicker inst={inst} icon={icon} onIcon={setIcon} size="sm" />
           </Field>
-          {/* Groups show in the library with advanced options on; one already set stays editable. */}
-          {(advanced || inst.group) && (
-            <Field label="Group" hint="Groups keep the library tidy. Leave it empty for none.">
-              <Input
-                aria-label="Group"
-                placeholder="No group"
-                value={group}
-                onChange={(e) => setGroup(e.target.value)}
-                maxLength={40}
-              />
-              {groups.length > 0 && (
-                <div className="mt-1 flex flex-wrap gap-2">
-                  {groups.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      aria-pressed={g === group.trim()}
-                      onClick={() => setGroup(g === group.trim() ? "" : g)}
-                      className={cn(
-                        "rounded-sm px-2.5 py-1 text-xs font-bold transition-colors",
-                        g === group.trim()
-                          ? "bg-brand text-primary-foreground"
-                          : "bg-muted hover:bg-sunken",
-                      )}
-                    >
-                      {g}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </Field>
-          )}
+          <Field label="Group" hint="Groups keep the library tidy. Leave it empty for none.">
+            <Input
+              aria-label="Group"
+              placeholder="No group"
+              value={group}
+              onChange={(e) => setGroup(e.target.value)}
+              maxLength={40}
+            />
+            {groups.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-2">
+                {groups.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={g === group.trim()}
+                    onClick={() => setGroup(g === group.trim() ? "" : g)}
+                    className={cn(
+                      "rounded-sm px-2.5 py-1 text-xs font-bold transition-colors",
+                      g === group.trim()
+                        ? "bg-brand text-primary-foreground"
+                        : "bg-muted hover:bg-sunken",
+                    )}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Field>
           <Field label="Notes">
             <textarea
               aria-label="Notes"
@@ -319,20 +313,12 @@ function EditForm({
               <option value="open">Keep it open</option>
             </select>
           </Field>
-          {(advanced || inst.launch?.show_console) && (
-            <Check
-              label="Show the console when it starts"
-              hint="Opens its Console tab with what the game prints. Keeps the launcher open unless set to close."
-              on={o.show_console ?? false}
-              onChange={(v) => set("show_console", v)}
-            />
-          )}
         </Section>
 
         <button
           type="button"
           aria-expanded={expanded}
-          onClick={() => setOpen(!expanded)}
+          onClick={() => setExpanded(!expanded)}
           className="flex items-center gap-2 self-start text-sm font-bold text-muted-foreground hover:text-foreground"
         >
           <ChevronDown
@@ -349,6 +335,13 @@ function EditForm({
             {isLinux && <PerformanceSection o={o} set={set} />}
 
             <Section title="Java and launch">
+              <Check
+                label="Show the console when it starts"
+                hint="Opens its Console tab with what the game prints. Keeps the launcher open unless set to close."
+                on={o.show_console ?? false}
+                onChange={(v) => set("show_console", v)}
+              />
+
               <JavaField o={o} set={set} />
 
               <Field

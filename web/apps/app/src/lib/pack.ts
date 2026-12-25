@@ -7,6 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { fake, packFake } from "./fake/lazy";
 import { loaderLabel } from "./format";
 import { withInstall } from "./live";
+import { queries, queryClient } from "./queries";
 import { call, type Instance, inDesktop, type LoaderId } from "./swoop";
 import { loaderFor } from "./versions";
 
@@ -33,7 +34,9 @@ export interface PackStatus {
 }
 
 /** Where an instance came from; older instances have no `source`, so it's worked out. */
-export function sourceOf(inst: Instance): InstanceSource {
+export function sourceOf(
+  inst: Pick<Instance, "source" | "modpack" | "pack" | "loader" | "features">,
+): InstanceSource {
   if (inst.source) return inst.source;
   if (inst.modpack || inst.pack) return "modrinth";
   if (inst.loader === "vanilla") return "vanilla";
@@ -98,7 +101,8 @@ export async function installSwoop(spec: {
   name: string;
   game: string;
   loader?: LoaderId | null;
-  icon: string;
+  /** None: Swoop's own. */
+  icon?: string | null;
   memory_mb: number;
 }): Promise<Instance> {
   if (inDesktop)
@@ -107,7 +111,7 @@ export async function installSwoop(spec: {
       game: spec.game,
       // Swoop's own loader family unless one was picked (Fabric 1.14+, Legacy Fabric before).
       loader: spec.loader ?? loaderFor(spec.game),
-      icon: spec.icon,
+      icon: spec.icon ?? null,
       memoryMb: spec.memory_mb,
     });
   const { made: inst, over } = await withInstall(spec.name, () =>
@@ -121,7 +125,7 @@ export async function installSwoop(spec: {
             ? spec.loader
             : null,
         loader_version: null,
-        icon: spec.icon,
+        icon: spec.icon ?? null,
         memory_mb: spec.memory_mb,
         features: ["essentials", "hud"],
         pack: null,
@@ -182,7 +186,22 @@ export async function swoopAvailability(
   return desktop<SwoopAvailability>("swoop_availability", { game, loader });
 }
 
+/** The newest Minecraft release Swoop is made for. For a while after Mojang releases one, that's
+ *  the release before it. */
+async function newestWithSwoop(): Promise<string> {
+  const versions = await queryClient.ensureQueryData(queries.versions());
+  for (const v of versions) {
+    if (v.kind !== "release") continue;
+    const loader = loaderFor(v.id);
+    if (loader === "vanilla") break;
+    if ((await queryClient.ensureQueryData(packQueries.availability(v.id, loader))).full)
+      return v.id;
+  }
+  throw new Error("Swoop isn't available for any version of Minecraft on this computer.");
+}
+
 export const packQueries = {
+  newest: () => queryOptions({ queryKey: ["newest-with-swoop"], queryFn: newestWithSwoop }),
   availability: (game: string, loader: LoaderId) =>
     queryOptions({
       queryKey: ["swoop-availability", game, loader],
