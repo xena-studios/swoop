@@ -698,5 +698,705 @@
     "model": "slim",
     "style": "painterly",
     "tags": ["folk", "traditional", "embroidery"]
+  },
+  {
+    "id": "letter-carrier",
+    "name": "Letter Carrier",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "rain-check",
+    "name": "Rain Check",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "weather"]
+  },
+  {
+    "id": "lemon-stand",
+    "name": "Lemon Stand",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "fruit"]
+  },
+  {
+    "id": "night-baker",
+    "name": "Night Baker",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job", "food"]
+  },
+  {
+    "id": "paper-fox",
+    "name": "Paper Fox",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "animal"]
+  },
+  {
+    "id": "sail-away",
+    "name": "Sail Away",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "mushroom-post",
+    "name": "Mushroom Post",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral", "nature"]
+  },
+  {
+    "id": "traffic-warden",
+    "name": "Traffic Warden",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "orchard-girl",
+    "name": "Orchard Girl",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "fruit"]
+  },
+  {
+    "id": "block-robot",
+    "name": "Block Robot",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["robot", "neutral"]
+  },
+  {
+    "id": "weather-girl",
+    "name": "Weather Girl",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "weather"]
+  },
+  {
+    "id": "clockwork-tom",
+    "name": "Clockwork Tom",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy"]
+  },
+  {
+    "id": "egg-and-soldiers",
+    "name": "Egg And Soldiers",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "food"]
+  },
+  {
+    "id": "tangerine-twins",
+    "name": "Tangerine Twins",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "fruit"]
+  },
+  {
+    "id": "lighthouse-keeper",
+    "name": "Lighthouse Keeper",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "sea", "job"]
+  },
+  {
+    "id": "little-moon",
+    "name": "Little Moon",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral", "night"]
+  },
+  {
+    "id": "deep-end",
+    "name": "Deep End",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "zebra-crossing",
+    "name": "Zebra Crossing",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "neutral"]
+  },
+  {
+    "id": "tulip-field",
+    "name": "Tulip Field",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "flowers"]
+  },
+  {
+    "id": "red-bus-driver",
+    "name": "Red Bus Driver",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "glass-of-milk",
+    "name": "Glass Of Milk",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["food", "neutral"]
+  },
+  {
+    "id": "crossword-club",
+    "name": "Crossword Club",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral", "school"]
+  },
+  {
+    "id": "ladybird-day",
+    "name": "Ladybird Day",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "animal"]
+  },
+  {
+    "id": "slow-post",
+    "name": "Slow Post",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "neutral"]
+  },
+  {
+    "id": "cactus-pot",
+    "name": "Cactus Pot",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["nature", "neutral"]
+  },
+  {
+    "id": "window-cleaner",
+    "name": "Window Cleaner",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "cherry-stone",
+    "name": "Cherry Stone",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "fruit"]
+  },
+  {
+    "id": "night-sleeper",
+    "name": "Night Sleeper",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral", "night"]
+  },
+  {
+    "id": "penguin-suit",
+    "name": "Penguin Suit",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "neutral", "winter"]
+  },
+  {
+    "id": "harbour-pilot",
+    "name": "Harbour Pilot",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "green-grocer",
+    "name": "Green Grocer",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job", "food"]
+  },
+  {
+    "id": "popsicle",
+    "name": "Popsicle",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "snow-plough",
+    "name": "Snow Plough",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "winter", "job"]
+  },
+  {
+    "id": "owl-post",
+    "name": "Owl Post",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "post-modern",
+    "name": "Post Modern",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "tall-order",
+    "name": "Tall Order",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job", "food"]
+  },
+  {
+    "id": "bubble-bath",
+    "name": "Bubble Bath",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "kite-flyer",
+    "name": "Kite Flyer",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "weather"]
+  },
+  {
+    "id": "little-red-hen",
+    "name": "Little Red Hen",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["animal", "farm"]
+  },
+  {
+    "id": "sun-worshipper",
+    "name": "Sun Worshipper",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["weather", "neutral"]
+  },
+  {
+    "id": "cellist",
+    "name": "Cellist",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "roundabout",
+    "name": "Roundabout",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl"]
+  },
+  {
+    "id": "blue-whale",
+    "name": "Blue Whale",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "road-works",
+    "name": "Road Works",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "picnic-rug",
+    "name": "Picnic Rug",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl"]
+  },
+  {
+    "id": "domino",
+    "name": "Domino",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "beekeeper-bill",
+    "name": "Beekeeper Bill",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "farm", "job"]
+  },
+  {
+    "id": "fern",
+    "name": "Fern",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "nature"]
+  },
+  {
+    "id": "stop-and-go",
+    "name": "Stop And Go",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["robot", "neutral"]
+  },
+  {
+    "id": "opera-night",
+    "name": "Opera Night",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy"]
+  },
+  {
+    "id": "sleepy-bear",
+    "name": "Sleepy Bear",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "night"]
+  },
+  {
+    "id": "sari-shop",
+    "name": "Sari Shop",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl"]
+  },
+  {
+    "id": "newspaper-round",
+    "name": "Newspaper Round",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "pinwheel",
+    "name": "Pinwheel",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl"]
+  },
+  {
+    "id": "paper-crown",
+    "name": "Paper Crown",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "birthday"]
+  },
+  {
+    "id": "greenhouse",
+    "name": "Greenhouse",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "nature"]
+  },
+  {
+    "id": "postbox",
+    "name": "Postbox",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["robot", "neutral"]
+  },
+  {
+    "id": "bus-stop-panda",
+    "name": "Bus Stop Panda",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal"]
+  },
+  {
+    "id": "seaside-rock",
+    "name": "Seaside Rock",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "mountain-rescue",
+    "name": "Mountain Rescue",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl", "winter"]
+  },
+  {
+    "id": "aubergine",
+    "name": "Aubergine",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["neutral", "fruit"]
+  },
+  {
+    "id": "bishop-of-chess",
+    "name": "Bishop Of Chess",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "games"]
+  },
+  {
+    "id": "shark-week",
+    "name": "Shark Week",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal", "sea"]
+  },
+  {
+    "id": "tea-lady",
+    "name": "Tea Lady",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "rainbow-block",
+    "name": "Rainbow Block",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "lime-soda",
+    "name": "Lime Soda",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "red-ribbon-dance",
+    "name": "Red Ribbon Dance",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "dance"]
+  },
+  {
+    "id": "peppermint",
+    "name": "Peppermint",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "winter", "food"]
+  },
+  {
+    "id": "orange-peel",
+    "name": "Orange Peel",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["fruit", "neutral"]
+  },
+  {
+    "id": "checkmate",
+    "name": "Checkmate",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "games"]
+  },
+  {
+    "id": "tiger-lily",
+    "name": "Tiger Lily",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["animal", "flowers"]
+  },
+  {
+    "id": "bricklayer",
+    "name": "Bricklayer",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "october-walk",
+    "name": "October Walk",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "school"]
+  },
+  {
+    "id": "ink-blot",
+    "name": "Ink Blot",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy"]
+  },
+  {
+    "id": "sunday-pie",
+    "name": "Sunday Pie",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl", "food"]
+  },
+  {
+    "id": "house-proud",
+    "name": "House Proud",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "radio-operator",
+    "name": "Radio Operator",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "desert-walker",
+    "name": "Desert Walker",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "desert"]
+  },
+  {
+    "id": "giraffe-tall",
+    "name": "Giraffe Tall",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal"]
+  },
+  {
+    "id": "swimming-lesson",
+    "name": "Swimming Lesson",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "jazz-hands",
+    "name": "Jazz Hands",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "folk-dance",
+    "name": "Folk Dance",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "dance"]
+  },
+  {
+    "id": "traffic-cone",
+    "name": "Traffic Cone",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "pineapple-rings",
+    "name": "Pineapple Rings",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["fruit"]
+  },
+  {
+    "id": "pumpkin-patch",
+    "name": "Pumpkin Patch",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["halloween", "neutral"]
+  },
+  {
+    "id": "laundry-ghost",
+    "name": "Laundry Ghost",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["halloween", "neutral"]
+  },
+  {
+    "id": "snow-day",
+    "name": "Snow Day",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["winter", "neutral"]
+  },
+  {
+    "id": "spruce",
+    "name": "Spruce",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["winter", "nature"]
+  },
+  {
+    "id": "gold-medal",
+    "name": "Gold Medal",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "keeper-of-keys",
+    "name": "Keeper Of Keys",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy"]
+  },
+  {
+    "id": "koala-nap",
+    "name": "Koala Nap",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["animal"]
+  },
+  {
+    "id": "swimmer-in-stripes",
+    "name": "Swimmer In Stripes",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "moss-giant",
+    "name": "Moss Giant",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral", "nature"]
+  },
+  {
+    "id": "ringmaster-lion",
+    "name": "Ringmaster Lion",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["animal"]
+  },
+  {
+    "id": "paint-tube",
+    "name": "Paint Tube",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "art"]
+  },
+  {
+    "id": "robot-butler",
+    "name": "Robot Butler",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["robot"]
+  },
+  {
+    "id": "submarine",
+    "name": "Submarine",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["sea", "neutral"]
+  },
+  {
+    "id": "watermelon-slice",
+    "name": "Watermelon Slice",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["fruit"]
+  },
+  {
+    "id": "alarm-clock",
+    "name": "Alarm Clock",
+    "model": "classic",
+    "style": "flat",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "butterfly-house",
+    "name": "Butterfly House",
+    "model": "slim",
+    "style": "flat",
+    "tags": ["girl", "nature"]
   }
 ]

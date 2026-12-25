@@ -6,7 +6,7 @@
 // Nothing here is hand-edited: change a design under designs/ and run it again. It's seeded, so
 // the same code always draws the same pixels. STYLES.md describes the styles.
 
-import { writeFileSync } from "node:fs";
+import { readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { all } from "./styles.mjs";
@@ -20,6 +20,11 @@ for (const design of await all()) {
   list.push({ id, name, model, style, tags });
   if (only.size && !only.has(style)) continue;
   writeFileSync(join(here, `${id}.png`), encodePng(design.paint()));
+}
+// Pictures of skins that are gone.
+for (const file of readdirSync(here)) {
+  if (file.endsWith(".png") && !list.some((e) => `${e.id}.png` === file))
+    unlinkSync(join(here, file));
 }
 // One line of tags a skin, as Biome formats it.
 const json = JSON.stringify(list, null, 2).replace(

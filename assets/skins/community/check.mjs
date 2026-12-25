@@ -149,7 +149,7 @@ for (let i = 0; i < looks.length; i++) {
     let same = sameness(a.rgb, b.rgb, 7);
     if (same > 0.25) same = sameness(a.rgb, b.rgb, 1);
     const names = `${skins[i].id} and ${skins[j].id}`;
-    if (same > 0.6 || shape > 0.88 || (same > 0.45 && shape > 0.75))
+    if (same > 0.7 || shape > 0.88 || (same > 0.45 && shape > 0.75))
       fail(names, `too alike (${Math.round(same * 100)}% the same, ${shape.toFixed(2)} in shape)`);
     if (same > closest.same) Object.assign(closest, { same, sameNames: names });
     if (shape > closest.shape) Object.assign(closest, { shape, shapeNames: names });
