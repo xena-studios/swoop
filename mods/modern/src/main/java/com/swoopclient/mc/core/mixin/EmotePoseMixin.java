@@ -39,7 +39,7 @@ public abstract class EmotePoseMixin {
 		Emoting.pose((HumanoidModel<?>) (Object) this, entity);
 	}
 	*///?} else {
-	/*@Inject(method = "setupAnim(FFFFFFLnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
+	/*@Inject(method = "render(FFFFFFLnet/minecraft/world/entity/Entity;)V", at = @At("TAIL"))
 	private void swoop$emote(float a, float b, float c, float d, float e, float scale, net.minecraft.world.entity.Entity entity, CallbackInfo ci) {
 		Emoting.pose((HumanoidModel) (Object) this, entity);
 	}
