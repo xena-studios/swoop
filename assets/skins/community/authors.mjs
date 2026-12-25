@@ -242,4 +242,46 @@ export const BY = {
     french-fry-fencer big-cheese banana-slipping broccoli-bodybuilder watermelon-lifeguard
     bright-idea-bulb cactus-hugger
   `.trim(),
+  "Tobiah Wrenfield": `
+    quinn-off-the-clock rainy-day-imogen tobi-and-the-headphones saturday-market-lina
+    varsity-captain-noor winter-break-haneul late-night-coder-ola theo-between-classes skater-ruiz
+    koi-pond-yuna beach-day-kaimana denim-on-denim-joss highland-rosie courtside-malik
+    snow-day-oskar midnight-radio-selma corner-store-eddie track-star-leilani campfire-stories-wes
+    tea-house-ren concert-ticket-zuzana oversized-tee-kwame grunge-revival-astrid night-market-hao
+    sunset-roller-tasha sheepskin-coat-milo pizza-night-luca first-violin-seo-yeon cherry-soda-dolly
+    stargazer-emil street-dancer-rio soft-goth-philippa dawn-swimmer-tane paper-route-hattie
+    swim-team-aoife bus-stop-bashir junk-shop-inventor-pascal lavender-haze-noelle
+    lab-partner-vikram ice-rink-mateo workshop-elf-pippin lantern-festival-jia new-year-confetti-rae
+    apprentice-wizard-hugo young-queen-theodora runaway-prince-aurelio vampire-off-duty-mircea
+    little-horned-imogene cat-ears-sakiko dino-onesie-jonah bear-pyjamas-gwen masked-streetwear-ezra
+    coral-reef-hoodie-zeke
+  `.trim(),
+  "Marisol Quayle": `
+    sir-emeric-the-steady pastel-hoodie-mika uncle-barnaby lemon-grove-sofia pottery-class-bea
+    city-cyclist-marguerite neighbourhood-grandma-oya rainbow-sweater-pip boat-mechanic-anders
+    flower-market-colette art-school-wren harbour-watch-tomasz cafe-window-ingrid
+    reading-nook-juniper retro-gamer-dex ceramic-blue-mei-lin autumn-walk-bram
+    checkered-slip-ons-finn doctor-adaeze chef-benoit station-astronaut-yara beekeeper-tilda
+    snowboard-kirsten spring-break-nico rose-paladin-isolde forest-elf-taravel frost-mage-evander
+    desert-nomad-samir halo-rental-gabriel clouded-angel-seraphine meadow-fairy-clover
+    deep-sea-siren-nerida bunny-hood-beatriz cyber-courier-anzu tracksuit-tuesday-nadja
+    bucket-hat-bao patchwork-cardigan-ottilie cat-with-a-day-off wolf-in-a-varsity-jacket
+    panda-pastry-chef bunny-in-a-raincoat frog-of-leisure axolotl-bubble-tea cow-on-wheels
+    duck-with-a-backpack capybara-day-spa hippo-in-a-puffer good-dog-biscuit
+    ghost-with-weekend-plans lime-jelly-intern kitchen-droid-remi snowman-on-holiday
+  `.trim(),
+  "Corduroy Station": `
+    marlow-the-barista fox-in-a-flannel amara-in-the-garden priya-at-the-library alpine-guide-matteo
+    moto-night-vesna orchid-house-emi thrifted-blazer-ines rooftop-garden-femi bookshop-cat-person
+    uptown-tailor-cedric garage-mechanic-tova desert-photographer-idris mountain-rescue-freya
+    library-card-dmitri weekend-hiker-nala vinyl-hunter-otis farmhand-silas tartan-scarf-fiona
+    gallery-opening-kofi basement-drummer-cass backyard-astronomer-lupe rose-garden-violetta
+    firefighter-callum pilot-zahra post-office-winston zookeeper-marisa gingerbread-baker-holly
+    pumpkin-patch-rowan moss-knight-alder black-iron-captain moon-elf-sylwen swamp-witch-odette
+    fire-mage-cinder tavern-bard-corin pirate-quartermaster-nell vampire-count-lucien
+    demon-accountant-azaro black-tie-leontyne boardwalk-magician-jules tuxedo-cat-bartholomew
+    bear-on-a-fishing-trip deer-in-tweed raccoon-after-closing otter-at-the-pier
+    emperor-of-the-ice-cream-van mouse-out-on-the-town owl-of-the-night-class dragon-between-hoards
+    skeleton-in-streetwear pumpkin-head-percy scarecrow-at-harvest
+  `.trim(),
 };

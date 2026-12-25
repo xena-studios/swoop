@@ -1,4 +1,4 @@
-# The ten artists
+# The eleven artists
 
 Each style is drawn as if by a different person. Every artist has their own file (or folder) in
 `designs/`, with their own way of picking colours, shading, and drawing faces, hair, clothes and
@@ -7,7 +7,7 @@ arithmetic, and writing the files. None of them is based on a real artist.
 
 ## Who they're by
 
-Every skin has an `author`, one of three pen names for its style (30 in all, in `styles.mjs`;
+Every skin has an `author`, one of three pen names for its style (33 in all, in `styles.mjs`;
 `authors.mjs` says whose each skin is). The gallery shows them as "Juniper Vale for Swoop". These
 are Swoop's own skins, drawn for Swoop: we don't say or suggest that players uploaded them, and the
 names never come with made-up biographies, likes or download counts. A pen name is two words with a
@@ -19,7 +19,7 @@ space, which a Minecraft account can't have, and isn't the name of a real artist
 Paints with light. Every material is a six-step ramp that turns in hue as it darkens (reds to
 crimson, greens to teal), lit from above and a little from one side. Loves knitwear, denim and
 fur, and gives each its own texture. Soft clusters, never noise. Eyes have a white, an iris and a
-glint. The most detailed clothes of the ten. Draws people you might meet, a third of them somewhere
+glint. The most detailed fabrics of all. Draws people you might meet, a third of them somewhere
 unlikely.
 
 ## 2. flat
@@ -85,3 +85,16 @@ Inks with a fat brush. A dark outline round every piece, loud print colours, hal
 the shade goes and a white tick where the shine goes. Big white eyes with the pupils close
 together, thick brows, wide grins with teeth. Oversized street clothes and enormous shoes.
 Favourite subjects: skaters, bands, snacks with legs, friendly monsters.
+
+## 11. everyday
+
+Draws the person you'd actually play as. Clean seven-step ramps, cool in the shade and warm in the
+light, rounded like a cylinder with a few long creases and no grain. Hair is combed strand by
+strand with a band of shine. Clothes come in layers (tee, hoodie, jacket, scarf, bag), and what's
+on top casts a shadow on what's under it. Two-pixel eyes with a white and an iris. Favourite
+subjects: streetwear, school, jobs, winter coats, knights and mages, animals in good jackets.
+
+## How many
+
+The first ten styles have 100 skins each, 10 to 20 of them slim. everyday has 157, all with regular
+arms. That's 1,157 altogether, and `check.mjs` holds every style to its numbers.

@@ -102,10 +102,19 @@ for (const e of list) {
   skins.push({ id, style, model, px });
 }
 
-// Most skins have regular arms; a few in every style are slim.
+// How many skins a style has, and how many of them are slim. Most have regular arms, with a few
+// slim ones in each of the first ten styles and none in the everyday one.
+const COUNTS = { everyday: { skins: 157, slim: [0, 0] } };
+const USUAL = { skins: 100, slim: [10, 20] };
 for (const style of STYLES) {
-  const slim = list.filter((e) => e.style === style && e.model === "slim").length;
-  if (slim < 10 || slim > 20) fail(style, `has ${slim} slim skins, not 10 to 20`);
+  const {
+    skins: want,
+    slim: [least, most],
+  } = COUNTS[style] ?? USUAL;
+  const mine = list.filter((e) => e.style === style);
+  const slim = mine.filter((e) => e.model === "slim").length;
+  if (mine.length !== want) fail(style, `has ${mine.length} skins, not ${want}`);
+  if (slim < least || slim > most) fail(style, `has ${slim} slim skins, not ${least} to ${most}`);
 }
 
 // Pen names: two words with a space, which no Minecraft account can have, short enough for the

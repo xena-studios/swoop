@@ -16,6 +16,7 @@ export const AUTHORS = {
   forged: ["Halvard Nakagawa", "Soledad Wickham", "Tin Harbour"],
   neon: ["Abeni Vanterholm", "Ilya Quickmire", "Lemon Substation"],
   comic: ["Gus Tamarind", "Yesenia Blott", "Loud Marmalade"],
+  everyday: ["Tobiah Wrenfield", "Marisol Quayle", "Corduroy Station"],
 };
 export const STYLES = Object.keys(AUTHORS);
 
