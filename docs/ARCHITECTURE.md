@@ -28,7 +28,7 @@ as events and decides window behaviour; the React app lays things out.
 | Instances | `instance` (`instance.json`), `profile` (group, notes, play time, launch overrides, account, modpack link), `components` (the Version tab: extra libraries, jar mods, version patches), `gamefiles` (worlds, datapacks, screenshots, logs), `servers` (`servers.dat`), `nbt`, `options` (`options.txt` across versions), `trash` (deleting to the system's bin). |
 | Content and packs | `content` (Modrinth mods, resource packs and shaders: planning, installing, updating), `libraries` (library mods named only in a jar's own metadata), `conflicts`, `roles` and `data/roles.json` (what well-known mods do and their equivalents per loader), `essentials` (Swoop Essentials: the performance mods per version and loader), `mrpack` (`.mrpack` install and managed updates), `modpacks/` (CurseForge, FTB, ATLauncher, Technic), `discover` (browsing sites other than Modrinth), `exchange` (importing from and exporting to other launchers), `carryover` (copying a setup to another version, and linked settings), `swoop_pack` (the Swoop modpack), `join` and `ping` (join by address). |
 | Swoop's own jars | `compat` and `compat/` (the Swoop mods and the Java agent, embedded and added at launch), `downloads` (the same jars and packs as downloads for other launchers). |
-| Accounts and online | `auth` (offline and saved Microsoft accounts), `msa` (Microsoft device-code sign-in), `secrets` (the OS keychain, or an owner-only file), `cloud` (Swoop's API: sign-in and the skin gallery), `friends`, `presence` (the presence WebSocket), `bridge` (the loopback socket between the launcher and a running game: friend events in, invite accepts and replies out; the server read from the game's log), `skins` (the Wardrobe), `cosmetics` (the catalog, the local locker, syncing with the cosmetics service). |
+| Accounts and online | `auth` (offline and saved Microsoft accounts), `msa` (Microsoft device-code sign-in), `secrets` (the OS keychain, or an owner-only file), `cloud` (Swoop's API: sign-in and the skin gallery), `friends`, `presence` (the presence WebSocket), `bridge` (the loopback socket between the launcher and a running game: friend events in, invite accepts and replies out; the server read from the game's log), `skins` (the Wardrobe), `cosmetics` (the catalog, syncing with the cosmetics service, buying). |
 | Data folder | `paths` (`Dirs`), `prefs` (launcher-wide preferences, moving the data folder), `settings` (`settings.json` and the instance commands the player has allowed, shared by the app and the CLI). |
 
 `lib.rs` re-exports the common entry points (`install`, `prepare`, `launch`, `Dirs`, `Net`,
@@ -293,8 +293,8 @@ approved-commands.json instances' own commands the player has allowed
 linked-settings.json   instances that keep settings in sync
 profiles.json          the in-game Swoop profiles, shared by every instance
 skins/                 the Wardrobe's library
-cosmetics/             locker.json (sample locker), remote/<uuid>.json (what the
-                       service says a signed-in account owns and wears), assets/<sha256>.png
+cosmetics/             remote/<uuid>.json (what the service says a signed-in account
+                       owns and wears), assets/<sha256>.png
 icon/instances/        Dock icons drawn for running instances
 launch-key             this install's key for swoop:// launch shortcuts
 logs/                  the launcher's logs, diagnostics.txt, raptr-guest.log

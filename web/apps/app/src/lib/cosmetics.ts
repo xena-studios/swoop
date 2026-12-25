@@ -1,6 +1,7 @@
 // Cosmetics: the Store and the Wardrobe's Cosmetics tab (docs/cosmetics.md). Types match the catalog contract and
 // crates/swoop-core cosmetics.rs; the commands are in crates/swoop-desktop/src/cosmetics.rs,
-// and in a plain browser lib/fake/cosmetics.ts answers them. Nothing is for sale yet.
+// and in a plain browser lib/fake/cosmetics.ts answers them. Buying is in
+// lib/buy.ts.
 import { queryOptions } from "@tanstack/react-query";
 import { call } from "./swoop";
 
@@ -16,8 +17,6 @@ export interface Partner {
   id: string;
   name: string;
   bio: string;
-  /** Made up for the preview. */
-  sample: boolean;
 }
 
 export interface CoinPack {
@@ -46,8 +45,6 @@ export interface CosmeticItem {
 
 export interface Catalog {
   version: number;
-  /** Sample data: every screen says it's a preview. */
-  sample: boolean;
   categories: Category[];
   partners: Partner[];
   coinPacks: CoinPack[];
@@ -55,10 +52,10 @@ export interface Catalog {
 }
 
 export interface LockerView {
-  sample: boolean;
-  /** "service": signed in to Swoop, owned items come from Swoop's servers. "sample": the
-   *  local preview locker (offline players and accounts not signed in). */
-  source: "service" | "sample";
+  /** The player uses a Microsoft account, which buying needs. */
+  microsoft: boolean;
+  /** That account is signed in to Swoop. When it isn't, nothing is known to be owned. */
+  signed_in: boolean;
   coins: number;
   /** Owned ids, bundles opened up, in catalog order. */
   owned: string[];
@@ -153,6 +150,3 @@ export function bundleWorth(catalog: Catalog, bundle: CosmeticItem): number {
 
 /** Coins in a pack, bonus included. */
 export const packTotal = (p: CoinPack) => p.coins + p.bonus;
-
-/** The words on every disabled Buy button while the catalog is sample data. */
-export const NOT_FOR_SALE = "Preview: nothing is for sale yet";

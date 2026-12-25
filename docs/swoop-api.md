@@ -517,8 +517,9 @@ it owns and equips through the API; the answer is kept in
 into `cosmetics/assets/<sha256>.png` (checked against the hash). Each launch brings the copy up
 to date while it signs in and installs, waits at most 400 ms more for it, and writes
 `swoop/cosmetics.json` from the copy.
-Offline players, accounts not signed in, and signed-in accounts never synced use the local
-sample locker. The "Show me as a Swoop user" switch (Settings → Friends and privacy) is
+Offline players, accounts not signed in, and signed-in accounts never synced wear nothing.
+Buying is `Cloud::checkout` and `Cloud::buy_with_coins` ([cosmetics.md](cosmetics.md), "Buying in
+the launcher"). The "Show me as a Swoop user" switch (Settings → Friends and privacy) is
 `showBadge`.
 
 ## Deploying

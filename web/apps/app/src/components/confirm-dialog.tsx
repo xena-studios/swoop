@@ -8,12 +8,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** The check before something is removed: what goes, and that it can or can't come back. */
+/** The check before something is removed (what goes, and that it can or can't come back), or,
+ *  with `tone="default"`, before something else that can't be undone. */
 export function ConfirmDialog({
   open,
   title,
   body,
   action,
+  cancel = "Keep it",
+  tone = "destructive",
   busy,
   onConfirm,
   onClose,
@@ -22,6 +25,8 @@ export function ConfirmDialog({
   title: string;
   body: string;
   action: string;
+  cancel?: string;
+  tone?: "destructive" | "default";
   busy: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -35,9 +40,9 @@ export function ConfirmDialog({
         </DialogHeader>
         <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
-            Keep it
+            {cancel}
           </Button>
-          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+          <Button variant={tone} disabled={busy} onClick={onConfirm}>
             {action}
           </Button>
         </DialogFooter>

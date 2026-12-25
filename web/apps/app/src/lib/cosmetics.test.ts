@@ -11,7 +11,7 @@ import {
   packTotal,
   slotOf,
 } from "./cosmetics";
-import { createCosmeticsFake, FIXTURE_CATALOG, sampleOwned } from "./fake/cosmetics";
+import { createCosmeticsFake, FIXTURE_CATALOG, startingItems } from "./fake/cosmetics";
 
 describe("cosmetics helpers", () => {
   it("maps categories to slots", () => {
@@ -87,8 +87,8 @@ describe("fixture catalog", () => {
 });
 
 describe("fake store", () => {
-  it("owns a few sample items, like swoop-core", () => {
-    expect(sampleOwned(FIXTURE_CATALOG)).toEqual([
+  it("starts with a few items", () => {
+    expect(startingItems(FIXTURE_CATALOG)).toEqual([
       "cape-alabaster",
       "cape-slate",
       "wings-feather",
@@ -102,7 +102,7 @@ describe("fake store", () => {
     expect(fake.handles("cosmetics_locker")).toBe(true);
     expect(fake.handles("skins_list")).toBe(false);
     const start = fake.call("cosmetics_locker", {}) as LockerView;
-    expect(start.sample).toBe(true);
+    expect(start.signed_in).toBe(true);
     expect(start.coins).toBe(1250);
     expect(start.equipped).toEqual({ cape: "cape-alabaster" });
 
@@ -116,6 +116,31 @@ describe("fake store", () => {
     expect(() => fake.call("cosmetics_equip", { item: "hat-crown" })).toThrow(/don't own/);
     expect(() => fake.call("cosmetics_equip", { item: "bundle-starter" })).toThrow(/wear/);
     expect(() => fake.call("cosmetics_equip", { item: "nope" })).toThrow(/no cosmetic/);
+  });
+
+  it("gives an item or Coins once the checkout is paid", () => {
+    const fake = createCosmeticsFake(FIXTURE_CATALOG);
+    const locker = () => fake.call("cosmetics_locker", {}) as LockerView;
+    fake.call("cosmetics_checkout", { what: { item: "cape-ember" } });
+    expect(locker().owned).not.toContain("cape-ember");
+    expect(locker().owned).toContain("cape-ember");
+    fake.call("cosmetics_checkout", { what: { pack: "coins-1000" } });
+    locker();
+    expect(locker().coins).toBe(2350);
+    const after = fake.call("cosmetics_buy", { item: "wings-glass" }) as LockerView;
+    expect(after.coins).toBe(1351);
+    expect(after.owned).toContain("wings-glass");
+  });
+
+  it("shows nothing as owned before signing in to Swoop", () => {
+    const fake = createCosmeticsFake(FIXTURE_CATALOG, { signedIn: false });
+    const before = fake.call("cosmetics_locker", {}) as LockerView;
+    expect([before.owned, before.coins, before.equipped]).toEqual([[], 0, {}]);
+    expect(() => fake.call("cosmetics_checkout", { what: { item: "cape-ember" } })).toThrow(
+      /Sign in/,
+    );
+    fake.signIn();
+    expect((fake.call("cosmetics_locker", {}) as LockerView).owned.length).toBeGreaterThan(0);
   });
 
   it("has no texture for items the game doesn't draw", () => {

@@ -342,6 +342,9 @@ interface Commands {
   cosmetics_locker: [Record<string, never>, LockerView];
   cosmetics_equip: [{ item: string }, LockerView];
   cosmetics_unequip: [{ slot: Slot }, LockerView];
+  /** Opens PayNow's checkout in the browser. */
+  cosmetics_checkout: [{ what: { item: string } | { pack: string } }, null];
+  cosmetics_buy: [{ item: string }, LockerView];
   /** A cape's or wings' texture as a data: URL; null when it has none. */
   cosmetics_texture: [{ item: string }, string | null];
 }
