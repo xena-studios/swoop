@@ -2,6 +2,8 @@ package com.swoopclient.common.social;
 
 import com.swoopclient.common.cosmetics.PlayerCosmetics;
 import com.swoopclient.common.cosmetics.RemoteCosmetics;
+import com.swoopclient.common.emote.Emote;
+import com.swoopclient.common.emote.Emotes;
 import com.swoopclient.common.net.UrlHttp;
 
 import java.io.File;
@@ -25,6 +27,7 @@ public final class SwoopSocial {
 	private final BridgeClient bridge;
 	private final Friends friends = new Friends();
 	private final FriendToasts toasts = new FriendToasts();
+	private final Emotes emotes = new Emotes();
 	private volatile String server;
 	/** What the last reply or invite did (set on the bridge thread too), and when. */
 	private volatile String status;
@@ -68,10 +71,15 @@ public final class SwoopSocial {
 
 	/** Once a client tick: applies what came over the bridge and turns it into toasts. */
 	public void tick(long nowMs) {
+		emotes.tick(nowMs);
 		if (bridge == null) {
 			return;
 		}
 		for (SocialEvent e : bridge.drain()) {
+			if (e.type() == SocialEvent.Type.EMOTE) {
+				emotes.start(RemoteCosmetics.uuid(e.from()), Emote.byId(e.id()), nowMs);
+				continue;
+			}
 			friends.apply(e);
 			toasts.accept(e, nowMs);
 		}
@@ -116,6 +124,22 @@ public final class SwoopSocial {
 			return p.badge();
 		}
 		return friends.isFriend(u);
+	}
+
+	/** Who is playing an emote: yours and your friends'. */
+	public Emotes emotes() {
+		return emotes;
+	}
+
+	/** Plays your own emote and shows it to friends; false when it's too soon after the last. */
+	public boolean emote(UUID you, Emote emote, long nowMs) {
+		if (!emotes.startOwn(you, emote, nowMs)) {
+			return false;
+		}
+		if (bridge != null) {
+			bridge.emote(emote.id());
+		}
+		return true;
 	}
 
 	/** The next toast to show, or null. */

@@ -48,6 +48,11 @@ ext.swoopReplace = [
 	"debugFpsEnabled": "debugProfilerEnabled",
 	// TextRenderer.drawWithShadow (whole pixels; Mc.textWithShadow for sub-pixel positions)
 	"drawWithShadow": "method_956",
+	// BiPedModel's arms and legs (Emoting)
+	"m.rightArm": "m.field_1476",
+	"m.leftArm": "m.field_1477",
+	"m.rightLeg": "m.field_1478",
+	"m.leftLeg": "m.field_1479",
 ]
 apply from: "../swoop-1.8.9/legacy-versions.gradle"
 apply from: "../swoop-1.8.9/mod.gradle"

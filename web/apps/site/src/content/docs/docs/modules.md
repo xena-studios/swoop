@@ -40,7 +40,7 @@ These all start off.
 | Module | What it does | Starts |
 | --- | --- | --- |
 | **3D Skin Layers** | Draws the outer layer of skins in 3D. | On |
-| **Cosmetics** | Your [cape and wings](/docs/cosmetics/), and other Swoop players'. | On |
+| **Cosmetics** | Your [cape and wings](/docs/cosmetics/), and other Swoop players'. Also [emotes](/docs/friends/#emotes). | On |
 | **Swoop badges** | A small mark by the names of Swoop players who show it. | On |
 | **Low Fire** | Lowers and fades the fire when you're burning. | Off |
 | **Hit Particles** | More, fewer or no crit and sharpness particles. | Off |

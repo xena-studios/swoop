@@ -17,6 +17,12 @@ Type their Minecraft name in the Friends panel. They must have signed in to Swoo
 
 In game, **Right Shift → Friends** has the same list. The notices in the corner are the **Friend toasts** module.
 
+## Emotes
+
+Press **H** in game, then click an emote or press its number: Wave, Clap, Point, Facepalm, Shrug, Cheer, Salute or Dance. They're free, and moving ends one early.
+
+Friends who are playing with Swoop see it when you're near them. Other players don't. You can change the key in Minecraft's Controls, and turn emotes off with **Show emotes** in the **Cosmetics** module. If you added only Swoop Core to a modpack, pick a key first.
+
 ## Choose what friends see
 
 These are in **Settings → Friends and privacy**:

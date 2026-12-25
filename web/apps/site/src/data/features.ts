@@ -21,6 +21,7 @@ export const highlights: Highlight[] = [
   { name: "Profiles", icon: "sliders-horizontal", text: "Save your HUD and settings, take them to every version, and switch them by server.", href: "/docs/profiles/" },
   { name: "Friends", icon: "users", text: "See who's online and where, chat, and invite them to your server.", href: "/docs/friends/", signIn: true },
   { name: "Cosmetics", icon: "shirt", text: "Capes and wings, seen in game by other Swoop players.", href: "/docs/cosmetics/", signIn: true },
+  { name: "Emotes", icon: "smile", text: "Wave, dance, shrug and more from a wheel. Friends on Swoop see them too.", href: "/docs/friends/#emotes", signIn: true },
   { name: "Store", icon: "shopping-bag", text: "The Winter collection, in dollars or Swoop Coins.", href: "/store/" },
   { name: "Join by address", icon: "server", text: "Type a server's address. Swoop picks the version and installs the server's pack.", href: "/docs/servers/" },
   { name: "Skins", icon: "palette", text: "A library in 3D, an editor to draw your own, and skins other players shared.", href: "/docs/getting-started/" },

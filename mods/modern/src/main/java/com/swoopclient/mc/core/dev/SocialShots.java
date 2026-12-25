@@ -293,6 +293,34 @@ public final class SocialShots {
 				Mc.setScreen(null);
 				shot("social-joined", 5);
 				break;
+			case 22:
+				Mc.setRotation(client.player, 0, 0);
+				Mc.command("tp " + PEER_NAME + " ~1.6 ~ ~ 0 0"); // beside us, facing the same way
+				next(60);
+				break;
+			case 23:
+				Mc.setScreen(new com.swoopclient.mc.cosmetics.EmoteScreen());
+				shot("social-emotes", 5);
+				break;
+			case 24:
+				Mc.setScreen(null);
+				com.swoopclient.mc.cosmetics.Emoting.play(com.swoopclient.common.emote.Emote.DANCE); // the stub's friend joins in
+				next(10);
+				break;
+			case 25: {
+				Player peer = findPeer(client);
+				log("dancing: me={} {}={}", social.emotes().isPlaying(client.player.getUUID()), PEER_NAME,
+						peer != null && social.emotes().isPlaying(peer.getUUID()));
+				shot("social-dance", 0);
+				break;
+			}
+			case 26:
+				shot("social-dance-later", 200); // it ends, and the view goes back to first person
+				break;
+			case 27:
+				log("dance over: {}", social.emotes().isEmpty());
+				shot("social-dance-over", 5);
+				break;
 			default:
 				Mc.command("kick " + PEER_NAME + " Walk finished");
 				log("done after {} ticks", ticks);
