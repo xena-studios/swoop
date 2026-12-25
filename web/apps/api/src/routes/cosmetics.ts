@@ -1,11 +1,13 @@
 // Cosmetics (docs/swoop-api.md, "Cosmetics"): the items the service can grant, what a
 // signed-in player owns and wears, the public lookup the mod uses for other players, and the
 // admin routes that add items and grant or take them back. Nothing is bought here: ownership
-// comes from an admin or from Tebex's webhook (webhooks.ts).
+// comes from an admin or from PayNow's webhook (webhooks.ts). `/me/checkout` opens PayNow's page
+// for an item.
 
 import { type Context, Hono } from "hono";
 import { me, requireAuth } from "../auth.ts";
 import type { AppEnv, Env } from "../env.ts";
+import { openCheckout, storeLive } from "../paynow.ts";
 import { decodePng, encodePng, PngError } from "../png.ts";
 import {
   ApiError,
@@ -16,6 +18,7 @@ import {
   isConstraintError,
   LIMITS,
   limitAddress,
+  newId,
   normUuid,
   now,
   rateLimit,
@@ -34,7 +37,7 @@ export const SLOTS = ["cape", "wings", "pet", "body", "hat", "emote"] as const;
 export type Slot = (typeof SLOTS)[number];
 export const KINDS = [...SLOTS, "bundle"] as const;
 export type Kind = (typeof KINDS)[number];
-/** Where an admin grant comes from (Tebex grants are the webhook's, source `tebex`). */
+/** Where an admin grant comes from (purchases are the webhook's, source `paynow`). */
 export const ADMIN_SOURCES = ["admin", "event", "plan"];
 
 /** UUIDs one lookup may ask for. */
@@ -64,7 +67,7 @@ interface CosmeticRow {
   kind: Kind;
   name: string;
   asset_hash: string | null;
-  tebex_package: number | null;
+  paynow_product: string | null;
   retired: number;
   updated_at: number;
 }
@@ -76,6 +79,8 @@ interface Item {
   texture: string | null;
   items?: string[];
   retired: boolean;
+  /** Whether a player can buy it now (`POST /v1/me/checkout`). */
+  forSale: boolean;
 }
 
 async function bundleItems(env: Env, ids: string[]): Promise<Map<string, string[]>> {
@@ -92,6 +97,7 @@ async function bundleItems(env: Env, ids: string[]): Promise<Map<string, string[
 }
 
 async function present(env: Env, rows: CosmeticRow[]): Promise<Item[]> {
+  const live = rows.some((r) => r.paynow_product) && (await storeLive(env));
   const bundles = await bundleItems(
     env,
     rows.filter((r) => r.kind === "bundle").map((r) => r.id),
@@ -103,6 +109,7 @@ async function present(env: Env, rows: CosmeticRow[]): Promise<Item[]> {
     texture: r.asset_hash ? assetUrl(env, r.asset_hash) : null,
     ...(r.kind === "bundle" ? { items: bundles.get(r.id) ?? [] } : {}),
     retired: r.retired !== 0,
+    forSale: live && r.paynow_product !== null && r.retired === 0,
   }));
 }
 
@@ -122,7 +129,7 @@ async function expand(env: Env, rows: CosmeticRow[]): Promise<string[]> {
   return [...out];
 }
 
-async function rowsFor(env: Env, ids: string[]): Promise<CosmeticRow[]> {
+export async function rowsFor(env: Env, ids: string[]): Promise<CosmeticRow[]> {
   if (ids.length === 0) return [];
   const rows = await env.DB.prepare(
     `SELECT * FROM cosmetics WHERE id IN (${ids.map(() => "?").join(", ")})`,
@@ -152,7 +159,7 @@ export async function grant(
       c.env.DB.prepare(
         `INSERT INTO cosmetic_ownership (uuid, cosmetic_id, source, ref, granted_at)
          SELECT ?1, ?2, ?3, ?4, ?5
-         WHERE NOT (?3 = 'tebex' AND EXISTS (SELECT 1 FROM refunded_payments WHERE ref = ?4))
+         WHERE NOT (?3 = 'paynow' AND EXISTS (SELECT 1 FROM refunded_payments WHERE ref = ?4))
          ON CONFLICT DO NOTHING`,
       ).bind(uuid, id, source, ref, t),
     ),
@@ -206,10 +213,11 @@ export async function revoke(
   return removed;
 }
 
-/** Takes back everything one Tebex payment gave (a refund or a lost dispute), and remembers
- *  the payment so a `payment.completed` that arrives later grants nothing. */
+/** Takes back everything one order gave (a refund or a lost chargeback), and remembers it so
+ *  an `ON_ORDER_COMPLETED` that arrives later grants nothing. What the player also paid for in
+ *  another order (the same item again, or in a bundle) stays theirs. */
 export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
-  const source = "tebex";
+  const source = "paynow";
   await c.env.DB.prepare(
     "INSERT INTO refunded_payments (ref, at) VALUES (?, ?) ON CONFLICT DO NOTHING",
   )
@@ -239,7 +247,18 @@ export async function refund(c: Context<AppEnv>, ref: string): Promise<number> {
       }),
     ),
   ]);
-  for (const u of players) await forgetPlayer(c, u);
+  for (const u of players) {
+    const kept = await c.env.DB.prepare(
+      `SELECT cosmetic_id, order_id FROM purchases WHERE uuid = ? AND order_id IS NOT NULL
+       AND order_id NOT IN (SELECT ref FROM refunded_payments)`,
+    )
+      .bind(u)
+      .all<{ cosmetic_id: string; order_id: string }>();
+    for (const k of kept.results) {
+      await grant(c, u, await rowsFor(c.env, [k.cosmetic_id]), source, k.order_id, null);
+    }
+    await forgetPlayer(c, u);
+  }
   return rows.results.length;
 }
 
@@ -354,6 +373,46 @@ cosmeticRoutes.post("/me/cosmetics/unequip", requireAuth, async (c) => {
     .run();
   await forgetPlayer(c, p.uuid);
   return c.json({ equipped: await equippedOf(c.env, p.uuid) });
+});
+
+// --- Buying ----------------------------------------------------------------------------------
+
+/** Where a finished or cancelled checkout goes back to. */
+const SITE = "https://swoopclient.com";
+
+/** Opens PayNow's checkout for one item, for the signed-in player: `{ url }`. The price is
+ *  PayNow's, never the caller's. The item is theirs once PayNow says it's paid. */
+cosmeticRoutes.post("/me/checkout", requireAuth, async (c) => {
+  const p = me(c);
+  const body = await readBody(c);
+  const id = reqStr(body, "item", 64);
+  await rateLimit(c.env, LIMITS.checkout, p.uuid);
+  const row = (await rowsFor(c.env, [id]))[0];
+  if (!row) throw new ApiError(404, "no_such_item", "There's no such cosmetic.");
+  if (!row.paynow_product || row.retired) {
+    throw new ApiError(400, "not_for_sale", `${row.name} isn't for sale.`);
+  }
+  // In PayNow's test mode a test card pays for anything: only admins may try it.
+  if (!p.admin && !(await storeLive(c.env))) {
+    throw new ApiError(403, "store_closed", "The store isn't open yet.");
+  }
+  const gives = await expand(c.env, [row]);
+  const owned = await c.env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM cosmetic_ownership WHERE uuid = ? AND cosmetic_id IN
+     (${gives.map(() => "?").join(", ")})`,
+  )
+    .bind(p.uuid, ...gives)
+    .first<{ n: number }>();
+  if (owned?.n === gives.length) {
+    throw new ApiError(409, "already_owned", `You already own ${row.name}.`);
+  }
+  const purchase = newId("buy");
+  await c.env.DB.prepare(
+    "INSERT INTO purchases (id, uuid, cosmetic_id, product, created_at) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(purchase, p.uuid, id, row.paynow_product, now())
+    .run();
+  return c.json({ url: await openCheckout(c.env, p, row.paynow_product, purchase, SITE) });
 });
 
 async function settingsOf(env: Env, uuid: string): Promise<{ showBadge: boolean }> {
@@ -531,7 +590,7 @@ cosmeticAdminRoutes.get("/", async (c) => {
   return c.json({
     items: items.map((item, i) => ({
       ...item,
-      tebexPackage: rows.results[i]?.tebex_package ?? null,
+      paynowProduct: rows.results[i]?.paynow_product ?? null,
       owners: rows.results[i]?.owners ?? 0,
     })),
   });
@@ -556,13 +615,13 @@ cosmeticAdminRoutes.post("/", async (c) => {
   const name = rawName === undefined ? undefined : visibleText(rawName);
   if (name !== undefined && name === "") throw new ApiError(400, "bad_request", '"name" is empty.');
 
-  let tebexPackage: number | null | undefined;
-  if (body.tebexPackage !== undefined) {
-    const v = body.tebexPackage;
-    if (v !== null && !(typeof v === "number" && Number.isSafeInteger(v) && v > 0)) {
-      throw new ApiError(400, "bad_request", '"tebexPackage" is a package id or null.');
+  let paynowProduct: string | null | undefined;
+  if (body.paynowProduct !== undefined) {
+    const v = body.paynowProduct;
+    if (v !== null && !(typeof v === "string" && /^\d{1,20}$/.test(v))) {
+      throw new ApiError(400, "bad_request", '"paynowProduct" is a product id or null.');
     }
-    tebexPackage = v as number | null;
+    paynowProduct = v as string | null;
   }
   let retired: number | undefined;
   if (body.retired !== undefined) {
@@ -605,12 +664,12 @@ cosmeticAdminRoutes.post("/", async (c) => {
   if (existing) {
     statements.push(
       c.env.DB.prepare(
-        `UPDATE cosmetics SET name = ?, asset_hash = ?, tebex_package = ?, retired = ?,
+        `UPDATE cosmetics SET name = ?, asset_hash = ?, paynow_product = ?, retired = ?,
          updated_at = ? WHERE id = ?`,
       ).bind(
         name ?? existing.name,
         hash === undefined ? existing.asset_hash : hash,
-        tebexPackage === undefined ? existing.tebex_package : tebexPackage,
+        paynowProduct === undefined ? existing.paynow_product : paynowProduct,
         retired ?? existing.retired,
         t,
         id,
@@ -619,9 +678,9 @@ cosmeticAdminRoutes.post("/", async (c) => {
   } else {
     statements.push(
       c.env.DB.prepare(
-        `INSERT INTO cosmetics (id, kind, name, asset_hash, tebex_package, retired, updated_at)
+        `INSERT INTO cosmetics (id, kind, name, asset_hash, paynow_product, retired, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, kind, name, hash ?? null, tebexPackage ?? null, retired ?? 0, t),
+      ).bind(id, kind, name, hash ?? null, paynowProduct ?? null, retired ?? 0, t),
     );
   }
   if (inner) {
@@ -641,7 +700,7 @@ cosmeticAdminRoutes.post("/", async (c) => {
     await c.env.DB.batch(statements);
   } catch (e) {
     if (isConstraintError(e)) {
-      throw new ApiError(409, "conflict", "Another item has that Tebex package.");
+      throw new ApiError(409, "conflict", "Another item has that PayNow product.");
     }
     throw e;
   }
@@ -657,7 +716,7 @@ cosmeticAdminRoutes.post("/", async (c) => {
   }
   const row = (await rowsFor(c.env, [id]))[0] as CosmeticRow;
   const [item] = await present(c.env, [row]);
-  return c.json({ ...item, tebexPackage: row.tebex_package }, existing ? 200 : 201);
+  return c.json({ ...item, paynowProduct: row.paynow_product }, existing ? 200 : 201);
 });
 
 /** `{ uuid, items }` from a grant or revoke body, with the items' rows. */
@@ -704,14 +763,3 @@ cosmeticAdminRoutes.post("/revoke", async (c) => {
   const { uuid, rows } = await target(c);
   return c.json({ revoked: await revoke(c, uuid, rows, p.uuid) });
 });
-
-/** Items by Tebex package id (for the webhook). */
-export async function rowsForPackages(env: Env, packages: number[]): Promise<CosmeticRow[]> {
-  if (packages.length === 0) return [];
-  const rows = await env.DB.prepare(
-    `SELECT * FROM cosmetics WHERE tebex_package IN (${packages.map(() => "?").join(", ")})`,
-  )
-    .bind(...packages)
-    .all<CosmeticRow>();
-  return rows.results;
-}

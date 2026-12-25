@@ -31,9 +31,14 @@ export interface Env {
   GALLERY_LIMIT?: RateLimit;
   /** Requests for textures (skins and cosmetics) per address. */
   TEXTURE_LIMIT?: RateLimit;
-  /** The secret from Tebex's webhook settings, a secret (`wrangler secret put
-   *  TEBEX_WEBHOOK_SECRET`). Unset, /v1/webhooks/tebex answers 503. */
-  TEBEX_WEBHOOK_SECRET?: string;
+  /** PayNow's store id (not a secret). */
+  PAYNOW_STORE_ID?: string;
+  /** A PayNow API key that can look up and create customers and open checkouts, a secret
+   *  (`wrangler secret put PAYNOW_API_KEY`). */
+  PAYNOW_API_KEY?: string;
+  /** The signing secret of PayNow's webhook, a secret (`wrangler secret put
+   *  PAYNOW_WEBHOOK_SECRET`). Without all three nothing can be bought. */
+  PAYNOW_WEBHOOK_SECRET?: string;
 }
 
 /** Who a request is from: a signed-in Minecraft account. */

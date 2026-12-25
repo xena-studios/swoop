@@ -20,11 +20,11 @@ describe("cosmetics: items and textures", () => {
       kind: "cape",
       name: "Swoop",
       png: await texture(128, 64),
-      tebexPackage: 900001,
+      paynowProduct: "900001",
     });
     expect(made.status).toBe(201);
     expect(made.body).toMatchObject({ id, kind: "cape", name: "Swoop", retired: false });
-    expect(made.body.tebexPackage).toBe(900001);
+    expect(made.body.paynowProduct).toBe("900001");
     const url = new URL(made.body.texture);
     expect(url.pathname).toMatch(/^\/v1\/cosmetics\/assets\/[0-9a-f]{64}\.png$/);
 
@@ -45,7 +45,7 @@ describe("cosmetics: items and textures", () => {
       name: "Swoop two",
       texture: made.body.texture,
     });
-    expect(catalog.body.items[0].tebexPackage).toBeUndefined();
+    expect(catalog.body.items[0].paynowProduct).toBeUndefined();
 
     // A new texture replaces the old one, which is no longer served.
     const swapped = await admin.post("/v1/admin/cosmetics", { id, png: await texture() });
@@ -92,13 +92,13 @@ describe("cosmetics: items and textures", () => {
     }
     const cape = await addItem();
     expect((await admin.post("/v1/admin/cosmetics", { id: cape, kind: "wings" })).status).toBe(400);
-    // Two items can't share a Tebex package.
-    await addItem({ tebexPackage: 900100 });
+    // Two items can't share a PayNow product.
+    await addItem({ paynowProduct: "900100" });
     const clash = await admin.post("/v1/admin/cosmetics", {
       id: freshItem(),
       kind: "cape",
       name: "Clash",
-      tebexPackage: 900100,
+      paynowProduct: "900100",
     });
     expect(clash.status).toBe(409);
   });

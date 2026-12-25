@@ -5,11 +5,11 @@ import { bucketsByWindow, LONGEST_WINDOW, now } from "./util.ts";
 
 /** Audit rows are kept this many days. */
 export const AUDIT_DAYS = 90;
-/** Handled Tebex webhook ids are kept this many days (Tebex retries for far less). */
+/** Handled PayNow webhook ids, and checkouts nobody paid for, are kept this many days. */
 export const WEBHOOK_DAYS = 30;
 
 /** Hourly: drop expired challenges and sessions, finished rate-limit windows, audit rows
- *  past 90 days and handled webhook ids past 30. Each step on its own, so one failing (logged
+ *  past 90 days, handled webhook ids and unpaid checkouts past 30. Each step on its own, so one failing (logged
  *  as `cleanup failed`) doesn't stop the rest; it throws at the end if any did. */
 export async function cleanup(env: Env): Promise<void> {
   const t = now();
@@ -23,6 +23,14 @@ export async function cleanup(env: Env): Promise<void> {
       [
         db
           .prepare("DELETE FROM webhook_events WHERE received_at < ?")
+          .bind(t - WEBHOOK_DAYS * 86400),
+      ],
+    ],
+    [
+      "unpaid checkouts",
+      [
+        db
+          .prepare("DELETE FROM purchases WHERE order_id IS NULL AND created_at < ?")
           .bind(t - WEBHOOK_DAYS * 86400),
       ],
     ],

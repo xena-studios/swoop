@@ -1,9 +1,9 @@
 ---
 // Every store page: the site's frame, then the preview notice (nothing is for sale yet) and
-// the store's own menu (home, the seven kinds, Coins), then the page. The store's
+// the store's own menu (home, each kind, Coins), then the page and PayNow's terms. The store's
 // shared pieces (stages, item cards, prices) are styled here, in `st-` classes.
 import Base from "./Base.astro";
-import { art, categories, categoryIcon, categoryPath, COIN_ICON, item } from "../data/store";
+import { art, categories, categoryIcon, categoryPath, COIN_ICON, inCategory, item } from "../data/store";
 
 interface Props {
   title: string;
@@ -15,7 +15,7 @@ const { title, description, current } = Astro.props;
 
 const menu = [
   { key: "home", href: "/store/", label: "Store", icon: null as string | null },
-  ...categories.map((c) => ({ key: c.id, href: categoryPath(c), label: c.name, icon: art(item(categoryIcon[c.id])!.icon) })),
+  ...categories.map((c) => ({ key: c.id, href: categoryPath(c), label: c.name, icon: art((item(categoryIcon[c.id] ?? "") ?? inCategory(c.id)[0]!).icon) })),
   { key: "coins", href: "/store/coins/", label: "Coins", icon: COIN_ICON },
 ];
 ---
@@ -25,7 +25,7 @@ const menu = [
     <div class="st-top">
       <p class="st-notice" role="note">
         <span class="st-notice-dot" aria-hidden="true"></span>
-        <span><strong>Preview: nothing is for sale yet.</strong> The items and prices here are samples while the store is built.</span>
+        <span><strong>Preview: nothing is for sale yet.</strong> Prices can still change before the store opens.</span>
       </p>
       <nav aria-label="Store" class="st-menu">
         <ul>
@@ -50,6 +50,13 @@ const menu = [
     </div>
   </div>
   <slot />
+  <!-- PayNow is the seller of record: its terms have to be linked from every store page. -->
+  <p class="wrap pb-12 text-sm text-text-muted">
+    Payments in the store are handled by <a href="https://paynow.gg" class="link">PayNow</a>. Its{" "}
+    <a href="https://paynow.gg/legal/terms-of-use" class="link">Terms of Use</a>,{" "}
+    <a href="https://paynow.gg/legal/buyer-agreement" class="link">Buyer Agreement</a> and{" "}
+    <a href="https://paynow.gg/legal/privacy-policy" class="link">Privacy Policy</a> apply when you buy something.
+  </p>
 </Base>
 
 <style is:global>

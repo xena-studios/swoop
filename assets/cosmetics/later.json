@@ -1,0 +1,422 @@
+{
+  "categories": [
+    {
+      "id": "pets",
+      "name": "Pets",
+      "blurb": "A small companion that follows you around and sits when you stop."
+    },
+    {
+      "id": "bodywear",
+      "name": "Bodywear",
+      "blurb": "Scarves, vests and jackets drawn over your skin's torso."
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "blurb": "Something on your head that follows your skin's pose."
+    },
+    {
+      "id": "emotes",
+      "name": "Emotes",
+      "blurb": "Short animations you play from a wheel on a key. Other Swoop players see them."
+    }
+  ],
+  "items": [
+    {
+      "id": "cape-alabaster",
+      "name": "Alabaster",
+      "category": "capes",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/cape-alabaster.png",
+      "texture": "textures/capes/cape-alabaster.png"
+    },
+    {
+      "id": "cape-obsidian",
+      "name": "Obsidian",
+      "category": "capes",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/cape-obsidian.png",
+      "texture": "textures/capes/cape-obsidian.png"
+    },
+    {
+      "id": "cape-vein",
+      "name": "Gold Vein",
+      "category": "capes",
+      "priceUsd": 6.99,
+      "coins": 699,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/cape-vein.png",
+      "texture": "textures/capes/cape-vein.png"
+    },
+    {
+      "id": "cape-quartz",
+      "name": "Quartz",
+      "category": "capes",
+      "priceUsd": 5.99,
+      "coins": 599,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/cape-quartz.png",
+      "texture": "textures/capes/cape-quartz.png"
+    },
+    {
+      "id": "cape-travertine",
+      "name": "Travertine",
+      "category": "capes",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/cape-travertine.png",
+      "texture": "textures/capes/cape-travertine.png"
+    },
+    {
+      "id": "cape-dusk",
+      "name": "Dusk",
+      "category": "capes",
+      "priceUsd": 6.99,
+      "coins": 699,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/cape-dusk.png",
+      "texture": "textures/capes/cape-dusk.png"
+    },
+    {
+      "id": "cape-prism",
+      "name": "Prism",
+      "category": "capes",
+      "priceUsd": 7.99,
+      "coins": 799,
+      "partner": null,
+      "tags": [
+        "chroma",
+        "animated"
+      ],
+      "icon": "icons/cape-prism.png",
+      "texture": "textures/capes/cape-prism.png"
+    },
+    {
+      "id": "wings-feather",
+      "name": "Feather",
+      "category": "wings",
+      "priceUsd": 9.99,
+      "coins": 999,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/wings-feather.png",
+      "texture": "textures/wings/wings-feather.png"
+    },
+    {
+      "id": "wings-slate",
+      "name": "Slate",
+      "category": "wings",
+      "priceUsd": 9.99,
+      "coins": 999,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/wings-slate.png",
+      "texture": "textures/wings/wings-slate.png"
+    },
+    {
+      "id": "wings-dusk",
+      "name": "Duskwing",
+      "category": "wings",
+      "priceUsd": 11.99,
+      "coins": 1199,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/wings-dusk.png",
+      "texture": "textures/wings/wings-dusk.png"
+    },
+    {
+      "id": "wings-prism",
+      "name": "Prism Wings",
+      "category": "wings",
+      "priceUsd": 12.99,
+      "coins": 1299,
+      "partner": null,
+      "tags": [
+        "chroma",
+        "animated"
+      ],
+      "icon": "icons/wings-prism.png",
+      "texture": "textures/wings/wings-prism.png"
+    },
+    {
+      "id": "pet-pebble",
+      "name": "Pebble",
+      "category": "pets",
+      "priceUsd": 5.99,
+      "coins": 599,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/pet-pebble.png"
+    },
+    {
+      "id": "pet-moth",
+      "name": "Swoop Moth",
+      "category": "pets",
+      "priceUsd": 6.99,
+      "coins": 699,
+      "partner": null,
+      "tags": [
+        "stone",
+        "animated"
+      ],
+      "icon": "icons/pet-moth.png"
+    },
+    {
+      "id": "pet-fox",
+      "name": "Snow Fox",
+      "category": "pets",
+      "priceUsd": 7.99,
+      "coins": 799,
+      "partner": null,
+      "tags": [
+        "winter"
+      ],
+      "icon": "icons/pet-fox.png"
+    },
+    {
+      "id": "pet-owl",
+      "name": "Quarry Owl",
+      "category": "pets",
+      "priceUsd": 6.99,
+      "coins": 699,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/pet-owl.png"
+    },
+    {
+      "id": "pet-geode",
+      "name": "Geode",
+      "category": "pets",
+      "priceUsd": 7.99,
+      "coins": 799,
+      "partner": null,
+      "tags": [
+        "chroma"
+      ],
+      "icon": "icons/pet-geode.png"
+    },
+    {
+      "id": "body-scarf",
+      "name": "Knit Scarf",
+      "category": "bodywear",
+      "priceUsd": 3.99,
+      "coins": 399,
+      "partner": null,
+      "tags": [
+        "winter"
+      ],
+      "icon": "icons/body-scarf.png"
+    },
+    {
+      "id": "body-vest",
+      "name": "Mason's Vest",
+      "category": "bodywear",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/body-vest.png"
+    },
+    {
+      "id": "body-hoodie",
+      "name": "Quarry Hoodie",
+      "category": "bodywear",
+      "priceUsd": 5.99,
+      "coins": 599,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/body-hoodie.png"
+    },
+    {
+      "id": "body-pauldrons",
+      "name": "Slate Pauldrons",
+      "category": "bodywear",
+      "priceUsd": 5.99,
+      "coins": 599,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/body-pauldrons.png"
+    },
+    {
+      "id": "hat-beanie",
+      "name": "Frost Beanie",
+      "category": "hats",
+      "priceUsd": 2.99,
+      "coins": 299,
+      "partner": null,
+      "tags": [
+        "winter"
+      ],
+      "icon": "icons/hat-beanie.png"
+    },
+    {
+      "id": "hat-crown",
+      "name": "Quartz Crown",
+      "category": "hats",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/hat-crown.png"
+    },
+    {
+      "id": "hat-halo",
+      "name": "Halo",
+      "category": "hats",
+      "priceUsd": 4.99,
+      "coins": 499,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/hat-halo.png"
+    },
+    {
+      "id": "hat-laurel",
+      "name": "Laurel",
+      "category": "hats",
+      "priceUsd": 3.99,
+      "coins": 399,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/hat-laurel.png"
+    },
+    {
+      "id": "hat-headphones",
+      "name": "Headphones",
+      "category": "hats",
+      "priceUsd": 3.99,
+      "coins": 399,
+      "partner": null,
+      "tags": [],
+      "icon": "icons/hat-headphones.png"
+    },
+    {
+      "id": "emote-wave",
+      "name": "Wave",
+      "category": "emotes",
+      "priceUsd": 1.99,
+      "coins": 199,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/emote-wave.png"
+    },
+    {
+      "id": "emote-bow",
+      "name": "Bow",
+      "category": "emotes",
+      "priceUsd": 1.99,
+      "coins": 199,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/emote-bow.png"
+    },
+    {
+      "id": "emote-cheer",
+      "name": "Cheer",
+      "category": "emotes",
+      "priceUsd": 2.49,
+      "coins": 249,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/emote-cheer.png"
+    },
+    {
+      "id": "emote-statue",
+      "name": "Statue",
+      "category": "emotes",
+      "priceUsd": 2.99,
+      "coins": 299,
+      "partner": null,
+      "tags": [
+        "stone",
+        "animated"
+      ],
+      "icon": "icons/emote-statue.png"
+    },
+    {
+      "id": "emote-sit",
+      "name": "Sit",
+      "category": "emotes",
+      "priceUsd": 1.99,
+      "coins": 199,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/emote-sit.png"
+    },
+    {
+      "id": "bundle-quarry",
+      "name": "Quarry Set",
+      "category": "bundles",
+      "priceUsd": 14.99,
+      "coins": 1499,
+      "partner": null,
+      "tags": [
+        "stone"
+      ],
+      "icon": "icons/bundle-quarry.png",
+      "items": [
+        "cape-alabaster",
+        "wings-slate",
+        "pet-pebble",
+        "hat-laurel"
+      ]
+    },
+    {
+      "id": "bundle-dusk",
+      "name": "Dusk Set",
+      "category": "bundles",
+      "priceUsd": 15.99,
+      "coins": 1599,
+      "partner": null,
+      "tags": [
+        "animated"
+      ],
+      "icon": "icons/bundle-dusk.png",
+      "items": [
+        "cape-dusk",
+        "wings-dusk",
+        "hat-halo"
+      ]
+    }
+  ]
+}

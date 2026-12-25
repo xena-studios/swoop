@@ -1,11 +1,11 @@
-// Cosmetics test helpers: an admin, unique item ids, textures, and Tebex webhook calls signed
-// with the test secret (vitest.config.ts).
+// Cosmetics test helpers: an admin, unique item ids, textures, and PayNow webhook calls
+// signed with the test secret (vitest.config.ts).
 import { exports } from "cloudflare:workers";
+import { paynowSignature } from "../../src/paynow.ts";
 import { encodePng } from "../../src/png.ts";
-import { tebexSignature } from "../../src/routes/webhooks.ts";
 import { ADMIN_UUID, type Api, BASE, b64, freshIp, type Res, signIn } from "./api.ts";
 
-export const TEBEX_SECRET = "test-tebex-secret";
+export const PAYNOW_SECRET = "test-paynow-secret";
 
 let admin: Api | undefined;
 export async function asAdmin(): Promise<Api> {
@@ -16,8 +16,8 @@ export async function asAdmin(): Promise<Api> {
 let n = 0;
 /** An item id no other test uses. */
 export const freshItem = (prefix = "cape") => `${prefix}-t${++n}`;
-let pkg = 5000;
-export const freshPackage = () => ++pkg;
+let product = 5000;
+export const freshProduct = () => String(++product);
 
 let seed = 7;
 /** A random texture of the given size, as base64. */
@@ -33,7 +33,13 @@ export async function texture(width = 64, height = 32): Promise<string> {
 
 /** Adds an item as the admin; returns its id. */
 export async function addItem(
-  opts: { id?: string; kind?: string; png?: boolean; items?: string[]; tebexPackage?: number } = {},
+  opts: {
+    id?: string;
+    kind?: string;
+    png?: boolean;
+    items?: string[];
+    paynowProduct?: string;
+  } = {},
 ): Promise<string> {
   const kind = opts.kind ?? "cape";
   const id = opts.id ?? freshItem(kind);
@@ -43,7 +49,7 @@ export async function addItem(
     name: `Item ${id}`,
     ...(opts.png ? { png: await texture() } : {}),
     ...(opts.items ? { items: opts.items } : {}),
-    ...(opts.tebexPackage ? { tebexPackage: opts.tebexPackage } : {}),
+    ...(opts.paynowProduct ? { paynowProduct: opts.paynowProduct } : {}),
   });
   if (res.status !== 201) throw new Error(`add item: ${res.status} ${JSON.stringify(res.body)}`);
   return id;
@@ -53,15 +59,22 @@ export async function grantTo(uuid: string, items: string[]): Promise<Res> {
   return (await asAdmin()).post("/v1/admin/cosmetics/grant", { uuid, items });
 }
 
-/** Sends Tebex a webhook body, signed (or with `signature` instead). */
-export async function tebex(body: unknown, signature?: string): Promise<Res> {
+/** Sends the API a PayNow webhook, signed now (or as `opts` say instead). */
+export async function paynow(
+  body: unknown,
+  opts: { signature?: string; at?: number; secret?: string } = {},
+): Promise<Res> {
   const text = JSON.stringify(body);
-  const sig = signature ?? (await tebexSignature(TEBEX_SECRET, new TextEncoder().encode(text)));
-  const res = await exports.default.fetch(`${BASE}/v1/webhooks/tebex`, {
+  const at = String(opts.at ?? Date.now());
+  const signature =
+    opts.signature ??
+    (await paynowSignature(opts.secret ?? PAYNOW_SECRET, at, new TextEncoder().encode(text)));
+  const res = await exports.default.fetch(`${BASE}/v1/webhooks/paynow`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-signature": sig,
+      "paynow-signature": signature,
+      "paynow-timestamp": at,
       "cf-connecting-ip": freshIp(),
     },
     body: text,

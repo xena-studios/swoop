@@ -2,10 +2,14 @@
 
 Swoop's cosmetics (capes, wings, pets, bodywear, hats, emotes, bundles, partner collections)
 and the store that sells them. This file is the contract the site, the launcher and the mods
-share. Status: **in development, nothing is for sale**. Payments go through **Tebex** (merchant
-of record) once the owner has set up the account; until then everything runs on sample data
-and Tebex's test mode is only wired, never called. Prices are in US dollars, and every item can
-also be bought with **Swoop Coins** (bought in packs with bonus Coins on larger packs).
+share. Status: **in development, nothing is for sale**. Payments go through **PayNow** (merchant
+of record); until its store is live everything runs on sample data. Prices are in US dollars, and
+every item also has a price in **Swoop Coins** (packs, with bonus Coins on the larger ones).
+
+The first collection is the **Winter Collection**: eight capes, four pairs of wings and four sets.
+It has only capes and wings because those are what the game draws. Prices sit well under other
+clients': capes $2.99, wings $5.99, sets $6.99 to $11.99, everything for $24.99. Designs for later
+collections wait in `assets/cosmetics/later.json`, which nothing reads.
 
 Cosmetics only change how a player looks. They never change gameplay, and servers can turn
 them off with Swoop Beacon (module id `cosmetics`).
@@ -14,26 +18,26 @@ them off with Swoop Beacon (module id `cosmetics`).
 
 One file, copied into the site (`web/apps/site/src/data/cosmetics.json` at build) and the
 launcher (bundled snapshot). The service holds the same ids (`POST /v1/admin/cosmetics` adds
-each item with its texture and Tebex package). Shape:
+each item with its texture and PayNow product). Shape:
 
 ```jsonc
 {
   "version": 1,
   "sample": true,                       // sample data: every page says "Preview, not for sale"
-  "categories": [ { "id": "capes", "name": "Capes", "blurb": "..." } ],   // capes, wings, pets, bodywear, hats, emotes, bundles
+  "categories": [ { "id": "capes", "name": "Capes", "blurb": "..." } ],   // only the ones with items: capes, wings, bundles
   "partners":   [ { "id": "...", "name": "...", "bio": "...", "sample": true } ],
   "coinPacks":  [ { "id": "coins-1000", "coins": 1000, "bonus": 0, "priceUsd": 9.99 } ],
   "items": [
     {
-      "id": "cape-alabaster",              // stable, kebab-case, unique
-      "name": "Swoop",
+      "id": "cape-aurora",                 // stable, kebab-case, unique
+      "name": "Aurora",
       "category": "capes",
-      "priceUsd": 4.99,
-      "coins": 499,
+      "priceUsd": 2.99,
+      "coins": 299,
       "partner": null,                  // a partner id for partner collections
       "tags": ["animated"],             // free-form filters: animated, chroma, winter, ...
-      "icon": "icons/cape-alabaster.png",  // 32x32 pixel-art icon, relative to assets/cosmetics/
-      "texture": "textures/capes/cape-alabaster.png",   // capes: 64x32 like Minecraft's; wings: see below
+      "icon": "icons/cape-aurora.png",  // 32x32 pixel-art icon, relative to assets/cosmetics/
+      "texture": "textures/capes/cape-aurora.png",   // capes: 64x32 like Minecraft's; wings: see below
       "items": []                       // bundles only: the item ids inside
     }
   ]
@@ -43,6 +47,8 @@ each item with its texture and Tebex package). Shape:
 - `icon` is drawn for every item (the Store and the Wardrobe show it). `texture` exists for the
   kinds the game renders so far: capes (64x32, Minecraft's cape layout) and wings (64x32: the
   left wing's outside at (0,0) 32x32, the inside at (32,0); the right wing mirrors the left).
+- `sample: true` also fills the local locker with sample items. Set it to `false` when the store
+  opens: from then on the locker holds only what the service says a player owns.
 - `partners` is empty: there are no partner collections for now, and the site has no pages for
   them. The launcher shows its partner sections only when the catalog lists some. No creator,
   brand or logo appears until there's a deal.
@@ -76,12 +82,19 @@ only the service has, from the service (checked against their hash).
 
 Ownership and equipped items live on Swoop's API, keyed by Minecraft UUID and checked with
 Mojang's session server, like the skin gallery ([swoop-api.md](swoop-api.md), "Cosmetics").
-Purchases are Tebex checkouts on the website; Tebex's webhook (`POST /v1/webhooks/tebex`)
-grants the items whose `tebexPackage` was bought, and takes them back on a refund or a lost
-dispute, whichever order Tebex's calls arrive in. Admins can grant items for events and plans. Nothing is bought inside the launcher.
+The service opens a PayNow checkout for a signed-in player and grants the item when PayNow's
+signed webhook says that checkout was paid; a refund or a lost chargeback takes it back
+([swoop-api.md](swoop-api.md), "Buying"). Admins can grant items for events and plans.
 
-- The launcher's `cosmetics/tebex.json` maps catalog ids to Tebex packages for checkout; the
-  service's items carry the same mapping for the webhook. Keep them in step.
+What keeps it honest:
+
+- Who owns what is only ever decided on the service. Equipping checks it there, and other players'
+  games ask the service, so an edited file or a modified launcher changes nothing for anyone else.
+  On your own screen a client can draw whatever it's told to; no client can prevent that.
+- Only a checkout the service opened, for a player Mojang vouched for, can grant anything.
+- The price is PayNow's. Nothing a player sends sets it.
+- While the store is in PayNow's test mode, players can't open checkouts.
+
 - Coins aren't on the service yet; the Store's Coins are still sample Coins.
 - The launcher keeps the local sample "owned" list for offline players and accounts not signed
   in to Swoop.

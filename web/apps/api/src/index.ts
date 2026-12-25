@@ -3,7 +3,7 @@
 // records and R2 for skin pictures, and friends: D1 for who is friends with whom, and one
 // PlayerPresence Durable Object per player for presence, messages and party invites
 // (docs/swoop-api.md). A CurseForge proxy, so players needn't bring an API key, and
-// cosmetics: what each player owns and wears, granted by admins and Tebex's webhook.
+// cosmetics: what each player owns and wears, granted by admins and PayNow's webhook.
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { cleanup } from "./cleanup.ts";

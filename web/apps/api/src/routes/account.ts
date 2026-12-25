@@ -66,6 +66,7 @@ export async function deleteAccount(c: Context<AppEnv>, uuid: string, by: string
 
   await db.batch([
     db.prepare("DELETE FROM cosmetic_ownership WHERE uuid = ?").bind(uuid),
+    db.prepare("DELETE FROM purchases WHERE uuid = ?").bind(uuid),
     // Takes the skins, what they wear, their settings and their sessions with it.
     db.prepare("DELETE FROM players WHERE uuid = ?").bind(uuid),
     auditStatement(c, {

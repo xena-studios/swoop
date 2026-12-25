@@ -1,7 +1,7 @@
 ---
-// The store's home: what the store is, the featured collection on a capture, the seven kinds,
-// the winter items, the Coin packs and how cosmetics work. Sample data
-// from assets/cosmetics/catalog.json; nothing is for sale yet.
+// The store's home: what the store is, the Winter collection on a capture, every item by kind,
+// the Coin packs and how cosmetics work. From assets/cosmetics/catalog.json; nothing is for
+// sale yet.
 import Arrow from "../../components/Arrow.astro";
 import CoinPackCard from "../../components/store/CoinPackCard.astro";
 import ItemCard from "../../components/store/ItemCard.astro";
@@ -13,8 +13,8 @@ import {
   categories,
   categoryPath,
   coinPacks,
-  coins,
   FEATURED,
+  FEATURED_SHOWN,
   inCategory,
   item,
   itemPath,
@@ -23,17 +23,12 @@ import {
 } from "../../data/store";
 
 const featured = item(FEATURED)!;
-const featuredItems = bundleItems(featured);
-const winter = item("bundle-winter")!;
-
-const tiles = categories.map((c) => {
-  const list = inCategory(c.id);
-  return { c, list, from: lowest(list), icons: list.slice(0, c.id === "capes" ? 3 : 3) };
-});
+const count = bundleItems(featured).length;
+const shown = FEATURED_SHOWN.map((id) => item(id)!);
 const rules = [
   "Cosmetics change how you look and nothing else. They never change what you can do in a game.",
   "They'll belong to your Minecraft account, so they come with you to every instance and version.",
-  "Capes and wings show in game, on you and to other players who use Swoop. The other kinds don't show in game yet.",
+  "They show in game, on you and to other players who use Swoop.",
   "Server owners can turn them off with Swoop Beacon, like any other module.",
   "Your own skins stay free, and work in the Wardrobe as they do now.",
 ];
@@ -42,24 +37,29 @@ const rules = [
 <Store
   title="Store"
   current="home"
-  description="The Swoop store: capes, wings, pets, bodywear, hats and emotes for Swoop. A preview with sample items; nothing is for sale yet."
+  description="The Swoop store: capes and wings for Swoop, starting with the Winter collection. A preview; nothing is for sale yet."
 >
   <section class="wrap pt-10 pb-6" aria-labelledby="store-title">
     <div class="st-intro">
       <div class="st-intro-copy">
         <h1 id="store-title" class="h-display enter" style="--rise: 1.25rem">Store</h1>
         <p class="lede enter mt-6" style="--d: 80ms">
-          Capes, wings, pets, bodywear, hats and emotes for Swoop. Prices are in US dollars, or in Swoop Coins. What you own is kept
-          in the launcher's Wardrobe, ready to wear.
+          Capes and wings for Swoop, starting with the Winter collection. Prices are in US dollars, or in Swoop Coins. What you own
+          is kept in the launcher's Wardrobe, ready to wear.
         </p>
         <div class="enter mt-8 flex flex-wrap gap-3" style="--d: 140ms">
           <a href={categoryPath("capes")} class="btn btn-primary btn-lg">Browse capes</a>
           <a href="/store/coins/" class="btn btn-lg">Swoop Coins</a>
         </div>
         <dl class="st-facts enter-fade" style="--d: 220ms">
-          <div><dt class="kicker">Items</dt><dd>{coins(categories.reduce((n, c) => n + inCategory(c.id).length, 0))}</dd></div>
-          <div><dt class="kicker">Kinds</dt><dd>{categories.length}</dd></div>
-          <div><dt class="kicker">Coins per $1</dt><dd>100</dd></div>
+          {
+            categories.map((c) => (
+              <div>
+                <dt class="kicker">{c.name}</dt>
+                <dd>from {price(lowest(inCategory(c.id)))}</dd>
+              </div>
+            ))
+          }
         </dl>
       </div>
 
@@ -69,11 +69,11 @@ const rules = [
         <div class="st-feature-head">
           <p class="kicker st-feature-kicker">Featured collection</p>
           <h2 class="st-feature-title">{featured.name}</h2>
-          <p class="st-feature-sum">A swoop cape, slate wings, a pebble that follows you and a laurel, in the colours of the stone.</p>
+          <p class="st-feature-sum">Eight capes and four pairs of wings: snowfall, northern lights, pines, icicles and a cabin with the light on.</p>
         </div>
         <ul class="st-plinths">
           {
-            featuredItems.map((it) => (
+            shown.map((it) => (
               <li>
                 <a href={itemPath(it)} class="st-plinth">
                   <span class="st-plinth-art">
@@ -89,7 +89,7 @@ const rules = [
         <div class="st-feature-foot">
           <p>
             <span class="st-feature-price">{price(featured.priceUsd)}</span>
-            <span class="st-feature-worth">for all {featuredItems.length}, {price(bundleWorth(featured))} on their own</span>
+            <span class="st-feature-worth">for all {count}, {price(bundleWorth(featured))} on their own</span>
           </p>
           <a href={itemPath(featured)} class="btn btn-primary">See the set <Arrow /></a>
         </div>
@@ -97,58 +97,29 @@ const rules = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="kinds-title">
-    <div class="wrap">
-      <div class="st-head">
-        <h2 id="kinds-title" class="h-section">Categories</h2>
-      </div>
-      <ul class="st-bento">
-        {
-          tiles.map(({ c, list, from, icons }) => (
-            <li class={`st-tile-${c.id}`}>
-              <a href={categoryPath(c)} class="st-tile st-stage">
-                <span class="st-fan" aria-hidden="true">
-                  {icons.map((it) => (
-                    <img src={art(it.icon)} alt="" width="32" height="32" />
-                  ))}
-                </span>
-                <span class="st-tile-text">
-                  <span class="st-tile-name">{c.name}</span>
-                  <span class="st-tile-meta">
-                    {list.length} items · from {price(from)}
-                  </span>
-                </span>
-                <span class="st-tile-go" aria-hidden="true">
-                  <Arrow />
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section pt-0" aria-labelledby="winter-title">
-    <div class="wrap">
-      <div class="st-head">
-        <div>
-          <p class="kicker">Collection</p>
-          <h2 id="winter-title" class="h-section mt-2">Winter</h2>
+  {
+    categories.map((c, i) => (
+      <section class:list={["section", i > 0 && "pt-0"]} aria-labelledby={`${c.id}-title`}>
+        <div class="wrap">
+          <div class="st-head">
+            <h2 id={`${c.id}-title`} class="h-section">
+              {c.name}
+            </h2>
+            <a href={categoryPath(c)} class="link-quiet">
+              About {c.name.toLowerCase()} <Arrow />
+            </a>
+          </div>
+          <ul class="st-grid">
+            {inCategory(c.id).map((it) => (
+              <li>
+                <ItemCard item={it} hideKind />
+              </li>
+            ))}
+          </ul>
         </div>
-        <a href={itemPath(winter)} class="link-quiet">All four in the {winter.name}, {price(winter.priceUsd)} <Arrow /></a>
-      </div>
-      <ul class="st-grid">
-        {
-          bundleItems(winter).map((it) => (
-            <li>
-              <ItemCard item={it} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+      </section>
+    ))
+  }
 
   <section class="section pt-0" aria-labelledby="coins-title">
     <div class="wrap">
@@ -199,7 +170,8 @@ const rules = [
   }
   .st-facts {
     display: flex;
-    gap: 2.5rem;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
     margin-top: 2.75rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--swoop-rule);
@@ -207,10 +179,11 @@ const rules = [
   .st-facts dd {
     margin-top: 0.25rem;
     font-family: var(--swoop-font-display);
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: 800;
     letter-spacing: -0.05em;
     line-height: 1;
+    white-space: nowrap;
   }
 
   /* The featured collection. Dark in both themes, over a capture. */
@@ -332,148 +305,6 @@ const rules = [
   @media (max-width: 29.99rem) {
     .st-plinths {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* The kinds as a bento: capes big, emotes and bundles wide. */
-  .st-bento {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .st-tile-capes {
-    grid-column: span 2;
-  }
-  @media (min-width: 64rem) {
-    .st-bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: 13.5rem;
-      gap: 1.25rem;
-    }
-    .st-tile-capes {
-      grid-row: span 2;
-    }
-    .st-tile-emotes,
-    .st-tile-bundles {
-      grid-column: span 2;
-    }
-  }
-  .st-tile {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    height: 100%;
-    min-height: 12rem;
-    padding: 1.25rem 1.4rem;
-    border-radius: var(--radius-card);
-    box-shadow: 0 6px 0 var(--edge);
-    color: var(--swoop-text);
-    text-decoration: none;
-    transition:
-      transform 160ms var(--ease-out-quint),
-      box-shadow 160ms var(--ease-out-quint);
-  }
-  .st-tile::after {
-    display: none;
-  }
-  .st-fan {
-    position: absolute;
-    inset: 0.75rem 0.75rem 4.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .st-fan img {
-    width: min(42%, 7rem);
-    image-rendering: pixelated;
-    filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.3));
-    transition: transform 400ms var(--ease-out-quint);
-  }
-  .st-fan img:nth-child(1) {
-    transform: translateX(22%) rotate(-8deg);
-  }
-  .st-fan img:nth-child(2) {
-    position: relative;
-    z-index: 1;
-  }
-  .st-fan img:nth-child(3) {
-    transform: translateX(-22%) rotate(8deg);
-  }
-  .st-tile-capes .st-fan img {
-    width: min(34%, 13rem);
-  }
-  .st-tile-emotes .st-fan img,
-  .st-tile-bundles .st-fan img {
-    width: min(26%, 7rem);
-  }
-  .st-tile-text {
-    position: relative;
-    display: grid;
-    gap: 0.1rem;
-  }
-  .st-tile-name {
-    font-family: var(--swoop-font-display);
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 1.05;
-  }
-  .st-tile-capes .st-tile-name {
-    font-size: clamp(1.6rem, 3.2vw, 2.5rem);
-  }
-  .st-tile-meta {
-    font-size: 0.875rem;
-    color: var(--swoop-text-muted);
-  }
-  .st-tile-go {
-    position: absolute;
-    right: 1.2rem;
-    bottom: 1.3rem;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--swoop-text);
-    color: var(--swoop-bg);
-    transition: transform 160ms var(--ease-out-quint);
-  }
-  .st-tile:focus-visible {
-    outline: 2px solid var(--swoop-accent);
-    outline-offset: 3px;
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .st-tile:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 0 var(--edge);
-    }
-    .st-tile:hover .st-fan img:nth-child(1) {
-      transform: translateX(14%) rotate(-12deg);
-    }
-    .st-tile:hover .st-fan img:nth-child(2) {
-      transform: translateY(-6px);
-    }
-    .st-tile:hover .st-fan img:nth-child(3) {
-      transform: translateX(-14%) rotate(12deg);
-    }
-    .st-tile:hover .st-tile-go {
-      transform: translateX(3px);
-    }
-  }
-  @media (max-width: 47.99rem) {
-    .st-tile {
-      min-height: 11rem;
-      padding: 1rem 1.1rem;
-    }
-    .st-tile-go {
-      display: none;
-    }
-    .st-tile-name {
-      font-size: 1.3rem;
-    }
-    .st-tile-capes {
-      min-height: 15rem;
     }
   }
 

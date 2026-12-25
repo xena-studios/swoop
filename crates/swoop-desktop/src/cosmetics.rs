@@ -4,7 +4,7 @@
 //! A Microsoft account signed in to Swoop uses the cosmetics service: what it owns and wears
 //! comes from the API, equipping goes to the API, and a copy is kept for offline launches.
 //! Everyone else (offline players, accounts not signed in) gets the local sample locker.
-//! Nothing is for sale yet; the checkout requests are built in `cosmetics::tebex`.
+//! Nothing is for sale yet.
 
 use crate::cloud::{CloudError, CloudRes, cloud_err, forget_if_signed_out, token};
 use crate::{AppState, Res, load_settings};

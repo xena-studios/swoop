@@ -13,13 +13,16 @@ interface Props {
 }
 const { cat } = Astro.props;
 const list = inCategory(cat.id);
-const tags = [...new Set(list.flatMap((i) => i.tags))].filter((t) => tagLabel[t]);
+const tags = [...new Set(list.flatMap((i) => i.tags))].filter(
+  // A tag every item has filters nothing.
+  (t) => tagLabel[t] && !list.every((i) => i.tags.includes(t)),
+);
 ---
 
 <Store
   title={`${cat.name} · Store`}
   current={cat.id}
-  description={`${cat.name} in the Swoop store. ${cat.blurb} A preview with sample items; nothing is for sale yet.`}
+  description={`${cat.name} in the Swoop store. ${cat.blurb} A preview; nothing is for sale yet.`}
 >
   <section class="wrap pt-10 pb-20" data-store-list>
     <div class="st-head">
