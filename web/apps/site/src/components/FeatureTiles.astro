@@ -1,64 +1,18 @@
 ---
 // Features as painted tiles: each one of our own in-game captures, the feature's name and one
-// line on it, and a piece of the launcher or the game rising out of the bottom. Then the
-// smaller features as chunky cards with their status spelled out. Names in the mocks are made
-// up.
+// line on it, and a piece of the launcher or the game rising out of the bottom. The whole list
+// is its own page (/features/). Names in the mocks are made up.
+import Arrow from "./Arrow.astro";
 import HudPreview from "./HudPreview.astro";
 
-/** "Needs sign-in": built, and it opens to players with Microsoft sign-in (waiting on Mojang). */
-type Status = "Working" | "Needs sign-in" | "In development";
-const small: { title: string; text: string; status: Status }[] = [
-  {
-    title: "Profiles",
-    text: "Save your HUD and settings as a profile, take it to every version and switch by server.",
-    status: "Working",
-  },
-  {
-    title: "Copy setup",
-    text: "Make the same mods, settings and HUD on another version, with a plan for each item first.",
-    status: "Working",
-  },
-  {
-    title: "Apple Silicon",
-    text: "Every version we tested, from Classic to 26.4, runs natively on M-series Macs, with no Rosetta.",
-    status: "Working",
-  },
-  {
-    title: "Friends",
-    text: "See which friends are online and where they're playing, chat, and invite them to your server, from the launcher or in game.",
-    status: "Needs sign-in",
-  },
-  {
-    title: "Community skins",
-    text: "Browse skins other players shared in the Wardrobe. Signed in, you can wear them and share your own.",
-    status: "Needs sign-in",
-  },
-  {
-    title: "Cosmetics",
-    text: "Capes and wings to wear in game, picked in the Wardrobe. Other Swoop players see what you wear.",
-    status: "Needs sign-in",
-  },
-  {
-    title: "Store",
-    text: "Capes, wings and sets for your player, starting with the Winter collection.",
-    status: "Needs sign-in",
-  },
-  {
-    title: "Microsoft sign-in",
-    text: "Built, and waiting on Mojang's approval of Swoop's app. Once you've signed in, you can play offline too.",
-    status: "In development",
-  },
-];
-const statusClass: Record<Status, string> = {
-  Working: "text-ok",
-  "Needs sign-in": "text-text-muted",
-  "In development": "text-text-muted",
-};
 ---
 
 <section id="features" class="section scroll-mt-24" aria-labelledby="features-title">
   <div class="wrap">
-    <h2 id="features-title" class="h-section max-w-4xl">Features</h2>
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <h2 id="features-title" class="h-section">Features</h2>
+      <a href="/features/" class="link-quiet">See all features <Arrow /></a>
+    </div>
     <p class="lede mt-6">
       The launcher sets up each version for you. The Swoop mod adds a HUD, a settings menu over the game, zoom, toggle sprint,
       waypoints and other tweaks, on Fabric, Legacy Fabric, Quilt, Forge and NeoForge for most versions from 1.8 to 26.4.
@@ -172,17 +126,6 @@ const statusClass: Record<Status, string> = {
       </article>
     </div>
 
-    <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {
-        small.map((f) => (
-          <li class="card flex flex-col p-6">
-            <span class:list={["chip", statusClass[f.status]]}>{f.status}</span>
-            <h3 class="mt-3 font-display text-[1.35rem] leading-tight font-extrabold tracking-[-0.04em]">{f.title}</h3>
-            <p class="mt-2 text-[0.9375rem] text-text-muted">{f.text}</p>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 </section>
 
@@ -262,6 +205,25 @@ const statusClass: Record<Status, string> = {
     color: var(--swoop-text);
     box-shadow: 0 -20px 50px -20px rgb(0 0 0 / 0.5);
     font-size: 0.9375rem;
+  }
+  /* The UI comes up out of the bottom edge as its tile scrolls in. The timeline is the tile's,
+     which clips the UI and would otherwise count as its scroller. */
+  .tile {
+    view-timeline-name: --tile;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tile-ui {
+        animation: ui-rise linear both;
+        animation-timeline: --tile;
+        animation-range: entry 25% entry 100%;
+      }
+    }
+  }
+  @keyframes ui-rise {
+    from {
+      transform: translateY(45%);
+    }
   }
   .tile-ui-hud {
     padding: 0.5rem 0.5rem 0;

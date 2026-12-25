@@ -9,8 +9,8 @@ const groups: { title: string; links: [string, string][] }[] = [
   {
     title: "Swoop",
     links: [
-      ["/#features", "Features"],
-      ["/#servers", "For server owners"],
+      ["/features/", "Features"],
+      ["/#performance", "Performance"],
       ["/download/", "Download"],
       ["/news/", "News"],
       ["/changelog/", "Changelog"],
@@ -74,16 +74,16 @@ const groups: { title: string; links: [string, string][] }[] = [
         </a>
         <span class="font-mono text-xs tracking-wide uppercase">&copy; {year} Xena Studios</span>
       </p>
-      <p class="text-xs">
-        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
-      </p>
+      <div class="grid gap-1.5 text-xs sm:text-right">
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+        <!-- PayNow asks for this line and these links on the site that sells. -->
+        <p>
+          PayNow.gg is the Merchant of Record for all purchases:{" "}
+          <a href="https://paynow.gg/legal/buyer-agreement" class="underline underline-offset-2 hover:text-text">Buyer Agreement</a>,{" "}
+          <a href="https://paynow.gg/terms-of-use" class="underline underline-offset-2 hover:text-text">Terms of Use</a>,{" "}
+          <a href="https://paynow.gg/privacy-policy" class="underline underline-offset-2 hover:text-text">Privacy Policy</a>
+        </p>
+      </div>
     </div>
-    <!-- PayNow asks for this line and these links on the site that sells. -->
-    <p class="wrap pb-6 text-xs text-text-muted">
-      PayNow.gg is the Merchant of Record for all purchases:{" "}
-      <a href="https://paynow.gg/legal/buyer-agreement" class="underline underline-offset-2 hover:text-text">Buyer Agreement</a>,{" "}
-      <a href="https://paynow.gg/terms-of-use" class="underline underline-offset-2 hover:text-text">Terms of Use</a>,{" "}
-      <a href="https://paynow.gg/privacy-policy" class="underline underline-offset-2 hover:text-text">Privacy Policy</a>
-    </p>
   </div>
 </footer>

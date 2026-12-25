@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   "/",
   "/download/",
+  "/features/",
   "/news/",
   "/news/in-development/",
   "/changelog/",

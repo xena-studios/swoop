@@ -48,7 +48,6 @@ const cards: [family: string, x: number, y: number, r: number][] = [
 <style>
   .versions {
     position: relative;
-    height: 260vh;
     view-timeline-name: --versions;
   }
   .versions-stage {
@@ -101,6 +100,15 @@ const cards: [family: string, x: number, y: number, r: number][] = [
   /* With scroll timelines: the covers start stacked behind the title and fly out in turn. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      /* The room to scroll through, only where something happens in it. */
+      .versions {
+        height: 260vh;
+      }
+      @media (max-width: 47.99rem) {
+        .versions {
+          height: 200vh;
+        }
+      }
       .vcard {
         animation: vcard-out linear both;
       }
@@ -134,9 +142,6 @@ const cards: [family: string, x: number, y: number, r: number][] = [
   }
 
   @media (max-width: 47.99rem) {
-    .versions {
-      height: 200vh;
-    }
     .vcard-side {
       display: none;
     }

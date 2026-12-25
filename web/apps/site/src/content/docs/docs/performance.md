@@ -9,7 +9,7 @@ description: What Swoop does for frame rates on 1.8.9 and on modern versions, ho
 | 1.8.9, open terrain | 131 FPS | 361 to 376 FPS |
 | 1.15.2, busy town | 108 FPS | 221 FPS |
 
-On modern versions Swoop installs the Sodium family, so frame rates are level with other Sodium packs. It [starts sooner and uses less memory](#compared-with-another-launcher-and-modpack) than the one we compared it with.
+On modern versions Swoop installs the Sodium family, so frame rates are level with other Sodium packs. It [starts sooner and uses less memory](#compared-with-fabulously-optimized-in-prism) than the one we compared it with.
 
 These were measured on one Apple Silicon Mac (M1 Pro) with nothing else heavy running, in a small 854×480 window, in December 2026. Your numbers depend on your computer; the comparison is what matters.
 
@@ -48,6 +48,16 @@ A town scene built to look like a server lobby: 99 closed houses with chests, vi
 | Average FPS | 131 | 361 to 376 |
 | 1% lows | 80 FPS | 140 to 147 FPS |
 
+Next to the mods people use for frame rates on Forge 1.8.9, in the same town. These were taken while the Mac was busy with other work, so the frame rates are lower than above; CPU time is the steadier number.
+
+| Forge 1.8.9 | Average FPS | CPU time per frame |
+| --- | --- | --- |
+| Swoop | 147 | 3.5 ms |
+| PolyPatcher | 98 | 7.4 ms |
+| Patcher with OptiFine | 97 | 5.4 ms |
+| OptiFine | 68 | 12.6 ms |
+| Vanilla | 45 | 15.5 ms |
+
 In open terrain there's less for entity culling to skip, so most of the gain there is the renderer. On PCs where the processor is the limit rather than the graphics card, the CPU time saved shows up even more in FPS.
 
 How the benchmark works, and every run, is in [docs/perf.md](https://github.com/xena-studios/swoop/blob/main/docs/perf.md) in the repository.
@@ -58,11 +68,11 @@ From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the 
 
 1.14 and 1.15 have no Sodium or entity culling mod, so there Swoop has [its own performance modules](#114-and-115).
 
-### Compared with another launcher and modpack
+### Compared with Fabulously Optimized in Prism
 
-Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of each, medians. The other column is a popular Sodium-based modpack in another open-source launcher, with that launcher's own Java and memory settings; [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md) names both.
+Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of each, medians. The other column is Fabulously Optimized 16.0.0-alpha.2, started the way Prism Launcher starts it, with Prism's own Java and memory settings.
 
-| | Swoop pack, Swoop launcher | Other pack and launcher |
+| | Swoop | Fabulously Optimized in Prism |
 | --- | --- | --- |
 | Average FPS (town) | 359 | 359 |
 | 1% lows (town) | 122.5 FPS | 122.1 FPS |
@@ -73,11 +83,11 @@ Minecraft 26.4, the same town scene, 854×480, render distance 12, five runs of 
 
 In game, the two are level: both use the Sodium family, and this Mac's graphics card sets the frame rate. Swoop starts about 2 seconds sooner, loads chunks faster and peaks about 28% lower in memory. How the comparison is set up is in [docs/bench-modern.md](https://github.com/xena-studios/swoop/blob/main/docs/bench-modern.md).
 
-### Compared with another client
+### Compared with OneClient
 
-A newer build on Minecraft 26.4.1, next to another popular client on the same Mac: the same scenes, six runs of each, medians.
+A newer build on Minecraft 26.4.1, next to OneClient's modpack on the same Mac, with OneClient's own memory settings: the same scenes, six runs of each, medians.
 
-| | Swoop | Other client |
+| | Swoop | OneClient |
 | --- | --- | --- |
 | Average FPS (town) | 890 | 912 |
 | 1% lows (town) | 402 FPS | 365 FPS |
@@ -87,6 +97,10 @@ A newer build on Minecraft 26.4.1, next to another popular client on the same Ma
 | Loading the world's chunks | 7.3 s | 6.7 s |
 
 The town is level: runs of one client differ by more than those 2%. These frame rates are higher than in the table above because both clients include Slipstream, a mod that lifts a macOS display limit. It only does something on Macs.
+
+### Lunar, Badlion and Dawn
+
+We haven't measured these. The benchmark is a mod that builds the same scene and drives the camera in both clients, so a client has to be able to load it. If we find a fair way to measure them, the results will go here, whichever way they come out.
 
 ## 1.14 and 1.15
 

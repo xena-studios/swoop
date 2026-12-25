@@ -1,14 +1,12 @@
 ---
 import BlockSteps from "../components/BlockSteps.astro";
-import AdvancedGrid from "../components/AdvancedGrid.astro";
+import Icon from "../components/Icon.astro";
 import FeatureTiles from "../components/FeatureTiles.astro";
-import JoinScene from "../components/JoinScene.astro";
 import LiveDemo from "../components/LiveDemo.astro";
 import Bird from "../components/Bird.astro";
 import LoadersScene from "../components/LoadersScene.astro";
 import OsDetect from "../components/OsDetect.astro";
 import PerformanceScene from "../components/PerformanceScene.astro";
-import ServersScene from "../components/ServersScene.astro";
 import VersionsScene from "../components/VersionsScene.astro";
 import { REPO_URL, latestRelease } from "../data/release";
 import Base from "../layouts/Base.astro";
@@ -108,13 +106,7 @@ const questions: [string, string][] = [
 
   <LoadersScene />
 
-  <JoinScene />
-
   <FeatureTiles />
-
-  <AdvancedGrid />
-
-  <ServersScene />
 
   <BlockSteps />
   <div class="band theme-dark text-text">
@@ -135,19 +127,22 @@ const questions: [string, string][] = [
         <h2 id="open-title" class="h-section text-center">Open source</h2>
         <ul class="mt-12 grid gap-5 md:grid-cols-3">
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Licences</h3>
+            <span class="icon-box"><Icon name="scale" /></span>
+            <h3 class="mt-5 font-display text-2xl font-extrabold tracking-[-0.04em]">Licences</h3>
             <p class="mt-2 text-text-muted">
               AGPL-3.0 for the launcher and the mod, MPL-2.0 for the server plugin. Use it and change it; it stays open.
             </p>
           </li>
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Your files</h3>
+            <span class="icon-box"><Icon name="folder" /></span>
+            <h3 class="mt-5 font-display text-2xl font-extrabold tracking-[-0.04em]">Your files</h3>
             <p class="mt-2 text-text-muted">
               Instances are folders on your disk. Importing copies from other launchers and leaves theirs alone.
             </p>
           </li>
           <li class="card bg-sunken p-7">
-            <h3 class="font-display text-2xl font-extrabold tracking-[-0.04em]">Apple Silicon</h3>
+            <span class="icon-box"><Icon name="cpu" /></span>
+            <h3 class="mt-5 font-display text-2xl font-extrabold tracking-[-0.04em]">Apple Silicon</h3>
             <p class="mt-2 text-text-muted">
               Swoop runs natively: it brings an arm64 Java and the native libraries each version needs, back to the first builds.
             </p>
@@ -393,6 +388,25 @@ const questions: [string, string][] = [
   }
   .faq-item[open] .faq-plus::after {
     rotate: 0deg;
+  }
+  /* The answer opens under its question, where the browser can animate it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq-item::details-content {
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        height 280ms var(--ease-out-quint),
+        opacity 200ms ease-out,
+        content-visibility 280ms allow-discrete;
+    }
+    .faq-item[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
   }
   .faq-item p {
     max-width: 44rem;

@@ -1,0 +1,442 @@
+---
+// Features (src/data/features.ts): the big things as picture tiles, then every in-game module
+// in a grid with search and a filter by kind, then the launcher's smaller tools. Without a
+// script the whole grid is there and the search isn't.
+import Arrow from "../components/Arrow.astro";
+import HighlightArt from "../components/HighlightArt.astro";
+import Icon from "../components/Icon.astro";
+import ModuleArt from "../components/ModuleArt.astro";
+import { highlights, kinds, modules, tools } from "../data/features";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Features"
+  description="What Swoop does: every Minecraft version, Forge and Fabric, modpacks, friends, cosmetics, and the HUD, PvP and visual modules in game."
+>
+  <section class="wrap ft-top" aria-labelledby="ft-title">
+    <h1 id="ft-title" class="h-page enter">Features</h1>
+    <div class="enter mt-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-4" style="--d: 70ms; --rise: 0.5rem">
+      <p class="lede">A launcher for every version of Minecraft, and {modules.length} modules in game.</p>
+      <a href="#modules" class="link-quiet">Search the modules <Arrow /></a>
+    </div>
+    <ul class="ft-tiles mt-10">
+      {
+        highlights.map((h, i) => (
+          <li>
+            <a href={h.href} class:list={["ft-tile", i < 2 ? "ft-big" : "card"]}>
+              {i < 2 && (
+                <img
+                  src={`/backgrounds/${i === 0 ? "snowy-peaks" : "autumn-valley"}-1280.webp`}
+                  alt=""
+                  width="1280"
+                  height="720"
+                  decoding="async"
+                  class="ft-photo"
+                />
+              )}
+              <div class="ft-words">
+                <span class="icon-box">
+                  <Icon name={h.icon} />
+                </span>
+                <div>
+                  <h2>{h.name}</h2>
+                  <p>{h.text}</p>
+                  {h.signIn && <p class="ft-wait">Opens with sign-in</p>}
+                </div>
+              </div>
+              <div class="ft-stage">
+                <HighlightArt name={h.name} />
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="modules" class="section scroll-mt-16" aria-labelledby="modules-title" data-modules>
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <h2 id="modules-title" class="h-section">In game</h2>
+        <a href="/docs/modules/" class="link-quiet">What each one does <Arrow /></a>
+      </div>
+      <p class="lede mt-6">
+        Turn each one on or off in the Right Shift menu. HUD elements go where you drag them, in seven styles.
+      </p>
+
+      <div class="ft-bar" data-bar hidden>
+        <div class="ft-find">
+          <Icon name="search" />
+          <input type="search" placeholder="Search modules" aria-label="Search modules" data-search />
+        </div>
+        <div class="ft-kinds" role="group" aria-label="Kind">
+          {
+            ["All", ...kinds].map((k, i) => (
+              <button type="button" data-kind={i === 0 ? "" : k} aria-pressed={i === 0 ? "true" : "false"}>
+                {k}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="ft-count" role="status" data-count>{modules.length} modules</p>
+
+      <ul class="ft-grid">
+        {
+          modules.map((m) => (
+            <li class="card" data-module={m.kind} data-text={`${m.name} ${m.text} ${m.kind}`.toLowerCase()}>
+              <ModuleArt name={m.name} />
+              <div class="ft-body">
+                <h3>
+                  <Icon name={m.icon} size={18} />
+                  {m.name}
+                </h3>
+                <p>{m.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ft-none" data-none hidden>Nothing matches that. Try a shorter word, or All.</p>
+      <p class="mt-8 text-sm text-text-muted">
+        Some modules only exist on some versions. <a href="/docs/supported-versions/" class="link">Supported versions</a> has the list.
+      </p>
+    </div>
+  </section>
+
+  <section class="section pt-0" aria-labelledby="tools-title">
+    <div class="wrap">
+      <h2 id="tools-title" class="h-section">In the launcher</h2>
+      <ul class="ft-tools mt-10">
+        {
+          tools.map(([name, icon, text]) => (
+            <li>
+              <span class="icon-box">
+                <Icon name={icon} />
+              </span>
+              <div>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-10 max-w-3xl text-sm text-text-muted">
+        All of this is in the development builds. "Opens with sign-in" means it's built, and waits for Mojang's approval of Swoop's
+        Microsoft sign-in.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-modules]");
+  if (root) {
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s) as T;
+    const box = one<HTMLInputElement>("[data-search]");
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-kind]")];
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-module]")];
+    let kind = "";
+    const filter = () => {
+      const words = box.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const card of cards) {
+        const hit = (!kind || card.dataset.module === kind) && words.every((w) => card.dataset.text?.includes(w));
+        card.hidden = !hit;
+        if (hit) shown++;
+      }
+      one("[data-count]").textContent = `${shown} ${shown === 1 ? "module" : "modules"}`;
+      one("[data-none]").hidden = shown > 0;
+    };
+    // Choosing a kind: the cards that stay slide to their new places and the rest fade in.
+    // Typing filters at once, without this.
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const move = (change: () => void) => {
+      if (still.matches) return change();
+      const from = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
+      for (const c of cards) for (const a of c.getAnimations()) a.cancel();
+      change();
+      for (const c of cards) {
+        if (c.hidden) continue;
+        const to = c.getBoundingClientRect();
+        if (to.top > innerHeight * 1.5) break;
+        const was = from.get(c);
+        c.animate(
+          was
+            ? [{ transform: `translate(${was.left - to.left}px, ${was.top - to.top}px)` }, { transform: "none" }]
+            : [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }],
+          { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
+    };
+    one("[data-bar]").hidden = false;
+    box.addEventListener("input", filter);
+    for (const b of buttons)
+      b.addEventListener("click", () => {
+        kind = b.dataset.kind ?? "";
+        for (const other of buttons) other.setAttribute("aria-pressed", String(other === b));
+        move(filter);
+      });
+    // A browser that restores the typed text on Back gets the list that goes with it.
+    if (box.value) filter();
+  }
+</script>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+  .ft-top {
+    padding-top: 2.5rem;
+  }
+  .ft-tiles {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .ft-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    transition:
+      translate 160ms var(--ease-out-quint),
+      box-shadow 160ms var(--ease-out-quint);
+  }
+  .ft-tile:active {
+    translate: 0 4px;
+    box-shadow: 0 2px 0 var(--edge);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .ft-tile:hover:not(:active) {
+      translate: 0 -2px;
+      box-shadow: 0 8px 0 var(--edge);
+    }
+    .ft-tile:hover .ft-photo {
+      scale: 1.03;
+    }
+  }
+  .ft-words {
+    display: flex;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem 1.5rem;
+  }
+  .ft-tile h2 {
+    font-family: var(--swoop-font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+  .ft-tile p {
+    margin-top: 0.4rem;
+    color: var(--swoop-text-muted);
+  }
+  .ft-tile .ft-wait {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--swoop-text);
+  }
+  /* The picture first on a small card, under the words on the two large ones. */
+  .ft-tile.card .ft-stage {
+    order: -1;
+    height: 13rem;
+    margin: 0.5rem 0.5rem 0;
+    overflow: hidden;
+    border-radius: 1.1rem;
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 0%, color-mix(in oklch, var(--swoop-text) 7%, transparent), transparent),
+      var(--swoop-sunken);
+  }
+  .ft-big {
+    border-radius: 1.75rem;
+    color: #f7f4ee;
+    box-shadow: 0 6px 0 var(--edge);
+  }
+  .ft-big .ft-words {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    padding-bottom: 0;
+  }
+  .ft-big h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1;
+  }
+  .ft-big p {
+    color: rgb(247 244 238 / 0.92);
+  }
+  .ft-big .icon-box {
+    background: rgb(247 244 238 / 0.16);
+    color: inherit;
+  }
+  .ft-big .ft-stage {
+    height: 14rem;
+    margin-top: auto;
+  }
+  .ft-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 700ms var(--ease-out-quint);
+  }
+  .ft-big::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(14 12 10 / 0.72), rgb(14 12 10 / 0.12) 60%);
+  }
+
+  .ft-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .ft-find {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 28rem;
+  }
+  .ft-find :global(svg) {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--swoop-text-muted);
+    pointer-events: none;
+  }
+  .ft-find input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 1.25rem 0 3rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--swoop-raised);
+    box-shadow: 0 5px 0 var(--edge);
+    color: var(--swoop-text);
+    font: inherit;
+    font-size: 1.0625rem;
+  }
+  .ft-find input::placeholder {
+    color: var(--swoop-text-muted);
+    opacity: 1;
+  }
+  .ft-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ft-kinds button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.8rem;
+    background: var(--swoop-muted);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    transition: background-color 160ms var(--ease-out-quint);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ft-kinds button:not([aria-pressed="true"]):hover {
+      background: var(--swoop-rule);
+    }
+  }
+  .ft-kinds [aria-pressed="true"] {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  .ft-count {
+    margin: 1.75rem 0 1rem;
+    font-weight: 700;
+    color: var(--swoop-text-muted);
+  }
+  .ft-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: 1.1rem;
+  }
+  .ft-grid li {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ft-body {
+    padding: 1.1rem 1.25rem 1.3rem;
+  }
+  .ft-grid h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--swoop-font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+  .ft-grid h3 :global(svg) {
+    flex: none;
+    color: var(--swoop-text-muted);
+  }
+  .ft-grid p,
+  .ft-tools p {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--swoop-text-muted);
+  }
+  .ft-none {
+    padding: 3rem 0;
+    text-align: center;
+    color: var(--swoop-text-muted);
+  }
+  .ft-tools {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  .ft-tools li {
+    display: flex;
+    gap: 1rem;
+  }
+  .ft-tools h3 {
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+  @media (min-width: 40rem) {
+    .ft-tiles,
+    .ft-tools {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    .ft-tiles {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .ft-tiles li {
+      grid-column: span 2;
+    }
+    /* The two that matter most, larger. */
+    .ft-tiles li:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+    .ft-big {
+      min-height: 27rem;
+    }
+    .ft-tools {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .ft-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .ft-body {
+      padding: 0.9rem 1rem 1.1rem;
+    }
+  }
+</style>

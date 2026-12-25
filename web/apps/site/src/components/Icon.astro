@@ -1,0 +1,26 @@
+---
+// A Lucide icon (src/data/icons.ts) in the text's colour. Always beside words, so it's hidden
+// from screen readers.
+import { type IconName, icons } from "../data/icons";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 20, class: className } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  class={className}
+  set:html={icons[name]}
+/>

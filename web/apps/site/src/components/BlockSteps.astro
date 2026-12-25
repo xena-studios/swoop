@@ -30,6 +30,13 @@ heights.slice(0, COLS).forEach((h, x) => {
     height: calc(100vw / 32 * 3);
     fill: currentColor;
   }
+  /* A pixel under the band on either side, so rounding never leaves a line between them. */
+  .steps {
+    margin-bottom: -1px;
+  }
+  .steps-flip {
+    margin: -1px 0 0;
+  }
   .steps-flip svg {
     transform: scaleY(-1);
   }

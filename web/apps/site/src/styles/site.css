@@ -24,9 +24,12 @@
   --edge-accent: color-mix(in oklab, var(--swoop-accent) 62%, var(--swoop-edge));
   --radius-card: var(--swoop-radius-xl);
   /* The band colour (the middle band, the stepped edges and the footer): ink on the light page,
-     a step lighter than the page when it's dark, so the steps show in both. */
-  --band: #0d0c0b;
+     a step lighter than the page when it's dark, so the steps show in both. Set on the root
+     only: the bands are `.theme-dark`, and have to keep the colour of their edges. */
   --radius-btn: var(--swoop-radius-md);
+}
+:root {
+  --band: #0d0c0b;
 }
 
 /* Page to page: the browser crossfades (cross-document view transitions, no JS);
@@ -214,7 +217,7 @@
     text-decoration: none;
     white-space: nowrap;
     color: var(--swoop-text);
-    background: var(--swoop-sunken);
+    background: var(--swoop-muted);
     box-shadow: 0 4px 0 var(--btn-edge);
     transition:
       background-color 160ms var(--ease-out-quint),
@@ -229,7 +232,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .btn:not(:disabled):hover {
-      background: var(--swoop-muted);
+      background: var(--swoop-rule);
     }
     .btn-primary:not(:disabled):hover {
       background: var(--swoop-accent-strong);
@@ -291,7 +294,7 @@
     min-height: 2.75rem;
     padding: 0 1.1rem;
     border-radius: var(--radius-btn);
-    background: var(--swoop-sunken);
+    background: var(--swoop-muted);
     color: var(--swoop-text);
     font-weight: 800;
     font-size: 0.875rem;
@@ -308,7 +311,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .seg > a:not([data-active]):hover {
-      background: var(--swoop-muted);
+      background: var(--swoop-rule);
     }
   }
 
@@ -523,6 +526,18 @@
     from {
       opacity: 0;
     }
+  }
+
+  /* An icon in a soft square, beside or over a name. */
+  .icon-box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--swoop-muted);
+    color: var(--swoop-text);
   }
 
   .skip-link {
