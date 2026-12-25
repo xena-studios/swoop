@@ -55,7 +55,8 @@ test("Shift+F10 and the menu key open it from the keyboard", async ({ page }) =>
   await poster(page, "Survival").focus();
   await page.keyboard.press("Shift+F10");
   const menu = page.getByRole("menu");
-  await expect(menu).toBeVisible();
+  // It takes focus just after it shows; an arrow key before that goes to the card.
+  await expect(menu).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(menu.locator("[data-highlighted]")).toHaveCount(1);
   await page.keyboard.press("Escape");

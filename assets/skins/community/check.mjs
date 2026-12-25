@@ -103,7 +103,14 @@ for (const e of list) {
 // How many skins a style has, and how many of them are slim. Most have regular arms, with a few
 // slim ones in each of the first ten styles and none in the last two.
 const COUNTS = {
-  everyday: { skins: 157, slim: [0, 0] },
+  painterly: { skins: 91 },
+  flat: { skins: 97 },
+  pastel: { skins: 99 },
+  retro: { skins: 96 },
+  anime: { skins: 87, slim: [9, 20] },
+  gothic: { skins: 98 },
+  forged: { skins: 98 },
+  everyday: { skins: 153, slim: [0, 0] },
   cookie: { skins: 12, slim: [0, 0] },
 };
 const USUAL = { skins: 100, slim: [10, 20] };
@@ -111,16 +118,11 @@ for (const style of STYLES) {
   const {
     skins: want,
     slim: [least, most],
-  } = COUNTS[style] ?? USUAL;
+  } = { ...USUAL, ...COUNTS[style] };
   const mine = list.filter((e) => e.style === style);
   const slim = mine.filter((e) => e.model === "slim").length;
   if (mine.length !== want) fail(style, `has ${mine.length} skins, not ${want}`);
   if (slim < least || slim > most) fail(style, `has ${slim} slim skins, not ${least} to ${most}`);
-}
-
-// Skins kept out of the gallery are ones that exist.
-for (const id of JSON.parse(readFileSync(join(here, "held.json"), "utf8"))) {
-  if (!seen.id.has(id)) fail(id, "is in held.json, but there's no such skin");
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.

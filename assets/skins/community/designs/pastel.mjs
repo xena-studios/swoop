@@ -1296,7 +1296,6 @@ Candy Clown | c neutral music | milk #e87890 heartcheek happy | hair cloudy #ffb
 Sleepy Fox | c animal autumn | | pet fox #f8c49c #fff4e8 #c89078; jumper #fff4e0 #c8d8a8 stripes big; scarf #c8d8a8 #fff; cap #c8d8a8 #fff pom
 Swan Song | s girl dance | cocoa #a8b8d0 dreamy | hair odango #e8e4ec #fff; dress #fff #e4ecf8 #c8d8f0 straps layers lace; tutu #fff #e4ecf8; wings #fff #c8d8f0; shoes #f8d8e0 bows #fff; crown #ffe9a8 #c8d8f0
 Mermaid Tide | c girl sea fantasy | honey #48b0b8 sparkle | hair waterfall #a8e4e0 #d0b8f4; dress #c0f0ec #d0b8f4 #fff scallops straps long; clips #ffc8d0 #fff; bow #ffc8d0 waist; back shell #ffc8d0 #fff
-Paper Lanterns | c boy night | honey #e08058 | hair swept #6c5058 #987078; coat #ffc8a8 #fff0d0 long; bottoms #a87878; bow #e88878 waist; shoes #a87878; back sun #ff9878 #ffe08a
 Honeydew | c girl fruit | petal #88b850 cat | hair bob #d0e8a0 #f4fad8; hood #d0ecb0 #fff kitty; dress #e4f8c8 #a8d080 #fff sleeves scallops; socks #a8d080 #fff stripes; shoes #a8d080; tail #d0ecb0 #fff; back drop #a8d080
 Jelly Lantern | c sea neutral | | pet jelly #d4d0fc #ffd0ea #a8e4f4; bow #ffd0ea; back drop #fff
 Weekend Painter | c boy art | mocha #70a8d0 freckles | hair crop #4c3c40 #6c5458; blouse #fff; overalls #a8c8ec #ffe08a sprinkles; beret #ff98a0 #fff; shoes #ffe08a; bag #ffe08a #ff98a0

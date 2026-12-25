@@ -244,6 +244,30 @@ describe("PayNow webhook", () => {
     expect(await owned(player)).toEqual([cape.id, set.id, wings].sort());
   });
 
+  it("gives an item once when two checkouts for it are paid, and either can be refunded", async () => {
+    for (const refund of [0, 1]) {
+      const player = await signIn();
+      const cape = await forSale();
+      // Both opened before either is paid; after that no more can be.
+      const open = [await checkout(player, cape.id), await checkout(player, cape.id)];
+      const ids = [fresh(), fresh()] as const;
+      for (const i of [0, 1]) {
+        const paid = order(ids[i] as string, open[i] as string, [cape.product]);
+        await paynow(paid);
+        // The same message again, and a new message about the same order.
+        await paynow(paid);
+        await paynow({ ...paid, event_id: fresh() });
+      }
+      expect(await owned(player)).toEqual([cape.id]);
+      expect((await player.post("/v1/me/checkout", { item: cape.id })).status).toBe(409);
+      // One payment back: the other still pays for it. Both back: it goes.
+      await paynow(refunded(ids[refund] as string));
+      expect(await owned(player)).toEqual([cape.id]);
+      await paynow(refunded(ids[1 - refund] as string));
+      expect(await owned(player)).toEqual([]);
+    }
+  });
+
   it("drops checkouts nobody paid for after 30 days, and keeps paid ones", async () => {
     const player = await signIn();
     const cape = await forSale();

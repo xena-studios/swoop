@@ -2,8 +2,8 @@
 // rows in D1. They have no uploader: they belong to HOUSE_UUID (src/house.ts), a row with an
 // empty name that the API answers as `"owner": null`.
 // Pictures go through the Worker's own PNG reader and writer, as in POST /v1/skins.
-// Safe to run again: it only adds what isn't there. A skin an admin removed comes back, so add
-// it to held.json first.
+// Safe to run again: it only adds what isn't there. A skin an admin removed comes back, so take
+// its design out first.
 //
 //   node scripts/skins.mjs            what it would do
 //   node scripts/skins.mjs --local    do it to `wrangler dev`'s database
@@ -19,12 +19,7 @@ import { decodeSkinPng, encodePng } from "../src/png.ts";
 const api = join(import.meta.dirname, "..");
 const assets = join(api, "../../../assets/skins/community");
 const read = (name) => JSON.parse(readFileSync(join(assets, name), "utf8"));
-const all = read("skins.json");
-const held = new Set(read("held.json"));
-for (const id of held) {
-  if (!all.some((s) => s.id === id)) throw new Error(`held.json: there's no skin called ${id}`);
-}
-const skins = all.filter((s) => !held.has(s.id));
+const skins = read("skins.json");
 
 const where = ["--remote", "--local"].find((w) => process.argv.includes(w));
 const out = mkdtempSync(join(tmpdir(), "swoop-skins-"));
@@ -67,7 +62,7 @@ const list = join(out, "pictures.json");
 writeFileSync(list, JSON.stringify(pictures));
 const file = join(out, "skins.sql");
 writeFileSync(file, `${rows.join("\n")}\n`);
-console.log(`${skins.length} skins, ${held.size} held back`);
+console.log(`${skins.length} skins`);
 if (where) {
   // Pictures first, so no skin is ever listed without one.
   wrangler(

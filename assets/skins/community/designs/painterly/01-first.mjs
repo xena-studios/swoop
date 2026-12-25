@@ -125,38 +125,6 @@ export default [
     },
   },
   {
-    id: "moss-hijab",
-    name: "Moss Garden",
-    model: "classic",
-    tags: ["hijab", "everyday", "nature"],
-    draw(s) {
-      person(s, TONE.honey);
-      const linen = ramp("#E9DCC0");
-      shirt(s, cloth(linen, { tex: "fold" }), { sleeve: 11, neck: "high", cuff: "#B98A54" });
-      skirt(s, cloth("#8C5A3C", { tex: "fold" }), {
-        waist: 8,
-        len: 11,
-        hem: tile("ab", { a: "#D9A45A", b: "#6E3F2C" }),
-      });
-      s.stamp("legs", "outer", "front", 0, 5, ["f...", "...g", ".f..", "...."], {
-        f: at("#E8C06A", 1),
-        g: at("#B8C46A", 1),
-      });
-      shoes(s, "#5B3A30", { h: 2 });
-      hijab(s, cloth("#6F8B4E", { tex: "satin", soft: 0.8 }), {
-        front: "57887654",
-        back: "68999986",
-        under: "#3F5A3A",
-        pin: "#F0C95A",
-      });
-      face(s, [".b....b.", "LwD..DwL", "lWI..IWl", ".csaasc.", "...oO..."], {
-        eye: "#7B4B2A",
-        brow: "#4A2B22",
-      });
-      satchel(s, "#A9713F", { strap: "#7D4E30", side: "left" });
-    },
-  },
-  {
     id: "lantern-mage",
     name: "Lantern Mage",
     model: "classic",

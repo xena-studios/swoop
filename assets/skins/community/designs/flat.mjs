@@ -1137,7 +1137,6 @@ Fern | c girl nature | d low cheeks | hair sheet *pine down; top *lime leaf *pin
 Stop And Go | c robot neutral | | thing lights *slate *red *yellow *green; trousers *yellow *ink diagonal; gloves *green; shoes *yellow; print rings *green *white *green
 Opera Night | c boy | g close | hair side *ink; top *white; coat *plum maxi *mustard trim open; trousers *ink; bowtie *mustard; shoes *ink; tall *plum *mustard chest; print moon *mustard
 Sleepy Bear | c animal night | | thing bear *brown *tan; top *sky *white hoops; trousers *sky *white hoops; tall *sky *white hoops; print moon *navy
-Sari Shop | s girl | e wide cheeks | hair long *ink plait *yellow; top *orange short; skirt *pink *yellow maxi trim; sash *pink; band *yellow; shoes *mustard
 Newspaper Round | c boy job | c wide | hair bowl *cocoa; top *red *white sleeves; trousers *blue crop; satchel *cream *ink; socks *white *red hoops; shoes *ink *white; cap *blue *blue
 Pinwheel | c girl | a wink smile | hair corner *coral; top *yellow star *red *blue bare; trousers *blue shorts *white hem; socks *red tall; shoes *yellow; band *blue; print tri *blue *red
 Paper Crown | c boy birthday | d big smile | hair cap *cocoa; top *purple bolt *yellow; trousers *slate; crown *yellow *red; cloak *red *yellow; shoes *white; print star *yellow
@@ -1163,11 +1162,9 @@ Ink Blot | c boy | b low | hair teeth *ink; top *white *ink spots; trousers *ink
 Sunday Pie | c girl food | c wide smile | hair arch *rust; top *pink *white spots mid; apron *cream heart *red; skirt *red long; band *cream wide; shoes *brown
 House Proud | c neutral | | thing house *navy *coral *cream *yellow; shoes *green
 Radio Operator | c girl job | f close | hair block *ink; top *mustard; trousers *brown *mustard stripe; phones *red *ink; belt *ink *stone; badge *red; shoes *ink high; bag *slate *red
-Desert Walker | c neutral desert | d line | top *cream; coat *cream *rust maxi trim; trousers *tan; veil *rust; satchel *brown *mustard; shoes *brown
 Giraffe Tall | c animal | | thing giraffe *yellow *rust *cream; scarf *green; shoes *brown
 Swimming Lesson | c boy sea | b ring *blue | hair high *rust thin; top *orange *orange bare fish *white *ink; trousers *blue *white shorts hem; cap *yellow *yellow; shoes *blue
 Jazz Hands | c boy music | g grin | hair tower *ink; top *yellow; coat *purple note *yellow behind short open; trousers *purple *yellow stripe; bowtie *red; gloves *white; brim *purple *yellow; shoes *white *ink
-Folk Dance | c girl dance | a wide cheeks *red | hair long *mustard tails *red; top *white; bib *navy *red skirted; skirt *navy *red *yellow *green bands; flower *red *white; socks *white; shoes *red
 Traffic Cone | c neutral | b square *white | hair cap *rust; coat *orange *white *orange thirds; trousers *orange *white hoops; tall *orange *white chest; shoes *orange big
 Pineapple Rings | c fruit | | thing pineapple *yellow *mustard; trousers *red *white checks shorts; shades *red; shoes *red
 Pumpkin Patch | c halloween neutral | | thing pumpkin *orange *rust; top *ink; trousers *green; scarf *green; shoes *ink; print moon *orange
