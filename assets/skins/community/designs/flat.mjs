@@ -872,7 +872,9 @@ function figure(s, p) {
     whole(s, part, "base", a, 0, part === "head" ? 7 : 11, { top: true, bottom: true });
   const u = (q) => q.x + 40;
   const over = (part, fn, o = {}) => s.wrap(part, "base", 0, part === "head" ? 7 : 11, fn, o);
-  const all = (fn, o) => ["head", "body", "arms", "legs"].forEach((q) => over(q, fn, o));
+  const all = (fn, o) => {
+    for (const q of ["head", "body", "arms", "legs"]) over(q, fn, o);
+  };
   if (F.hoops)
     all((q) =>
       q.y % 4 === 2 && !(name === "bee" && q.part === "head")
