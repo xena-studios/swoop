@@ -28,7 +28,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#F4F1EA");
 const INK = ramp("#2E2E3A");
@@ -124,7 +124,7 @@ export default [
         style: "coily",
         b: { f: "33222233", r: "55555666", l: "55555666", k: "66666666" },
       });
-      const net = tile("a. .a", { a: at(INK, 1) });
+      const net = tile("ab ba", { a: at("#C9C3AE", 1), b: at("#C9C3AE", 3) });
       s.put("head", "outer", 4, 6, net);
       s.put("head", "outer", 7, 7, m);
       const st = cloth("#D9B46A", { tex: "straw" });
@@ -133,7 +133,7 @@ export default [
         band: "#8A5A38",
         brimMat: cloth("#D9B46A", { tex: "straw", lift: -0.6 }),
       });
-      s.stamp("head", "outer", "front", 1, 3, ["------", "------", "------"], {});
+      s.stamp("head", "outer", "front", 1, 3, ["------", "------", "------", "------"], {});
       s.put("body", "outer", 0, 0, m, { top: true });
       face(s, ["........", ".WD..DW.", ".WI..IW.", "HHHnnHHH", ".HHmmHH."], {
         eye: "#5A3A20",

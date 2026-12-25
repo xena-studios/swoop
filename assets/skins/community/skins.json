@@ -3,600 +3,700 @@
     "id": "snowberry-knit",
     "name": "Snowberry Knit",
     "model": "slim",
+    "style": "painterly",
     "tags": ["winter", "knitwear", "cozy"]
   },
   {
     "id": "corduroy-boy",
     "name": "Corduroy",
     "model": "classic",
+    "style": "painterly",
     "tags": ["casual", "autumn", "boy"]
   },
   {
     "id": "moss-hijab",
     "name": "Moss Garden",
     "model": "slim",
+    "style": "painterly",
     "tags": ["hijab", "everyday", "nature"]
   },
   {
     "id": "lantern-mage",
     "name": "Lantern Mage",
     "model": "classic",
+    "style": "painterly",
     "tags": ["fantasy", "mage", "magic"]
   },
   {
     "id": "pond-frog",
     "name": "Pond Frog",
     "model": "slim",
+    "style": "painterly",
     "tags": ["frog", "onesie", "cute"]
   },
   {
     "id": "midnight-lace",
     "name": "Midnight Lace",
     "model": "slim",
+    "style": "painterly",
     "tags": ["goth", "alt", "dark"]
   },
   {
     "id": "harbour-pirate",
     "name": "Harbour Pirate",
     "model": "classic",
+    "style": "painterly",
     "tags": ["pirate", "adventure", "sea"]
   },
   {
     "id": "copper-robot",
     "name": "Copper Robot",
     "model": "classic",
+    "style": "painterly",
     "tags": ["robot", "sci-fi", "machine"]
   },
   {
     "id": "marigold-braids",
     "name": "Marigold Braids",
     "model": "slim",
+    "style": "painterly",
     "tags": ["cottagecore", "farm", "spring"]
   },
   {
     "id": "ember-knight",
     "name": "Ember Knight",
     "model": "classic",
+    "style": "painterly",
     "tags": ["fantasy", "knight", "armor"]
   },
   {
     "id": "reindeer-jumper",
     "name": "Reindeer Jumper",
     "model": "classic",
+    "style": "painterly",
     "tags": ["winter", "holiday", "knitwear"]
   },
   {
     "id": "first-snow",
     "name": "First Snow",
     "model": "slim",
+    "style": "painterly",
     "tags": ["winter", "coat", "elegant"]
   },
   {
     "id": "snowdrift-snowman",
     "name": "Snowdrift",
     "model": "classic",
+    "style": "painterly",
     "tags": ["snowman", "winter", "holiday"]
   },
   {
     "id": "workshop-elf",
     "name": "Workshop Elf",
     "model": "classic",
+    "style": "painterly",
     "tags": ["holiday", "elf", "festive"]
   },
   {
     "id": "ski-racer",
     "name": "Ski Racer",
     "model": "classic",
+    "style": "painterly",
     "tags": ["winter", "sporty", "ski"]
   },
   {
     "id": "cocoa-hoodie",
     "name": "Cocoa Hoodie",
     "model": "slim",
+    "style": "painterly",
     "tags": ["cozy", "hoodie", "girl"]
   },
   {
     "id": "toy-drummer",
     "name": "Toy Drummer",
     "model": "classic",
+    "style": "painterly",
     "tags": ["holiday", "toy", "festive"]
   },
   {
     "id": "waddle-penguin",
     "name": "Waddle",
     "model": "classic",
+    "style": "painterly",
     "tags": ["penguin", "winter", "animal"]
   },
   {
     "id": "duffle-coat",
     "name": "Duffle Coat",
     "model": "classic",
+    "style": "painterly",
     "tags": ["winter", "coat", "boy"]
   },
   {
     "id": "ice-skater",
     "name": "Ice Skater",
     "model": "slim",
+    "style": "painterly",
     "tags": ["winter", "sporty", "ice"]
   },
   {
     "id": "half-pipe",
     "name": "Half Pipe",
     "model": "classic",
+    "style": "painterly",
     "tags": ["skater", "streetwear", "boy"]
   },
   {
     "id": "violet-static",
     "name": "Violet Static",
     "model": "slim",
+    "style": "painterly",
     "tags": ["gamer", "headset", "hoodie"]
   },
   {
     "id": "varsity-green",
     "name": "Varsity Green",
     "model": "classic",
+    "style": "painterly",
     "tags": ["varsity", "school", "boy"]
   },
   {
     "id": "peach-puffer",
     "name": "Peach Puffer",
     "model": "slim",
+    "style": "painterly",
     "tags": ["streetwear", "winter", "girl"]
   },
   {
     "id": "bucket-hat",
     "name": "Bucket Hat",
     "model": "classic",
+    "style": "painterly",
     "tags": ["streetwear", "summer", "casual"]
   },
   {
     "id": "cargo-khaki",
     "name": "Cargo Khaki",
     "model": "slim",
+    "style": "painterly",
     "tags": ["streetwear", "y2k", "girl"]
   },
   {
     "id": "retro-windbreaker",
     "name": "Retro Windbreaker",
     "model": "classic",
+    "style": "painterly",
     "tags": ["retro", "sporty", "boy"]
   },
   {
     "id": "patchwork-denim",
     "name": "Patchwork Denim",
     "model": "slim",
+    "style": "painterly",
     "tags": ["denim", "casual", "girl"]
   },
   {
     "id": "puddle-jumper",
     "name": "Puddle Jumper",
     "model": "slim",
+    "style": "painterly",
     "tags": ["rain", "cozy", "kid"]
   },
   {
     "id": "lumber-flannel",
     "name": "Lumber Flannel",
     "model": "classic",
+    "style": "painterly",
     "tags": ["flannel", "outdoors", "beard"]
   },
   {
     "id": "sunday-cardigan",
     "name": "Sunday Cardigan",
     "model": "slim",
+    "style": "painterly",
     "tags": ["cozy", "knitwear", "everyday"]
   },
   {
     "id": "night-market",
     "name": "Night Market",
     "model": "classic",
+    "style": "painterly",
     "tags": ["techwear", "streetwear", "masked"]
   },
   {
     "id": "autumn-term",
     "name": "Autumn Term",
     "model": "slim",
+    "style": "painterly",
     "tags": ["school", "preppy", "girl"]
   },
   {
     "id": "house-captain",
     "name": "House Captain",
     "model": "classic",
+    "style": "painterly",
     "tags": ["school", "preppy", "boy"]
   },
   {
     "id": "argyle-vest",
     "name": "Argyle",
     "model": "classic",
+    "style": "painterly",
     "tags": ["preppy", "smart", "boy"]
   },
   {
     "id": "court-side",
     "name": "Court Side",
     "model": "slim",
+    "style": "painterly",
     "tags": ["tennis", "sporty", "girl"]
   },
   {
     "id": "quiet-library",
     "name": "Quiet Library",
     "model": "slim",
+    "style": "painterly",
     "tags": ["librarian", "cozy", "vintage"]
   },
   {
     "id": "opening-night",
     "name": "Opening Night",
     "model": "classic",
+    "style": "painterly",
     "tags": ["formal", "suit", "elegant"]
   },
   {
     "id": "waltz-gown",
     "name": "Last Waltz",
     "model": "slim",
+    "style": "painterly",
     "tags": ["formal", "gown", "elegant"]
   },
   {
     "id": "pocket-watch",
     "name": "Pocket Watch",
     "model": "classic",
+    "style": "painterly",
     "tags": ["vintage", "formal", "steampunk"]
   },
   {
     "id": "young-queen",
     "name": "Young Queen",
     "model": "slim",
+    "style": "painterly",
     "tags": ["royal", "fantasy", "crown"]
   },
   {
     "id": "corner-bakery",
     "name": "Corner Bakery",
     "model": "classic",
+    "style": "painterly",
     "tags": ["baker", "chef", "work"]
   },
   {
     "id": "head-chef",
     "name": "Head Chef",
     "model": "slim",
+    "style": "painterly",
     "tags": ["chef", "work", "food"]
   },
   {
     "id": "village-doctor",
     "name": "Village Doctor",
     "model": "slim",
+    "style": "painterly",
     "tags": ["doctor", "work", "kind"]
   },
   {
     "id": "static-heart",
     "name": "Static Heart",
     "model": "classic",
+    "style": "painterly",
     "tags": ["eboy", "alt", "boy"]
   },
   {
     "id": "cherry-soda",
     "name": "Cherry Soda",
     "model": "slim",
+    "style": "painterly",
     "tags": ["egirl", "alt", "pink"]
   },
   {
     "id": "riot-mohawk",
     "name": "Riot",
     "model": "slim",
+    "style": "painterly",
     "tags": ["punk", "alt", "mohawk"]
   },
   {
     "id": "velvet-count",
     "name": "Velvet Count",
     "model": "classic",
+    "style": "painterly",
     "tags": ["vampire", "spooky", "formal"]
   },
   {
     "id": "glowstick",
     "name": "Glowstick",
     "model": "slim",
+    "style": "painterly",
     "tags": ["scene", "alt", "neon"]
   },
   {
     "id": "bat-hoodie",
     "name": "Bat Hoodie",
     "model": "classic",
+    "style": "painterly",
     "tags": ["bat", "hoodie", "spooky"]
   },
   {
     "id": "pumpkin-keeper",
     "name": "Pumpkin Keeper",
     "model": "classic",
+    "style": "painterly",
     "tags": ["pumpkin", "spooky", "autumn"]
   },
   {
     "id": "sheet-ghost",
     "name": "Bedsheet Ghost",
     "model": "classic",
+    "style": "painterly",
     "tags": ["ghost", "spooky", "funny"]
   },
   {
     "id": "bandage-kid",
     "name": "Bandage Kid",
     "model": "classic",
+    "style": "painterly",
     "tags": ["mummy", "spooky", "boy"]
   },
   {
     "id": "bone-pyjamas",
     "name": "Bone Pyjamas",
     "model": "slim",
+    "style": "painterly",
     "tags": ["skeleton", "pyjamas", "cozy"]
   },
   {
     "id": "thicket-scout",
     "name": "Thicket Scout",
     "model": "slim",
+    "style": "painterly",
     "tags": ["elf", "fantasy", "forest"]
   },
   {
     "id": "old-oak-spirit",
     "name": "Old Oak",
     "model": "classic",
+    "style": "painterly",
     "tags": ["spirit", "forest", "nature"]
   },
   {
     "id": "teacup-witch",
     "name": "Teacup Witch",
     "model": "slim",
+    "style": "painterly",
     "tags": ["witch", "fantasy", "cozy"]
   },
   {
     "id": "moon-acolyte",
     "name": "Moon Acolyte",
     "model": "classic",
+    "style": "painterly",
     "tags": ["fantasy", "mage", "moon"]
   },
   {
     "id": "roadside-bard",
     "name": "Roadside Bard",
     "model": "classic",
+    "style": "painterly",
     "tags": ["fantasy", "bard", "music"]
   },
   {
     "id": "bottle-alchemist",
     "name": "Bottle Alchemist",
     "model": "slim",
+    "style": "painterly",
     "tags": ["alchemist", "fantasy", "science"]
   },
   {
     "id": "hearth-dragon",
     "name": "Hearth Dragonling",
     "model": "classic",
+    "style": "painterly",
     "tags": ["dragon", "fantasy", "creature"]
   },
   {
     "id": "anvil-smith",
     "name": "Anvil Smith",
     "model": "classic",
+    "style": "painterly",
     "tags": ["dwarf", "smith", "fantasy"]
   },
   {
     "id": "tide-caller",
     "name": "Tide Caller",
     "model": "slim",
+    "style": "painterly",
     "tags": ["mermaid", "ocean", "fantasy"]
   },
   {
     "id": "sunrise-paladin",
     "name": "Sunrise Paladin",
     "model": "slim",
+    "style": "painterly",
     "tags": ["knight", "armor", "fantasy"]
   },
   {
     "id": "raven-ranger",
     "name": "Raven Ranger",
     "model": "classic",
+    "style": "painterly",
     "tags": ["ranger", "fantasy", "masked"]
   },
   {
     "id": "orbit-walker",
     "name": "Orbit Walker",
     "model": "classic",
+    "style": "painterly",
     "tags": ["astronaut", "space", "sci-fi"]
   },
   {
     "id": "neon-courier",
     "name": "Neon Courier",
     "model": "slim",
+    "style": "painterly",
     "tags": ["cyberpunk", "sci-fi", "girl"]
   },
   {
     "id": "lumen-unit",
     "name": "Lumen Unit",
     "model": "slim",
+    "style": "painterly",
     "tags": ["android", "robot", "sci-fi"]
   },
   {
     "id": "space-mechanic",
     "name": "Space Mechanic",
     "model": "slim",
+    "style": "painterly",
     "tags": ["mechanic", "space", "work"]
   },
   {
     "id": "friendly-visitor",
     "name": "Friendly Visitor",
     "model": "slim",
+    "style": "painterly",
     "tags": ["alien", "space", "funny"]
   },
   {
     "id": "rocket-pilot",
     "name": "Rocket Pilot",
     "model": "classic",
+    "style": "painterly",
     "tags": ["pilot", "retro", "adventure"]
   },
   {
     "id": "arena-visor",
     "name": "Arena Visor",
     "model": "classic",
+    "style": "painterly",
     "tags": ["pvp", "masked", "gamer"]
   },
   {
     "id": "toasty-bot",
     "name": "Toasty",
     "model": "classic",
+    "style": "painterly",
     "tags": ["robot", "funny", "food"]
   },
   {
     "id": "fox-hoodie",
     "name": "Fox Hoodie",
     "model": "slim",
+    "style": "painterly",
     "tags": ["fox", "hoodie", "autumn"]
   },
   {
     "id": "bear-onesie",
     "name": "Bear Onesie",
     "model": "classic",
+    "style": "painterly",
     "tags": ["bear", "onesie", "cozy"]
   },
   {
     "id": "alley-cat",
     "name": "Alley Cat",
     "model": "classic",
+    "style": "painterly",
     "tags": ["cat", "animal", "streetwear"]
   },
   {
     "id": "clover-bunny",
     "name": "Clover Bunny",
     "model": "slim",
+    "style": "painterly",
     "tags": ["bunny", "cute", "spring"]
   },
   {
     "id": "puddle-duck",
     "name": "Puddle Duck",
     "model": "classic",
+    "style": "painterly",
     "tags": ["duck", "funny", "rain"]
   },
   {
     "id": "axolotl-pal",
     "name": "Axolotl Pal",
     "model": "slim",
+    "style": "painterly",
     "tags": ["axolotl", "cute", "creature"]
   },
   {
     "id": "spa-capybara",
     "name": "Spa Capybara",
     "model": "classic",
+    "style": "painterly",
     "tags": ["capybara", "funny", "relaxed"]
   },
   {
     "id": "midnight-raccoon",
     "name": "Midnight Raccoon",
     "model": "classic",
+    "style": "painterly",
     "tags": ["raccoon", "hoodie", "boy"]
   },
   {
     "id": "reef-shark",
     "name": "Reef Shark Hoodie",
     "model": "slim",
+    "style": "painterly",
     "tags": ["shark", "hoodie", "ocean"]
   },
   {
     "id": "gooseberry-slime",
     "name": "Gooseberry",
     "model": "classic",
+    "style": "painterly",
     "tags": ["slime", "creature", "cute"]
   },
   {
     "id": "toadstool-tom",
     "name": "Toadstool",
     "model": "classic",
+    "style": "painterly",
     "tags": ["mushroom", "forest", "creature"]
   },
   {
     "id": "prickle-cactus",
     "name": "Prickle",
     "model": "classic",
+    "style": "painterly",
     "tags": ["cactus", "desert", "funny"]
   },
   {
     "id": "strawberry-picnic",
     "name": "Strawberry Picnic",
     "model": "slim",
+    "style": "painterly",
     "tags": ["cottagecore", "summer", "dress"]
   },
   {
     "id": "honey-keeper",
     "name": "Honey Keeper",
     "model": "classic",
+    "style": "painterly",
     "tags": ["beekeeper", "farm", "work"]
   },
   {
     "id": "harvest-hand",
     "name": "Harvest Hand",
     "model": "classic",
+    "style": "painterly",
     "tags": ["farmer", "farm", "boy"]
   },
   {
     "id": "ridge-climber",
     "name": "Ridge Climber",
     "model": "slim",
+    "style": "painterly",
     "tags": ["hiking", "adventure", "girl"]
   },
   {
     "id": "sunset-hoops",
     "name": "Sunset Hoops",
     "model": "classic",
+    "style": "painterly",
     "tags": ["basketball", "sporty", "boy"]
   },
   {
     "id": "morning-runner",
     "name": "Morning Runner",
     "model": "slim",
+    "style": "painterly",
     "tags": ["hijab", "sporty", "running"]
   },
   {
     "id": "long-tide",
     "name": "Long Tide",
     "model": "classic",
+    "style": "painterly",
     "tags": ["surfer", "summer", "beach"]
   },
   {
     "id": "paint-splash",
     "name": "Paint Splash",
     "model": "slim",
+    "style": "painterly",
     "tags": ["artist", "creative", "casual"]
   },
   {
     "id": "spring-hanbok",
     "name": "Spring Hanbok",
     "model": "slim",
+    "style": "painterly",
     "tags": ["hanbok", "traditional", "spring"]
   },
   {
     "id": "summer-yukata",
     "name": "Summer Yukata",
     "model": "classic",
+    "style": "painterly",
     "tags": ["yukata", "traditional", "summer"]
   },
   {
     "id": "marigold-sari",
     "name": "Marigold Sari",
     "model": "slim",
+    "style": "painterly",
     "tags": ["sari", "traditional", "festival"]
   },
   {
     "id": "lantern-kurta",
     "name": "Lantern Kurta",
     "model": "classic",
+    "style": "painterly",
     "tags": ["kurta", "traditional", "festival"]
   },
   {
     "id": "highland-poncho",
     "name": "Highland Poncho",
     "model": "classic",
+    "style": "painterly",
     "tags": ["poncho", "traditional", "mountain"]
   },
   {
     "id": "sunday-headwrap",
     "name": "Sunday Headwrap",
     "model": "slim",
+    "style": "painterly",
     "tags": ["headwrap", "traditional", "print"]
   },
   {
     "id": "folk-dancer",
     "name": "Folk Dancer",
     "model": "slim",
+    "style": "painterly",
     "tags": ["folk", "traditional", "embroidery"]
   }
 ]

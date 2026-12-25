@@ -25,7 +25,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#F6F1E8");
 const INK = ramp("#2E2B36");
@@ -265,8 +265,13 @@ export default [
         o: { f: "64322346", r: "77788888", l: "77788888", k: "88888888" },
         body: { f: "50000005", r: "3344", l: "3344", k: "56666665" },
       });
-      ears(s, cr, "#F2A9B0", "bunny");
-      s.stamp("head", "outer", "back", 1, 0, ["ee..ee", "ee..ee"], { e: at(cr, 2) });
+      const lop = { e: at(cr, 0), E: at(cr, 2), d: at(cr, 4), i: at("#F2A9B0", 2) };
+      for (const f of ["right", "left"]) {
+        const rows = ["eeeE", "eiiE", "eiiE", "eiiE", "eiiE", "eiiE", "eeEd", ".Ed."];
+        const flip = f === "right" ? rows.map((r) => [...r].reverse().join("")) : rows;
+        s.stamp("head", "outer", f, f === "right" ? 3 : 1, 0, flip, lop);
+      }
+      s.stamp("head", "outer", "top", 0, 2, ["Ee....eE", "ee....ee", "ee....ee", "Ee....eE"], lop);
       s.stamp("head", "outer", "front", 4, 2, ["ll", "lL"], {
         l: at("#6DAE5A", 1),
         L: at("#6DAE5A", 3),
@@ -553,6 +558,16 @@ export default [
         eye: "#7A5A2A",
         brow: "#2A1E1C",
       });
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        2,
+        4,
+        ["gggg", "kkkk", "gggg", "kkkk", "gggg", "kkkk", ".gg.", ".kk."],
+        { g: at("#A9AEBA", 1), k: at(dk, 2) },
+      );
+      s.stamp("head", "outer", "back", 1, 2, ["gg..gg", ".g..g."], { g: at("#A9AEBA", 2) });
     },
   },
   {
@@ -626,6 +641,26 @@ export default [
         brow: "#33201C",
         lash: "#22151A",
       });
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        0,
+        0,
+        [
+          "...WW...",
+          "...ff...",
+          "..ffFF..",
+          "..ffFF..",
+          ".fffFFF.",
+          ".ff..FF.",
+          "........",
+          "ww....ww",
+          ".wwwwww.",
+        ],
+        { f: at(b, 0), F: at(b, 4), w: at("#E9EEF0", 1), W: at("#E9EEF0", 2) },
+      );
+      s.stamp("legs", "outer", "back", 0, 1, [".FF.", "FF.."], { F: at(b, 3) });
     },
   },
   {
@@ -723,6 +758,16 @@ export default [
         (c) => (11 - c.y < [2, 3, 1, 2][(c.x + 40) % 4] ? { r: g, i: 1 + (c.y - 9) * 0.7 } : null),
         { bottom: true },
       );
+      s.stamp(
+        "body",
+        "base",
+        "back",
+        1,
+        2,
+        [".OOO..", "O.wwO.", "O.w.O.", "O...O.", ".OOO.o", "....o."],
+        { O: at(g, 4), w: at(g, 0), o: at(g, 4) },
+      );
+      s.stamp("head", "base", "back", 2, 3, [".OO.", "Ow.O", ".OO."], { O: at(g, 4), w: at(g, 0) });
     },
   },
   {

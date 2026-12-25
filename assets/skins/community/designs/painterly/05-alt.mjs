@@ -26,7 +26,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#EFECEA");
 const INK = ramp("#322E3B");
@@ -303,6 +303,26 @@ export default [
         lip: "#8E2A3E",
       });
       s.put("head", "outer", 7, 7, cloth(INK, { lift: -1 }), { faces: ["back"] });
+      const g = { g: at(GOLD, 1), r: at("#D93A4A", 1), R: at(wine, 1) };
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        0,
+        2,
+        [
+          "R......R",
+          "RR.gg.RR",
+          ".RggggR.",
+          "..grrg..",
+          "...gg...",
+          "........",
+          "R..RR..R",
+          "R..RR..R",
+        ],
+        g,
+      );
+      s.stamp("legs", "outer", "back", 0, 0, ["R..R", "R..R", "R...", "R..."], g);
     },
   },
   {

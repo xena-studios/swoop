@@ -27,7 +27,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#F4F1EA");
 const GOLD = ramp("#E0A93A");
@@ -140,6 +140,16 @@ export default [
         eye: "#5A3A28",
         brow: "#2A1C1E",
       });
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        1,
+        2,
+        ["gggggg", "gnnyng", "gnyyyg", "gynnyg", ".gnng.", "..gg.."],
+        { g: at(GOLD, 1), n: at(NAVY, 2), y: at(WHITE, 1) },
+      );
+      s.stamp("body", "outer", "back", 3, 9, ["dd", "dd", "dd"], { d: at(bl, 5) });
     },
   },
   {
@@ -311,13 +321,13 @@ export default [
     tags: ["formal", "suit", "elegant"],
     draw(s) {
       person(s, TONE.bronze);
-      const v = ramp("#3E2E5C");
+      const v = ramp("#6A4E9E");
       shirt(s, cloth(WHITE, { tex: "fold", soft: 0.3 }), { neck: "high" });
       s.stamp("body", "base", "front", 3, 3, ["k.", "..", "k.", "..", "k."], {
         k: pin("#26202E", 2),
       });
       s.put("body", "base", 8, 9, cloth("#26202E", { tex: "satin" }));
-      trousers(s, cloth("#2B2733", { soft: 0.4 }), {
+      trousers(s, cloth("#46425E", { soft: 0.6 }), {
         len: 11,
         waist: 10,
         stripe: { c: at("#5A4E70", 1), w: 1 },
@@ -364,6 +374,26 @@ export default [
         brow: "#1C1216",
         pal: { X: at(mixRamp(s.tone, "#2A1E20", 0.6), 2) },
       });
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        0,
+        1,
+        [
+          "l..ll..l",
+          ".l.ll.l.",
+          "..l..l..",
+          "...ll...",
+          "l..ll..l",
+          ".l....l.",
+          "..l..l..",
+          "...dd...",
+          "...dd...",
+          "...dd...",
+        ],
+        { l: at("#8E74C4", 1), d: at(v, 5) },
+      );
     },
   },
   {

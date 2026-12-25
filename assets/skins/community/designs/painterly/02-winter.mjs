@@ -28,7 +28,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const GOLD = ramp("#E0A93A");
 const CREAM = ramp("#F2E8D2");
@@ -381,17 +381,13 @@ export default [
       shirt(s, f, { neck: "crew", cuff: cloth(cocoa, { tex: "rib", lift: 0.6 }) });
       s.put("body", "outer", 11, 11, cloth(cocoa, { tex: "rib", lift: 0.6 }));
       hoodDown(s, f, { lining: pink });
-      s.stamp("body", "outer", "front", 3, 1, ["l.l", "l.l", "..l"], { l: at(CREAM, 1) });
-      s.stamp(
-        "body",
-        "base",
-        "front",
-        1,
-        4,
-        [".wwwwp", ".wmmwp", ".wwwwp", "..ww.."].map((r) => r.replaceAll(".", "f")),
-        { w: at(CREAM, 1), m: at(pink, 2), p: at(CREAM, 4), f },
-      );
-      s.stamp("body", "base", "front", 3, 3, ["ss"], { s: at("#FFFFFF", 1) });
+      s.stamp("body", "outer", "front", 3, 1, ["l.l"], { l: at(pink, 1) });
+      s.stamp("body", "base", "front", 1, 4, ["bbffbb", "bbbbbb", "bkbbkb", "bbnnbb", "fbbbbf"], {
+        b: at(CREAM, 1),
+        n: at(pink, 3),
+        k: pin("#3A2624", 3),
+        f,
+      });
       s.stamp("body", "outer", "front", 1, 9, [".pppp.", "pqqqqp"], {
         p: at(cocoa, 1),
         q: at(cocoa, 2),
@@ -594,6 +590,25 @@ export default [
         brow: "#1E1412",
         white: "#F6EDE0",
       });
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        0,
+        3,
+        [
+          "eeeeeeee",
+          "........",
+          "...dd...",
+          "........",
+          "bBBBBBBb",
+          "...dd...",
+          "...dd...",
+          "...dd...",
+          "...dd...",
+        ],
+        { e: at(camel, 4), d: at(camel, 4), B: at(camel, 1), b: pin("#F0E2C0", 1) },
+      );
     },
   },
   {

@@ -27,7 +27,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#F2EEE6");
 const GOLD = ramp("#E0A93A");
@@ -811,7 +811,7 @@ export default [
     tags: ["ranger", "fantasy", "masked"],
     draw(s) {
       person(s, TONE.sand);
-      const ch = ramp("#4A5260");
+      const ch = ramp("#6A7E9A");
       const fe = ramp("#2C2F3E");
       const cl = cloth(ch, { tex: "fold", soft: 0.9 });
       shirt(s, cloth("#6A5A48", { tex: "leather" }), { neck: "high" });
@@ -864,6 +864,17 @@ export default [
         faces: ["front"],
         t0: 4,
       });
+      const w = { w: at("#C9D3E0", 1), W: at("#C9D3E0", 3), k: at(fe, 2) };
+      s.stamp(
+        "body",
+        "outer",
+        "back",
+        0,
+        3,
+        ["w......w", "Ww.kk.wW", ".WwkkwW.", "..WkkW..", "...kk...", "..k..k.."],
+        w,
+      );
+      s.put("legs", "outer", 5, 5, at("#C9D3E0", 3), { faces: ["back"] });
     },
   },
 ];

@@ -1,4 +1,4 @@
-// The toolkit the community skins are drawn with. A design (designs/*.mjs) builds one character
+// The painterly artist's toolkit. A design (01-first.mjs and on) builds one character
 // out of these parts and finishes it with its own hand-placed pixels.
 //
 // How a skin is made:
@@ -13,59 +13,9 @@
 //   4. The outer layer carries volume (fringes, locks, hoods, cuffs, bags) and casts a one-step
 //      shadow on whatever is under its edge.
 
-import { deflateSync } from "node:zlib";
+import { ERASE, fromLch, hash, OPPOSITE, PAIRS, PARTS, parse, toLch, Uv } from "../../uv.mjs";
 
-// ---------------------------------------------------------------------------------------------
-// PNG: RGBA, 8 bits a channel, no filtering (as in assets/cosmetics/art.mjs).
-
-const CRC = new Uint32Array(256).map((_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
-  let c = 0xffffffff;
-  for (const b of body) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE((c ^ 0xffffffff) >>> 0);
-  return Buffer.concat([len, body, crc]);
-}
-export function encodePng(rgba, w = 64, h = 64) {
-  const raw = Buffer.alloc((w * 4 + 1) * h);
-  for (let y = 0; y < h; y++) {
-    Buffer.from(rgba.buffer, y * w * 4, w * 4).copy(raw, y * (w * 4 + 1) + 1);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0);
-  ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
-
-// ---------------------------------------------------------------------------------------------
-// Seeded randomness.
-
-export function hash(...ns) {
-  let h = 0x9e3779b9;
-  for (const n of ns) {
-    h = Math.imul(h ^ (n | 0), 0x85ebca6b);
-    h ^= h >>> 13;
-    h = Math.imul(h, 0xc2b2ae35);
-    h ^= h >>> 16;
-  }
-  return (h >>> 0) / 4294967296;
-}
-export const seedOf = (text) =>
-  [...text].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
+export { ERASE, hash };
 
 /** Smooth value noise in [-1, 1]. */
 function noise(seed, x, y) {
@@ -83,36 +33,6 @@ function noise(seed, x, y) {
 // ---------------------------------------------------------------------------------------------
 // Colour: ramps are built in OKLCH, so a step looks like the same step in every hue.
 
-const parse = (h) => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
-const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const gam = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-function toLch(rgb) {
-  const [r, g, b] = rgb.map((v) => lin(v / 255));
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  const H = (Math.atan2(B, A) * 180) / Math.PI;
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), (H + 360) % 360];
-}
-function fromLch(L, C, H) {
-  for (let c = C; ; c -= 0.004) {
-    const a = Math.max(0, c) * Math.cos((H * Math.PI) / 180);
-    const b = Math.max(0, c) * Math.sin((H * Math.PI) / 180);
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-    const rgb = [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-    ];
-    if (c <= 0 || rgb.every((v) => v > -0.002 && v < 1.002)) {
-      return rgb.map((v) => Math.round(255 * Math.min(1, Math.max(0, gam(Math.max(0, v))))));
-    }
-  }
-}
 const turn = (h, to, by) => {
   const d = ((to - h + 540) % 360) - 180;
   return (h + Math.sign(d) * Math.min(Math.abs(d), by) + 360) % 360;
@@ -191,57 +111,11 @@ export const pin = (c, i) => ({ r: R(c), i, pinned: true });
 // ---------------------------------------------------------------------------------------------
 // The skin.
 
-const BOXES = {
-  head: { size: [8, 8, 8], base: [0, 0], outer: [32, 0] },
-  body: { size: [8, 12, 4], base: [16, 16], outer: [16, 32] },
-  armR: { size: [4, 12, 4], base: [40, 16], outer: [40, 32] },
-  armL: { size: [4, 12, 4], base: [32, 48], outer: [48, 48] },
-  legR: { size: [4, 12, 4], base: [0, 16], outer: [0, 32] },
-  legL: { size: [4, 12, 4], base: [16, 48], outer: [0, 48] },
-};
-export const PARTS = Object.keys(BOXES);
-const PAIRS = { arms: ["armR", "armL"], legs: ["legR", "legL"] };
-const ORDER = { right: 0, front: 1, left: 2, back: 3 };
-const OPPOSITE = { right: "left", left: "right", front: "front", back: "back" };
-
-export class Skin {
+export class Skin extends Uv {
   constructor(id, model) {
-    this.id = id;
-    this.model = model;
-    this.seed = seedOf(id);
+    super(id, model);
     this.cells = new Array(64 * 64).fill(null);
-    this.armW = model === "slim" ? 3 : 4;
     this.tone = null;
-  }
-
-  size(part) {
-    const [w, h, d] = BOXES[part].size;
-    return part.startsWith("arm") ? [this.armW, h, d] : [w, h, d];
-  }
-
-  /** Texture index of a face pixel. On top and bottom, y is the depth: 0 back, d-1 front. */
-  index(part, layer, face, fx, fy) {
-    const [w, h, d] = this.size(part);
-    const [u, v] = BOXES[part][layer];
-    if (face === "top" || face === "bottom") {
-      if (fx < 0 || fy < 0 || fx >= w || fy >= d) return -1;
-      return (v + fy) * 64 + u + d + (face === "bottom" ? w : 0) + fx;
-    }
-    const fw = face === "front" || face === "back" ? w : d;
-    if (fx < 0 || fy < 0 || fx >= fw || fy >= h) return -1;
-    const off = [0, d, d + w, d + w + d][ORDER[face]];
-    return (v + d + fy) * 64 + u + off + fx;
-  }
-
-  /** Ribbon x (0 is the front's first column, negative runs back over the right side). */
-  spot(part, x) {
-    const [w, , d] = this.size(part);
-    const round = 2 * (w + d);
-    const r = (((x + d) % round) + round) % round;
-    if (r < d) return ["right", r];
-    if (r < d + w) return ["front", r - d];
-    if (r < d + w + d) return ["left", r - d - w];
-    return ["back", r - d - w - d];
   }
 
   get(part, layer, x, y) {
@@ -361,7 +235,6 @@ export class Skin {
   }
 }
 /** Clears pixels of the outer layer. */
-export const ERASE = Symbol("erase");
 
 // ---------------------------------------------------------------------------------------------
 // Materials. A material is (context) => { r: ramp, i: step }.
@@ -1280,7 +1153,7 @@ export function headphones(s, color, { glow = null, pad = "#2B2B33", mic = false
 export function glasses(
   s,
   color,
-  { rows = ["F..FF..F", "F......F", ".ff..ff."], y = 4, lens: lensC = null } = {},
+  { rows = ["...FF...", "........", ".ff..ff."], y = 4, lens: lensC = null } = {},
 ) {
   const c = R(color);
   s.stamp("head", "outer", "front", 0, y, rows, {

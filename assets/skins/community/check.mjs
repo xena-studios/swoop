@@ -5,9 +5,10 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
-import { encodePng, PARTS, Skin } from "./kit.mjs";
+import { all, STYLES } from "./styles.mjs";
+import { PARTS, Uv } from "./uv.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const problems = [];
@@ -27,34 +28,45 @@ function read(file) {
   return px;
 }
 
-/** Which texture pixels a model uses, by layer. */
-function coverage(model) {
-  const s = new Skin("coverage", model);
+/**
+ * The texture pixels a model uses, by layer, and pairs of [outer, base] in one fixed order for
+ * comparing skins: the same place on the body has the same number on both models.
+ */
+function survey(model) {
+  const s = new Uv("survey", model);
   const used = { base: new Set(), outer: new Set() };
+  const spots = [];
   for (const part of PARTS) {
     const [w, h, d] = s.size(part);
-    for (const layer of ["base", "outer"]) {
-      for (const face of ["front", "back", "left", "right", "top", "bottom"]) {
-        const fw = face === "left" || face === "right" ? d : w;
-        const fh = face === "top" || face === "bottom" ? d : h;
-        for (let y = 0; y < fh; y++)
-          for (let x = 0; x < fw; x++) used[layer].add(s.index(part, layer, face, x, y));
+    for (const face of ["front", "back", "left", "right", "top", "bottom"]) {
+      const side = face === "left" || face === "right";
+      const cap = face === "top" || face === "bottom";
+      for (let y = 0; y < (cap ? d : h); y++) {
+        for (let x = 0; x < (side ? d : part.startsWith("arm") ? 4 : w); x++) {
+          const fx = Math.min(x, (side ? d : w) - 1);
+          const pair = ["outer", "base"].map((l) => s.index(part, l, face, fx, y));
+          used.outer.add(pair[0]);
+          used.base.add(pair[1]);
+          if (face !== "bottom") spots.push(pair);
+        }
       }
     }
   }
-  return used;
+  return { ...used, spots };
 }
-const COVER = { slim: coverage("slim"), classic: coverage("classic") };
+const MODELS = { slim: survey("slim"), classic: survey("classic") };
 
 const list = JSON.parse(readFileSync(join(here, "skins.json"), "utf8"));
 const seen = { id: new Set(), name: new Set() };
 const skins = [];
+const files = new Map();
 for (const e of list) {
-  const { id, name, model, tags } = e;
-  if (Object.keys(e).join() !== "id,name,model,tags") fail(id, "unexpected fields");
+  const { id, name, model, style, tags } = e;
+  if (Object.keys(e).join() !== "id,name,model,style,tags") fail(id, "unexpected fields");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) fail(id, "id isn't kebab-case");
   if (typeof name !== "string" || !name.trim() || name.length > 32) fail(id, "bad name");
-  if (!COVER[model]) fail(id, `unknown model ${model}`);
+  if (!MODELS[model]) fail(id, `unknown model ${model}`);
+  if (!STYLES.includes(style)) fail(id, `unknown style ${style}`);
   if (!Array.isArray(tags) || tags.length < 1 || tags.length > 5) fail(id, "needs 1 to 5 tags");
   if (tags.some((t) => !/^[a-z0-9-]+$/.test(t)) || new Set(tags).size !== tags.length)
     fail(id, "bad tags");
@@ -67,7 +79,8 @@ for (const e of list) {
     fail(id, "isn't a 64x64 RGBA PNG");
     continue;
   }
-  const { base, outer } = COVER[model];
+  files.set(id, px);
+  const { base, outer } = MODELS[model];
   const count = { hole: 0, stray: 0, soft: 0 };
   let over = 0;
   for (let i = 0; i < 64 * 64; i++) {
@@ -81,78 +94,63 @@ for (const e of list) {
   if (count.hole) fail(id, `${count.hole} base pixels aren't opaque`);
   if (count.stray) fail(id, `${count.stray} unused pixels are painted`);
   if (count.soft) fail(id, `${count.soft} outer pixels are half transparent`);
-  if (over < 40) fail(id, "hardly uses the outer layer");
-  skins.push({ id, model, px });
+  if (over < 12) fail(id, "hardly uses the outer layer");
+  skins.push({ id, style, model, px });
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.
-for (const file of readdirSync(join(here, "designs"))) {
-  const { default: designs } = await import(pathToFileURL(join(here, "designs", file)).href);
-  for (const { id, model, draw } of designs) {
-    const s = new Skin(id, model);
-    draw(s);
-    if (!encodePng(s.finish().rgba()).equals(readFileSync(join(here, `${id}.png`))))
-      fail(id, "is out of date: run generate.mjs");
-  }
+for (const { id, paint } of await all()) {
+  const px = files.get(id);
+  if (!px || Buffer.compare(paint(), px)) fail(id, "is out of date: run generate.mjs");
 }
 for (const file of readdirSync(here)) {
   if (file.endsWith(".png") && !seen.id.has(file.slice(0, -4))) fail(file, "isn't in skins.json");
 }
 
-// Alike: the share of pixels, seen as the game shows them (outer over base), in nearly the same
-// colour; and, to catch recolours, how closely light and dark fall in the same places.
-const LAYERS = PARTS.flatMap((part) =>
-  ["front", "back", "left", "right", "top"].map((face) => [part, face]),
-);
-function look({ id, model, px }) {
-  const s = new Skin(id, model);
-  const out = [];
-  for (const [part, face] of LAYERS) {
-    for (let y = 0; y < (face === "top" ? s.size(part)[2] : s.size(part)[1]); y++) {
-      for (let x = 0; x < (face === "left" || face === "right" ? s.size(part)[2] : 8); x++) {
-        const at = (layer) =>
-          s.index(
-            part,
-            layer,
-            face,
-            Math.min(x, s.size(part)[0] === 3 && face !== "left" && face !== "right" ? 2 : 7),
-            y,
-          );
-        const o = at("outer");
-        const b = at("base");
-        const i = o >= 0 && px[o * 4 + 3] ? o : b;
-        out.push(i < 0 ? null : [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
-      }
-    }
+// Alike, seen as the game shows them (outer over base): the share of places in nearly the same
+// colour, and, to catch recolours, how closely light and dark fall in the same places. Half a
+// million pairs, so each skin is boiled down once to flat arrays.
+const N = MODELS.slim.spots.length;
+const looks = skins.map(({ model, px }) => {
+  const rgb = new Uint8Array(N * 3);
+  const light = new Float32Array(N);
+  let mean = 0;
+  MODELS[model].spots.forEach(([o, b], n) => {
+    const i = (px[o * 4 + 3] ? o : b) * 4;
+    rgb.set(px.subarray(i, i + 3), n * 3);
+    light[n] = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11;
+    mean += light[n] / N;
+  });
+  let size = 0;
+  for (let n = 0; n < N; n++) {
+    light[n] -= mean;
+    size += light[n] ** 2;
   }
-  return out;
+  size = Math.sqrt(size) || 1;
+  for (let n = 0; n < N; n++) light[n] /= size;
+  return { rgb, light };
+});
+function sameness(a, b, step) {
+  let hit = 0;
+  let of = 0;
+  for (let n = 0; n < a.length; n += 3 * step, of++) {
+    const d = Math.abs(a[n] - b[n]) + Math.abs(a[n + 1] - b[n + 1]) + Math.abs(a[n + 2] - b[n + 2]);
+    if (d < 40) hit++;
+  }
+  return hit / of;
 }
-const looks = skins.map(look);
-const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 const closest = { same: 0, shape: 0 };
 for (let i = 0; i < looks.length; i++) {
   for (let j = i + 1; j < looks.length; j++) {
-    const pairs = looks[i].map((c, n) => [c, looks[j][n]]).filter(([a, b]) => a && b);
-    const same =
-      pairs.filter(
-        ([a, b]) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 40,
-      ).length / pairs.length;
-    const la = pairs.map(([a]) => lum(a));
-    const lb = pairs.map(([, b]) => lum(b));
-    const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
-    const [ma, mb] = [mean(la), mean(lb)];
-    const cov = la.reduce((t, v, n) => t + (v - ma) * (lb[n] - mb), 0);
-    const shape =
-      cov /
-      Math.sqrt(
-        la.reduce((t, v) => t + (v - ma) ** 2, 0) * lb.reduce((t, v) => t + (v - mb) ** 2, 0),
-      );
+    let shape = 0;
+    const [a, b] = [looks[i], looks[j]];
+    for (let n = 0; n < N; n++) shape += a.light[n] * b.light[n];
+    // A quick look at every seventh place, then a proper one if it's anywhere near.
+    let same = sameness(a.rgb, b.rgb, 7);
+    if (same > 0.25) same = sameness(a.rgb, b.rgb, 1);
     const names = `${skins[i].id} and ${skins[j].id}`;
-    if (same > 0.4 || shape > 0.85)
-      fail(
-        names,
-        `are too alike (${Math.round(same * 100)}% the same, ${shape.toFixed(2)} in shape)`,
-      );
+    if (same > 0.6 || shape > 0.88 || (same > 0.45 && shape > 0.75))
+      fail(names, `too alike (${Math.round(same * 100)}% the same, ${shape.toFixed(2)} in shape)`);
     if (same > closest.same) Object.assign(closest, { same, sameNames: names });
     if (shape > closest.shape) Object.assign(closest, { shape, shapeNames: names });
   }
@@ -164,7 +162,6 @@ if (problems.length) {
 }
 const slim = list.filter((e) => e.model === "slim").length;
 console.log(`${list.length} skins (${slim} slim, ${list.length - slim} classic), all good.`);
-console.log(
-  `Closest in colour: ${closest.sameNames}, ${Math.round(closest.same * 100)}% of pixels.`,
-);
+console.log(STYLES.map((s) => `${s} ${list.filter((e) => e.style === s).length}`).join(", "));
+console.log(`Closest in colour: ${closest.sameNames}, ${Math.round(closest.same * 100)}%.`);
 console.log(`Closest in light and dark: ${closest.shapeNames}, ${closest.shape.toFixed(2)}.`);

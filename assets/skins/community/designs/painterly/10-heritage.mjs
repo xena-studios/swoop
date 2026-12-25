@@ -22,7 +22,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const WHITE = ramp("#F6F2EA");
 const INK = ramp("#2E2E3A");

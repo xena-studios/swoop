@@ -26,7 +26,7 @@ import {
   TONE,
   tile,
   trousers,
-} from "../kit.mjs";
+} from "./kit.mjs";
 
 const GOLD = ramp("#E0A93A");
 
@@ -299,6 +299,12 @@ export default [
       face(s, ["........", "LwD..DwL", ".WI..IW.", ".c.mm.c.", "........"], {
         eye: "#7A5230",
         lash: "#3A2320",
+      });
+      s.stamp("body", "outer", "back", 1, 3, [".llll.", "llLllp", "lLlLPp", "llLlll", ".llll."], {
+        l: at("#3F8A4E", 1),
+        L: at("#3F8A4E", 3),
+        p: at("#F6B6CC", 0),
+        P: at("#F6B6CC", 2),
       });
     },
   },
