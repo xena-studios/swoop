@@ -1,0 +1,16 @@
+{
+  "name": "@swoop/wings3d",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Swoop's wings on a skinview3d player, posed and shaped as the game draws them.",
+  "exports": "./index.ts",
+  "dependencies": {
+    "skinview3d": "3.4.2",
+    "three": "0.156.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.156.0"
+  }
+}

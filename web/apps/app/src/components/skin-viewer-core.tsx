@@ -2,6 +2,7 @@
 // three.js never weighs on startup. Built to be reused: the skin can be a URL or a live
 // <canvas> (call `refresh()` after painting on it), and the handle exposes the skinview3d
 // viewer itself (scene, camera, player model) for raycasting.
+import { addWings, type Wings } from "@swoop/wings3d";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import {
   IdleAnimation,
@@ -31,6 +32,8 @@ export interface SkinViewerProps {
   skin: string | HTMLCanvasElement | null;
   variant?: Variant;
   cape?: string | null;
+  /** A Swoop wings texture (a URL). */
+  wings?: string | null;
   animation?: ViewerAnimation;
   /** An image URL drawn behind the model; transparent when absent. */
   background?: string | null;
@@ -62,6 +65,7 @@ export default function SkinViewerCore({
   skin,
   variant = "classic",
   cape = null,
+  wings = null,
   animation = "idle",
   background = null,
   interactive = true,
@@ -132,6 +136,25 @@ export default function SkinViewerCore({
     if (cape) void v.loadCape(cape).catch(() => v.loadCape(null));
     else v.loadCape(null);
   }, [cape]);
+
+  useEffect(() => {
+    const v = viewer.current;
+    if (!v || !wings) return;
+    let gone = false;
+    let worn: Wings | null = null;
+    // A texture that won't load leaves the player without wings.
+    addWings(v, wings, { still: calm }).then(
+      (w) => {
+        if (gone) w.dispose();
+        else worn = w;
+      },
+      () => {},
+    );
+    return () => {
+      gone = true;
+      worn?.dispose();
+    };
+  }, [wings, calm]);
 
   useEffect(() => {
     const v = viewer.current;

@@ -1,6 +1,6 @@
 ---
-// One item: a big preview (capes in 3D on a plain swoop player, loaded only here and only
-// for capes; everything else as its pixel icon), the price in dollars and Coins with a
+// One item: a big preview (capes and wings in 3D on a plain swoop player, and sets that are one
+// cape and one pair of wings; loaded only here. Everything else as its pixel icon), the price in dollars and Coins with a
 // Buy button, what's in it (bundles), the sets
 // it's in and related items.
 import Arrow from "../../../components/Arrow.astro";
@@ -37,7 +37,14 @@ const cat = category(it.category)!;
 const members = bundleItems(it);
 const sets = bundlesWith(it);
 const more = related(it);
-const is3d = it.category === "capes" && Boolean(it.texture);
+// What the 3D player wears: the item, or a set's cape and wings when it has one of each.
+const wear = (kind: string) => {
+  const worn = (members.length ? members : [it]).filter((i) => i.category === kind);
+  return worn.length === 1 && worn[0].texture ? art(worn[0].texture) : undefined;
+};
+const cape = members.length > 2 ? undefined : wear("capes");
+const wings = members.length > 2 ? undefined : wear("wings");
+const is3d = Boolean(cape || wings);
 const worth = members.length ? bundleWorth(it) : 0;
 const about =
   members.length > 0
@@ -62,7 +69,7 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
 
     <div class="st-item">
       <div class="st-item-view">
-        <div class="st-stage st-item-stage" data-cape-viewer={is3d ? "" : undefined} data-skin={SKIN} data-cape={it.texture ? art(it.texture) : undefined}>
+        <div class="st-stage st-item-stage" data-viewer={is3d ? "" : undefined} data-skin={SKIN} data-cape={cape} data-wings={wings}>
           {
             members.length > 0 ? (
               <ul class="st-set-art" aria-label={`${it.name}: ${members.map((m) => m.name).join(", ")}`}>
@@ -76,17 +83,17 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
               <img src={art(it.icon)} alt={`${it.name}, ${kindName[it.category].toLowerCase()}`} width="32" height="32" class="st-item-icon" />
             )
           }
-          {is3d && <canvas class="st-item-canvas" role="img" aria-label={`${it.name} cape on a player, in 3D, turning slowly`} />}
+          {is3d && <canvas class="st-item-canvas" role="img" aria-label={`${it.name} on a player, in 3D, turning slowly`} />}
         </div>
-        {is3d && <p class="st-view-hint">Drag to turn the player. The cape is shown on a plain default skin.</p>}
+        {is3d && <p class="st-view-hint">Drag to turn the player. It's wearing a plain default skin.</p>}
         {
           it.texture && (
             <figure class="st-texture">
               <div class="st-texture-img">
-                <img src={art(it.texture)} alt={`The ${it.name} texture`} width="64" height="32" class="px" loading="lazy" />
+                <img src={art(it.texture)} alt={`The ${it.name} texture`} width="128" height="64" class="px" loading="lazy" />
               </div>
               <figcaption>
-                <span class="kicker">Texture</span> 64 × 32,{" "}
+                <span class="kicker">Texture</span> {it.category === "capes" ? "256 × 128" : "128 × 64"},{" "}
                 {it.category === "capes" ? "in Minecraft's cape layout" : "the left wing's outside and inside"}
               </figcaption>
             </figure>
@@ -312,7 +319,7 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
   [data-ready] > .st-item-canvas {
     opacity: 1;
   }
-  [data-ready] > .st-item-icon {
+  [data-ready] > :is(.st-item-icon, .st-set-art) {
     opacity: 0;
   }
   [data-ready]::after {
@@ -386,12 +393,12 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
 </style>
 
 <script>
-  // Capes in 3D: skinview3d (and three.js) load only on a cape's page, after the page itself.
-  // The player turns slowly and walks so the cape moves; with reduced motion it stands still,
+  // Capes and wings in 3D: skinview3d (and three.js) load only on their pages, after the page itself.
+  // The player turns slowly and walks so the cape moves and the wings beat; with reduced motion it stands still,
   // showing its back. Dragging turns it.
-  const host = document.querySelector<HTMLElement>("[data-cape-viewer]");
+  const host = document.querySelector<HTMLElement>("[data-viewer]");
   const canvas = host?.querySelector("canvas");
-  if (host && canvas && host.dataset.cape && host.dataset.skin) {
+  if (host && canvas && host.dataset.skin) {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = async () => {
       const { SkinViewer, WalkingAnimation } = await import("skinview3d");
@@ -415,7 +422,9 @@ const moreTitle = `More ${cat.name.toLowerCase()}`;
         walk.speed = 0.55;
         viewer.animation = walk;
       }
-      await viewer.loadCape(host.dataset.cape!);
+      const { cape, wings } = host.dataset;
+      if (cape) await viewer.loadCape(cape);
+      if (wings) await (await import("@swoop/wings3d")).addWings(viewer, wings, { still: calm });
       host.dataset.ready = "";
       new ResizeObserver(() => {
         if (host.clientWidth && host.clientHeight) viewer.setSize(host.clientWidth, host.clientHeight);

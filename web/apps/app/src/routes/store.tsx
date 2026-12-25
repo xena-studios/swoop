@@ -567,9 +567,9 @@ function ItemDetail({
   );
 }
 
-/** Capes on the player in 3D; everything else as its icon, large. */
+/** Capes and wings on the player in 3D; everything else as its icon, large. */
 function ItemPreview({ item }: { item: CosmeticItem }) {
-  if (item.category === "capes") return <CapeOnPlayer item={item} />;
+  if (item.category === "capes" || item.category === "wings") return <OnPlayer item={item} />;
   return (
     <IconWell className="aspect-[4/5] w-full">
       <CosmeticIcon item={item} className="w-1/2" />
@@ -577,7 +577,7 @@ function ItemPreview({ item }: { item: CosmeticItem }) {
   );
 }
 
-function CapeOnPlayer({ item }: { item: CosmeticItem }) {
+function OnPlayer({ item }: { item: CosmeticItem }) {
   const texture = useQuery(cosmeticQueries.texture(item.id));
   if (texture.isSuccess && !texture.data)
     return (
@@ -585,5 +585,6 @@ function CapeOnPlayer({ item }: { item: CosmeticItem }) {
         <CosmeticIcon item={item} className="w-1/2" />
       </IconWell>
     );
-  return <PlayerPreview cape={texture.data ?? null} label={`${item.name} on your player`} />;
+  const worn = { [item.category === "wings" ? "wings" : "cape"]: texture.data ?? null };
+  return <PlayerPreview {...worn} label={`${item.name} on your player`} />;
 }
