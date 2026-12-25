@@ -2098,5 +2098,705 @@
     "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
+  },
+  {
+    "id": "bridge-builder",
+    "name": "Bridge Builder",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "coal-miner",
+    "name": "Coal Miner",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "farm-girl",
+    "name": "Farm Girl",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "farm", "job"]
+  },
+  {
+    "id": "old-wizard",
+    "name": "Old Wizard",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "deep-diver",
+    "name": "Deep Diver",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["sea", "job"]
+  },
+  {
+    "id": "lady-knight",
+    "name": "Lady Knight",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "bone-man",
+    "name": "Bone Man",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "halloween"]
+  },
+  {
+    "id": "fur-trapper",
+    "name": "Fur Trapper",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "outdoors"]
+  },
+  {
+    "id": "swamp-frogman",
+    "name": "Swamp Frogman",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "animal"]
+  },
+  {
+    "id": "night-nurse",
+    "name": "Night Nurse",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "lumber-jill",
+    "name": "Lumber Jill",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "outdoors", "job"]
+  },
+  {
+    "id": "one-eyed-deckhand",
+    "name": "One Eyed Deckhand",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "clay-golem",
+    "name": "Clay Golem",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster"]
+  },
+  {
+    "id": "space-cadet",
+    "name": "Space Cadet",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "space"]
+  },
+  {
+    "id": "village-butcher",
+    "name": "Village Butcher",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job", "food"]
+  },
+  {
+    "id": "queen-of-the-hill",
+    "name": "Queen Of The Hill",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "rust-robot",
+    "name": "Rust Robot",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["robot"]
+  },
+  {
+    "id": "jungle-guide",
+    "name": "Jungle Guide",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "outdoors"]
+  },
+  {
+    "id": "court-jester",
+    "name": "Court Jester",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "snow-hiker",
+    "name": "Snow Hiker",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "winter", "outdoors"]
+  },
+  {
+    "id": "pharaohs-baker",
+    "name": "Pharaoh's Baker",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["food", "job"]
+  },
+  {
+    "id": "mummy-in-a-hurry",
+    "name": "Mummy In A Hurry",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "halloween"]
+  },
+  {
+    "id": "garage-mechanic",
+    "name": "Garage Mechanic",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "red-barn-scarecrow",
+    "name": "Red Barn Scarecrow",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["halloween", "farm"]
+  },
+  {
+    "id": "boxing-champ",
+    "name": "Boxing Champ",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "sport"]
+  },
+  {
+    "id": "lighthouse-granny",
+    "name": "Lighthouse Granny",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "goblin-porter",
+    "name": "Goblin Porter",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "fantasy"]
+  },
+  {
+    "id": "racing-driver",
+    "name": "Racing Driver",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "sport"]
+  },
+  {
+    "id": "beach-guard",
+    "name": "Beach Guard",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "sea", "sport"]
+  },
+  {
+    "id": "night-watchman",
+    "name": "Night Watchman",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "two-tone-trickster",
+    "name": "Two Tone Trickster",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "yak-herder",
+    "name": "Yak Herder",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["winter", "outdoors"]
+  },
+  {
+    "id": "brass-beetle",
+    "name": "Brass Beetle",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "animal"]
+  },
+  {
+    "id": "town-crier",
+    "name": "Town Crier",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "desert-nomad",
+    "name": "Desert Nomad",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "desert"]
+  },
+  {
+    "id": "mole-digger",
+    "name": "Mole Digger",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "milkmaid",
+    "name": "Milkmaid",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "farm", "food"]
+  },
+  {
+    "id": "tin-knight",
+    "name": "Tin Knight",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "pinball-kid",
+    "name": "Pinball Kid",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "magma-brute",
+    "name": "Magma Brute",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "fire"]
+  },
+  {
+    "id": "tax-collector",
+    "name": "Tax Collector",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "fern-witch",
+    "name": "Fern Witch",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "fantasy", "nature"]
+  },
+  {
+    "id": "old-snowman",
+    "name": "Old Snowman",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["winter"]
+  },
+  {
+    "id": "camp-cook",
+    "name": "Camp Cook",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "food", "outdoors"]
+  },
+  {
+    "id": "chimney-sweep",
+    "name": "Chimney Sweep",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "lizard-merchant",
+    "name": "Lizard Merchant",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "animal"]
+  },
+  {
+    "id": "tennis-coach",
+    "name": "Tennis Coach",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "cave-painter",
+    "name": "Cave Painter",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "outdoors"]
+  },
+  {
+    "id": "toy-soldier",
+    "name": "Toy Soldier",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "pumpkin-farmer",
+    "name": "Pumpkin Farmer",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["halloween", "farm"]
+  },
+  {
+    "id": "tide-priestess",
+    "name": "Tide Priestess",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "sea", "fantasy"]
+  },
+  {
+    "id": "gold-statue",
+    "name": "Gold Statue",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster"]
+  },
+  {
+    "id": "ski-jumper",
+    "name": "Ski Jumper",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "winter", "sport"]
+  },
+  {
+    "id": "village-potter",
+    "name": "Village Potter",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "job", "art"]
+  },
+  {
+    "id": "bog-slime",
+    "name": "Bog Slime",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster"]
+  },
+  {
+    "id": "trail-ranger",
+    "name": "Trail Ranger",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["girl", "outdoors"]
+  },
+  {
+    "id": "street-violinist",
+    "name": "Street Violinist",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "ice-yeti",
+    "name": "Ice Yeti",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "winter"]
+  },
+  {
+    "id": "pie-judge",
+    "name": "Pie Judge",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "food"]
+  },
+  {
+    "id": "tribute-drummer",
+    "name": "Tribute Drummer",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "cactus-sheriff",
+    "name": "Cactus Sheriff",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "desert"]
+  },
+  {
+    "id": "clockwork-duchess",
+    "name": "Clockwork Duchess",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "fantasy", "robot"]
+  },
+  {
+    "id": "bus-conductor",
+    "name": "Bus Conductor",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "stump-spirit",
+    "name": "Stump Spirit",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "nature"]
+  },
+  {
+    "id": "water-polo",
+    "name": "Water Polo",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "sport", "sea"]
+  },
+  {
+    "id": "museum-guard",
+    "name": "Museum Guard",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "boat-builder",
+    "name": "Boat Builder",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["boy", "job", "sea"]
+  },
+  {
+    "id": "rat-tailor",
+    "name": "Rat Tailor",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["animal", "job"]
+  },
+  {
+    "id": "stone-mason",
+    "name": "Stone Mason",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "job"]
+  },
+  {
+    "id": "hot-air-pilot",
+    "name": "Hot Air Pilot",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "sky"]
+  },
+  {
+    "id": "brick-wall-bill",
+    "name": "Brick Wall Bill",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "garden-imp",
+    "name": "Garden Imp",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "fantasy"]
+  },
+  {
+    "id": "hermit-crabber",
+    "name": "Hermit Crabber",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "sea"]
+  },
+  {
+    "id": "telly-head",
+    "name": "Telly Head",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["robot"]
+  },
+  {
+    "id": "chess-knight",
+    "name": "Chess Knight",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "fantasy", "games"]
+  },
+  {
+    "id": "cheese-trader",
+    "name": "Cheese Trader",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["food", "monster"]
+  },
+  {
+    "id": "fire-chief",
+    "name": "Fire Chief",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["girl", "job", "fire"]
+  },
+  {
+    "id": "wolf-tracker",
+    "name": "Wolf Tracker",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["animal", "outdoors"]
+  },
+  {
+    "id": "star-pupil",
+    "name": "Star Pupil",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "school"]
+  },
+  {
+    "id": "barnacle-ghost",
+    "name": "Barnacle Ghost",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster", "sea", "halloween"]
+  },
+  {
+    "id": "crate-mimic",
+    "name": "Crate Mimic",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster"]
+  },
+  {
+    "id": "festival-lantern-boy",
+    "name": "Festival Lantern Boy",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "mountain-dwarf",
+    "name": "Mountain Dwarf",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy", "fantasy"]
+  },
+  {
+    "id": "tiny-cyclops",
+    "name": "Tiny Cyclops",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["monster"]
+  },
+  {
+    "id": "submarine-cook",
+    "name": "Submarine Cook",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["girl", "food", "sea"]
+  },
+  {
+    "id": "penguin-porter",
+    "name": "Penguin Porter",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["animal", "winter"]
+  },
+  {
+    "id": "bamboo-monk",
+    "name": "Bamboo Monk",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["boy"]
+  },
+  {
+    "id": "alien-gardener",
+    "name": "Alien Gardener",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["space", "monster"]
+  },
+  {
+    "id": "stage-mime",
+    "name": "Stage Mime",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["neutral"]
+  },
+  {
+    "id": "gingerbread-baker",
+    "name": "Gingerbread Baker",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["food", "winter"]
+  },
+  {
+    "id": "archaeologist",
+    "name": "Archaeologist",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "outdoors", "job"]
+  },
+  {
+    "id": "bear-wrestler",
+    "name": "Bear Wrestler",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "iron-submariner",
+    "name": "Iron Submariner",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["sea", "robot"]
+  },
+  {
+    "id": "paper-pirate-girl",
+    "name": "Paper Pirate Girl",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "sea"]
+  },
+  {
+    "id": "plague-herbalist",
+    "name": "Plague Herbalist",
+    "model": "classic",
+    "style": "retro",
+    "tags": ["halloween"]
+  },
+  {
+    "id": "tram-driver",
+    "name": "Tram Driver",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "job"]
+  },
+  {
+    "id": "shield-maiden",
+    "name": "Shield Maiden",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "fantasy"]
+  },
+  {
+    "id": "disco-aunt",
+    "name": "Disco Aunt",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "greenhouse-girl",
+    "name": "Greenhouse Girl",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "nature", "job"]
+  },
+  {
+    "id": "moon-miner",
+    "name": "Moon Miner",
+    "model": "slim",
+    "style": "retro",
+    "tags": ["girl", "space", "job"]
   }
 ]

@@ -272,8 +272,12 @@ function hair(s, p) {
         s.put("body", "outer", face, x + i, y + j, (q) => paint(q, 8 + j));
   };
   if (h.body) {
-    [...(h.body.f ?? "")].forEach((ch, x) => lock("front", x, 0, digit(ch)));
-    [...(h.body.k ?? "")].forEach((ch, x) => lock("back", x, 0, digit(ch)));
+    [...(h.body.f ?? "")].forEach((ch, x) => {
+      lock("front", x, 0, digit(ch));
+    });
+    [...(h.body.k ?? "")].forEach((ch, x) => {
+      lock("back", x, 0, digit(ch));
+    });
     [...(h.body.s ?? "")].forEach((ch, x) => {
       lock("left", x, 0, digit(ch));
       lock("right", 3 - x, 0, digit(ch));

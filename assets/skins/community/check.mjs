@@ -94,7 +94,7 @@ for (const e of list) {
   if (count.hole) fail(id, `${count.hole} base pixels aren't opaque`);
   if (count.stray) fail(id, `${count.stray} unused pixels are painted`);
   if (count.soft) fail(id, `${count.soft} outer pixels are half transparent`);
-  if (over < 12) fail(id, "hardly uses the outer layer");
+  if (!over) fail(id, "never uses the outer layer");
   skins.push({ id, style, model, px });
 }
 

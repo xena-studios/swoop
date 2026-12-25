@@ -175,7 +175,7 @@ export class Sheet extends Uv {
       const [w, h, d] = this.size(part);
       const flat = side === "top" || side === "bottom";
       const x = { right: sx - d, front: sx, left: w + sx, back: sx - d - w }[side] ?? sx;
-      p = p({
+      const where = {
         part,
         layer,
         face: side,
@@ -186,7 +186,8 @@ export class Sheet extends Uv {
         w: side === "left" || side === "right" ? d : w,
         h: flat ? d : h,
         now: this.px[i],
-      });
+      };
+      while (typeof p === "function") p = p(where);
     }
     if (p == null) return;
     if (p !== ERASE && !(p.length === 3 && p[0] >= 0))
@@ -313,6 +314,7 @@ export class Piece {
     this.name = name;
     this.colors = rest.filter((w) => w[0] === "#");
     this.words = rest.filter((w) => w[0] !== "#");
+    this.said = [...this.words];
     this.used = new Set();
   }
   /** Colour i, or the fallback. */
@@ -360,7 +362,7 @@ export function cast(text, draw) {
           .map((t) => new Piece(t));
         draw(s, { who: w, wear });
         for (const p of [w, ...wear]) {
-          const odd = p.words.filter((q) => !p.used.has(q));
+          const odd = p.said.filter((q) => !p.used.has(q));
           if (odd.length) throw new Error(`${name}: ${p.name} doesn't know "${odd.join(" ")}"`);
         }
         return s.rgba();
