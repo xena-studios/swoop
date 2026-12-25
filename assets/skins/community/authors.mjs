@@ -214,4 +214,32 @@ export const BY = {
     seahorse-cavalier koi-koi firefly-with-a-day-job turtle-express dragon-lantern axolotl-aquanaut
     panda-after-hours
   `.trim(),
+  "Gus Tamarind": `
+    big-shoe-benny pogo-priya trombone-tomas half-pipe-harriet drumroll-dee marcus-with-the-mixtape
+    kite-trouble-kenji dodgeball-dolores captain-pancake miss-magnet the-yawning-yeti-hunter
+    noodle-arm-nadia grandpa-thunder lunch-lady-lou plumeria-the-plumber homework-ate-my-dog
+    bubble-gum-betty skate-punk-suki zero-gravity-zane tamale-tuesday-teo loud-shirt-larry
+    detective-raincheck tippy-toe-tanya couch-champion-cole oversized-olga boom-mic-mike
+    pickup-game-paulina wizard-on-work-experience witch-with-a-moped laundry-day-leon
+    tooth-fairy-tough-guy pigeon-whisperer-pearl garage-band-gus stunt-double-stella
+  `.trim(),
+  "Yesenia Blott": `
+    hippo-heavyweight alley-cat-with-a-scheme fernando-fancymouse furry-under-the-bridge
+    pizza-paulie hippo-hip-hop hippo-in-a-tutu-again mademoiselle-mousette
+    mouse-of-the-cheese-cavalry rubber-hose-bulldog rubber-hose-crow rubber-hose-frog
+    rubber-hose-horse alley-cat-in-a-cast duck-off-duty elephant-on-tiptoes rooster-rockstar
+    lion-between-haircuts crow-with-a-side-hustle monkey-see-monkey-skate fox-in-borrowed-shoes
+    raccoon-snack-bandit rhino-ballroom three-eyed-neighbour swamp-thingamajig
+    red-fiend-in-flip-flops donut-disturb carrot-commuter avocado-toastmaster chili-reception
+    alarm-clock-panic boombox-on-legs telly-addict
+  `.trim(),
+  "Loud Marmalade": `
+    burger-on-the-run the-mouse-who-always-wins rubber-hose-goat hippo-pool-party rubber-hose-pig
+    crocodile-ice-skater cow-with-opinions dino-door-to-door koala-karate sheep-in-wolf-pyjamas
+    bear-bakery-owner rabbit-racer yeti-of-the-lost-mittens blob-with-a-job doorstep-monster
+    hot-dog-sprinter egg-with-attitude popcorn-critic soda-popper cone-alone taco-tornado
+    pickle-in-a-pickle strawberry-slugger pineapple-on-holiday salmon-roll-model cookie-crumbles
+    french-fry-fencer big-cheese banana-slipping broccoli-bodybuilder watermelon-lifeguard
+    bright-idea-bulb cactus-hugger
+  `.trim(),
 };

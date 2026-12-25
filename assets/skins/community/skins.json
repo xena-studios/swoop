@@ -7198,5 +7198,805 @@
     "model": "classic",
     "style": "neon",
     "tags": ["animal", "sea", "art"]
+  },
+  {
+    "id": "big-shoe-benny",
+    "name": "Big Shoe Benny",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "city"]
+  },
+  {
+    "id": "pogo-priya",
+    "name": "Pogo Priya",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "burger-on-the-run",
+    "name": "Burger On The Run",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "hippo-heavyweight",
+    "name": "Hippo Heavyweight",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "sport", "fun"]
+  },
+  {
+    "id": "alley-cat-with-a-scheme",
+    "name": "Alley Cat With A Scheme",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "city"]
+  },
+  {
+    "id": "the-mouse-who-always-wins",
+    "name": "The Mouse Who Always Wins",
+    "author": "Loud Marmalade",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["animal", "tiny", "fun"]
+  },
+  {
+    "id": "fernando-fancymouse",
+    "name": "Fernando Fancymouse",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "fancy"]
+  },
+  {
+    "id": "rubber-hose-goat",
+    "name": "Rubber Hose Goat",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro", "music"]
+  },
+  {
+    "id": "furry-under-the-bridge",
+    "name": "Furry Under The Bridge",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "fun"]
+  },
+  {
+    "id": "pizza-paulie",
+    "name": "Pizza Paulie",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "trombone-tomas",
+    "name": "Trombone Tomas",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "half-pipe-harriet",
+    "name": "Half Pipe Harriet",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "sport", "city"]
+  },
+  {
+    "id": "drumroll-dee",
+    "name": "Drumroll Dee",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "music"]
+  },
+  {
+    "id": "marcus-with-the-mixtape",
+    "name": "Marcus With The Mixtape",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "music", "city"]
+  },
+  {
+    "id": "kite-trouble-kenji",
+    "name": "Kite Trouble Kenji",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "sky", "fun"]
+  },
+  {
+    "id": "dodgeball-dolores",
+    "name": "Dodgeball Dolores",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "captain-pancake",
+    "name": "Captain Pancake",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "hero", "food"]
+  },
+  {
+    "id": "miss-magnet",
+    "name": "Miss Magnet",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "hero"]
+  },
+  {
+    "id": "the-yawning-yeti-hunter",
+    "name": "The Yawning Yeti Hunter",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "winter", "fun"]
+  },
+  {
+    "id": "noodle-arm-nadia",
+    "name": "Noodle Arm Nadia",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "grandpa-thunder",
+    "name": "Grandpa Thunder",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "sport", "retro"]
+  },
+  {
+    "id": "lunch-lady-lou",
+    "name": "Lunch Lady Lou",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "food", "work"]
+  },
+  {
+    "id": "plumeria-the-plumber",
+    "name": "Plumeria The Plumber",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "work"]
+  },
+  {
+    "id": "homework-ate-my-dog",
+    "name": "Homework Ate My Dog",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "school", "fun"]
+  },
+  {
+    "id": "bubble-gum-betty",
+    "name": "Bubble Gum Betty",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "retro", "fun"]
+  },
+  {
+    "id": "skate-punk-suki",
+    "name": "Skate Punk Suki",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "city", "music"]
+  },
+  {
+    "id": "zero-gravity-zane",
+    "name": "Zero Gravity Zane",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "space"]
+  },
+  {
+    "id": "tamale-tuesday-teo",
+    "name": "Tamale Tuesday Teo",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "food", "city"]
+  },
+  {
+    "id": "loud-shirt-larry",
+    "name": "Loud Shirt Larry",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "summer", "fun"]
+  },
+  {
+    "id": "detective-raincheck",
+    "name": "Detective Raincheck",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "city", "mystery"]
+  },
+  {
+    "id": "tippy-toe-tanya",
+    "name": "Tippy Toe Tanya",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "dance", "fun"]
+  },
+  {
+    "id": "couch-champion-cole",
+    "name": "Couch Champion Cole",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "game", "fun"]
+  },
+  {
+    "id": "oversized-olga",
+    "name": "Oversized Olga",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "fashion", "winter"]
+  },
+  {
+    "id": "boom-mic-mike",
+    "name": "Boom Mic Mike",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "work", "film"]
+  },
+  {
+    "id": "pickup-game-paulina",
+    "name": "Pickup Game Paulina",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "sport"]
+  },
+  {
+    "id": "wizard-on-work-experience",
+    "name": "Wizard On Work Experience",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "magic", "fun"]
+  },
+  {
+    "id": "witch-with-a-moped",
+    "name": "Witch With A Moped",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "magic", "city"]
+  },
+  {
+    "id": "laundry-day-leon",
+    "name": "Laundry Day Leon",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "home", "fun"]
+  },
+  {
+    "id": "tooth-fairy-tough-guy",
+    "name": "Tooth Fairy Tough Guy",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "magic", "fun"]
+  },
+  {
+    "id": "pigeon-whisperer-pearl",
+    "name": "Pigeon Whisperer Pearl",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["girl", "city", "animal"]
+  },
+  {
+    "id": "garage-band-gus",
+    "name": "Garage Band Gus",
+    "author": "Gus Tamarind",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["boy", "music"]
+  },
+  {
+    "id": "stunt-double-stella",
+    "name": "Stunt Double Stella",
+    "author": "Gus Tamarind",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["girl", "film", "sport"]
+  },
+  {
+    "id": "hippo-hip-hop",
+    "name": "Hippo Hip Hop",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "music"]
+  },
+  {
+    "id": "hippo-in-a-tutu-again",
+    "name": "Hippo In A Tutu Again",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "dance", "fun"]
+  },
+  {
+    "id": "hippo-pool-party",
+    "name": "Hippo Pool Party",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "summer", "fun"]
+  },
+  {
+    "id": "mademoiselle-mousette",
+    "name": "Mademoiselle Mousette",
+    "author": "Yesenia Blott",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["animal", "fancy", "fashion"]
+  },
+  {
+    "id": "mouse-of-the-cheese-cavalry",
+    "name": "Mouse Of The Cheese Cavalry",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "fancy", "retro"]
+  },
+  {
+    "id": "rubber-hose-bulldog",
+    "name": "Rubber Hose Bulldog",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro"]
+  },
+  {
+    "id": "rubber-hose-crow",
+    "name": "Rubber Hose Crow",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro", "music"]
+  },
+  {
+    "id": "rubber-hose-frog",
+    "name": "Rubber Hose Frog",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro", "dance"]
+  },
+  {
+    "id": "rubber-hose-horse",
+    "name": "Rubber Hose Horse",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro", "music"]
+  },
+  {
+    "id": "rubber-hose-pig",
+    "name": "Rubber Hose Pig",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "retro", "food"]
+  },
+  {
+    "id": "alley-cat-in-a-cast",
+    "name": "Alley Cat In A Cast",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "city", "fun"]
+  },
+  {
+    "id": "crocodile-ice-skater",
+    "name": "Crocodile Ice Skater",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "winter", "sport"]
+  },
+  {
+    "id": "duck-off-duty",
+    "name": "Duck Off Duty",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "nature", "work"]
+  },
+  {
+    "id": "elephant-on-tiptoes",
+    "name": "Elephant On Tiptoes",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "dance", "fun"]
+  },
+  {
+    "id": "cow-with-opinions",
+    "name": "Cow With Opinions",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "farm", "fun"]
+  },
+  {
+    "id": "rooster-rockstar",
+    "name": "Rooster Rockstar",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "music", "farm"]
+  },
+  {
+    "id": "lion-between-haircuts",
+    "name": "Lion Between Haircuts",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "fun"]
+  },
+  {
+    "id": "crow-with-a-side-hustle",
+    "name": "Crow With A Side Hustle",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "city"]
+  },
+  {
+    "id": "monkey-see-monkey-skate",
+    "name": "Monkey See Monkey Skate",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "fox-in-borrowed-shoes",
+    "name": "Fox In Borrowed Shoes",
+    "author": "Yesenia Blott",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["animal", "city", "fun"]
+  },
+  {
+    "id": "raccoon-snack-bandit",
+    "name": "Raccoon Snack Bandit",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "food", "night"]
+  },
+  {
+    "id": "rhino-ballroom",
+    "name": "Rhino Ballroom",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "dance", "fancy"]
+  },
+  {
+    "id": "dino-door-to-door",
+    "name": "Dino Door To Door",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "work", "fun"]
+  },
+  {
+    "id": "koala-karate",
+    "name": "Koala Karate",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "sheep-in-wolf-pyjamas",
+    "name": "Sheep In Wolf Pyjamas",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "night", "fun"]
+  },
+  {
+    "id": "bear-bakery-owner",
+    "name": "Bear Bakery Owner",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["animal", "food", "work"]
+  },
+  {
+    "id": "rabbit-racer",
+    "name": "Rabbit Racer",
+    "author": "Loud Marmalade",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["animal", "sport"]
+  },
+  {
+    "id": "three-eyed-neighbour",
+    "name": "Three Eyed Neighbour",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "fun"]
+  },
+  {
+    "id": "swamp-thingamajig",
+    "name": "Swamp Thingamajig",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "nature"]
+  },
+  {
+    "id": "red-fiend-in-flip-flops",
+    "name": "Red Fiend In Flip Flops",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "summer"]
+  },
+  {
+    "id": "yeti-of-the-lost-mittens",
+    "name": "Yeti Of The Lost Mittens",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "winter"]
+  },
+  {
+    "id": "blob-with-a-job",
+    "name": "Blob With A Job",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["monster", "work"]
+  },
+  {
+    "id": "doorstep-monster",
+    "name": "Doorstep Monster",
+    "author": "Loud Marmalade",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["monster", "fun"]
+  },
+  {
+    "id": "hot-dog-sprinter",
+    "name": "Hot Dog Sprinter",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "sport"]
+  },
+  {
+    "id": "egg-with-attitude",
+    "name": "Egg With Attitude",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "donut-disturb",
+    "name": "Donut Disturb",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "night"]
+  },
+  {
+    "id": "popcorn-critic",
+    "name": "Popcorn Critic",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "film"]
+  },
+  {
+    "id": "soda-popper",
+    "name": "Soda Popper",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "cone-alone",
+    "name": "Cone Alone",
+    "author": "Loud Marmalade",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["food", "summer"]
+  },
+  {
+    "id": "taco-tornado",
+    "name": "Taco Tornado",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "pickle-in-a-pickle",
+    "name": "Pickle In A Pickle",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "carrot-commuter",
+    "name": "Carrot Commuter",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "city", "work"]
+  },
+  {
+    "id": "strawberry-slugger",
+    "name": "Strawberry Slugger",
+    "author": "Loud Marmalade",
+    "model": "slim",
+    "style": "comic",
+    "tags": ["food", "sport"]
+  },
+  {
+    "id": "pineapple-on-holiday",
+    "name": "Pineapple On Holiday",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "summer"]
+  },
+  {
+    "id": "avocado-toastmaster",
+    "name": "Avocado Toastmaster",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fancy"]
+  },
+  {
+    "id": "salmon-roll-model",
+    "name": "Salmon Roll Model",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fashion"]
+  },
+  {
+    "id": "cookie-crumbles",
+    "name": "Cookie Crumbles",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "french-fry-fencer",
+    "name": "French Fry Fencer",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "sport"]
+  },
+  {
+    "id": "big-cheese",
+    "name": "Big Cheese",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fancy"]
+  },
+  {
+    "id": "banana-slipping",
+    "name": "Banana Slipping",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "broccoli-bodybuilder",
+    "name": "Broccoli Bodybuilder",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "sport"]
+  },
+  {
+    "id": "chili-reception",
+    "name": "Chili Reception",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "fun"]
+  },
+  {
+    "id": "watermelon-lifeguard",
+    "name": "Watermelon Lifeguard",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["food", "summer"]
+  },
+  {
+    "id": "alarm-clock-panic",
+    "name": "Alarm Clock Panic",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["fun", "home"]
+  },
+  {
+    "id": "bright-idea-bulb",
+    "name": "Bright Idea Bulb",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["fun", "tech"]
+  },
+  {
+    "id": "boombox-on-legs",
+    "name": "Boombox On Legs",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["music", "retro"]
+  },
+  {
+    "id": "telly-addict",
+    "name": "Telly Addict",
+    "author": "Yesenia Blott",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["retro", "film"]
+  },
+  {
+    "id": "cactus-hugger",
+    "name": "Cactus Hugger",
+    "author": "Loud Marmalade",
+    "model": "classic",
+    "style": "comic",
+    "tags": ["plants", "fun"]
   }
 ]

@@ -15,6 +15,7 @@ export const AUTHORS = {
   plush: ["Pim Achterwood", "Nandini Buttrick", "Crooked Bobbin"],
   forged: ["Halvard Nakagawa", "Soledad Wickham", "Tin Harbour"],
   neon: ["Abeni Vanterholm", "Ilya Quickmire", "Lemon Substation"],
+  comic: ["Gus Tamarind", "Yesenia Blott", "Loud Marmalade"],
 };
 export const STYLES = Object.keys(AUTHORS);
 
