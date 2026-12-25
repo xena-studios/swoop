@@ -1088,32 +1088,32 @@ function draw(s, { who, wear }) {
 const CAST = `
 Letter Carrier | s girl job | b wide cheeks | hair long *rust down; top *blue; trousers *navy; collar *white; satchel *mustard *white; cap *blue *navy *yellow; shoes *ink
 Rain Check | c boy weather | d close | hair cap *ink; coat *yellow; trousers *navy; hood *yellow rim *mustard; shoes *red boots; buttons *navy; print umbrella *white *red *navy
-Lemon Stand | s girl fruit | e wide mouth | hair arch *cocoa buns; top *white short; bib *yellow *green skirted lemon *butter *green; socks *white; shoes *green
+Lemon Stand | c girl fruit | e wide mouth | hair arch *cocoa buns; top *white short; bib *yellow *green skirted lemon *butter *green; socks *white; shoes *green
 Night Baker | c boy job food | f shut tache *ink | hair high *ink thin; top *cream mid; trousers *slate; apron *white bread *mustard *rust; tall *white; shoes *ink
 Paper Fox | c neutral animal | | thing fox *orange *white; top *navy leaf *orange *yellow; trousers *navy; tail *orange *white; scarf *teal; gloves *cocoa; shoes *cocoa
 Sail Away | s girl sea | a low cheeks | hair bowl *yellow; top *white *navy hoops; trousers *red crop wide; shoes *white; flower *red *yellow
-Mushroom Post | s neutral nature | | thing mushroom *red *cream; collar *green round; belt *brown *yellow; print leaf *red *brick
+Mushroom Post | c neutral nature | | thing mushroom *red *cream; collar *green round; belt *brown *yellow; print leaf *red *brick
 Traffic Warden | c boy job | c square *ink | hair side *brown; top *navy *yellow chest; trousers *navy; cap *navy *yellow; gloves *white; shoes *ink; print arch *yellow *white *navy
-Orchard Girl | s girl fruit | c wide cheeks *red | hair sheet *ink waist; top *pine apple *red *lime; skirt *brick long; shoes *tan; band *red
+Orchard Girl | c girl fruit | c wide cheeks *red | hair sheet *ink waist; top *pine apple *red *lime; skirt *brick long; shoes *tan; band *red
 Block Robot | c robot neutral | | thing robot *sky *navy *yellow *red; print bolt *yellow
 Weather Girl | s girl weather | c wide cheeks | hair bowl *ink; top *sky rain *white *blue; trousers *navy high; shoes *yellow boots; flower *yellow *orange; print sun *yellow
 Clockwork Tom | c boy | a line smile | hair side *mustard; top *brick; coat *slate short open; trousers *ink; tie *yellow; cap *slate *ink; shoes *brown; print clock *cream *ink
 Egg And Soldiers | c neutral food | | thing egg *butter *orange; trousers *sky *white checks; shoes *orange *ink; scarf *orange; print egg *white *yellow
-Tangerine Twins | s girl fruit | d wide cheeks *orange | hair cap *cocoa tails *orange; top *orange *green halves mid; skirt *green *orange halves; socks *white; shoes *orange
+Tangerine Twins | c girl fruit | d wide cheeks *orange | hair cap *cocoa tails *orange; top *orange *green halves mid; skirt *green *orange halves; socks *white; shoes *orange
 Lighthouse Keeper | c boy sea job | b square *mustard beard *stone | hair cap *stone; top *white *red hoops; coat *navy open; trousers *navy; shoes *yellow boots; beanie *red; print boat *white *red *yellow
-Little Moon | s neutral night | | thing moonman *butter *navy; cloak *navy *butter star *butter behind; shoes *butter
+Little Moon | c neutral night | | thing moonman *butter *navy; cloak *navy *butter star *butter behind; shoes *butter
 Deep End | c boy sea | c big | hair high *ink thin; top *teal *navy yoke; trousers *navy *teal stripe; cap *teal *teal; shades *orange round; gloves *orange; shoes *orange big; print fish *orange *coral *ink
 Zebra Crossing | c animal neutral | | thing zebra *white *stone; top *yellow *ink halves sleeves *yellow; shoes *ink
 Tulip Field | s girl flowers | a low cheeks | hair sheet *butter plait *red; top *white tulip *red *green mid; skirt *green *red *yellow *pink bands long; band *red wide; shoes *mustard
 Red Bus Driver | c girl job | f wide mouth | hair block *ink; top *white; coat *brick short open; trousers *ink; tie *mustard; cap *brick *ink *mustard; shoes *ink; print number *mustard
 Glass Of Milk | c food neutral | | thing milk *white *sky *red; trousers *sky high; gloves *sky long; shoes *red; print cup *sky *white *sky
-Crossword Club | s neutral school | b square *white | hair corner *cocoa; top *white *ink checks; collar *ink; trousers *stone; shoes *ink *white; print two *red
+Crossword Club | c neutral school | b square *white | hair corner *cocoa; top *white *ink checks; collar *ink; trousers *stone; shoes *ink *white; print two *red
 Ladybird Day | s girl animal | a wide cheeks | hair arch *ink; top *ink; cloak *red *ink rings *ink *red *ink behind; skirt *red *ink spots; socks *ink tall; band *red wide; shoes *red
 Slow Post | c animal neutral | | thing snail *butter *rust *brick; satchel *blue *white; shoes *mustard; cap *blue *navy *yellow
 Cactus Pot | c nature neutral | | thing cactus *green *lime *pink; trousers *rust; belt *brown *brown; shoes *brown; print tulip *pink *lime
 Window Cleaner | c boy job | d wide smile | hair cap *cocoa; top *sky *white hem; bib *navy *yellow; beanie *orange; gloves *yellow long; shoes *yellow boots; belt *brown *stone
-Cherry Stone | s girl fruit | e close cheeks *red | hair curl *cocoa; top *white cherries *green *red short; trousers *red; bow *green; shoes *white *red
-Night Sleeper | s neutral night | b shut | hair side *rust; top *lilac moon *butter; trousers *lilac *purple spots; tall *purple *butter hoops; shoes *lilac big; print star *butter
+Cherry Stone | c girl fruit | e close cheeks *red | hair curl *cocoa; top *white cherries *green *red short; trousers *red; bow *green; shoes *white *red
+Night Sleeper | c neutral night | b shut | hair side *rust; top *lilac moon *butter; trousers *lilac *purple spots; tall *purple *butter hoops; shoes *lilac big; print star *butter
 Penguin Suit | c animal neutral winter | | thing penguin *navy *white *orange tummy; bowtie *red; tall *ink *red chest; print fish *sky *blue *ink
 Harbour Pilot | c girl sea | f line | hair tower *ink bun; top *cream; coat *navy anchor *white behind; trousers *white; cap *white *ink *mustard; shoes *ink; buttons *mustard double
 Green Grocer | c boy job food | c wide tache *ink | hair side *ink; top *white mid; apron *green; trousers *brown; badge *yellow; cap *green *pine; shoes *brown
@@ -1122,41 +1122,41 @@ Snow Plough | c boy winter job | a close beard *rust | hair cap *rust; coat *ora
 Owl Post | c animal night | | thing owl *brown *cream *orange; satchel *red *white; shoes *orange
 Post Modern | c neutral | b square *red | hair corner *ink; top *red *blue *yellow thirds; trousers *ink; shoes *white *red
 Tall Order | c boy job food | e grin | hair high *ink; top *white; collar *red; apron *red pear *lime *brown; trousers *ink *white checks; tall *white *white; shoes *red
-Bubble Bath | s neutral | c big cheeks | hair teeth *lilac; top *sky *white spots mid; trousers *sky *white spots crop; shoes *yellow big; band *white wide; flower *yellow *orange
+Bubble Bath | c neutral | c big cheeks | hair teeth *lilac; top *sky *white spots mid; trousers *sky *white spots crop; shoes *yellow big; band *white wide; flower *yellow *orange
 Kite Flyer | c boy weather | d wide smile | hair peak *ink; top *yellow kite *red *blue *ink; trousers *teal shorts; socks *white; shoes *red; scarf *blue behind
-Little Red Hen | s animal farm | | thing chick *brick *mustard *red; apron *white leaf *green *pine; band *white wide; shoes *mustard
+Little Red Hen | c animal farm | | thing chick *brick *mustard *red; apron *white leaf *green *pine; band *white wide; shoes *mustard
 Sun Worshipper | c weather neutral | | thing sunman *yellow *orange *coral; shades *ink; shoes *orange; print sun *orange
-Cellist | s girl music | b shut cheeks | hair long *cocoa waist; top *ink note *mustard; skirt *ink maxi; collar *white big; shoes *ink
+Cellist | c girl music | b shut cheeks | hair long *cocoa waist; top *ink note *mustard; skirt *ink maxi; collar *white big; shoes *ink
 Roundabout | c girl | f wide cheeks | hair block *plum buns; top *mint rings *plum *white *orange mid; trousers *plum *mint bars wide; shoes *orange
 Blue Whale | c animal sea | | thing whale *blue *sky *navy tummy; scarf *yellow *white hoops; bowtie *yellow; shoes *navy; print wave *white
 Road Works | c boy job | a wide chin *cocoa | hair side *brown; top *ink; coat *orange *butter chest short open; trousers *slate patch *orange; hard *yellow *orange; gloves *ink; shoes *tan boots
 Picnic Rug | s girl | b wide cheeks | hair notch *rust tails *white; top *white mid; bib *red *white checks skirted *red *white; socks *white; shoes *brown
 Domino | c neutral | | thing dice *purple; shoes *white; gloves *white
 Beekeeper Bill | c boy farm job | b wide chin *brown | hair cap *brown; top *white; trousers *white; gloves *yellow long; brim *butter *ink; badge *mustard; shoes *green boots; tie *mustard; print rings *mustard *white *ink
-Fern | s girl nature | d low cheeks | hair sheet *pine down; top *lime leaf *pine *green short; skirt *green *lime hem; band *brown; shoes *brown high; bag *brown *lime
+Fern | c girl nature | d low cheeks | hair sheet *pine down; top *lime leaf *pine *green short; skirt *green *lime hem; band *brown; shoes *brown high; bag *brown *lime
 Stop And Go | c robot neutral | | thing lights *slate *red *yellow *green; trousers *yellow *ink diagonal; gloves *green; shoes *yellow; print rings *green *white *green
 Opera Night | c boy | g close | hair side *ink; top *white; coat *plum maxi *mustard trim open; trousers *ink; bowtie *mustard; shoes *ink; tall *plum *mustard chest; print moon *mustard
 Sleepy Bear | c animal night | | thing bear *brown *tan; top *sky *white hoops; trousers *sky *white hoops; tall *sky *white hoops; print moon *navy
 Sari Shop | s girl | e wide cheeks | hair long *ink plait *yellow; top *orange short; skirt *pink *yellow maxi trim; sash *pink; band *yellow; shoes *mustard
-Newspaper Round | s boy job | c wide | hair bowl *cocoa; top *red *white sleeves; trousers *blue crop; satchel *cream *ink; socks *white *red hoops; shoes *ink *white; cap *blue *blue
-Pinwheel | s girl | a wink smile | hair corner *coral; top *yellow star *red *blue bare; trousers *blue shorts *white hem; socks *red tall; shoes *yellow; band *blue; print tri *blue *red
+Newspaper Round | c boy job | c wide | hair bowl *cocoa; top *red *white sleeves; trousers *blue crop; satchel *cream *ink; socks *white *red hoops; shoes *ink *white; cap *blue *blue
+Pinwheel | c girl | a wink smile | hair corner *coral; top *yellow star *red *blue bare; trousers *blue shorts *white hem; socks *red tall; shoes *yellow; band *blue; print tri *blue *red
 Paper Crown | c boy birthday | d big smile | hair cap *cocoa; top *purple bolt *yellow; trousers *slate; crown *yellow *red; cloak *red *yellow; shoes *white; print star *yellow
 Greenhouse | c neutral nature | f line | hair curl *ink; top *cream *green sleeves; bib *pine *mustard tulip *coral *lime; brim *tan *pine; gloves *coral; shoes *pine boots
 Postbox | c robot neutral | | thing postbox *red *ink *white; gloves *ink; belt *ink *white; shoes *ink; print envelope *white *ink
 Bus Stop Panda | c animal | | thing panda *white *ink; coat *yellow short open; bag *red *yellow; shoes *red
 Seaside Rock | s girl sea | b close cheeks *pink | hair arch *pink bun; top *white *pink bars short; trousers *red high crop; belt *white *red; shoes *white; shades *red round
 Mountain Rescue | c girl winter | c wide | hair notch *rust tail *white; coat *red *white chest short peak *navy *white behind; trousers *navy; bag *navy *red; beanie *white *red bobble; gloves *navy; shoes *ink boots
-Aubergine | s neutral fruit | e shut smile | hair high *green; top *purple; trousers *purple wide; collar *green big; band *green wide; shoes *plum; print leaf *green *pine
+Aubergine | c neutral fruit | e shut smile | hair high *green; top *purple; trousers *purple wide; collar *green big; band *green wide; shoes *plum; print leaf *green *pine
 Bishop Of Chess | c neutral games | g line | hair bald *ink thin; coat *white *ink checks maxi cross *ink behind; collar *ink high; tall *white *ink chest; shoes *ink
 Shark Week | c animal sea | | thing shark *slate *white *red tummy; trousers *orange *yellow spots shorts; shoes *slate
-Tea Lady | s girl food | a square *teal | hair block *stone bun; top *teal mid; apron *white cup *teal *mint; skirt *navy long; collar *white round; shoes *navy
+Tea Lady | c girl food | a square *teal | hair block *stone bun; top *teal mid; apron *white cup *teal *mint; skirt *navy long; collar *white round; shoes *navy
 Rainbow Block | c neutral | | thing rainbow *red *orange *yellow *green *blue; shoes *purple big; gloves *purple
-Lime Soda | s boy food | c ring *lime | hair peak *lime; top *white *lime diagonal mid; trousers *green shorts; phones *green *white; socks *white *lime hoops; shoes *lime big
+Lime Soda | c boy food | c ring *lime | hair peak *lime; top *white *lime diagonal mid; trousers *green shorts; phones *green *white; socks *white *lime hoops; shoes *lime big
 Red Ribbon Dance | s girl dance | d shut | hair high *ink bun; top *red; skirt *red *ink *red bands maxi; sash *ink; flower *red *yellow; shoes *ink
 Peppermint | s girl winter food | g wide cheeks *red | hair curl *cocoa two *cocoa down; top *mint *white diagonal; skirt *red *white hem; tall *red *white hoops; socks *white *red hoops tall; shoes *green
 Orange Peel | c fruit neutral | | thing orange *orange *butter; gloves *green; shoes *green; print rings *butter *orange *butter
-Checkmate | s girl games | a up | hair helmet *ink; top *ink *white halves; skirt *white *ink halves long; crown *white *ink; gloves *ink; shoes *white; print cross *mustard
-Tiger Lily | s animal flowers | | thing tiger *orange *white; bib *pine *yellow skirted *pine *orange; flower *coral *yellow; shoes *pine
+Checkmate | c girl games | a up | hair helmet *ink; top *ink *white halves; skirt *white *ink halves long; crown *white *ink; gloves *ink; shoes *white; print cross *mustard
+Tiger Lily | c animal flowers | | thing tiger *orange *white; bib *pine *yellow skirted *pine *orange; flower *coral *yellow; shoes *pine
 Bricklayer | c boy job | e wide beard *ink | hair cap *ink; top *stone short; bib *blue *yellow; hard *red *red; gloves *mustard; belt *brown *stone; shoes *brown boots
 October Walk | s girl school | d wide cheeks | hair sheet *cocoa tail *mustard; top *cream; coat *rust *mustard short open; skirt *pine *mustard trim; tie *mustard; socks *cream tall; shoes *cocoa; satchel *pine *mustard
 Ink Blot | c boy | b low | hair teeth *ink; top *white *ink spots; trousers *ink; scarf *red; shoes *white
@@ -1165,25 +1165,25 @@ House Proud | c neutral | | thing house *navy *coral *cream *yellow; shoes *gree
 Radio Operator | c girl job | f close | hair block *ink; top *mustard; trousers *brown *mustard stripe; phones *red *ink; belt *ink *stone; badge *red; shoes *ink high; bag *slate *red
 Desert Walker | c neutral desert | d line | top *cream; coat *cream *rust maxi trim; trousers *tan; veil *rust; satchel *brown *mustard; shoes *brown
 Giraffe Tall | c animal | | thing giraffe *yellow *rust *cream; scarf *green; shoes *brown
-Swimming Lesson | s boy sea | b ring *blue | hair high *rust thin; top *orange *orange bare fish *white *ink; trousers *blue *white shorts hem; cap *yellow *yellow; shoes *blue
+Swimming Lesson | c boy sea | b ring *blue | hair high *rust thin; top *orange *orange bare fish *white *ink; trousers *blue *white shorts hem; cap *yellow *yellow; shoes *blue
 Jazz Hands | c boy music | g grin | hair tower *ink; top *yellow; coat *purple note *yellow behind short open; trousers *purple *yellow stripe; bowtie *red; gloves *white; brim *purple *yellow; shoes *white *ink
-Folk Dance | s girl dance | a wide cheeks *red | hair long *mustard tails *red; top *white; bib *navy *red skirted; skirt *navy *red *yellow *green bands; flower *red *white; socks *white; shoes *red
+Folk Dance | c girl dance | a wide cheeks *red | hair long *mustard tails *red; top *white; bib *navy *red skirted; skirt *navy *red *yellow *green bands; flower *red *white; socks *white; shoes *red
 Traffic Cone | c neutral | b square *white | hair cap *rust; coat *orange *white *orange thirds; trousers *orange *white hoops; tall *orange *white chest; shoes *orange big
 Pineapple Rings | c fruit | | thing pineapple *yellow *mustard; trousers *red *white checks shorts; shades *red; shoes *red
 Pumpkin Patch | c halloween neutral | | thing pumpkin *orange *rust; top *ink; trousers *green; scarf *green; shoes *ink; print moon *orange
-Laundry Ghost | s halloween neutral | | thing ghost *mint; checked *mint *white; satchel *orange *ink; shoes *red *white
+Laundry Ghost | c halloween neutral | | thing ghost *mint; checked *mint *white; satchel *orange *ink; shoes *red *white
 Snow Day | c winter neutral | | thing snowman *white *orange; scarf *red; tall *ink *red chest; buttons *ink; shoes *ink; gloves *green; print snow *sky
 Spruce | c winter nature | | thing tree *pine *brown; band *yellow; belt *red *yellow; sash *red; shoes *cocoa
 Gold Medal | s girl sport | e wide smile | hair curl *ink bun; top *white *green chest bare number *yellow; trousers *green shorts; band *yellow; socks *white; shoes *yellow; print heart *yellow
 Keeper Of Keys | c boy | f close beard *stone | hair bald *stone; top *brown; coat *mustard maxi key *ink behind; belt *ink *yellow; trousers *ink; shoes *ink
-Koala Nap | s animal | | thing koala *stone *ink; bib *mint *white
+Koala Nap | c animal | | thing koala *stone *ink; bib *mint *white
 Swimmer In Stripes | c boy sea | a wide tache *cocoa | hair corner *cocoa; top *red *white hoops mid; trousers *red *white hoops shorts; brim *butter *red; shoes *tan; print anchor *ink
 Moss Giant | c neutral nature | #6fa45a close | hair curl *pine down; top *stone egg *slate *lime; trousers *slate; shoes *green; print leaf *lime *pine
 Ringmaster Lion | c animal | | thing lion *mustard *rust; coat *red *yellow short open trim; trousers *white; shoes *ink high; bowtie *ink; print star *yellow
-Paint Tube | s girl art | b wide smile | hair bowl *red; top *white *red *yellow *blue bands; bib *slate *white eye *yellow *blue *ink; shoes *white *red; beanie *red
+Paint Tube | c girl art | b wide smile | hair bowl *red; top *white *red *yellow *blue bands; bib *slate *white eye *yellow *blue *ink; shoes *white *red; beanie *red
 Robot Butler | c robot | | thing robot *stone *ink *red *yellow; coat *ink short open; bowtie *white; gloves *white; print key *white
 Submarine | c sea neutral | c ring *yellow | hair high *ink; top *yellow *mustard hem; trousers *yellow; hard *yellow *red lamp; gloves *mustard; belt *red *white; shoes *mustard boots; bag *red *yellow
-Watermelon Slice | s fruit | | thing melonman *green *pine *red; flower *yellow *white; gloves *pine; shoes *green
+Watermelon Slice | c fruit | | thing melonman *green *pine *red; flower *yellow *white; gloves *pine; shoes *green
 Alarm Clock | c neutral | | thing clock *white *teal *red; top *teal clock *white *ink; trousers *teal; phones *teal *red; shoes *red; print key *yellow
 Butterfly House | s girl nature | f wide cheeks | hair curl *cocoa buns; top *lilac mid; skirt *purple *lilac hem; wings *orange *ink; band *yellow; socks *white; shoes *purple
 `;

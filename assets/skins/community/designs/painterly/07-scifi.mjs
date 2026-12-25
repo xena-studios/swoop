@@ -140,7 +140,7 @@ export default [
   {
     id: "neon-courier",
     name: "Neon Courier",
-    model: "slim",
+    model: "classic",
     tags: ["cyberpunk", "sci-fi", "girl"],
     draw(s) {
       person(s, TONE.tan);
@@ -210,7 +210,7 @@ export default [
   {
     id: "lumen-unit",
     name: "Lumen Unit",
-    model: "slim",
+    model: "classic",
     tags: ["android", "robot", "sci-fi"],
     draw(s) {
       const sh = ramp("#E6E9EE");
@@ -277,7 +277,7 @@ export default [
   {
     id: "space-mechanic",
     name: "Space Mechanic",
-    model: "slim",
+    model: "classic",
     tags: ["mechanic", "space", "work"],
     draw(s) {
       person(s, TONE.umber);
@@ -330,7 +330,7 @@ export default [
   {
     id: "friendly-visitor",
     name: "Friendly Visitor",
-    model: "slim",
+    model: "classic",
     tags: ["alien", "space", "funny"],
     draw(s) {
       const sk = ramp("#8FCB6A");

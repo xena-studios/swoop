@@ -37,7 +37,7 @@ export default [
   {
     id: "autumn-term",
     name: "Autumn Term",
-    model: "slim",
+    model: "classic",
     tags: ["school", "preppy", "girl"],
     draw(s) {
       person(s, TONE.peach);
@@ -198,7 +198,7 @@ export default [
   {
     id: "court-side",
     name: "Court Side",
-    model: "slim",
+    model: "classic",
     tags: ["tennis", "sporty", "girl"],
     draw(s) {
       person(s, TONE.umber);
@@ -250,7 +250,7 @@ export default [
   {
     id: "quiet-library",
     name: "Quiet Library",
-    model: "slim",
+    model: "classic",
     tags: ["librarian", "cozy", "vintage"],
     draw(s) {
       person(s, TONE.rose);
@@ -642,7 +642,7 @@ export default [
   {
     id: "head-chef",
     name: "Head Chef",
-    model: "slim",
+    model: "classic",
     tags: ["chef", "work", "food"],
     draw(s) {
       person(s, TONE.porcelain);
@@ -700,7 +700,7 @@ export default [
   {
     id: "village-doctor",
     name: "Village Doctor",
-    model: "slim",
+    model: "classic",
     tags: ["doctor", "work", "kind"],
     draw(s) {
       person(s, TONE.tan);

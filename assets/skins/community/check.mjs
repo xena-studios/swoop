@@ -81,7 +81,7 @@ for (const e of list) {
   }
   files.set(id, px);
   const { base, outer } = MODELS[model];
-  const count = { hole: 0, stray: 0, soft: 0 };
+  const count = { hole: 0, stray: 0, soft: 0, arm: 0 };
   let over = 0;
   for (let i = 0; i < 64 * 64; i++) {
     const a = px[i * 4 + 3];
@@ -89,13 +89,21 @@ for (const e of list) {
     else if (outer.has(i)) {
       count.soft += a !== 0 && a !== 255;
       over += a === 255;
-    } else count.stray += a !== 0;
+    } else if (MODELS.classic.base.has(i) || MODELS.classic.outer.has(i)) count.arm += a !== 0;
+    else count.stray += a !== 0;
   }
   if (count.hole) fail(id, `${count.hole} base pixels aren't opaque`);
+  if (count.arm) fail(id, `slim, but paints ${count.arm} pixels of the fourth arm column`);
   if (count.stray) fail(id, `${count.stray} unused pixels are painted`);
   if (count.soft) fail(id, `${count.soft} outer pixels are half transparent`);
   if (!over) fail(id, "never uses the outer layer");
   skins.push({ id, style, model, px });
+}
+
+// Most skins have regular arms; a few in every style are slim.
+for (const style of STYLES) {
+  const slim = list.filter((e) => e.style === style && e.model === "slim").length;
+  if (slim < 10 || slim > 20) fail(style, `has ${slim} slim skins, not 10 to 20`);
 }
 
 // The pictures on disk are the ones the code draws, and nothing else is lying about.

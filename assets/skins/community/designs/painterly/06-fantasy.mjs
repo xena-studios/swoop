@@ -44,7 +44,7 @@ export default [
   {
     id: "thicket-scout",
     name: "Thicket Scout",
-    model: "slim",
+    model: "classic",
     tags: ["elf", "fantasy", "forest"],
     draw(s) {
       person(s, TONE.sand);
@@ -408,7 +408,7 @@ export default [
   {
     id: "bottle-alchemist",
     name: "Bottle Alchemist",
-    model: "slim",
+    model: "classic",
     tags: ["alchemist", "fantasy", "science"],
     draw(s) {
       person(s, TONE.bronze);
@@ -735,7 +735,7 @@ export default [
   {
     id: "sunrise-paladin",
     name: "Sunrise Paladin",
-    model: "slim",
+    model: "classic",
     tags: ["knight", "armor", "fantasy"],
     draw(s) {
       person(s, TONE.ebony);

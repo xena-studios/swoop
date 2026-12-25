@@ -240,7 +240,7 @@ export default [
   {
     id: "clover-bunny",
     name: "Clover Bunny",
-    model: "slim",
+    model: "classic",
     tags: ["bunny", "cute", "spring"],
     draw(s) {
       person(s, TONE.porcelain);
@@ -344,7 +344,7 @@ export default [
   {
     id: "axolotl-pal",
     name: "Axolotl Pal",
-    model: "slim",
+    model: "classic",
     tags: ["axolotl", "cute", "creature"],
     draw(s) {
       const p = ramp("#F4B4C4");
@@ -573,7 +573,7 @@ export default [
   {
     id: "reef-shark",
     name: "Reef Shark Hoodie",
-    model: "slim",
+    model: "classic",
     tags: ["shark", "hoodie", "ocean"],
     draw(s) {
       person(s, TONE.bronze);

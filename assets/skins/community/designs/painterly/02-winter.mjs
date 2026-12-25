@@ -371,7 +371,7 @@ export default [
   {
     id: "cocoa-hoodie",
     name: "Cocoa Hoodie",
-    model: "slim",
+    model: "classic",
     tags: ["cozy", "hoodie", "girl"],
     draw(s) {
       person(s, TONE.bronze);

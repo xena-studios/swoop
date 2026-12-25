@@ -205,7 +205,7 @@ export default [
   {
     id: "ridge-climber",
     name: "Ridge Climber",
-    model: "slim",
+    model: "classic",
     tags: ["hiking", "adventure", "girl"],
     draw(s) {
       person(s, TONE.caramel);
@@ -317,7 +317,7 @@ export default [
   {
     id: "morning-runner",
     name: "Morning Runner",
-    model: "slim",
+    model: "classic",
     tags: ["hijab", "sporty", "running"],
     draw(s) {
       person(s, TONE.olive);
@@ -425,7 +425,7 @@ export default [
   {
     id: "paint-splash",
     name: "Paint Splash",
-    model: "slim",
+    model: "classic",
     tags: ["artist", "creative", "casual"],
     draw(s) {
       person(s, TONE.ebony);

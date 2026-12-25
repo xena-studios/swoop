@@ -177,7 +177,7 @@ export default [
   {
     id: "riot-mohawk",
     name: "Riot",
-    model: "slim",
+    model: "classic",
     tags: ["punk", "alt", "mohawk"],
     draw(s) {
       person(s, TONE.olive);
@@ -328,7 +328,7 @@ export default [
   {
     id: "glowstick",
     name: "Glowstick",
-    model: "slim",
+    model: "classic",
     tags: ["scene", "alt", "neon"],
     draw(s) {
       person(s, TONE.peach);
@@ -669,7 +669,7 @@ export default [
   {
     id: "bone-pyjamas",
     name: "Bone Pyjamas",
-    model: "slim",
+    model: "classic",
     tags: ["skeleton", "pyjamas", "cozy"],
     draw(s) {
       person(s, TONE.caramel);

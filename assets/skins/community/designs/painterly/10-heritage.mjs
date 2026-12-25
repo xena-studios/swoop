@@ -394,7 +394,7 @@ export default [
   {
     id: "sunday-headwrap",
     name: "Sunday Headwrap",
-    model: "slim",
+    model: "classic",
     tags: ["headwrap", "traditional", "print"],
     draw(s) {
       person(s, TONE.cocoa);

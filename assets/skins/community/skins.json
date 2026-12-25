@@ -16,7 +16,7 @@
   {
     "id": "moss-hijab",
     "name": "Moss Garden",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["hijab", "everyday", "nature"]
   },
@@ -30,7 +30,7 @@
   {
     "id": "pond-frog",
     "name": "Pond Frog",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["frog", "onesie", "cute"]
   },
@@ -58,7 +58,7 @@
   {
     "id": "marigold-braids",
     "name": "Marigold Braids",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["cottagecore", "farm", "spring"]
   },
@@ -107,7 +107,7 @@
   {
     "id": "cocoa-hoodie",
     "name": "Cocoa Hoodie",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["cozy", "hoodie", "girl"]
   },
@@ -163,7 +163,7 @@
   {
     "id": "peach-puffer",
     "name": "Peach Puffer",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["streetwear", "winter", "girl"]
   },
@@ -177,7 +177,7 @@
   {
     "id": "cargo-khaki",
     "name": "Cargo Khaki",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["streetwear", "y2k", "girl"]
   },
@@ -191,14 +191,14 @@
   {
     "id": "patchwork-denim",
     "name": "Patchwork Denim",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["denim", "casual", "girl"]
   },
   {
     "id": "puddle-jumper",
     "name": "Puddle Jumper",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["rain", "cozy", "kid"]
   },
@@ -212,7 +212,7 @@
   {
     "id": "sunday-cardigan",
     "name": "Sunday Cardigan",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["cozy", "knitwear", "everyday"]
   },
@@ -226,7 +226,7 @@
   {
     "id": "autumn-term",
     "name": "Autumn Term",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["school", "preppy", "girl"]
   },
@@ -247,14 +247,14 @@
   {
     "id": "court-side",
     "name": "Court Side",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["tennis", "sporty", "girl"]
   },
   {
     "id": "quiet-library",
     "name": "Quiet Library",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["librarian", "cozy", "vintage"]
   },
@@ -296,14 +296,14 @@
   {
     "id": "head-chef",
     "name": "Head Chef",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["chef", "work", "food"]
   },
   {
     "id": "village-doctor",
     "name": "Village Doctor",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["doctor", "work", "kind"]
   },
@@ -324,7 +324,7 @@
   {
     "id": "riot-mohawk",
     "name": "Riot",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["punk", "alt", "mohawk"]
   },
@@ -338,7 +338,7 @@
   {
     "id": "glowstick",
     "name": "Glowstick",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["scene", "alt", "neon"]
   },
@@ -373,14 +373,14 @@
   {
     "id": "bone-pyjamas",
     "name": "Bone Pyjamas",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["skeleton", "pyjamas", "cozy"]
   },
   {
     "id": "thicket-scout",
     "name": "Thicket Scout",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["elf", "fantasy", "forest"]
   },
@@ -415,7 +415,7 @@
   {
     "id": "bottle-alchemist",
     "name": "Bottle Alchemist",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["alchemist", "fantasy", "science"]
   },
@@ -443,7 +443,7 @@
   {
     "id": "sunrise-paladin",
     "name": "Sunrise Paladin",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["knight", "armor", "fantasy"]
   },
@@ -464,28 +464,28 @@
   {
     "id": "neon-courier",
     "name": "Neon Courier",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["cyberpunk", "sci-fi", "girl"]
   },
   {
     "id": "lumen-unit",
     "name": "Lumen Unit",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["android", "robot", "sci-fi"]
   },
   {
     "id": "space-mechanic",
     "name": "Space Mechanic",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["mechanic", "space", "work"]
   },
   {
     "id": "friendly-visitor",
     "name": "Friendly Visitor",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["alien", "space", "funny"]
   },
@@ -534,7 +534,7 @@
   {
     "id": "clover-bunny",
     "name": "Clover Bunny",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["bunny", "cute", "spring"]
   },
@@ -548,7 +548,7 @@
   {
     "id": "axolotl-pal",
     "name": "Axolotl Pal",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["axolotl", "cute", "creature"]
   },
@@ -569,7 +569,7 @@
   {
     "id": "reef-shark",
     "name": "Reef Shark Hoodie",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["shark", "hoodie", "ocean"]
   },
@@ -618,7 +618,7 @@
   {
     "id": "ridge-climber",
     "name": "Ridge Climber",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["hiking", "adventure", "girl"]
   },
@@ -632,7 +632,7 @@
   {
     "id": "morning-runner",
     "name": "Morning Runner",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["hijab", "sporty", "running"]
   },
@@ -646,7 +646,7 @@
   {
     "id": "paint-splash",
     "name": "Paint Splash",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["artist", "creative", "casual"]
   },
@@ -688,7 +688,7 @@
   {
     "id": "sunday-headwrap",
     "name": "Sunday Headwrap",
-    "model": "slim",
+    "model": "classic",
     "style": "painterly",
     "tags": ["headwrap", "traditional", "print"]
   },
@@ -716,7 +716,7 @@
   {
     "id": "lemon-stand",
     "name": "Lemon Stand",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
   },
@@ -744,7 +744,7 @@
   {
     "id": "mushroom-post",
     "name": "Mushroom Post",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral", "nature"]
   },
@@ -758,7 +758,7 @@
   {
     "id": "orchard-girl",
     "name": "Orchard Girl",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
   },
@@ -793,7 +793,7 @@
   {
     "id": "tangerine-twins",
     "name": "Tangerine Twins",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
   },
@@ -807,7 +807,7 @@
   {
     "id": "little-moon",
     "name": "Little Moon",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
   },
@@ -849,7 +849,7 @@
   {
     "id": "crossword-club",
     "name": "Crossword Club",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral", "school"]
   },
@@ -884,14 +884,14 @@
   {
     "id": "cherry-stone",
     "name": "Cherry Stone",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "fruit"]
   },
   {
     "id": "night-sleeper",
     "name": "Night Sleeper",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral", "night"]
   },
@@ -954,7 +954,7 @@
   {
     "id": "bubble-bath",
     "name": "Bubble Bath",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral"]
   },
@@ -968,7 +968,7 @@
   {
     "id": "little-red-hen",
     "name": "Little Red Hen",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["animal", "farm"]
   },
@@ -982,7 +982,7 @@
   {
     "id": "cellist",
     "name": "Cellist",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "music"]
   },
@@ -1031,7 +1031,7 @@
   {
     "id": "fern",
     "name": "Fern",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "nature"]
   },
@@ -1066,14 +1066,14 @@
   {
     "id": "newspaper-round",
     "name": "Newspaper Round",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["boy", "job"]
   },
   {
     "id": "pinwheel",
     "name": "Pinwheel",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl"]
   },
@@ -1122,7 +1122,7 @@
   {
     "id": "aubergine",
     "name": "Aubergine",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["neutral", "fruit"]
   },
@@ -1143,7 +1143,7 @@
   {
     "id": "tea-lady",
     "name": "Tea Lady",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "food"]
   },
@@ -1157,7 +1157,7 @@
   {
     "id": "lime-soda",
     "name": "Lime Soda",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["boy", "food"]
   },
@@ -1185,14 +1185,14 @@
   {
     "id": "checkmate",
     "name": "Checkmate",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "games"]
   },
   {
     "id": "tiger-lily",
     "name": "Tiger Lily",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["animal", "flowers"]
   },
@@ -1255,7 +1255,7 @@
   {
     "id": "swimming-lesson",
     "name": "Swimming Lesson",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["boy", "sea"]
   },
@@ -1269,7 +1269,7 @@
   {
     "id": "folk-dance",
     "name": "Folk Dance",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "dance"]
   },
@@ -1297,7 +1297,7 @@
   {
     "id": "laundry-ghost",
     "name": "Laundry Ghost",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["halloween", "neutral"]
   },
@@ -1332,7 +1332,7 @@
   {
     "id": "koala-nap",
     "name": "Koala Nap",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["animal"]
   },
@@ -1360,7 +1360,7 @@
   {
     "id": "paint-tube",
     "name": "Paint Tube",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["girl", "art"]
   },
@@ -1381,7 +1381,7 @@
   {
     "id": "watermelon-slice",
     "name": "Watermelon Slice",
-    "model": "slim",
+    "model": "classic",
     "style": "flat",
     "tags": ["fruit"]
   },
@@ -1416,7 +1416,7 @@
   {
     "id": "lavender-tea",
     "name": "Lavender Tea",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "tea"]
   },
@@ -1430,7 +1430,7 @@
   {
     "id": "melon-soda-float",
     "name": "Melon Soda Float",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
   },
@@ -1444,7 +1444,7 @@
   {
     "id": "honey-bee-nap",
     "name": "Honey Bee Nap",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
   },
@@ -1465,14 +1465,14 @@
   {
     "id": "marshmallow-lamb",
     "name": "Marshmallow Lamb",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal"]
   },
   {
     "id": "mint-chip",
     "name": "Mint Chip",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
   },
@@ -1486,7 +1486,7 @@
   {
     "id": "bluebell-fawn",
     "name": "Bluebell Fawn",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "flowers"]
   },
@@ -1507,14 +1507,14 @@
   {
     "id": "cotton-candy-cat",
     "name": "Cotton Candy Cat",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "food"]
   },
   {
     "id": "lemon-chiffon",
     "name": "Lemon Chiffon",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fruit"]
   },
@@ -1528,7 +1528,7 @@
   {
     "id": "plum-blossom",
     "name": "Plum Blossom",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
   },
@@ -1556,14 +1556,14 @@
   {
     "id": "sherbet-swirl",
     "name": "Sherbet Swirl",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
   },
   {
     "id": "meadow-bunny",
     "name": "Meadow Bunny",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
   },
@@ -1577,7 +1577,7 @@
   {
     "id": "lilac-fairy",
     "name": "Lilac Fairy",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
   },
@@ -1612,7 +1612,7 @@
   {
     "id": "ribbon-dancer",
     "name": "Ribbon Dancer",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "dance"]
   },
@@ -1640,7 +1640,7 @@
   {
     "id": "pillow-fort",
     "name": "Pillow Fort",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "night"]
   },
@@ -1661,14 +1661,14 @@
   {
     "id": "sakura-rain",
     "name": "Sakura Rain",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
   },
   {
     "id": "duckling-pond",
     "name": "Duckling Pond",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
   },
@@ -1682,14 +1682,14 @@
   {
     "id": "bubblegum-rocker",
     "name": "Bubblegum Rocker",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "music"]
   },
   {
     "id": "moon-rabbit",
     "name": "Moon Rabbit",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "night"]
   },
@@ -1710,7 +1710,7 @@
   {
     "id": "snow-globe",
     "name": "Snow Globe",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "winter"]
   },
@@ -1724,7 +1724,7 @@
   {
     "id": "cherry-pie",
     "name": "Cherry Pie",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
   },
@@ -1752,28 +1752,28 @@
   {
     "id": "little-unicorn",
     "name": "Little Unicorn",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "fantasy"]
   },
   {
     "id": "butter-mochi",
     "name": "Butter Mochi",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["boy", "food"]
   },
   {
     "id": "rose-quartz",
     "name": "Rose Quartz",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
   },
   {
     "id": "pajama-party",
     "name": "Pajama Party",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "night"]
   },
@@ -1808,7 +1808,7 @@
   {
     "id": "opal",
     "name": "Opal",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["neutral", "fantasy"]
   },
@@ -1829,7 +1829,7 @@
   {
     "id": "daisy-chain",
     "name": "Daisy Chain",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
   },
@@ -1857,7 +1857,7 @@
   {
     "id": "mermaid-tide",
     "name": "Mermaid Tide",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "sea", "fantasy"]
   },
@@ -1871,14 +1871,14 @@
   {
     "id": "honeydew",
     "name": "Honeydew",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fruit"]
   },
   {
     "id": "jelly-lantern",
     "name": "Jelly Lantern",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["sea", "neutral"]
   },
@@ -1906,7 +1906,7 @@
   {
     "id": "winter-berry",
     "name": "Winter Berry",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["boy", "winter"]
   },
@@ -1920,14 +1920,14 @@
   {
     "id": "violet-hour",
     "name": "Violet Hour",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "music"]
   },
   {
     "id": "bumble-baker",
     "name": "Bumble Baker",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "food"]
   },
@@ -1948,7 +1948,7 @@
   {
     "id": "marzipan-pear",
     "name": "Marzipan Pear",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["fruit", "neutral"]
   },
@@ -1969,21 +1969,21 @@
   {
     "id": "starfish",
     "name": "Starfish",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["sea", "neutral"]
   },
   {
     "id": "angel-delight",
     "name": "Angel Delight",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "fantasy"]
   },
   {
     "id": "strawberry-patch",
     "name": "Strawberry Patch",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["fruit", "neutral"]
   },
@@ -2011,35 +2011,35 @@
   {
     "id": "ghost-in-lace",
     "name": "Ghost In Lace",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["halloween", "neutral"]
   },
   {
     "id": "orchard-prince",
     "name": "Orchard Prince",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["boy", "fruit", "fantasy"]
   },
   {
     "id": "axolotl-spa",
     "name": "Axolotl Spa",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "sea"]
   },
   {
     "id": "candle-maker",
     "name": "Candle Maker",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl"]
   },
   {
     "id": "tulip-bulb",
     "name": "Tulip Bulb",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["girl", "flowers"]
   },
@@ -2081,7 +2081,7 @@
   {
     "id": "fennel-the-cat",
     "name": "Fennel The Cat",
-    "model": "slim",
+    "model": "classic",
     "style": "pastel",
     "tags": ["animal", "nature"]
   },
@@ -2137,7 +2137,7 @@
   {
     "id": "lady-knight",
     "name": "Lady Knight",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy"]
   },
@@ -2172,7 +2172,7 @@
   {
     "id": "lumber-jill",
     "name": "Lumber Jill",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "outdoors", "job"]
   },
@@ -2235,7 +2235,7 @@
   {
     "id": "snow-hiker",
     "name": "Snow Hiker",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "winter", "outdoors"]
   },
@@ -2298,7 +2298,7 @@
   {
     "id": "beach-guard",
     "name": "Beach Guard",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea", "sport"]
   },
@@ -2354,7 +2354,7 @@
   {
     "id": "milkmaid",
     "name": "Milkmaid",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "farm", "food"]
   },
@@ -2368,7 +2368,7 @@
   {
     "id": "pinball-kid",
     "name": "Pinball Kid",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["boy"]
   },
@@ -2410,7 +2410,7 @@
   {
     "id": "chimney-sweep",
     "name": "Chimney Sweep",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["boy", "job"]
   },
@@ -2452,7 +2452,7 @@
   {
     "id": "tide-priestess",
     "name": "Tide Priestess",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea", "fantasy"]
   },
@@ -2529,7 +2529,7 @@
   {
     "id": "clockwork-duchess",
     "name": "Clockwork Duchess",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy", "robot"]
   },
@@ -2564,7 +2564,7 @@
   {
     "id": "boat-builder",
     "name": "Boat Builder",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["boy", "job", "sea"]
   },
@@ -2585,7 +2585,7 @@
   {
     "id": "hot-air-pilot",
     "name": "Hot Air Pilot",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "sky"]
   },
@@ -2669,7 +2669,7 @@
   {
     "id": "festival-lantern-boy",
     "name": "Festival Lantern Boy",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["boy"]
   },
@@ -2718,7 +2718,7 @@
   {
     "id": "stage-mime",
     "name": "Stage Mime",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["neutral"]
   },
@@ -2753,7 +2753,7 @@
   {
     "id": "paper-pirate-girl",
     "name": "Paper Pirate Girl",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "sea"]
   },
@@ -2774,7 +2774,7 @@
   {
     "id": "shield-maiden",
     "name": "Shield Maiden",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "fantasy"]
   },
@@ -2788,7 +2788,7 @@
   {
     "id": "greenhouse-girl",
     "name": "Greenhouse Girl",
-    "model": "slim",
+    "model": "classic",
     "style": "retro",
     "tags": ["girl", "nature", "job"]
   },

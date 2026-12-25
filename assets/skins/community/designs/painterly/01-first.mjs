@@ -127,7 +127,7 @@ export default [
   {
     id: "moss-hijab",
     name: "Moss Garden",
-    model: "slim",
+    model: "classic",
     tags: ["hijab", "everyday", "nature"],
     draw(s) {
       person(s, TONE.honey);
@@ -236,7 +236,7 @@ export default [
   {
     id: "pond-frog",
     name: "Pond Frog",
-    model: "slim",
+    model: "classic",
     tags: ["frog", "onesie", "cute"],
     draw(s) {
       person(s, TONE.rose);
@@ -555,7 +555,7 @@ export default [
   {
     id: "marigold-braids",
     name: "Marigold Braids",
-    model: "slim",
+    model: "classic",
     tags: ["cottagecore", "farm", "spring"],
     draw(s) {
       person(s, TONE.umber);

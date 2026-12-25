@@ -197,7 +197,7 @@ export default [
   {
     id: "peach-puffer",
     name: "Peach Puffer",
-    model: "slim",
+    model: "classic",
     tags: ["streetwear", "winter", "girl"],
     draw(s) {
       person(s, TONE.olive);
@@ -305,7 +305,7 @@ export default [
   {
     id: "cargo-khaki",
     name: "Cargo Khaki",
-    model: "slim",
+    model: "classic",
     tags: ["streetwear", "y2k", "girl"],
     draw(s) {
       person(s, TONE.bronze);
@@ -443,7 +443,7 @@ export default [
   {
     id: "patchwork-denim",
     name: "Patchwork Denim",
-    model: "slim",
+    model: "classic",
     tags: ["denim", "casual", "girl"],
     draw(s) {
       person(s, TONE.sand);
@@ -507,7 +507,7 @@ export default [
   {
     id: "puddle-jumper",
     name: "Puddle Jumper",
-    model: "slim",
+    model: "classic",
     tags: ["rain", "cozy", "kid"],
     draw(s) {
       person(s, TONE.honey);
@@ -631,7 +631,7 @@ export default [
   {
     id: "sunday-cardigan",
     name: "Sunday Cardigan",
-    model: "slim",
+    model: "classic",
     tags: ["cozy", "knitwear", "everyday"],
     draw(s) {
       person(s, TONE.cocoa);

@@ -971,12 +971,12 @@ Coal Miner | c boy job | pale #4a7ab0 beard mud #5a3a24 | hair #5a3a24 block; sh
 Farm Girl | s girl farm job | pink #5a8a48 smile lashes | hair #a86a38 pigtails #a03c38; shirt #a83c38 rolled lumber #702824; overalls #4a6490 short; socks #d8d4c8 high; boots #6a4830 low; hat #d0b060 #a03c38
 Old Wizard | c boy fantasy | pale #5a88b8 bigbeard #c8c8c8 | hair #c8c8c8 long; robe #4a4488 trim star #d0b040 #d0b040 #d0b040; belt #6a4a30; boots #4a3424 low; hat #4a4488 #d0b040 cone
 Deep Diver | c sea job | brown #2a1c18 | shirt #a07838 high; pants #a07838; belt #4a3828 pouches; boots #3c3a40; gloves #7a4a34 #a07838; tank #909490 #4a4a50; bubble #b08040 #806028
-Lady Knight | s girl fantasy | tan #4a8a58 stern | hair #7a4a2c long; plate #a0a4ac #686c78 crown #b03838 #d0b040; helmet #a0a4ac #b03838 cheeks plume; cape #a03434
+Lady Knight | c girl fantasy | tan #4a8a58 stern | hair #7a4a2c long; plate #a0a4ac #686c78 crown #b03838 #d0b040; helmet #a0a4ac #b03838 cheeks plume; cape #a03434
 Bone Man | c monster halloween | | mob bones #d8d4c4 #b0a890; hat #3a3434 #a03434
 Fur Trapper | c boy outdoors | pale #6a4a2a beard #8a5a30 | hair #8a5a30 wild; shirt #7a6040 middle #5a4630; jacket #6a4a30 #c8b898 fleece; pants #5a5040; boots #4a3424 #c8b898 tall; hood #8a7050 #5a4630 ears; pack #6a5a3a
 Swamp Frogman | c monster animal | | mob fish #5a8a4a #3f6a38 #c0b878; vest #8a6a3a; pants #6a5030 cut
 Night Nurse | s girl job | dark #2a1c18 smile lashes | hair #241a18 bun; shirt #d8dcdc short high cross #b83c38; skirt #d8dcdc knee; socks #d8d4c8 high; boots #c8c8c8 low; cap #d8dcdc #d8dcdc mark #b83c38 #b83c38
-Lumber Jill | s girl outdoors job | pale #5a8a4a | hair #b05a28 tail #3a5a34; shirt #3a6a40 rolled lumber #243c28; braces #5a4030; pants #4a5a78 knees #6a7a98; boots #7a5030 tall sole; cap #b84030 #b84030; gloves #c0a060
+Lumber Jill | c girl outdoors job | pale #5a8a4a | hair #b05a28 tail #3a5a34; shirt #3a6a40 rolled lumber #243c28; braces #5a4030; pants #4a5a78 knees #6a7a98; boots #7a5030 tall sole; cap #b84030 #b84030; gloves #c0a060
 One Eyed Deckhand | c boy sea | tan #3a5a4a patch stubble | hair #2c221e long; shirt #d0c8b4 hoops #8a3430 rolled; vest #3a3038; pants #4a3c34 ragged; boots #2c2624 tall; belt #7a5a30; bandana #a03430 dots #d8d0bc; sash #a03430
 Clay Golem | c monster | | mob brick #a86848 #8a4e36; belt #5a4a40; gloves #7a4a34; band #5a7a40 patchy #7a9a50 wide
 Space Cadet | c boy space | olive #4a3020 smile | hair #2a2220 flat; shirt #d0d4d8 high; pants #d0d4d8 line #c86a30; belt #6a7078; boots #7a8088 tall; gloves #c86a30; tank #a8acb4 #505860; bubble #d0d4d8 #c86a30
@@ -985,7 +985,7 @@ Queen Of The Hill | s girl fantasy | dark #3a7a5a lips stern | hair #1e1816 long
 Rust Robot | c robot | | mob robot #a86a40 #6a4a3c; boots #5a4a44 low; belt #4a4a50
 Jungle Guide | c boy outdoors | brown #3a2418 smile | hair #221a16 short; shirt #b0a070 short buttons #7a6c48; pants #8a7c50 shorts; socks #c8bca0; boots #6a4a30 low; belt #5a4030 pouches; hat #a89868 #5a4630 ; pack #5a6a40; scarf #a84030
 Court Jester | c boy fantasy | pale #5a7a4a gap | shirt #b03838 split #d0a838; pants #d0a838 split #b03838; boots #4a3a6a low; jester #4a3a6a #d0a838; belt #4a3a6a; gloves #d8d0c0
-Snow Hiker | s girl winter outdoors | tan #4a6a8a | hair #4a3022 bob; jacket #3a6a8a #d8d4c8 fleece; shirt #c87838 high; pants #4a4a58; boots #7a5a3a sole; muffs #c85a48; gloves #d8d4c8; scarf #c85a48 stripes #d8d4c8; pack #c87838
+Snow Hiker | c girl winter outdoors | tan #4a6a8a | hair #4a3022 bob; jacket #3a6a8a #d8d4c8 fleece; shirt #c87838 high; pants #4a4a58; boots #7a5a3a sole; muffs #c85a48; gloves #d8d4c8; scarf #c85a48 stripes #d8d4c8; pack #c87838
 Pharaoh's Baker | c food job | olive #3a2418 lashes | shirt #d4c8a8 sleeveless; skirt #d4c8a8 long; apron #a87838 sun #d8b848 #d8b848; band #3a7a8a wide; belt #3a7a8a #d8b848; boots #a87838 low; wraps #d4c8a8 arms
 Mummy In A Hurry | c monster halloween | | mob mummy #c8bc98 #a49870; pack #6a4a30; scarf #3a6a7a; boots #5a3a28 low; hat #6a4a30 #3a6a7a
 Garage Mechanic | s girl job | brown #2a1c18 mud | hair #1e1614 puffy; shirt #c0c0bc short; overalls #5a5e68; bandana #b84038 dots #d8d4cc; belt #3a3230 tools; boots #2c2826 sole; gloves #6a6a6e
@@ -994,7 +994,7 @@ Boxing Champ | c boy sport | dark #2a1c18 teeth | hair #1a1412 flat; pants #b830
 Lighthouse Granny | s girl sea | pink #5a80a8 specs smile | hair #c8c4bc bun; shirt #4a5a80 high; jacket #d0b048; skirt #6a5a70 long; boots #d0b048; scarf #a84848
 Goblin Porter | c monster fantasy | | mob goblin #7a9a4a #5a7438 #a07848; vest #7a4a30; pants #5a4a3a ragged; pack #a08050; belt #3a2c24
 Racing Driver | c boy sport | tan #5a4028 | hair #6a4a2c parted; shirt #3868a8 high middle #d8d8d4 seven #b83030; pants #3868a8 line #d8d8d4; gloves #2c2c34; boots #2c2c34 low; helmet #3868a8 #d8d8d4 cheeks ridge; belt #2c2c34
-Beach Guard | s girl sea sport | tan #3a7a9a smile | hair #d0a850 tail #b83838; shirt #c84040 short cross #d8d4cc; pants #c84040 shorts line #d8d4cc; band #d8d4cc; boots #c8a870 low
+Beach Guard | c girl sea sport | tan #3a7a9a smile | hair #d0a850 tail #b83838; shirt #c84040 short cross #d8d4cc; pants #c84040 shorts line #d8d4cc; band #d8d4cc; boots #c8a870 low
 Night Watchman | c boy job | pale #4a5a6a tired tache #6a6460 | hair #6a6460 short; shirt #8a96a8 buttons #3a4258; tie #3a4258; pants #3a4258; jacket #3a4258 #d0b040 badge; belt #26262c pouches; boots #26262c; cap #3a4258 #26262c mark #d0b040
 Two Tone Trickster | c boy | pale #7a4aa0 narrow teeth | hair #d8d8dc spikes; shirt #26262c split #d8d8dc; pants #d8d8dc split #26262c; gloves #7a4aa0; boots #7a4aa0 low; scarf #7a4aa0
 Yak Herder | c winter outdoors | olive #3a2418 lashes | hair #1e1816 long; robe #9a5a38 trim zigzag #d0b878 #d0b878; belt #3a6a6a; boots #5a4030 #d8ccb0 tall; hat #6a4a34 #d8ccb0; gloves #5a4030
@@ -1002,21 +1002,21 @@ Brass Beetle | c monster animal | | mob beetle #b08030; boots #6a4a24; belt #b08
 Town Crier | c boy job | pink #5a4a30 open | hair #c8c4bc long; shirt #d8d4c8; jacket #a83434 #d0a838 trim tails; pants #d8d0b8; boots #2c2624 tall; hat #2c2624 #d0a838; bowtie #d8d4c8; sash #d0a838
 Desert Nomad | s girl desert | brown #3a5a3a lashes | robe #c8a878 stripes #a07848; veil #6a3a4a; belt #6a3a4a #d0a848 pouches; boots #7a5838 low; pack #8a5a3a; gloves #a07848
 Mole Digger | c animal job | | mob mole #6a5648 #b89888 #d89088; vest #c87830 stripes #d8c848; helmet #d8b030 lamp; pants #4a4a54; belt #3a3230 tools
-Milkmaid | s girl farm food | pink #4a7aa0 smile lashes | hair #d8b868 pigtails #4a6a90; shirt #d8d4cc rolled; apron #d8d4cc heart #b84848; skirt #4a6a90 long hem #d8d4cc; boots #6a4830 low
+Milkmaid | c girl farm food | pink #4a7aa0 smile lashes | hair #d8b868 pigtails #4a6a90; shirt #d8d4cc rolled; apron #d8d4cc heart #b84848; skirt #4a6a90 long hem #d8d4cc; boots #6a4830 low
 Tin Knight | c boy fantasy | pale #4a3a28 | plate #8a929c #5a6068 anchor #3a6090 #d0a838; helmet #8a929c full ridge #3a6090; cape #3a6090 anchor #d0a838
-Pinball Kid | s boy | olive #2c2420 smile | hair #2a201c wild; shirt #d8a830 short bolt #3a4a90; pants #3a4a90 shorts; socks #d8d4cc high stripes #b84040; boots #b84040 low; cap #b84040 #d8a830 reverse; braces #3a4a90
+Pinball Kid | c boy | olive #2c2420 smile | hair #2a201c wild; shirt #d8a830 short bolt #3a4a90; pants #3a4a90 shorts; socks #d8d4cc high stripes #b84040; boots #b84040 low; cap #b84040 #d8a830 reverse; braces #3a4a90
 Magma Brute | c monster fire | | mob magma #e07828 #4a3430; belt #2c2422 #e0a838; wraps #6a5a4c arms
 Tax Collector | c boy job | pale #4a4a4a specs frown | hair #4a3c34 parted; shirt #d0ccc4; jacket #5a4a3c #3c3028 lapels; tie #5a3a4a; pants #5a4a3c; boots #26201e low; hat #3c3028 #26201e; pack #7a5a38
 Fern Witch | s girl fantasy nature | olive #7aa03a narrow | hair #4a6a3a long; robe #3a4a34 trim leaf #6a8a48 #6a8a48; belt #7a5a38 pouches; boots #4a3828; hat #3a4a34 #8a6a3a cone; gloves #6a8a48
 Old Snowman | c winter | | mob snowman #dcdcdc #b0b4b8 #d07828; hat #2c2c34 #a83838; scarf #a83838 stripes #3a6a48; gloves #3a6a48
 Camp Cook | c boy food outdoors | brown #2c1e18 beard #1e1614 | shirt #d8d0bc rolled; apron #6a7a50 flame #d87830 #d8b040; pants #5a4a3a; boots #3c302a; bandana #6a7a50; belt #3c302a
-Chimney Sweep | s boy job | pale #4a6a4a mud smile | hair #3a2e28 wild; shirt #8a8478 rolled; vest #4a4440; pants #3c3834 knees #6a645c; boots #26201e; cap #4a4440; scarf #8a4438; gloves #26201e
+Chimney Sweep | c boy job | pale #4a6a4a mud smile | hair #3a2e28 wild; shirt #8a8478 rolled; vest #4a4440; pants #3c3834 knees #6a645c; boots #26201e; cap #4a4440; scarf #8a4438; gloves #26201e
 Lizard Merchant | c monster animal | | mob lizard #4a8a78 #2e6458 #c8b878; robe #8a4a6a trim #d0a848; belt #d0a848 pouches; hat #8a4a6a #d0a848 feather #4a8a78
 Tennis Coach | c girl sport | dark #2a1c18 smile | hair #1e1614 tail #d8d8d4; shirt #d8d8d4 short middle #3a7a58; skirt #d8d8d4 hem #3a7a58; band #3a7a58; socks #d8d8d4; boots #d8d8d4 #3a7a58 low; scarf #3a7a58
 Cave Painter | c boy outdoors | tan #5a3a20 beard #4a2e1c stripe #a84a30 | hair #4a2e1c wild; shirt #a07040 patchy #7a5030 sleeveless ragged; skirt #a07040 patchy #7a5030 ragged; wraps #c8b898 legs; band #7a5030
 Toy Soldier | c boy | pink #4a6a9a stripe #c86a60 | hair #3c2c22 short; shirt #b03434 high buttons #d0a838; sash #d8d4cc; pants #d8d4cc line #b03434; boots #26262c tall; helmet #26262c plume #d8d4cc; belt #d8d4cc #d0a838; gloves #d8d4cc
 Pumpkin Farmer | c halloween farm | | mob pumpkin #d87a28 #a85418 #5a4a34; overalls #4a5a78; belt #3a2e26; boots #6a4a30; hat #c8a858 #5a7a34; gloves #c8a858
-Tide Priestess | s girl sea fantasy | olive #3a8a9a lashes | hair #3a5a6a long; robe #4a8a98 trim fish #c8c0a0 #c8c0a0; band #c8c0a0; belt #c8c0a0; cape #2e5a6a; boots #c8c0a0 low
+Tide Priestess | c girl sea fantasy | olive #3a8a9a lashes | hair #3a5a6a long; robe #4a8a98 trim fish #c8c0a0 #c8c0a0; band #c8c0a0; belt #c8c0a0; cape #2e5a6a; boots #c8c0a0 low
 Gold Statue | c monster | | mob golden #d0a838 #a07c20; robe #d0a838 hoops #b89028; crown #d8b848 #a03434; belt #a07c20
 Ski Jumper | c boy winter sport | pale #4a80a8 goggle smile | hair #c8a860 short; shirt #d07830 high split #3a5a90; pants #3a5a90 line #d07830; boots #d8d4cc #d07830; gloves #d8d4cc; helmet #d8d4cc #d07830 ridge; belt #26262c
 Village Potter | s girl job art | brown #2c1e18 mud smile | hair #2a1e18 bun; shirt #a89880 rolled; apron #7a5844 crate #a87858 #5a4030; skirt #5a6a70 long; boots #4a3830 low; band #a85838
@@ -1027,15 +1027,15 @@ Ice Yeti | c monster winter | | mob yeti #c8d4dc #8aa0b0; belt #5a4a3a; scarf #a
 Pie Judge | c boy food | pink #5a7a9a smile bigbeard #a05a2c | hair #a05a2c ring; shirt #d0b8a0 squares #a86a5a rolled; braces #4a3428; pants #6a5a48; boots #3c2c24; hat #d8c898 #a03c38; bowtie #a03c38
 Tribute Drummer | c boy music | dark #2a1c18 teeth | hair #1a1412 mohawk; shirt #3a3a44 sleeveless skull #d8d4cc #3a3a44; pants #7a3a38 lumber #4a2424; boots #26262c tall sole; gloves #26262c; belt #26262c #c8c8cc; wraps #d8d4cc arms
 Cactus Sheriff | c monster desert | | mob cactus #5a8a48 #3c6a34; vest #7a5030 star #d8b840; hat #a07a48 #5a3a24; belt #5a3a24 #d8b840; boots #7a5030; scarf #b04038
-Clockwork Duchess | s girl fantasy robot | pale #b08030 eyes lips | hair #8a4a2c bun; shirt #7a4a3a high; skirt #5a3a34 long hem #b08840; jacket #b08840 trim #5a3a34; gloves #5a3a34 long; hat #5a3a34 #b08840; boots #3c2824
+Clockwork Duchess | c girl fantasy robot | pale #b08030 eyes lips | hair #8a4a2c bun; shirt #7a4a3a high; skirt #5a3a34 long hem #b08840; jacket #b08840 trim #5a3a34; gloves #5a3a34 long; hat #5a3a34 #b08840; boots #3c2824
 Bus Conductor | c boy job | brown #2c1e18 smile tache #1e1614 | hair #1e1614 parted; shirt #a8b4c0 buttons #2e4a5a; pants #2e4a5a; jacket #2e4a5a #c8a848 trim; cap #2e4a5a #26262c mark #c8a848 #c8a848; pack #6a4a30; boots #26262c low; tie #a83c38
 Stump Spirit | c monster nature | | mob stump #8a6440 #5c4028 #5a8a3c; scarf #5a8a3c patchy #3c6a2c; belt #3c6a2c; gloves #5a8a3c
 Water Polo | c boy sport sea | tan #3a5a7a smile | shirt #d8c040 sleeveless hoops #3a6aa0; pants #3a6aa0 shorts line #d8c040; helmet #3a6aa0 #d8c040 cheeks
 Museum Guard | s girl job | dark #2a1c18 stern | hair #1a1412 puffy; shirt #c0c4c8 buttons #3a3a40; jacket #6a3038 #d0a848 badge; pants #3a3a40; tie #6a3038; belt #26262c pouches; boots #26262c
-Boat Builder | s boy job sea | pale #5a7a5a | hair #c07a3c wild; shirt #6a8a98 rolled hoops #d8d4c8; apron #a87a48; pants #4a5a6a cut; belt #5a3c28 tools; boots #5a3c28 low; bandana #d8c050
+Boat Builder | c boy job sea | pale #5a7a5a | hair #c07a3c wild; shirt #6a8a98 rolled hoops #d8d4c8; apron #a87a48; pants #4a5a6a cut; belt #5a3c28 tools; boots #5a3c28 low; bandana #d8c050
 Rat Tailor | c animal job | | mob rat #7a6e68 #b8a8a0 #d08a88; shirt #d8d0c0; jacket #4a6a5a #c8a848 trim; pants #5a4a5a lumber #7a6a7a; apron #c8b890; bowtie #a84848; belt #3c302c tools
 Stone Mason | c boy job | brown #3a2a1e beard #8a8480 | hair #8a8480 ring; shirt #7a7468 rolled; apron #a08a68; pants #5a5450; boots #4a3a30 sole; gloves #a08a68; band #c8c0ac
-Hot Air Pilot | s girl sky | olive #4a3020 goggle smile | hair #5a3824 bob; jacket #7a4e30 #d8c8a8 fleece; shirt #d8d0b8; scarf #b84838; pants #a89468; boots #5a3a26 tall; gloves #5a3a26; helmet #7a4e30 cheeks
+Hot Air Pilot | c girl sky | olive #4a3020 goggle smile | hair #5a3824 bob; jacket #7a4e30 #d8c8a8 fleece; shirt #d8d0b8; scarf #b84838; pants #a89468; boots #5a3a26 tall; gloves #5a3a26; helmet #7a4e30 cheeks
 Brick Wall Bill | c boy | pale #4a6a8a narrow stubble | hair #8a6a40 flat; shirt #a85440 squares #8a4030; pants #6a6a6a; boots #3a3a3a; cap #6a6a6a; gloves #8a8a86
 Garden Imp | c monster fantasy | | mob imp #b04838 #7a2e2c #d8c8a0; overalls #4a6a4a; belt #3a2c24; gloves #d8c8a0
 Hermit Crabber | c boy sea | tan #4a7a8a tired bigbeard #a89c88 | hair #a89c88 wild; shirt #4a6a6a patchy #6a8a80; pants #8a7a58 cut patchy #6a5c40; belt #5a4a38 pouches; hat #8a7a58 #4a6a6a; pack #a85a3c
@@ -1047,24 +1047,24 @@ Wolf Tracker | c animal outdoors | | mob wolf #7a7a80 #b8b4b0; jacket #6a4a34 #b
 Star Pupil | s girl school | olive #3a2418 specs smile | hair #26201c pigtails #d0a838; shirt #d8d4cc; vest #7a3438 star #d0a838; skirt #4a4a58 lumber #6a6a78 knee; tie #7a3438 stripes #d0a838; socks #d8d4cc high; boots #3c2c26 low; pack #7a3438
 Barnacle Ghost | c monster sea halloween | | mob ghost #b8c8c4 #7a9890; shirt #5a6e74 ragged; bandana #3a4a50; belt #4a4238 #a8a040; sash #7a9890
 Crate Mimic | c monster | | mob mimic #8a6238 #5a3e24; belt #a0a0a4 #d0a838; helmet #6a4828 ridge #a0a0a4 rim
-Festival Lantern Boy | s boy | tan #3a2418 smile | hair #26201c block; robe #b84838 trim #d8b048; belt #d8b048 #26262c; band #d8d4cc wide; boots #6a4a34 low; wraps #d8d4cc legs
+Festival Lantern Boy | c boy | tan #3a2418 smile | hair #26201c block; robe #b84838 trim #d8b048; belt #d8b048 #26262c; band #d8d4cc wide; boots #6a4a34 low; wraps #d8d4cc legs
 Mountain Dwarf | c boy fantasy | pink #5a5a3a bigbeard #b0602c stern | hair #b0602c long; mail #8a8a90; tabard #3a5a48 crown #d0a838 #a03434; helmet #8a8a90 horns rim #d0a838; belt #5a3c28 #d0a838; boots #5a3c28 #8a7a5c tall; gloves #5a3c28
 Tiny Cyclops | c monster | | mob cyclops #a878a0 #8a5a84; overalls #c8a848; boots #5a4a3c
 Submarine Cook | c girl food sea | brown #2c1e18 smile lashes | hair #1e1614 bowl; shirt #d8d8d4 rolled hoops #3a4a6a; apron #d8c890 fish #3a4a6a; pants #3a4a6a; chef #d8d8d4; boots #26262c; scarf #b84038
 Penguin Porter | c animal winter | | mob penguin #d8d8d4 #26262c #d88a30; vest #a83838 split #a83838; cap #a83838 #d0a848 mark #d0a848 #d0a848; bowtie #d0a848
 Bamboo Monk | c boy | tan #3a2a1e tired | hair #26201c bald; robe #c87830; sash #8a4a24; belt #8a4a24 #8a4a24; boots #a8906a low; wraps #d8c8a0 arms; hat #d8c088 #8a4a24
 Alien Gardener | c space monster | | mob alien #8ab878 #5a8a58; overalls #7a5a8a; hat #d0c080 #7a5a8a; gloves #d8a848; boots #5a4a40
-Stage Mime | s neutral | pale #2c2c34 lips stripe #2c2c34 | hair #26201e bob; shirt #d8d8d4 hoops #26262c; pants #26262c; braces #b03434; gloves #d8d8d4; hat #26262c #b03434; boots #26262c low
+Stage Mime | c neutral | pale #2c2c34 lips stripe #2c2c34 | hair #26201e bob; shirt #d8d8d4 hoops #26262c; pants #26262c; braces #b03434; gloves #d8d8d4; hat #26262c #b03434; boots #26262c low
 Gingerbread Baker | c food winter | | mob gingerbread #a8683a #d8a878 #e0a0a0; apron #d8d4cc heart #b84040; scarf #4a7a50 stripes #d8d4cc
 Archaeologist | s girl outdoors job | brown #3a5a3a specs smile | hair #2a1e18 tail #c8a868; shirt #d0c8a8 rolled buttons #8a7a58; vest #8a7048; pants #a89868 shorts; belt #5a4030 tools; socks #d0c8a8; boots #6a4a30; hat #a89060 #5a4030
 Bear Wrestler | c animal sport | | mob bear #6a4428 #a87a50; pants #3a6a9a shorts line #d8c040; belt #d8b040 #a83434; wraps #d8d4cc arms; band #a83434
 Iron Submariner | c sea robot | | mob robot #5a7a80 #34484e; bubble #b08a48 #7a5c2c; belt #3a3230; boots #3c3a40 sole; tank #b08a48 #3a3230; gloves #7a5c2c
-Paper Pirate Girl | s girl sea | dark #2a1c18 patch smile | hair #1a1412 long; shirt #d8d4cc rolled; vest #3a5a7a skull #d8d4cc; skirt #a83c38 hoops #d8d4cc; boots #3c2c24 tall; hat #26262c #d0a838; belt #6a4a30 #d0a838; sash #d0a838
+Paper Pirate Girl | c girl sea | dark #2a1c18 patch smile | hair #1a1412 long; shirt #d8d4cc rolled; vest #3a5a7a skull #d8d4cc; skirt #a83c38 hoops #d8d4cc; boots #3c2c24 tall; hat #26262c #d0a838; belt #6a4a30 #d0a838; sash #d0a838
 Plague Herbalist | c halloween | pale #4a4a4a shades | robe #3c3a3a; hat #2c2a2a #5a4630; mask #3c3a3a #b0a078 snout; belt #5a4630 pouches; gloves #5a4630; boots #26201e; pack #5a4630
 Tram Driver | s girl job | olive #3a2a1e smile lashes | hair #2a201c bob; shirt #c8ccc0 buttons #3a6a4a; vest #3a6a4a; pants #4a4a44; cap #3a6a4a #26262c mark #c8b050 #c8b050; tie #a03c38; boots #26262c low; gloves #26262c
-Shield Maiden | s girl fantasy | pink #4a7aa0 stern stripe #3a5a8a | hair #d0a850 long; mail #8a8a90; tabard #6a4a34 patchy #54382a; helmet #8a8a90 horns nose; belt #3a2a20 #c8a848; boots #6a4a34 #b8a888 tall; cape #3a5a8a; gloves #6a4a34
+Shield Maiden | c girl fantasy | pink #4a7aa0 stern stripe #3a5a8a | hair #d0a850 long; mail #8a8a90; tabard #6a4a34 patchy #54382a; helmet #8a8a90 horns nose; belt #3a2a20 #c8a848; boots #6a4a34 #b8a888 tall; cape #3a5a8a; gloves #6a4a34
 Disco Aunt | s girl music | dark #2a1c18 shades lips | hair #1a1412 puffy; shirt #c85a28 dots #d8b040; pants #7a3a5a line #d8b040; belt #d8b040 #d8d4cc; boots #d8d4cc tall; band #d8b040; scarf #7a3a5a
-Greenhouse Girl | s girl nature job | tan #5a8a4a smile | hair #8a4a2a tail #5a8a4a; shirt #c8b8d0 rolled dots #7a5a8a; overalls #5a7a4a; gloves #c89a50; boots #3a5a3a tall; hat #d0c090 #5a8a4a; belt #6a4a30 tools
+Greenhouse Girl | c girl nature job | tan #5a8a4a smile | hair #8a4a2a tail #5a8a4a; shirt #c8b8d0 rolled dots #7a5a8a; overalls #5a7a4a; gloves #c89a50; boots #3a5a3a tall; hat #d0c090 #5a8a4a; belt #6a4a30 tools
 Moon Miner | s girl space job | brown #2a1c18 smile | shirt #8a8a98 high split #6a6a78; pants #8a8a98 knees #c8a030; belt #c8a030 tools; boots #4a4a54 tall sole; gloves #c8a030; tank #6a6a78 #3a3a44; bubble #8a8a98 #4a90a0 visor
 `;
 
