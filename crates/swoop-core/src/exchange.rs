@@ -209,7 +209,7 @@ pub fn scan_atlauncher(instances: &Path) -> Vec<Found> {
                     .clone()
                     .unwrap_or_else(|| e.file_name().to_string_lossy().into_owned()),
                 game_version: info.id.clone(),
-                loader: loader_for_game(loader, &info.id).slug().into(),
+                loader: loader.slug().into(),
                 loader_version: lv,
                 group: None,
                 pack: info.launcher.pack.clone(),
@@ -576,11 +576,7 @@ fn import_atlauncher(
         .map(String::from)
         .or(info.launcher.name.clone())
         .unwrap_or_else(|| "ATLauncher".into());
-    let mut inst = Instance::new(
-        &free_name(dirs, &wanted),
-        &info.id,
-        loader_for_game(loader, &info.id),
-    );
+    let mut inst = Instance::new(&free_name(dirs, &wanted), &info.id, loader);
     inst.loader_version = lv;
     inst.pack = info.launcher.pack.clone();
     if let Some(mb) = info.launcher.maximum_memory.filter(|m| *m >= 512) {
@@ -790,9 +786,22 @@ pub async fn export_mrpack(
             Loader::Quilt => "quilt-loader",
             Loader::Forge => "forge",
             Loader::NeoForge => "neoforge",
+            Loader::Ornithe | Loader::Babric => {
+                notes.push(format!(
+                    "Modrinth packs have no {} entry, so other launchers will see this as Fabric.",
+                    loader.name()
+                ));
+                "fabric-loader"
+            }
+            Loader::LiteLoader => {
+                notes.push("Modrinth packs have no LiteLoader entry, so other launchers will need it added by hand.".into());
+                ""
+            }
             Loader::Vanilla => unreachable!(),
         };
-        deps.insert(key.into(), lv);
+        if !key.is_empty() {
+            deps.insert(key.into(), lv);
+        }
     }
 
     // Linked files: everything in mods/, resourcepacks/ and shaderpacks/ that Modrinth
@@ -992,6 +1001,12 @@ pub fn export_prism(dirs: &Dirs, inst: &Instance, include: &[String], out: &Path
             ),
             Loader::Forge => (&["net.minecraftforge"], None),
             Loader::NeoForge => (&["net.neoforged"], None),
+            // Their names for the game's code come from their own server, in a patch (below).
+            Loader::Ornithe | Loader::Babric => (
+                &["net.fabricmc.fabric-loader"],
+                Some("net.fabricmc.intermediary"),
+            ),
+            Loader::LiteLoader => (&["com.mumfrey.liteloader"], None),
             Loader::Vanilla => (&[], None),
         };
         if let Some(i) = intermediary {
@@ -1011,6 +1026,10 @@ pub fn export_prism(dirs: &Dirs, inst: &Instance, include: &[String], out: &Path
     zip.write_all(&serde_json::to_vec_pretty(
         &serde_json::json!({"formatVersion": 1, "components": components}),
     )?)?;
+    if let Some(patch) = intermediary_patch(inst.loader(), &inst.game_version, &dir) {
+        zip.start_file(format!("{folder}/{INTERMEDIARY_PATCH}"), opts)?;
+        zip.write_all(&serde_json::to_vec_pretty(&patch)?)?;
+    }
 
     for item in include {
         let item = crate::gamefiles::safe_name(item)?;
@@ -1031,6 +1050,34 @@ pub fn export_prism(dirs: &Dirs, inst: &Instance, include: &[String], out: &Path
     zip.finish()?.flush()?;
     std::fs::rename(&tmp, out)?;
     Ok(())
+}
+
+/// Where a MultiMC-style instance replaces Fabric's names for the game's code with others.
+const INTERMEDIARY_PATCH: &str = "patches/net.fabricmc.intermediary.json";
+
+/// Ornithe's and Babric's own names, the way their instances for MultiMC and Prism ship them.
+fn intermediary_patch(loader: Loader, game: &str, dir: &Path) -> Option<serde_json::Value> {
+    let (name, url) = match loader {
+        Loader::Ornithe => (
+            match crate::loader::ornithe_generation(dir) {
+                1 => format!("net.ornithemc:calamus-intermediary:{game}"),
+                n => format!("net.ornithemc:calamus-intermediary-gen{n}:{game}"),
+            },
+            "https://maven.ornithemc.net/releases/",
+        ),
+        Loader::Babric => (
+            format!("babric:intermediary-upstream:{game}"),
+            "https://maven.glass-launcher.net/babric/",
+        ),
+        _ => return None,
+    };
+    Some(serde_json::json!({
+        "formatVersion": 1,
+        "name": "Intermediary Mappings",
+        "uid": "net.fabricmc.intermediary",
+        "version": game,
+        "libraries": [{"name": name, "url": url}],
+    }))
 }
 
 /// The export's note when no route to CurseForge's API works.
@@ -1068,6 +1115,18 @@ pub async fn export_curseforge(
     if loader == Loader::LegacyFabric {
         notes.push(
             "CurseForge has no Legacy Fabric, so other launchers will see this as Fabric.".into(),
+        );
+    }
+    if matches!(loader, Loader::Ornithe | Loader::Babric) {
+        notes.push(format!(
+            "CurseForge has no {}, so other launchers will see this as Fabric.",
+            loader.name()
+        ));
+    }
+    if loader == Loader::LiteLoader {
+        notes.push(
+            "CurseForge packs can't name LiteLoader, so other launchers will need it added by hand."
+                .into(),
         );
     }
     let mut links = HashMap::new();
@@ -1146,9 +1205,9 @@ fn cf_loader_id(inst: &Instance, loader_version: Option<&str>) -> Option<String>
     let prefix = match inst.loader() {
         Loader::Forge => "forge",
         Loader::NeoForge => "neoforge",
-        Loader::Fabric | Loader::LegacyFabric => "fabric",
+        Loader::Fabric | Loader::LegacyFabric | Loader::Ornithe | Loader::Babric => "fabric",
         Loader::Quilt => "quilt",
-        Loader::Vanilla => return None,
+        Loader::Vanilla | Loader::LiteLoader => return None,
     };
     Some(format!("{prefix}-{v}"))
 }
@@ -1316,6 +1375,8 @@ fn mmc_components(
         .components
         .iter()
         .any(|c| c.uid.contains("legacyfabric"));
+    let patch = std::fs::read_to_string(dir.join(INTERMEDIARY_PATCH)).unwrap_or_default();
+    let patched = |by: &str| patch.contains(by);
     let (loader, lv) = if let Some(v) = get("net.neoforged") {
         (Loader::NeoForge, Some(v))
     } else if let Some(v) = get("net.minecraftforge") {
@@ -1326,11 +1387,18 @@ fn mmc_components(
         (
             if legacy {
                 Loader::LegacyFabric
+            } else if patched("ornithe") {
+                Loader::Ornithe
+            } else if patched("babric") {
+                Loader::Babric
             } else {
-                loader_for_game(Loader::Fabric, &game)
+                crate::loader::fabric_for(&game)
             },
             Some(v),
         )
+    } else if get("com.mumfrey.liteloader").is_some() {
+        // Next to Forge it's a mod of Forge's; alone it's the loader, in Swoop's own build.
+        (Loader::LiteLoader, None)
     } else {
         (Loader::Vanilla, None)
     };
@@ -1343,19 +1411,6 @@ fn forge_full(game: &str, v: &str) -> String {
         v.to_string()
     } else {
         format!("{game}-{v}")
-    }
-}
-
-/// Fabric before 1.14 means Legacy Fabric.
-fn loader_for_game(loader: Loader, game: &str) -> Loader {
-    if loader != Loader::Fabric {
-        return loader;
-    }
-    let mut p = game.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
-    if p.next() == Some(1) && p.next().is_some_and(|minor| minor <= 13) {
-        Loader::LegacyFabric
-    } else {
-        Loader::Fabric
     }
 }
 
@@ -1441,7 +1496,7 @@ fn parse_cf_loader_id(id: &str, game: &str) -> (Loader, Option<String>) {
     } else if let Some(v) = id.strip_prefix("forge-") {
         (Loader::Forge, Some(forge_full(game, v)))
     } else if let Some(v) = id.strip_prefix("fabric-") {
-        (loader_for_game(Loader::Fabric, game), Some(strip_game(v)))
+        (crate::loader::fabric_for(game), Some(strip_game(v)))
     } else if let Some(v) = id.strip_prefix("quilt-") {
         (Loader::Quilt, Some(strip_game(v)))
     } else {
@@ -1475,7 +1530,7 @@ fn atl_loader(info: &AtlInstance) -> (Loader, Option<String>) {
     match &info.launcher.loader_version {
         Some(l) => {
             let loader = match l.kind.to_ascii_lowercase().as_str() {
-                "fabric" => Loader::Fabric,
+                "fabric" => crate::loader::fabric_for(&info.id),
                 "legacyfabric" => Loader::LegacyFabric,
                 "quilt" => Loader::Quilt,
                 "forge" => Loader::Forge,
@@ -1522,7 +1577,7 @@ fn parse_official_version(v: &str) -> (String, Loader, Option<String>) {
             let loader = if quilt {
                 Loader::Quilt
             } else {
-                loader_for_game(Loader::Fabric, game)
+                crate::loader::fabric_for(game)
             };
             return (game.to_string(), loader, Some(lv.to_string()));
         }
@@ -1887,6 +1942,41 @@ mod tests {
             std::fs::read_to_string(back.dir(&dirs).join("config/a.toml")).unwrap(),
             "a=1"
         );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn prism_zips_keep_the_loaders_for_old_versions() {
+        let root = temp("prismold");
+        let dirs = Dirs {
+            root: root.join("swoop"),
+        };
+        for (game, loader, version) in [
+            ("1.8.9", Loader::Ornithe, Some("0.20.1")),
+            ("b1.7.3", Loader::Ornithe, Some("0.20.1")),
+            ("b1.7.3", Loader::Babric, Some("0.20.1")),
+            // LiteLoader has one build for each version, so none is kept.
+            ("1.12.2", Loader::LiteLoader, None),
+        ] {
+            let name = format!("{} {game}", loader.name());
+            let mut inst = Instance::new(&name, game, loader);
+            inst.loader_version = Some(version.unwrap_or("1").into());
+            instance::create(&dirs, &inst).unwrap();
+            let zip = root.join(format!("{name}.zip"));
+            export_prism(&dirs, &inst, &[], &zip).unwrap();
+            let back = block_on(import_zip(
+                &Net::new().unwrap(),
+                &dirs,
+                &zip,
+                Some(&format!("{name} back")),
+                &crate::silent(),
+            ))
+            .unwrap()
+            .instance;
+            assert_eq!(back.game_version, game);
+            assert_eq!(back.loader(), loader);
+            assert_eq!(back.loader_version.as_deref(), version);
+        }
         let _ = std::fs::remove_dir_all(&root);
     }
 

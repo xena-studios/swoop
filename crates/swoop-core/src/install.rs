@@ -187,7 +187,8 @@ async fn install_with(
         forge_setup = Some(setup);
         merged
     } else {
-        match loader::profile(net, dirs, loader, game, loader_version.as_deref()).await? {
+        let dir = own.map(|(d, _, _)| d);
+        match loader::profile(net, dirs, loader, game, loader_version.as_deref(), dir).await? {
             Some(profile) => version::merge(profile, vanilla),
             None => vanilla,
         }

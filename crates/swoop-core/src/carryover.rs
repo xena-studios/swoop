@@ -162,22 +162,27 @@ pub fn choose_loader(source: Loader, game: &str, available: &[Loader]) -> (Loade
             Loader::Fabric,
             Loader::LegacyFabric,
         ],
+        Loader::Ornithe => &[Loader::Ornithe, Loader::Fabric, Loader::LegacyFabric],
+        Loader::Babric => &[
+            Loader::Babric,
+            Loader::Ornithe,
+            Loader::Fabric,
+            Loader::LegacyFabric,
+        ],
+        Loader::LiteLoader => &[
+            Loader::LiteLoader,
+            Loader::Fabric,
+            Loader::LegacyFabric,
+            Loader::Forge,
+        ],
     };
     let pick = prefs
         .iter()
         .copied()
         .find(|l| has(*l))
         .unwrap_or(Loader::Vanilla);
-    let name = |l: Loader| match l {
-        Loader::Vanilla => "Vanilla",
-        Loader::Fabric => "Fabric",
-        Loader::LegacyFabric => "Legacy Fabric",
-        Loader::Quilt => "Quilt",
-        Loader::Forge => "Forge",
-        Loader::NeoForge => "NeoForge",
-    };
     let reason = if pick == source {
-        format!("Same loader as now: {}.", name(pick))
+        format!("Same loader as now: {}.", pick.name())
     } else if source.is_fabric_like() && pick == Loader::LegacyFabric && old {
         format!("Fabric starts at 1.14; Legacy Fabric covers {game}.")
     } else if source == Loader::LegacyFabric && pick == Loader::Fabric {
@@ -187,8 +192,8 @@ pub fn choose_loader(source: Loader, game: &str, available: &[Loader]) -> (Loade
     } else {
         format!(
             "{} has no build for {game}, so this uses {}.",
-            name(source),
-            name(pick)
+            source.name(),
+            pick.name()
         )
     };
     (pick, reason)
@@ -754,7 +759,7 @@ pub async fn build_plan<C: Catalog>(
                 Group::Modpack,
                 label.clone(),
                 Status::Unavailable,
-                format!("No version for {} {}, so its mods are carried one by one below.", loader_name(target.loader), target.game),
+                format!("No version for {} {}, so its mods are carried one by one below.", target.loader.name(), target.game),
                 Action::None,
             )),
         }
@@ -868,7 +873,7 @@ pub async fn build_plan<C: Catalog>(
                     Group::Mods,
                     m.title.clone(),
                     Status::Replaced,
-                    format!("{} already has this.", loader_name(target.loader)),
+                    format!("{} already has this.", target.loader.name()),
                     Action::None,
                 ),
             );
@@ -898,7 +903,7 @@ pub async fn build_plan<C: Catalog>(
                                 m.title,
                                 p.title,
                                 v.version_number,
-                                loader_name(target.loader),
+                                target.loader.name(),
                                 target.game
                             ),
                             Action::Install {
@@ -921,11 +926,7 @@ pub async fn build_plan<C: Catalog>(
                     Group::Mods,
                     m.title.clone(),
                     Status::Unavailable,
-                    format!(
-                        "No build for {} {}.",
-                        loader_name(target.loader),
-                        target.game
-                    ),
+                    format!("No build for {} {}.", target.loader.name(), target.game),
                     Action::None,
                 ),
             );
@@ -1052,17 +1053,6 @@ pub async fn build_plan<C: Catalog>(
 
 fn display(file: &str) -> String {
     file.strip_suffix(".zip").unwrap_or(file).to_string()
-}
-
-fn loader_name(l: Loader) -> &'static str {
-    match l {
-        Loader::Vanilla => "Vanilla",
-        Loader::Fabric => "Fabric",
-        Loader::LegacyFabric => "Legacy Fabric",
-        Loader::Quilt => "Quilt",
-        Loader::Forge => "Forge",
-        Loader::NeoForge => "NeoForge",
-    }
 }
 
 /// Plan copying `source` to `game` (and `loader`, or the best one for it) against Modrinth.

@@ -506,9 +506,11 @@ pub fn apply_overrides(libs: Vec<Library>, overrides: &[Library]) -> Vec<Library
         .into_iter()
         .filter(|lib| {
             let base = lib.base_key();
-            let newer = overrides
-                .iter()
-                .any(|o| o.base_key() == base && version_lt(lib.version(), o.version()));
+            // Babric's own LWJGL 2.9.4 has no arm64 natives; the same release here does.
+            let intel_only = lib.version().contains("-babric");
+            let newer = overrides.iter().any(|o| {
+                o.base_key() == base && (intel_only || version_lt(lib.version(), o.version()))
+            });
             if newer {
                 replaced.insert(base);
             }
@@ -641,6 +643,10 @@ mod tests {
         // Already new enough: untouched, nothing appended.
         let out = apply_overrides(vec![lib("org.lwjgl:lwjgl:3.3.3")], &overrides);
         assert_eq!(names(&out), ["org.lwjgl:lwjgl:3.3.3"]);
+        // Babric's build of the same release has no arm64 natives.
+        let ours = [lib("org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.18")];
+        let out = apply_overrides(vec![lib("org.lwjgl.lwjgl:lwjgl:2.9.4-babric.1")], &ours);
+        assert_eq!(names(&out), ["org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.18"]);
     }
 
     #[test]

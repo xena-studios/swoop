@@ -536,18 +536,8 @@ fn pack_loader(
         return Some((Loader::Quilt, v.clone()));
     }
     let v = deps.get("fabric-loader")?;
-    let legacy = game.is_some_and(|g| {
-        let mut p = g.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
-        p.next() == Some(1) && p.next().is_some_and(|minor| minor <= 13)
-    });
-    Some((
-        if legacy {
-            Loader::LegacyFabric
-        } else {
-            Loader::Fabric
-        },
-        v.clone(),
-    ))
+    let loader = game.map_or(Loader::Fabric, |g| crate::loader::fabric_for(g));
+    Some((loader, v.clone()))
 }
 
 /// Whether `instance_dir` already has exactly this pack installed.

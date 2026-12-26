@@ -53,7 +53,7 @@ const KIND_ICON: Record<Kind, ReactNode> = {
   modpack: <Package />,
 };
 
-const ADDABLE = /\.(jar|zip)$/i;
+const ADDABLE = /\.(jar|litemod|zip)$/i;
 
 const KIND_FOLDER: Record<Item["kind"], string> = {
   mod: "mods",
@@ -106,7 +106,7 @@ export function ContentTab({ inst, running }: { inst: Instance; running: boolean
     onError: (e) => toast.error("Couldn't add that", e.message),
   });
 
-  // In the desktop app, the OS hands dropped files to the window: claim .jar and .zip.
+  // In the desktop app, the OS hands dropped files to the window: claim mods and packs.
   useEffect(() => {
     if (!inDesktop || running) return;
     return claimDrops({
@@ -143,7 +143,8 @@ export function ContentTab({ inst, running }: { inst: Instance; running: boolean
   const picker = useRef<HTMLInputElement>(null);
   const readFiles = async (files: FileList | File[]) => {
     const picked = [...files].filter((f) => ADDABLE.test(f.name));
-    if (!picked.length) return toast.error("Only .jar and .zip files can be added");
+    if (!picked.length)
+      return toast.error("Only mods (.jar, .litemod) and packs (.zip) can be added");
     add.mutate(
       await Promise.all(
         picked.map(async (f) => ({
@@ -205,7 +206,7 @@ export function ContentTab({ inst, running }: { inst: Instance; running: boolean
           <input
             ref={picker}
             type="file"
-            accept=".jar,.zip"
+            accept=".jar,.litemod,.zip"
             multiple
             hidden
             onChange={(e) => {

@@ -917,14 +917,7 @@ fn managed_by(inst: &Instance) -> Option<String> {
 }
 
 pub fn loader_name(slug: &str) -> &'static str {
-    match slug {
-        "fabric" => "Fabric",
-        "legacy-fabric" => "Legacy Fabric",
-        "quilt" => "Quilt",
-        "forge" => "Forge",
-        "neoforge" => "NeoForge",
-        _ => "Vanilla",
-    }
+    Loader::parse(slug).unwrap_or(Loader::Vanilla).name()
 }
 
 fn patch_summary(json: &serde_json::Value) -> String {

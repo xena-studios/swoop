@@ -26,7 +26,16 @@ export const inDesktop =
   !forceFake && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const appVersion: string = import.meta.env.VITE_SWOOP_VERSION ?? "dev";
 
-export type LoaderId = "fabric" | "legacy-fabric" | "quilt" | "forge" | "neoforge" | "vanilla";
+export type LoaderId =
+  | "fabric"
+  | "legacy-fabric"
+  | "quilt"
+  | "forge"
+  | "neoforge"
+  | "ornithe"
+  | "babric"
+  | "liteloader"
+  | "vanilla";
 
 /** One loader version for a game version (crates/swoop-core loader.rs `LoaderBuild`). */
 export interface LoaderBuild {

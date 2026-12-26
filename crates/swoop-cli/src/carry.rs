@@ -18,7 +18,7 @@ pub struct CarryArgs {
     /// The new instance's name (default: "<source> <version>").
     #[arg(long)]
     pub name: Option<String>,
-    /// fabric, legacy-fabric, quilt, forge, neoforge or vanilla (default: the best match).
+    /// fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla (default: the best match).
     #[arg(long)]
     pub loader: Option<String>,
     /// Item ids to leave out (see the plan), e.g. --skip config --skip "mod:sodium.jar".

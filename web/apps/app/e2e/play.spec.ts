@@ -223,3 +223,19 @@ test("an instance says what would run better on this computer, and changes it", 
   await page.getByRole("button", { name: "Change: Lower the render distance" }).click();
   await expect(page.getByText("Set up well for this computer")).toBeVisible();
 });
+
+test("a loader for old versions lands on the newest version it runs", async ({ page }) => {
+  for (const [loader, version] of [
+    ["LiteLoader", "1.12.2"],
+    ["Ornithe", "1.14.4"],
+    ["Babric", "b1.7.3"],
+  ] as const) {
+    await page.goto("/#/instances/new");
+    await page.getByRole("button", { name: loader }).click();
+    await expect(page.locator("label", { hasText: /^Version/ }).locator("select")).toHaveValue(
+      version,
+    );
+    await expect(page.getByLabel("Mod loader")).toHaveValue(loader.toLowerCase());
+    await expect(page.getByText(`Versions ${loader} runs on.`)).toBeVisible();
+  }
+});

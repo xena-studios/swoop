@@ -66,17 +66,6 @@ struct PackFile {
     title: String,
 }
 
-fn loader_title(loader: Loader) -> &'static str {
-    match loader {
-        Loader::Fabric => "Fabric",
-        Loader::LegacyFabric => "Legacy Fabric",
-        Loader::Quilt => "Quilt",
-        Loader::Forge => "Forge",
-        Loader::NeoForge => "NeoForge",
-        Loader::Vanilla => "vanilla",
-    }
-}
-
 /// Swoop's own jars for a version and loader, as the plan reports them.
 pub fn swoop_info(game: &str, loader: Loader) -> SwoopInfo {
     let jars = compat::swoop_jars(game, loader);
@@ -84,10 +73,7 @@ pub fn swoop_info(game: &str, loader: Loader) -> SwoopInfo {
         let note = if loader == Loader::Vanilla {
             "Swoop needs a mod loader".to_string()
         } else {
-            format!(
-                "Swoop isn't available for {} {game} yet",
-                loader_title(loader)
-            )
+            format!("Swoop isn't available for {} {game} yet", loader.name())
         };
         return SwoopInfo {
             core: false,
@@ -103,7 +89,7 @@ pub fn swoop_info(game: &str, loader: Loader) -> SwoopInfo {
         note: (!full).then(|| {
             format!(
                 "Only Swoop Core is available for {} {game} so far",
-                loader_title(loader)
+                loader.name()
             )
         }),
     }
@@ -274,7 +260,8 @@ fn loader_key(loader: Loader) -> Option<&'static str> {
         Loader::Quilt => Some("quilt-loader"),
         Loader::Forge => Some("forge"),
         Loader::NeoForge => Some("neoforge"),
-        Loader::Vanilla => None,
+        // Swoop's pack isn't made for these.
+        Loader::Vanilla | Loader::Ornithe | Loader::Babric | Loader::LiteLoader => None,
     }
 }
 
@@ -317,7 +304,7 @@ fn mrpack_bytes(plan: &Plan, loader_version: &str, with_swoop: bool) -> Result<V
         "formatVersion": 1,
         "game": "minecraft",
         "versionId": format!("{}-{}-r{}", plan.game, plan.loader, plan.revision),
-        "name": format!("{PACK_NAME} {} ({})", plan.game, loader_title(loader)),
+        "name": format!("{PACK_NAME} {} ({})", plan.game, loader.name()),
         "summary": "The Swoop modpack: Swoop, its performance set and the Swoop resource pack.",
         "files": files,
         "dependencies": deps,
@@ -598,7 +585,7 @@ pub fn set_core(dirs: &Dirs, name: &str, on: bool) -> Result<Instance> {
     if on && compat::swoop_jars(&inst.game_version, inst.loader()).is_empty() {
         bail!(
             "Swoop Core isn't available for {} yet",
-            loader_title(inst.loader())
+            inst.loader().name()
         );
     }
     inst.swoop = Some(if on {

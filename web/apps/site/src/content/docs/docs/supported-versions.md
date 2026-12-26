@@ -27,11 +27,14 @@ Swoop installs every version of Minecraft: releases, snapshots, Beta, Alpha and 
 | [Quilt](https://quiltmc.org) | Versions Quilt publishes builds for | Runs most Fabric mods. Quilt has no build for 26.4, so Swoop doesn't offer it there. |
 | [Forge](https://minecraftforge.net) | 1.7.10 and newer | Runs [Forge mods](/docs/mods/). Launched from 1.8.9 to 1.20.1 (see below). |
 | [NeoForge](https://neoforged.net) | Versions NeoForge publishes builds for | Tested on 26.4. |
+| [Ornithe](https://ornithemc.net) | 1.14.4 and older, back to Alpha | For mods made for Ornithe. |
+| [Babric](https://babric.github.io) | Beta 1.7.3 | For Beta mods, StationAPI included. |
+| [LiteLoader](https://www.liteloader.com) | 1.8 to 1.12.2 | For `.litemod` mods. Not every version in between has a build. |
 | Vanilla | Every version | No mod loader. |
 
 Java comes from [Azul Zulu](https://www.azul.com/downloads/), which publishes every Java version Minecraft needs for every system, including Java 8 on Apple Silicon. Swoop downloads the one each version asks for and checks it against Azul's checksum.
 
-Versions older than 1.3.1 (1.2.5 and earlier, Beta, Alpha and Classic) have no mod loader Swoop uses, so they play as vanilla. Turn on **All versions** in the version picker to see Beta and Alpha.
+Versions older than 1.3.1 (1.2.5 and earlier, Beta, Alpha and Classic) play as vanilla unless you pick Ornithe or Babric. Turn on **All versions** in the version picker to see Beta and Alpha.
 
 ## Where Swoop's in-game features are
 
@@ -77,7 +80,7 @@ On Apple Silicon, with development builds, these have been launched to the title
 | 1.13.2, 1.12.2, 1.8.9, 1.7.10, 1.6.4, 1.5.2, 1.4.7, 1.3.1 | Legacy Fabric |
 | 1.2.5, Beta 1.7.3, Alpha 1.2.6, Classic 0.30, rd-132211 | Vanilla (started and kept running; not played yet) |
 
-Forge has been launched on 1.8.9, 1.12.2, 1.13.2, 1.15.2, 1.16.5 and 1.20.1, NeoForge on 26.4 and Quilt on 1.20.1. Versions in between are expected to work and haven't each been launched.
+Forge has been launched on 1.8.9, 1.12.2, 1.13.2, 1.15.2, 1.16.5 and 1.20.1, NeoForge on 26.4, Quilt on 1.20.1, Ornithe on 1.8.9 and Beta 1.7.3, Babric on Beta 1.7.3, and LiteLoader on 1.8.9 and 1.12.2. Versions in between are expected to work and haven't each been launched.
 
 ## Apple Silicon
 

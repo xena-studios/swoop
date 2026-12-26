@@ -27,6 +27,7 @@ pub mod join;
 pub mod jvm;
 pub mod launch;
 pub mod libraries;
+pub mod liteloader;
 pub mod loader;
 pub mod lock;
 pub mod modpacks;

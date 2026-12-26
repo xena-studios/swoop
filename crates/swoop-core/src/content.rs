@@ -102,10 +102,16 @@ pub fn loaders_for(kind: Kind, target: &Target) -> Result<Vec<&'static str>, Str
         (Kind::Mod, "quilt") => Ok(vec!["quilt", "fabric"]),
         (Kind::Mod, "forge") => Ok(vec!["forge"]),
         (Kind::Mod, "neoforge") => Ok(vec!["neoforge"]),
+        (Kind::Mod, "ornithe") => Ok(vec!["ornithe"]),
+        (Kind::Mod, "babric") => Ok(vec!["babric"]),
+        (Kind::Mod, "liteloader") => Ok(vec!["liteloader"]),
         (Kind::Mod, _) => Err("Vanilla instances can't run mods".into()),
         (Kind::ResourcePack, _) => Ok(vec!["minecraft"]),
         // Shader packs load through Iris (Oculus on Forge), which also reads OptiFine-format packs.
         (Kind::Shader, "legacy-fabric") => Err("Shaders need Minecraft 1.14 or newer".into()),
+        (Kind::Shader, "ornithe" | "babric" | "liteloader") => {
+            Err("Shaders don't work with this mod loader".into())
+        }
         (Kind::Shader, "fabric" | "quilt" | "forge" | "neoforge") => Ok(vec!["iris", "optifine"]),
         (Kind::Shader, _) => Err("Shaders need a mod loader".into()),
         (Kind::Modpack, _) => Err("Modpacks become their own instance".into()),
@@ -126,13 +132,9 @@ pub fn check_version(kind: Kind, target: &Target, version: &Version) -> Result<(
         || (kind == Kind::ResourcePack && version.loaders.is_empty());
     if !ok {
         let wanted = match loaders.first() {
-            Some(&"legacy-fabric") => "Legacy Fabric",
-            Some(&"fabric") => "Fabric",
-            Some(&"quilt") => "Quilt",
-            Some(&"forge") => "Forge",
-            Some(&"neoforge") => "NeoForge",
             Some(&"iris") => "Iris",
-            _ => "this instance",
+            Some(l) => crate::Loader::parse(l).map_or("this instance", crate::Loader::name),
+            None => "this instance",
         };
         return Err(format!("Not made for {wanted}"));
     }
@@ -559,6 +561,12 @@ impl Catalog for Modrinth<'_> {
     }
 
     async fn latest(&self, project: &str, kind: Kind, target: &Target) -> Result<Option<Version>> {
+        if project == libraries::KOTLIN
+            && let "legacy-fabric" | "ornithe" | "babric" = target.loader.as_str()
+        {
+            let all = self.versions(project, kind, None).await?;
+            return Ok(all.into_iter().find(|v| v.version_type == "release"));
+        }
         let versions = self.versions(project, kind, Some(target)).await?;
         Ok(pick_latest(versions, kind, target))
     }
@@ -1197,7 +1205,8 @@ pub fn list(dir: &Path, target: &Target) -> Vec<Item> {
 /// Swoop's own content that the launcher adds at launch rather than as a file here.
 fn builtins(target: &Target) -> Vec<Item> {
     let mut out = Vec::new();
-    if target.game == "1.8.9" && target.loader != "vanilla" {
+    let loader = crate::Loader::parse(&target.loader).unwrap_or(crate::Loader::Vanilla);
+    if target.game == "1.8.9" && !crate::compat::swoop_jars("1.8.9", loader).is_empty() {
         out.push(Item {
             kind: Kind::Mod,
             file: String::new(),
@@ -1374,7 +1383,7 @@ pub async fn refresh_details(net: &Net, dirs: &crate::Dirs, dir: &Path) -> Resul
 fn looks_like(kind: Kind, file: &str, is_dir: bool) -> bool {
     let lower = file.to_ascii_lowercase();
     match kind {
-        Kind::Mod => !is_dir && lower.ends_with(".jar"),
+        Kind::Mod => !is_dir && (lower.ends_with(".jar") || lower.ends_with(".litemod")),
         // Unzipped resource and shader packs are folders.
         Kind::ResourcePack | Kind::Shader => {
             !file.starts_with('.') && (is_dir || lower.ends_with(".zip"))
@@ -1386,6 +1395,7 @@ fn looks_like(kind: Kind, file: &str, is_dir: bool) -> bool {
 /// "sodium-fabric-0.6.0+mc1.21.jar" -> "sodium-fabric-0.6.0+mc1.21".
 fn display_name(file: &str) -> String {
     file.strip_suffix(".jar")
+        .or_else(|| file.strip_suffix(".litemod"))
         .or_else(|| file.strip_suffix(".zip"))
         .unwrap_or(file)
         .to_string()
@@ -1433,11 +1443,11 @@ pub fn remove(dir: &Path, kind: Kind, file: &str) -> Result<()> {
     manifest.save(dir)
 }
 
-/// What kind of content a dropped file is: `.jar` is a mod; a `.zip` with a `shaders/`
+/// What kind of content a dropped file is: `.jar` is a mod (`.litemod` for LiteLoader); a `.zip` with a `shaders/`
 /// folder is a shader pack, one with `pack.mcmeta` a resource pack.
 pub fn sniff(file: &str, bytes: &[u8]) -> Result<Kind> {
     let lower = file.to_ascii_lowercase();
-    if lower.ends_with(".jar") {
+    if lower.ends_with(".jar") || lower.ends_with(".litemod") {
         return Ok(Kind::Mod);
     }
     if !lower.ends_with(".zip") {
@@ -1779,6 +1789,15 @@ mod tests {
             loader: "legacy-fabric".into(),
         };
         assert!(loaders_for(Kind::Shader, &legacy).is_err());
+        for loader in ["ornithe", "babric", "liteloader"] {
+            let t = Target {
+                game: "1.8.9".into(),
+                loader: loader.into(),
+            };
+            assert_eq!(loaders_for(Kind::Mod, &t).unwrap(), [loader]);
+            assert!(loaders_for(Kind::Shader, &t).is_err());
+            assert!(builtins(&t).is_empty(), "Swoop isn't built for {loader}");
+        }
         let vanilla = Target {
             game: "1.8.9".into(),
             loader: "vanilla".into(),

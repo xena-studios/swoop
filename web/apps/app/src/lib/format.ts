@@ -6,6 +6,9 @@ export const loaderLabel: Record<LoaderId, string> = {
   quilt: "Quilt",
   forge: "Forge",
   neoforge: "NeoForge",
+  ornithe: "Ornithe",
+  babric: "Babric",
+  liteloader: "LiteLoader",
   vanilla: "Vanilla",
 };
 

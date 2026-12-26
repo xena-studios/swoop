@@ -607,8 +607,15 @@ function FriendRow({
         state={p.state}
         ringClass="ring-raised group-hover/friend:ring-sunken group-focus-within/friend:ring-sunken"
       />
-      <div className={cn("min-w-0 flex-1", p.state === "offline" && "opacity-70")}>
-        <p className="truncate font-extrabold">{friend.name}</p>
+      <div className="min-w-0 flex-1">
+        <p
+          className={cn(
+            "truncate font-extrabold",
+            p.state === "offline" && "text-muted-foreground",
+          )}
+        >
+          {friend.name}
+        </p>
         <p
           className={cn(
             "truncate text-xs",
