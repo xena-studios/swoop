@@ -49,6 +49,7 @@ describe("versions", () => {
   });
   it("suggests memory", () => {
     expect(recommendedMemory("1.8.9", false)).toBe(2048);
+    expect(recommendedMemory("1.21.4", false)).toBe(3072);
     expect(recommendedMemory("1.21.4", true)).toBe(6144);
   });
 });

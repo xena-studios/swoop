@@ -17,6 +17,7 @@ import {
 import { type ReactNode, useRef, useState } from "react";
 import { Card } from "@/components/card";
 import { InputAction } from "@/components/input-action";
+import { TuneCard } from "@/components/tune-card";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
@@ -74,6 +75,8 @@ export function InstanceOverview({
           }
         />
       </div>
+
+      <TuneCard inst={inst} running={running} />
 
       <SourceCard inst={inst} running={running} />
 

@@ -82,8 +82,8 @@ export function badgeFor(v: GameVersion, latest: string | undefined): string | n
   return null;
 }
 
-/** Memory Swoop suggests, in MB. */
+/** Memory a version usually needs, in MB, before the computer has been looked at. */
 export function recommendedMemory(version: string, modpack: boolean): number {
   if (modpack) return 6144;
-  return compareVersions(version, "1.13") < 0 ? 2048 : 4096;
+  return compareVersions(version, "1.13") < 0 ? 2048 : 3072;
 }

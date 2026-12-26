@@ -115,7 +115,14 @@ export function Creator() {
     : c.pack
       ? (c.pack.loader ?? loaderFor(game))
       : (c.loaderPick ?? loaderFor(game));
-  const recommended = recommendedMemory(game, Boolean(c.pack));
+  // What suits this version on this computer; the usual amount until it answers.
+  const advice = useQuery({
+    queryKey: ["memory-advice", game, Boolean(c.pack)],
+    queryFn: () => call("memory_advice", { gameVersion: game, modpackMods: c.pack ? 150 : null }),
+    enabled: Boolean(game),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const recommended = advice.data?.recommended ?? recommendedMemory(game, Boolean(c.pack));
   // Settings → Defaults: a default memory, when set, is where the slider starts (and an
   // instance that keeps it follows the default later).
   const defaultMb = prefs.data?.default_memory_mb ?? null;

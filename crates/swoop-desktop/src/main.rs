@@ -287,6 +287,31 @@ struct GameUsage {
     cores: usize,
 }
 
+/// What to change about an instance so it runs well on this computer (swoop-core tune.rs).
+#[tauri::command]
+async fn tune_report(state: State<'_, AppState>, name: String) -> Res<swoop_core::tune::Report> {
+    let inst = instance::get(&state.dirs, &name).map_err(err)?;
+    Ok(swoop_core::tune::report(&state.dirs, &inst).await)
+}
+
+/// Make the changes named in `kinds`.
+#[tauri::command]
+async fn tune_apply(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    kinds: Vec<String>,
+) -> Res<()> {
+    if state.runs.contains(&name) {
+        return Err("close the game before changing its settings".into());
+    }
+    swoop_core::tune::apply(&state.dirs, &name, &kinds)
+        .await
+        .map_err(err)?;
+    let _ = app.emit("instances-changed", ());
+    Ok(())
+}
+
 /// What a running game is using, for the Playing tab. `None` when it isn't running.
 #[tauri::command(async)]
 fn game_usage(state: State<'_, AppState>, name: String) -> Option<GameUsage> {
@@ -530,6 +555,7 @@ async fn start_game(
     runtime::game_started(app, inst);
 
     let app = app.clone();
+    let memory_mb = opts.memory_mb;
     // Stops a game that hangs before its first frame (no graphics backend, a stalled start).
     let startup = swoop_core::startup::watch(
         opts.game_dir.clone(),
@@ -550,7 +576,7 @@ async fn start_game(
         state.runs.remove(&name);
         state.presence.game_stopped(&name);
         friends::game_stopped(&app, &name);
-        power::game_finished(&app, &state.dirs, &name, started, &prep).await;
+        power::game_finished(&app, &state.dirs, &name, started, memory_mb, &prep).await;
         emit_state(&app, &name, "stopped", status.and_then(|s| s.code()), None);
         carry::after_game(&state.dirs, &name);
         runtime::game_exited(
@@ -1012,6 +1038,8 @@ fn main() {
             runtime::take_crash_notices,
             runtime::reenable_module,
             runtime::memory_advice,
+            tune_report,
+            tune_apply,
             runtime::game_log_backlogs,
             runtime::reveal_crash_report,
             skins::skins_list,

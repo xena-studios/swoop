@@ -51,11 +51,25 @@ collections touch more memory and the OS has less.
 | Modpack, up to 150 mods | 6 GB |
 | Bigger modpacks | 8 GB |
 
-Capped at the smaller of RAM minus 2 GB and 60% of RAM (never under 1 GB), rounded down to 512 MB.
+Capped at the smaller of RAM minus 2 GB and 60% of RAM (never under 1 GB), rounded down to 512 MB,
+and the suggestion to a step of the memory slider.
 No `-Xms`: the heap starts small and grows, which keeps the game's footprint low on small packs.
 
 The app gets the numbers from the `memory_advice` command; the CLI uses them when `--memory` isn't
 given.
+
+### Learned from the game
+
+Java notes its collections in `logs/swoop-gc.log` in the game folder while the game runs. When
+it closes after at least 5 minutes, `tune.rs` keeps two numbers on the instance and deletes the
+file: how much of the time the game stood still to collect memory, and how full the heap was
+after a full collection. Standing still 5% of the time or more, or keeping 70% of the heap or
+more, means it's too small: the instance's page suggests the next size up, if the computer has
+it. The first 90 seconds don't count.
+
+The same card ("Run better on this computer") also names memory the computer can't spare, an
+Intel Java on an ARM computer, and render distance, simulation distance and Fabulous graphics
+that ask too much of a small one. Nothing changes until the player presses Change.
 
 ## Custom JVM arguments
 

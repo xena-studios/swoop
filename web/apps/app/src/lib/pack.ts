@@ -9,7 +9,7 @@ import { loaderLabel } from "./format";
 import { withInstall } from "./live";
 import { queries, queryClient } from "./queries";
 import { call, type Instance, inDesktop, type LoaderId } from "./swoop";
-import { loaderFor } from "./versions";
+import { loaderFor, recommendedMemory } from "./versions";
 
 export type InstanceSource = "swoop" | "modrinth" | "vanilla" | "import" | "custom";
 /** Which Swoop layer the launcher loads for an instance. */
@@ -103,7 +103,8 @@ export async function installSwoop(spec: {
   loader?: LoaderId | null;
   /** None: Swoop's own. */
   icon?: string | null;
-  memory_mb: number;
+  /** None: what suits the version on this computer. */
+  memory_mb?: number;
 }): Promise<Instance> {
   if (inDesktop)
     return desktop<Instance>("swoop_pack_install", {
@@ -112,7 +113,7 @@ export async function installSwoop(spec: {
       // Swoop's own loader family unless one was picked (Fabric 1.14+, Legacy Fabric before).
       loader: spec.loader ?? loaderFor(spec.game),
       icon: spec.icon ?? null,
-      memoryMb: spec.memory_mb,
+      memoryMb: spec.memory_mb ?? null,
     });
   const { made: inst, over } = await withInstall(spec.name, () =>
     call("create_instance", {
@@ -126,7 +127,7 @@ export async function installSwoop(spec: {
             : null,
         loader_version: null,
         icon: spec.icon ?? null,
-        memory_mb: spec.memory_mb,
+        memory_mb: spec.memory_mb ?? recommendedMemory(spec.game, false),
         features: ["essentials", "hud"],
         pack: null,
         server: null,

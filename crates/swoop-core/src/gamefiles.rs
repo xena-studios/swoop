@@ -236,7 +236,10 @@ pub fn logs(game_dir: &Path) -> Vec<LogFile> {
         {
             let name = e.file_name().to_string_lossy().into_owned();
             let lower = name.to_ascii_lowercase();
-            let wanted = if folder.is_empty() {
+            // Java's notes for the suggestions (tune.rs) aren't something to read.
+            let wanted = if crate::tune::LOG.ends_with(&name) {
+                false
+            } else if folder.is_empty() {
                 is_jvm_crash(&name)
             } else {
                 lower.ends_with(".log") || lower.ends_with(".log.gz") || lower.ends_with(".txt")

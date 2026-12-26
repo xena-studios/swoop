@@ -39,6 +39,9 @@ pub struct Profile {
     pub modpack: Option<ModpackLink>,
     #[serde(default, skip_serializing_if = "LaunchOverrides::is_empty")]
     pub launch: LaunchOverrides,
+    /// How its memory held up the last time it was played (tune.rs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_run: Option<crate::tune::MemoryRun>,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -205,6 +208,7 @@ pub fn duplicate(dirs: &Dirs, from: &str, to: &str) -> Result<Instance> {
     inst.created = now_secs();
     inst.profile.play_time_secs = 0;
     inst.profile.last_played = None;
+    inst.profile.memory_run = None;
     instance::save(dirs, &inst)?;
     Ok(inst)
 }

@@ -26,7 +26,6 @@ import { playFailed } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
 import { call, type Instance, type LoaderId, wasCancelled } from "@/lib/swoop";
-import { recommendedMemory } from "@/lib/versions";
 
 export type SourceKind = "swoop" | "modrinth" | "vanilla" | "import" | "custom";
 
@@ -54,7 +53,6 @@ export function useQuickPlay() {
       const inst = await installSwoop({
         name,
         game,
-        memory_mb: recommendedMemory(game, false),
       });
       saveSelected(inst.name);
       await client.invalidateQueries({ queryKey: queries.instances().queryKey });

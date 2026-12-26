@@ -15,6 +15,7 @@ const ROUTES: [string, string][] = [
   ["new: summary", "/#/instances/new?step=customize"],
   ["copy setup", "/#/instances/copy"],
   ["instance", "/#/instances/PvP%201.8.9"],
+  ["suggestions", "/#/instances/Survival"],
   ["stats", "/#/stats"],
   ["discover", "/#/mods"],
   ["discover: mods", "/#/mods?type=mod&for=*"],

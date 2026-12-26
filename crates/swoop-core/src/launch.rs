@@ -252,6 +252,8 @@ fn build(
     )?);
     let java_major = v.java_version.as_ref().map_or(8, |j| j.major_version);
     jvm.extend(crate::jvm::gc_args(java_major, &opts.extra_jvm_args));
+    // How the game's memory holds up, for the suggestions afterwards.
+    jvm.extend(crate::tune::log_args(java_major, &opts.game_dir, write));
     let declared = version::eval_args(args_jvm, &features);
     if !declared.iter().any(|a| a.contains("${classpath}")) {
         // Old versions declare no JVM args; these are the launcher defaults.

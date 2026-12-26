@@ -4,6 +4,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Card } from "@/components/card";
 import { Console } from "@/components/console";
+import { TuneCard } from "@/components/tune-card";
 import { memory } from "@/lib/format";
 import type { Live } from "@/lib/live";
 import { playTime } from "@/lib/power";
@@ -27,6 +28,7 @@ export function Playing({ inst, live }: { inst: Instance; live: Live }) {
           <Tile label="Played in all">{playTime(inst.play_time_secs)}</Tile>
         </div>
       )}
+      {!running && <TuneCard inst={inst} running={live.state !== "stopped"} onlyChanges />}
       <Card title="Console" subtitle="What the game prints while it runs." bodyClassName="p-4">
         <Console
           instance={inst.name}
