@@ -27,7 +27,7 @@ pub enum InstanceCmd {
         name: String,
         /// Minecraft version, e.g. 26.4.
         version: String,
-        /// fabric, legacy-fabric, quilt, forge, neoforge or vanilla.
+        /// fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla.
         #[arg(long)]
         loader: Option<String>,
         #[arg(long)]
@@ -124,7 +124,7 @@ pub enum InstanceCmd {
 #[derive(clap::Args)]
 pub struct SetArgs {
     pub name: String,
-    /// Switch the mod loader: fabric, legacy-fabric, quilt, forge, neoforge or vanilla.
+    /// Switch the mod loader: fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla.
     /// Mods made for one loader don't run on another.
     #[arg(long)]
     pub loader: Option<String>,

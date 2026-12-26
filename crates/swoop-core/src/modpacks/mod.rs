@@ -698,27 +698,13 @@ pub fn loader_from_version_json(json: &serde_json::Value, game: &str) -> Option<
                 return Some((Loader::Forge, build));
             }
             ("net.fabricmc", "fabric-loader") => {
-                let legacy = is_legacy(game);
-                return Some((
-                    if legacy {
-                        Loader::LegacyFabric
-                    } else {
-                        Loader::Fabric
-                    },
-                    version.into(),
-                ));
+                return Some((crate::loader::fabric_for(game), version.into()));
             }
             ("org.quiltmc", "quilt-loader") => return Some((Loader::Quilt, version.into())),
             _ => {}
         }
     }
     None
-}
-
-/// Fabric before 1.14 means Legacy Fabric.
-fn is_legacy(game: &str) -> bool {
-    let mut p = game.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
-    p.next() == Some(1) && p.next().is_some_and(|minor| minor <= 13)
 }
 
 /// A loader named by a site ("forge", "neoforge", "fabric", "quilt") and its version, in
@@ -735,8 +721,7 @@ async fn loader_for(
             crate::forge::resolve_forge(net, game, Some(version)).await?,
         )),
         "neoforge" => Some((Loader::NeoForge, version.to_string())),
-        "fabric" if is_legacy(game) => Some((Loader::LegacyFabric, version.to_string())),
-        "fabric" => Some((Loader::Fabric, version.to_string())),
+        "fabric" => Some((crate::loader::fabric_for(game), version.to_string())),
         "legacyfabric" | "legacy-fabric" => Some((Loader::LegacyFabric, version.to_string())),
         "quilt" => Some((Loader::Quilt, version.to_string())),
         _ => None,

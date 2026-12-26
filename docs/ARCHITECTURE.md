@@ -23,7 +23,7 @@ as events and decides window behaviour; the React app lays things out.
 
 | Module | What lives there |
 |---|---|
-| Installing | `install` (Minecraft plus a loader to files on disk: `install`, `install_version`, `install_instance`), `version` (Mojang's version JSON, OS rules, merging a loader profile onto vanilla, platform overrides from `overrides/`), `loader` (Fabric, Legacy Fabric, Quilt: builds and profiles), `forge` (Forge and NeoForge installers, legacy and modern), `java` (managed Azul Zulu runtimes), `javas` (the Java manager: managed and found Javas), `net` (HTTP with retries, hashes, parallel downloads, atomic writes), `os`, `lock`. |
+| Installing | `install` (Minecraft plus a loader to files on disk: `install`, `install_version`, `install_instance`), `version` (Mojang's version JSON, OS rules, merging a loader profile onto vanilla, platform overrides from `overrides/`), `loader` (Fabric, Legacy Fabric, Quilt, Ornithe, Babric: builds and profiles), `liteloader`, `forge` (Forge and NeoForge installers, legacy and modern), `java` (managed Azul Zulu runtimes), `javas` (the Java manager: managed and found Javas), `net` (HTTP with retries, hashes, parallel downloads, atomic writes), `os`, `lock`. |
 | Launching | `launch` (the command line, per-launch natives), `jvm` (GC flags and memory advice), `hooks` (per-instance overrides: Java, wrapper, env, pre-launch and post-exit commands, window size), `process` (a game or command with everything it started, as one thing to stop), `native` (Linux GameMode, MangoHud, GPU and system GLFW/OpenAL switches), `dock` (how a running game shows in the Dock, Cmd-Tab and title bar), `startup` (the watchdog for a game that hangs before its first frame), `safety` (the crash safety net that turns off a Swoop module that crashed). |
 | Instances | `instance` (`instance.json`), `profile` (group, notes, play time, launch overrides, account, modpack link), `components` (the Version tab: extra libraries, jar mods, version patches), `gamefiles` (worlds, datapacks, screenshots, logs), `servers` (`servers.dat`), `nbt`, `options` (`options.txt` across versions), `trash` (deleting to the system's bin). |
 | Content and packs | `content` (Modrinth mods, resource packs and shaders: planning, installing, updating), `libraries` (library mods named only in a jar's own metadata), `conflicts`, `roles` and `data/roles.json` (what well-known mods do and their equivalents per loader), `essentials` (Swoop Essentials: the performance mods per version and loader), `mrpack` (`.mrpack` install and managed updates), `modpacks/` (CurseForge, FTB, ATLauncher, Technic), `discover` (browsing sites other than Modrinth), `exchange` (importing from and exporting to other launchers), `carryover` (copying a setup to another version, and linked settings), `swoop_pack` (the Swoop modpack), `join` and `ping` (join by address). |
@@ -129,7 +129,15 @@ An instance without a loader build of its own gets the recommended one, and keep
 "Recommended" in the Version tab clears it, and the next launch takes that day's build.
 
 Mod loaders: Legacy Fabric for 1.3.1 to 1.13.2 and Fabric from 1.14 are Swoop's own
-family; Quilt, Forge, NeoForge and vanilla are also supported (`loader.rs`).
+family; Quilt, Forge, NeoForge and vanilla are also supported (`loader.rs`). So are three for
+old versions, without Swoop in game: Ornithe (1.14.4 and older), Babric (Beta 1.7.3) and
+LiteLoader (1.8 to 1.12.2, `liteloader.rs`). An Ornithe mod only runs on the generation of
+Ornithe's names it was built for, so Swoop reads that from the jars in `mods/`
+(`loader::ornithe_generation`). Babric gets Java 17, which StationAPI needs.
+
+Not supported, and why: Rift (the server with its Mixin build is gone), LiteLoader before 1.8
+(so is its download server), BTA (a game of its own), and OptiFine as a loader (its download
+page is the only source; its jar works as a Forge mod).
 
 `launch::prepare` builds the command. Each launch extracts natives into a folder of its own,
 `natives/<version>/run-<pid>-<time>-<n>`, so two games of one version (or the app and the

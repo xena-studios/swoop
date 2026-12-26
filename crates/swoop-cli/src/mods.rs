@@ -52,7 +52,7 @@ pub async fn new_instance(
 ) -> Result<()> {
     let loader = match loader {
         Some(s) => Loader::parse(s)
-            .context("loader must be fabric, legacy-fabric, quilt, forge, neoforge or vanilla")?,
+            .context("loader must be fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla")?,
         None => Loader::for_game(net, game).await?,
     };
     let inst = Instance::new(name, game, loader);

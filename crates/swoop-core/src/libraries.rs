@@ -13,12 +13,16 @@ use std::collections::{BTreeSet, HashSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+/// Fabric Language Kotlin: no game code in it, so it runs on every version. Modrinth lists it
+/// for 1.14 and newer only, and mods for older versions need it too.
+pub const KOTLIN: &str = "Ha28R6CL";
+
 /// Mod ids of libraries → their Modrinth project.
 const LIBRARY_IDS: &[(&str, &str)] = &[
     ("fabric-api", "P7dR8mSH"),
     ("fabric", "P7dR8mSH"),
     ("legacy-fabric-api", "9CJED7xi"),
-    ("fabric-language-kotlin", "Ha28R6CL"),
+    ("fabric-language-kotlin", KOTLIN),
     ("cloth-config", "9s6osm5g"),
     ("cloth-config2", "9s6osm5g"),
     ("cloth_config", "9s6osm5g"),
@@ -28,16 +32,25 @@ const LIBRARY_IDS: &[(&str, &str)] = &[
     ("forgeconfigapiport", "ohNO6lps"),
     ("kotlinforforge", "ordsPcFz"),
     ("quilted_fabric_api", "qvIfYCYJ"),
+    ("osl", "EHGtwpJv"),
+    ("stationapi", "472oW63Q"),
+    ("gcapi3", "rFeWTq4G"),
 ];
 
 /// The library a dependency id belongs to (API modules like `fabric-lifecycle-events-v1` or
-/// `legacy-fabric-api-base` count as their API).
+/// `legacy-fabric-api-base` count as their API; Ornithe's and Babric's work the same way).
 pub fn library_for(dep: &str) -> Option<&'static str> {
     if let Some((_, p)) = LIBRARY_IDS.iter().find(|(id, _)| *id == dep) {
         return Some(p);
     }
     if dep.starts_with("legacy-fabric-") {
         return Some("9CJED7xi");
+    }
+    if dep.starts_with("osl-") {
+        return Some("EHGtwpJv");
+    }
+    if dep.starts_with("station-") {
+        return Some("472oW63Q");
     }
     if dep.starts_with("fabric-") && dep != "fabric-language-kotlin" && dep != "fabricloader" {
         return Some("P7dR8mSH");
@@ -75,7 +88,7 @@ fn read_depth(jar: &[u8], loader: &str, depth: u8) -> Option<ModMeta> {
     let mut nested: Vec<String> = Vec::new();
     let mut found = false;
     match loader {
-        "fabric" | "legacy-fabric" | "quilt" => {
+        "fabric" | "legacy-fabric" | "quilt" | "ornithe" | "babric" => {
             if loader == "quilt"
                 && let Some(b) = entry("quilt.mod.json", MAX_METADATA)
             {

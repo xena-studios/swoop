@@ -376,7 +376,7 @@ pub struct NewInstance {
     /// Force vanilla; otherwise the right Fabric for the version (or `loader`).
     #[serde(default)]
     pub vanilla: bool,
-    /// "fabric", "legacy-fabric", "quilt", "forge", "neoforge" or "vanilla"; wins over
+    /// A loader's slug (`Loader::slug`); wins over
     /// `vanilla`. A modpack's own loader wins over both once the pack is read.
     #[serde(default)]
     pub loader: Option<String>,
@@ -784,24 +784,17 @@ pub async fn loader_games(state: State<'_, AppState>, loader: String) -> Res<Vec
 /// The loaders that can run `game`, each with its builds (newest first, at most 60).
 #[tauri::command]
 pub async fn loader_choices(state: State<'_, AppState>, game: String) -> Res<Vec<LoaderChoice>> {
-    let mut out = Vec::new();
-    for loader in Loader::ALL {
-        if loader == Loader::Vanilla {
-            continue;
-        }
-        let mut builds = swoop_core::loader::builds(&state.net, loader, &game)
-            .await
-            .unwrap_or_default();
-        if builds.is_empty() {
-            continue;
-        }
-        let default_version = swoop_core::loader::pick_default(&builds);
-        builds.truncate(60);
-        out.push(LoaderChoice {
-            loader: loader.slug(),
-            default_version,
-            builds,
-        });
-    }
-    Ok(out)
+    Ok(swoop_core::loader::choices(&state.net, &game)
+        .await
+        .into_iter()
+        .map(|(loader, mut builds)| {
+            let default_version = swoop_core::loader::pick_default(&builds);
+            builds.truncate(60);
+            LoaderChoice {
+                loader: loader.slug(),
+                default_version,
+                builds,
+            }
+        })
+        .collect())
 }

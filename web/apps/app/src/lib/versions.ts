@@ -59,6 +59,9 @@ export const loaderWhy: Record<LoaderId, string> = {
   quilt: "A Fabric fork that also runs most Fabric mods.",
   neoforge: "For NeoForge mods and modpacks.",
   forge: "For Forge mods and modpacks.",
+  ornithe: "Fabric for old versions, back to Alpha. For mods made for Ornithe.",
+  babric: "Fabric for Beta 1.7.3 and its mods.",
+  liteloader: "For .litemod mods from 1.8 to 1.12.2.",
   vanilla: "No mod loader: the game exactly as Mojang ships it.",
 };
 

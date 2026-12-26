@@ -296,6 +296,8 @@ const LOADER_TAGS = new Set([
   "quilt",
   "liteloader",
   "legacy-fabric",
+  "ornithe",
+  "babric",
   "iris",
   "optifine",
   "minecraft",
@@ -652,6 +654,8 @@ export const loaderName: Record<string, string> = {
   iris: "Iris",
   optifine: "OptiFine",
   liteloader: "LiteLoader",
+  ornithe: "Ornithe",
+  babric: "Babric",
   canvas: "Canvas",
   vanilla: "Vanilla",
 };
@@ -660,7 +664,16 @@ export const loaderName: Record<string, string> = {
 export const PROJECT_TABS = ["overview", "gallery", "versions", "changelog", "links"] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 
-export const LOADERS = ["fabric", "forge", "neoforge", "quilt"] as const;
+export const LOADERS = [
+  "fabric",
+  "forge",
+  "neoforge",
+  "quilt",
+  "legacy-fabric",
+  "ornithe",
+  "babric",
+  "liteloader",
+] as const;
 
 /** A version filter for one project: which builds a game version, loader and channel leave. */
 export function filterVersions(

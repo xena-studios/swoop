@@ -303,14 +303,7 @@ fn blocked(r: &Roles, slug: &str, taken: &HashSet<String>, optifine: bool) -> Op
 }
 
 fn loader_title(loader: &str) -> &str {
-    match loader {
-        "fabric" => "Fabric",
-        "legacy-fabric" => "Legacy Fabric",
-        "quilt" => "Quilt",
-        "forge" => "Forge",
-        "neoforge" => "NeoForge",
-        _ => loader,
-    }
+    crate::Loader::parse(loader).map_or(loader, |l| l.name())
 }
 
 /// Install everything the plan adds (with dependencies), mark it as Essentials, and remove

@@ -435,6 +435,7 @@ pub(crate) fn loader_slug(name: &str) -> Option<&'static str> {
         "neoforge" => Some("neoforge"),
         "fabric" => Some("fabric"),
         "quilt" => Some("quilt"),
+        "liteloader" => Some("liteloader"),
         _ => None,
     }
 }

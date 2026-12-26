@@ -143,6 +143,24 @@ const LOADERS: { id: LoaderId; title: string; body: string; icon: ReactNode }[] 
     body: "The classic loader for big packs",
     icon: loaderIcon("forge"),
   },
+  {
+    id: "ornithe",
+    title: "Ornithe",
+    body: "Fabric for 1.14.4 and older",
+    icon: loaderIcon("ornithe"),
+  },
+  {
+    id: "babric",
+    title: "Babric",
+    body: "Mods for Beta 1.7.3",
+    icon: loaderIcon("babric"),
+  },
+  {
+    id: "liteloader",
+    title: "LiteLoader",
+    body: "Light mods, 1.8 to 1.12.2",
+    icon: loaderIcon("liteloader"),
+  },
 ];
 
 const PROVIDERS: { id: PackProvider; title: string; body: string; icon: ReactNode }[] = [
@@ -310,8 +328,8 @@ function SourceGroups({ groups, entering }: { groups: Group[]; entering: boolean
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        Fabric, Quilt, NeoForge, Forge, Modrinth, CurseForge, FTB, ATLauncher and Technic names and
-        logos belong to their owners. Swoop isn't affiliated with them.
+        The names and logos of mod loaders and modpack sites belong to their owners. Swoop isn't
+        affiliated with them.
       </p>
     </>
   );

@@ -66,6 +66,10 @@ export function VersionStep({
     if (packOnly) out = out?.filter((v) => !beforePack(v.id));
     return out;
   }, [versions, supported, packOnly]);
+  // A loader for older games only (Babric: Beta 1.7.3) has no releases to choose from.
+  const noReleases =
+    Boolean(games.data && shown?.length) && !shown?.some((v) => v.kind === "release");
+  const all = snapshots || (onlyLoader !== null && noReleases);
   // The pack: a version before 1.7 (the default from another path) moves to the newest release.
   useEffect(() => {
     if (!packOnly || !beforePack(selected)) return;
@@ -88,7 +92,7 @@ export function VersionStep({
           (updateName(v.id) ?? "").toLowerCase().includes(q.toLowerCase())),
     );
     const out = groupFamilies(releases);
-    if (!snapshots) return out;
+    if (!all) return out;
     for (const g of GROUPS) {
       const vs = (shown ?? []).filter((v) => v.kind === g.kind && (!q || v.id.includes(q)));
       if (!vs.length) continue;
@@ -96,7 +100,7 @@ export function VersionStep({
       else out.push({ id: g.id, versions: vs });
     }
     return out;
-  }, [shown, filter, snapshots]);
+  }, [shown, filter, all]);
   const selectedKind = (versions ?? []).find((v) => v.id === selected)?.kind;
   const selectedFamily = GROUPS.find((g) => g.kind === selectedKind)?.id ?? familyOf(selected);
   const family = families.find((f) => f.id === selectedFamily);
@@ -118,7 +122,7 @@ export function VersionStep({
           </div>
           <Segmented
             label="Which versions"
-            value={snapshots ? "all" : "releases"}
+            value={all ? "all" : "releases"}
             onChange={(v) => setSnapshots(v === "all")}
             options={[
               { value: "releases", label: "Releases" },
@@ -180,6 +184,7 @@ export function VersionStep({
         onLoader={onLoader}
         onNext={onNext}
         loaderMode={loaderMode}
+        settling={Boolean(supported && !supported.has(selected))}
       />
     </div>
   );
@@ -292,8 +297,11 @@ function VersionDetail({
   onLoader,
   onNext,
   loaderMode,
+  settling,
 }: {
   loaderMode: LoaderMode;
+  /** The version shown isn't one the chosen loader has; the right one comes next. */
+  settling: boolean;
   family: Family | undefined;
   selected: string;
   latest: string | undefined;
@@ -312,10 +320,11 @@ function VersionDetail({
     (ch) => ch.loader !== "fabric" && ch.loader !== "legacy-fabric",
   );
   const picked = others.find((ch) => ch.loader === loaderPick);
-  // A loader picked for another version that this one doesn't have: back to Fabric.
+  // A loader picked for another version that this one doesn't have: back to Fabric. Not while
+  // the picker is still moving to a version it runs on.
   useEffect(() => {
-    if (loaderPick && choices.data && !picked) onLoader(null, null);
-  }, [loaderPick, choices.data, picked, onLoader]);
+    if (loaderPick && choices.data && !picked && !settling) onLoader(null, null);
+  }, [loaderPick, choices.data, picked, settling, onLoader]);
   const shownLoader: LoaderId = vanilla ? "vanilla" : (picked?.loader ?? auto);
   const avail = useQuery({
     ...packQueries.availability(selected, shownLoader),

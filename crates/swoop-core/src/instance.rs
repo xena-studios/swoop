@@ -12,7 +12,7 @@ const FILE: &str = "instance.json";
 pub struct Instance {
     pub name: String,
     pub game_version: String,
-    /// "fabric", "legacy-fabric", "quilt", "forge", "neoforge" or "vanilla".
+    /// A loader's slug (`Loader::slug`).
     pub loader: String,
     /// The loader's version; the default build when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]

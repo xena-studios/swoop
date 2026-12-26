@@ -401,6 +401,10 @@ const plan = (address: string): JoinInfo => ({
 
 /** The releases each loader covers, roughly, like `loader_games` returns. */
 function fakeLoaderGames(loader: string): string[] {
+  if (["ornithe", "babric", "liteloader"].includes(loader))
+    return versions
+      .map((v) => v.id)
+      .filter((id) => fakeLoaderChoices(id).some((c) => c.loader === loader));
   const from = { quilt: "1.14", neoforge: "1.20.2", forge: "1.1" }[loader] ?? "1.3.1";
   return versions
     .filter((v) => v.kind === "release" || v.kind === "snapshot")
@@ -443,6 +447,13 @@ function fakeLoaderChoices(game: string): LoaderChoice[] {
     default_version: `${game}-47.4.28`,
     builds: [build(`${game}-47.4.29`, false, "47.4.29"), build(`${game}-47.4.28`, true, "47.4.28")],
   });
+  const fabric14 = { default_version: "0.20.1", builds: [build("0.20.1", true), build("0.20.0")] };
+  if (/^[ab]/.test(game) || older("1.14.5")) out.push({ loader: "ornithe", ...fabric14 });
+  if (game === "b1.7.3") out.push({ loader: "babric", ...fabric14 });
+  if (!older("1.8") && older("1.13")) {
+    const only = build("20171128.144431-4", true, game);
+    out.push({ loader: "liteloader", default_version: only.version, builds: [only] });
+  }
   return out;
 }
 

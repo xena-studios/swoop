@@ -124,8 +124,8 @@ enum Cmd {
         name: String,
         /// Minecraft version, e.g. 26.4.
         version: String,
-        /// fabric, legacy-fabric, quilt, forge, neoforge or vanilla. Defaults to the right
-        /// Fabric for the version.
+        /// fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla.
+        /// Defaults to the right Fabric for the version.
         #[arg(long)]
         loader: Option<String>,
     },
@@ -168,8 +168,8 @@ enum Cmd {
 struct Target {
     /// Minecraft version, e.g. 1.8.9.
     version: String,
-    /// fabric, legacy-fabric, quilt, forge, neoforge or vanilla. Defaults to the right
-    /// Fabric for the version.
+    /// fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla.
+    /// Defaults to the right Fabric for the version.
     #[arg(long)]
     loader: Option<String>,
     /// The loader's version (see `swoop loaders <version>`). Defaults to the
@@ -581,7 +581,7 @@ fn confirm(question: &str) -> Result<bool> {
     Ok(matches!(line.trim(), "y" | "Y" | "yes"))
 }
 
-const LOADER_HELP: &str = "loader must be fabric, legacy-fabric, quilt, forge, neoforge or vanilla";
+const LOADER_HELP: &str = "loader must be fabric, legacy-fabric, quilt, forge, neoforge, ornithe, babric, liteloader or vanilla";
 
 /// A saved account to start the game with; says so when it's offline.
 async fn sign_in(net: &Net, dirs: &Dirs, name: &str) -> Result<Account> {

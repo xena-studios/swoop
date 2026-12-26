@@ -29,7 +29,7 @@ Yes. You sign in with the Microsoft account that owns Minecraft: Java Edition. O
 
 ## Which versions does it support?
 
-The launcher plays every version of Minecraft, from Classic to the newest, with Fabric, Legacy Fabric, Quilt, Forge or NeoForge wherever they run. Swoop's own mods run on most versions from 1.7.10 to 26.4: Swoop Core on 1.7.10, and the full in-game client (HUD, menus, profiles) from 1.8. See [supported versions](/docs/supported-versions/) for what's been tested.
+The launcher plays every version of Minecraft, from Classic to the newest, with Fabric, Legacy Fabric, Quilt, Forge or NeoForge wherever they run, and Ornithe, Babric and LiteLoader for old versions. Swoop's own mods run on most versions from 1.7.10 to 26.4: Swoop Core on 1.7.10, and the full in-game client (HUD, menus, profiles) from 1.8. See [supported versions](/docs/supported-versions/) for what's been tested.
 
 ## Does it run on Apple Silicon?
 

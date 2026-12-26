@@ -9,7 +9,7 @@ use swoop_core::content::{
     self, Item, Kind, Modrinth, Plan, Project, SearchPage, SearchQuery, Target, Update, Version,
 };
 use swoop_core::instance::{self, Instance};
-use swoop_core::{Event, Reporter};
+use swoop_core::{Event, Loader, Reporter};
 use tauri::{AppHandle, Emitter, State};
 use tokio::task::block_in_place;
 
@@ -120,10 +120,9 @@ pub async fn content_fit(state: State<'_, AppState>, project: String, kind: Kind
 }
 
 fn loader_name(loader: &str) -> &'static str {
-    match loader {
-        "fabric" => "Fabric",
-        "legacy-fabric" => "Legacy Fabric",
-        _ => "Minecraft",
+    match Loader::parse(loader) {
+        None | Some(Loader::Vanilla) => "Minecraft",
+        Some(l) => l.name(),
     }
 }
 

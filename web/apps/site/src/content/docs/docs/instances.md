@@ -16,7 +16,7 @@ The first time you open Swoop, it sets up the newest Minecraft with the Swoop mo
 | **Import** | Instances from Prism Launcher, MultiMC, CurseForge, ATLauncher or the official launcher, or a `.mrpack` or `.zip` file. See [import](/docs/import/). | Managed when it came from a known modpack, otherwise not. |
 | **Copy an instance** | The same setup on another version. See [Copy setup](/docs/copy-setup/). | Like the instance it came from. |
 | **Modpack** | A modpack from Modrinth, FTB, ATLauncher or Technic, searched and browsed inside Swoop. CurseForge packs aren't available in Swoop yet, unless you add your own CurseForge key in **Settings**. | Managed: follows the pack's releases. |
-| **Mod loader** | Fabric, Quilt, NeoForge or Forge on the version you pick, and you add what you like. | Not managed. |
+| **Mod loader** | Any [loader Swoop installs](/docs/supported-versions/#minecraft-versions-and-loaders) on the version you pick, and you add what you like. | Not managed. |
 
 **Join a server** also ends in a new instance of one of these kinds.
 

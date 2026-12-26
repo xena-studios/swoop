@@ -957,6 +957,7 @@ fn kind_of(class: Option<u32>) -> Kind {
 fn loader_type(loader: &str) -> Option<u8> {
     match loader {
         "forge" => Some(1),
+        "liteloader" => Some(3),
         "fabric" => Some(4),
         "quilt" => Some(5),
         "neoforge" => Some(6),
@@ -967,6 +968,7 @@ fn loader_type(loader: &str) -> Option<u8> {
 fn loader_of_type(t: u8) -> Option<&'static str> {
     match t {
         1 => Some("forge"),
+        3 => Some("liteloader"),
         4 => Some("fabric"),
         5 => Some("quilt"),
         6 => Some("neoforge"),
