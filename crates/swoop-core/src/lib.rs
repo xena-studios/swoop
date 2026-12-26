@@ -53,6 +53,7 @@ pub mod startup;
 pub mod stats;
 pub mod swoop_pack;
 pub mod trash;
+pub mod tune;
 pub mod version;
 
 pub use auth::{Account, AccountStore, SavedAccount};

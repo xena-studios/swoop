@@ -22,7 +22,6 @@ import { usePlayer } from "@/lib/player";
 import { queries } from "@/lib/queries";
 import { saveSelected } from "@/lib/selected";
 import { wasCancelled } from "@/lib/swoop";
-import { recommendedMemory } from "@/lib/versions";
 
 const KEY = ["first-setup"];
 const nameFor = (game: string) => `Minecraft ${game}`;
@@ -51,7 +50,6 @@ function useStartSetup() {
         const inst = await installSwoop({
           name: nameFor(game),
           game,
-          memory_mb: recommendedMemory(game, false),
         });
         saveSelected(inst.name);
       } finally {

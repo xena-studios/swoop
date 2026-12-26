@@ -76,6 +76,18 @@ fn is_legacy(game: &str) -> bool {
     }
 }
 
+/// The sizes the launcher's memory slider stops at, in MB.
+pub(crate) const STEPS: [u32; 9] = [1024, 1536, 2048, 3072, 4096, 6144, 8192, 12288, 16384];
+
+/// The largest of them that's no more than `mb`.
+pub(crate) fn step_down(mb: u32) -> u32 {
+    STEPS
+        .into_iter()
+        .rev()
+        .find(|s| *s <= mb)
+        .unwrap_or(STEPS[0])
+}
+
 /// Memory advice for one instance, in MB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct MemoryAdvice {
@@ -111,7 +123,7 @@ pub fn advise(system_mb: u64, workload: Workload) -> MemoryAdvice {
         .max(1024);
     let max_safe = round_down(max_safe as u32);
     MemoryAdvice {
-        recommended: want.min(max_safe),
+        recommended: step_down(want.min(max_safe)),
         max_safe,
         system: system_mb.min(u32::MAX as u64) as u32,
     }
@@ -216,7 +228,7 @@ mod tests {
         // 8 GB laptop: a big pack is capped at 60%.
         let a = advise(8192, Workload::Modpack { mods: 300 });
         assert_eq!(a.max_safe, 4608);
-        assert_eq!(a.recommended, 4608);
+        assert_eq!(a.recommended, 4096, "a size the slider has");
         // 4 GB: OS keeps 2 GB.
         assert_eq!(advise(4096, Workload::Modern).recommended, 2048);
         // Unknown RAM: a cautious default.

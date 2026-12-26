@@ -14,6 +14,8 @@ import type {
   NewInstance,
   PackHit,
   PlayStats,
+  Suggestion,
+  TuneReport,
 } from "../swoop";
 import type { UpdateStatus } from "../updates";
 import { cosmeticsFake } from "./cosmetics";
@@ -116,6 +118,35 @@ let instances: Instance[] = [
     launch: { pre_launch: "echo starting $INST_NAME" },
   },
 ];
+// Changes already made in "Run better on this computer", as `name:kind`.
+const tuned = new Set<string>();
+/** Survival is the one with things to change. */
+function fakeTune(inst: Instance): TuneReport {
+  const recommended = inst.pack
+    ? 6144
+    : /^1\.([0-9]|1[0-2])(\.|$)/.test(inst.game_version)
+      ? 2048
+      : 3072;
+  const all: Suggestion[] =
+    inst.name === "Survival"
+      ? [
+          { kind: "memory", from: 4096, to: 6144, why: "strained" },
+          { kind: "render_distance", from: 24, to: 16 },
+          { kind: "graphics" },
+        ]
+      : [];
+  const more = all.find((s) => s.kind === "memory" && !tuned.has(`${inst.name}:memory`));
+  return {
+    memory: {
+      recommended:
+        more && "to" in more ? more.to : inst.name === "Survival" ? inst.memory_mb : recommended,
+      max_safe: 9728,
+      system: 16384,
+    },
+    cores: 8,
+    suggestions: all.filter((s) => !tuned.has(`${inst.name}:${s.kind}`)),
+  };
+}
 // `?fake&empty`: a first run, with no instances yet (the onboarding screen).
 if (typeof location !== "undefined" && new URLSearchParams(location.search).has("empty"))
   instances = [];
@@ -685,6 +716,23 @@ export const fake = {
         const modern = !/^1\.([0-9]|1[0-2])(\.|$)/.test(String(args.gameVersion));
         const recommended = args.modpackMods ? 6144 : modern ? 3072 : 2048;
         return { recommended, max_safe: 9830, system: 16384 };
+      }
+      case "tune_report": {
+        const i = instances.find((x) => x.name === args.name);
+        return i ? fakeTune(i) : null;
+      }
+      case "tune_apply": {
+        await sleep(300);
+        const kinds = args.kinds as Suggestion["kind"][];
+        instances = instances.map((i) => {
+          if (i.name !== args.name) return i;
+          const more = fakeTune(i).suggestions.find((s) => s.kind === "memory");
+          for (const k of kinds) tuned.add(`${i.name}:${k}`);
+          return more && "to" in more && kinds.includes("memory")
+            ? { ...i, memory_mb: more.to, launch: { ...i.launch, default_memory: false } }
+            : i;
+        });
+        return null;
       }
       case "game_log_backlogs":
         return {};

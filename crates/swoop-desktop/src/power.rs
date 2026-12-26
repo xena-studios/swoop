@@ -153,9 +153,14 @@ pub async fn game_finished(
     dirs: &Dirs,
     name: &str,
     started: u64,
+    memory_mb: u32,
     prep: &Prepared,
 ) {
-    let _ = profile::record_session(dirs, name, started, profile::now_secs());
+    let ended = profile::now_secs();
+    let _ = profile::record_session(dirs, name, started, ended);
+    if let Err(e) = swoop_core::tune::learn(dirs, name, memory_mb, ended.saturating_sub(started)) {
+        eprintln!("couldn't note how {name}'s memory held up: {e:#}");
+    }
     if let Some(post) = &prep.post_exit {
         log(
             app,

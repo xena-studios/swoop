@@ -358,6 +358,8 @@ interface Commands {
   /** Crashes since the window last asked (it may have been closed when they happened). */
   take_crash_notices: [Record<string, never>, CrashNotice[]];
   reenable_module: [{ name: string; module: string }, null];
+  tune_report: [{ name: string }, TuneReport];
+  tune_apply: [{ name: string; kinds: Suggestion["kind"][] }, null];
   memory_advice: [{ gameVersion: string; modpackMods: number | null }, MemoryAdvice];
   /** Each instance's recent game output, kept while the window was closed. */
   game_log_backlogs: [Record<string, never>, Record<string, string[]>];
@@ -440,6 +442,18 @@ export interface LauncherSettings {
 }
 
 export type ThemeChoice = "system" | "dark" | "light";
+
+/** One change that would make an instance run better here (swoop-core tune.rs). */
+export type Suggestion =
+  | { kind: "memory"; from: number; to: number; why: "strained" | "low" | "high" }
+  | { kind: "render_distance" | "simulation_distance"; from: number; to: number }
+  | { kind: "out_of_room" | "java" | "graphics" | "launcher" };
+
+export interface TuneReport {
+  memory: MemoryAdvice;
+  cores: number;
+  suggestions: Suggestion[];
+}
 
 export interface MemoryAdvice {
   /** What Swoop sets by default, in MB. */

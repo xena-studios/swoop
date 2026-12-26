@@ -207,3 +207,19 @@ test("stats: from the library, by day and by month", async ({ page }) => {
   await settle(page);
   await expect(page.getByText("Nothing to count yet")).toBeVisible();
 });
+
+test("an instance says what would run better on this computer, and changes it", async ({
+  page,
+}) => {
+  await page.goto("/#/instances/PvP%201.8.9");
+  await settle(page);
+  await expect(page.getByText("Set up well for this computer")).toBeVisible();
+  await page.goto("/#/instances/Survival");
+  await expect(page.getByText("Run better on this computer")).toBeVisible();
+  await page.getByRole("button", { name: "Change: Give it 6 GB of memory" }).click();
+  await expect(page.getByText("Give it 6 GB of memory")).toHaveCount(0);
+  await expect(page.getByText("1.21.4 · Fabric · 6.0 GB")).toBeVisible();
+  await page.getByRole("button", { name: "Hide: Switch from Fabulous" }).click();
+  await page.getByRole("button", { name: "Change: Lower the render distance" }).click();
+  await expect(page.getByText("Set up well for this computer")).toBeVisible();
+});

@@ -49,6 +49,7 @@ import { signInLink, usePlayer } from "@/lib/player";
 import { effectiveMemory, playFailed, powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
 import { call, type Instance } from "@/lib/swoop";
+import { tuneQuery } from "@/lib/tune";
 import { loaderVersionLabel, recommendedMemory } from "@/lib/versions";
 import { NotFound } from "@/routes/not-found";
 import type { InstanceTab } from "@/routes/search";
@@ -331,19 +332,10 @@ function SettingsCard({
     onSuccess: () => refresh(),
     onError: (e) => toast.error("Couldn't save", e.message),
   });
-  // What Swoop suggests on this computer (swoop-core jvm.rs); the old rule of thumb until
-  // it answers, or in the browser preview.
-  const advice = useQuery({
-    queryKey: ["memory-advice", inst.game_version, Boolean(inst.pack)],
-    queryFn: () =>
-      call("memory_advice", {
-        gameVersion: inst.game_version,
-        modpackMods: inst.pack ? 150 : null,
-      }),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-  const fallback = recommendedMemory(inst.game_version, Boolean(inst.pack));
-  const recommended = nearestStep(advice.data?.recommended ?? fallback);
+  // What Swoop suggests on this computer; the usual amount until it answers.
+  const advice = useQuery(tuneQuery(inst)).data?.memory;
+  const recommended =
+    advice?.recommended ?? recommendedMemory(inst.game_version, Boolean(inst.pack));
   return (
     <Card
       title="Settings"
@@ -365,8 +357,8 @@ function SettingsCard({
         step={step}
         onStep={setStep}
         recommended={recommended}
-        reason={advice.data ? memoryReason(inst, advice.data.system) : undefined}
-        maxSafe={advice.data?.max_safe}
+        reason={advice ? memoryReason(inst, advice.system) : undefined}
+        maxSafe={advice?.max_safe}
       />
       {defaultMb !== null && (
         <DefaultLine
@@ -407,11 +399,6 @@ function SettingsCard({
       <DeleteDialog open={confirmDelete} inst={inst} onClose={() => setConfirmDelete(false)} />
     </Card>
   );
-}
-
-/** The slider step closest to a suggestion in MB. */
-function nearestStep(mb: number): number {
-  return MEMORY_STEPS.reduce((best, s) => (Math.abs(s - mb) < Math.abs(best - mb) ? s : best));
 }
 
 /** Why Swoop suggests what it does, in a few words. */
