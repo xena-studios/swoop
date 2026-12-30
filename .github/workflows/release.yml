@@ -216,6 +216,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
           toolchain: "1.100.0"
+      # The keychain on Linux (secrets.rs).
+      - name: Linux system packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev
       - run: cargo build --locked --release -p swoop-cli
       - name: The list, and the site's copy of it
         run: |
