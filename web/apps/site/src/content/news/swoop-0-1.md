@@ -14,11 +14,13 @@ You can [download Swoop 0.1](/download/) now. Open it, sign in with your Microso
 
 ## What's in it
 
-- **Every version of Minecraft,** with Forge, Fabric, NeoForge, Quilt or Legacy Fabric wherever they run.
-- **Swoop's in-game client** on most versions from 1.8 to 26.4. Press Right Shift in game to open it.
-- **Performance** modules and a renderer of our own on 1.8.9, and the Sodium family on newer versions.
+- **Every version of Minecraft,** with Forge, Fabric, NeoForge, Quilt, Legacy Fabric, Ornithe, Babric or LiteLoader wherever they run.
+- **Swoop's in-game client** on most versions from 1.8 to 26.4. Press Right Shift in game for its menu: modules, HUD, profiles, friends and settings.
+- **Performance** modules and a renderer of our own on 1.8.9, and the Sodium family on newer versions. Swoop also suggests memory and settings that suit your computer.
 - **Import** from Prism, MultiMC, CurseForge, ATLauncher and the official launcher. Their files stay as they are.
-- **Friends, community skins and cosmetics,** for accounts signed in to Swoop.
+- **A Playing page** that stays up while the game runs, and **Stats** for how much you've played and what.
+- **A Wardrobe** for your skins, capes and cosmetics. Signing in with Microsoft signs you in to Swoop too.
+- **Friends, community skins and the store,** which is how Swoop is paid for. The client itself is free, with no ads.
 
 ## Start here
 
