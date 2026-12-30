@@ -32,6 +32,8 @@ const ROUTES: [string, string][] = [
   ["host", "/#/host"],
   ["host: new", "/#/host/new"],
   ["wardrobe", "/#/wardrobe"],
+  ["wardrobe: community", "/#/wardrobe?tab=community"],
+  ["wardrobe: Minecraft capes", "/?msa#/wardrobe?tab=cosmetics"],
   ["skin editor", "/#/wardrobe/new"],
   ["store", "/#/store"],
   ["store: item", "/#/store/item/cape-aurora"],

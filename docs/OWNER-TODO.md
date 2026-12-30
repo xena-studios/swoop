@@ -17,7 +17,7 @@ commit.
 
 ## 2. Repo settings that wait on something
 
-- Variables `SWOOP_UPDATER_PUBKEY` (section 5) and `SWOOP_MSA_CLIENT_ID` (section 7).
+- The variable `SWOOP_UPDATER_PUBKEY` (section 5).
 - The [Renovate app](https://github.com/apps/renovate): check that it covers this repo.
 
 ## 3. CI
@@ -55,8 +55,12 @@ Don't make a new one: installed copies only take updates signed with this key.
 
 ## 7. Microsoft sign-in
 
-Waiting on Mojang's approval of the Azure app (https://aka.ms/mce-reviewappid). When approved, set
-`SWOOP_MSA_CLIENT_ID` and test: sign in, join an online-mode server, change skin and cape.
+Mojang approved the Azure app, signing in works, and `SWOOP_MSA_CLIENT_ID` is set for release builds
+(2026-12-30). Still to test by hand: join an online-mode server, change skin and cape.
+
+Microsoft's page calls Swoop "unverified". Removing that takes a verified Microsoft partner account
+(a registered business) and an app registered with a work account, so a new app ID and a new Mojang
+review. It doesn't stop anyone signing in.
 
 ## 8. Web: domain, site and API (live since 2026-12-23)
 

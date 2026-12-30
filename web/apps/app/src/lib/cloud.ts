@@ -6,6 +6,7 @@
 // The gallery UI (the skin editor work) builds on `cloud` below. In a plain browser (`pnpm
 // app`) there's no Rust, so calls answer from a small stand-in gallery.
 
+import type { QueryClient } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { cloudFake } from "./fake/lazy.ts";
 import { inDesktop } from "./swoop.ts";
@@ -97,6 +98,7 @@ export function isCloudError(e: unknown): e is CloudError {
 interface CloudCommands {
   cloud_sign_in: [{ account: string }, CloudUser];
   cloud_sessions: [Record<string, never>, CloudUser[]];
+  cloud_renew: [Record<string, never>, boolean];
   cloud_sign_out: [{ uuid: string }, null];
   cloud_delete_account: [{ uuid: string }, null];
   cloud_skins: [{ query: SkinQuery; uuid?: string }, SkinPage];
@@ -139,6 +141,8 @@ async function call<C extends Cmd>(
 export const cloud = {
   signIn: (account: string) => call("cloud_sign_in", { account }),
   sessions: () => call("cloud_sessions", {}),
+  /** Starts a new session when the active account's is running out; true when it did. */
+  renew: () => call("cloud_renew", {}),
   signOut: (uuid: string) => call("cloud_sign_out", { uuid }),
   /** Deletes the Swoop account for good, and signs out. */
   deleteAccount: (uuid: string) => call("cloud_delete_account", { uuid }),
@@ -153,6 +157,23 @@ export const cloud = {
   remove: (uuid: string, id: string) => call("cloud_delete_skin", { uuid, id }),
   download: (id: string, uuid?: string) => call("cloud_download_skin", { id, uuid }),
 };
+
+/** Everything that depends on who's signed in to Swoop, read again. */
+export function refreshSwoop(client: QueryClient) {
+  for (const queryKey of [
+    ["cloud", "sessions"],
+    ["friends", "me"],
+    ["cosmetics", "locker"],
+  ])
+    void client.invalidateQueries({ queryKey });
+}
+
+/** Signs an account in to Swoop and refreshes what shows it. */
+export async function signInToSwoop(client: QueryClient, uuid: string): Promise<CloudUser> {
+  const user = await cloud.signIn(uuid);
+  refreshSwoop(client);
+  return user;
+}
 
 // --- Browser reads against a real API (no session: reads only) ------------------------------
 

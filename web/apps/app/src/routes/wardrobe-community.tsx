@@ -1,13 +1,12 @@
-// The Wardrobe's Community tab: skins other Swoop players shared (Swoop's API), a player
-// lookup by name, and sharing your own. Browsing works for everyone; liking, reporting and
+// The Wardrobe's Community tab: skins other Swoop players shared (Swoop's API), tried on
+// your player before you add them, and sharing your own. Browsing works for everyone; liking, reporting and
 // sharing need a Microsoft account signed in to Swoop.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Flag, Heart, Library, Paintbrush, Search, Share2, UserRound } from "lucide-react";
+import { Flag, Heart, Paintbrush, Plus, Search, Share2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/segmented";
 import { SkinThumb } from "@/components/skin-thumb";
-import { SkinViewer } from "@/components/skin-viewer";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +19,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import {
+  Empty,
+  PickCard,
+  PickGrid,
+  PickSkeletons,
+  SkinPicture,
+  TryBar,
+  type TryOn,
+} from "@/components/wardrobe/parts";
+import {
   type CloudError,
   type CloudUser,
   cloud,
@@ -29,16 +37,12 @@ import {
   type ReportReason,
   type SkinModel,
   type SkinSort,
+  signInToSwoop,
 } from "@/lib/cloud";
 import { cn } from "@/lib/cn";
+import { useEntrance } from "@/lib/motion";
 import { formatCount } from "@/lib/skin-editor/format";
-import {
-  type AccountSkin,
-  isValidUsername,
-  skinCall,
-  skinQueries,
-  type Variant,
-} from "@/lib/skins";
+import { type AccountSkin, skinCall, skinQueries, type Variant } from "@/lib/skins";
 
 /** Skins loaded at a time as the grid scrolls. */
 const PAGE = 24;
@@ -61,14 +65,23 @@ function useCloudUser(account: AccountSkin | undefined) {
   return { user, loading: sessions.isPending };
 }
 
-export function CommunityTab({ account }: { account: AccountSkin | undefined }) {
+export function CommunityTab({
+  account,
+  trying,
+  onTry,
+}: {
+  account: AccountSkin | undefined;
+  trying: TryOn | null;
+  onTry: (skin: TryOn | null) => void;
+}) {
   const [sort, setSort] = useState<SkinSort>("trending");
   const [tag, setTag] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<GallerySkin | null>(null);
   const [sharing, setSharing] = useState(false);
+  const entering = useEntrance();
   const { user } = useCloudUser(account);
+  const picked = trying?.from === "gallery" ? trying.skin : null;
 
   useEffect(() => {
     const t = setTimeout(() => setQ(typed.trim()), 300);
@@ -107,143 +120,114 @@ export function CommunityTab({ account }: { account: AccountSkin | undefined }) 
   }, [list]);
 
   return (
-    <section aria-label="Community skins" className="flex flex-col gap-5">
-      <PlayerLookup />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Segmented<SkinSort>
-          label="Sort"
-          value={sort}
-          onChange={setSort}
-          options={[
-            { value: "trending", label: "Trending" },
-            { value: "popular", label: "Popular" },
-            { value: "newest", label: "Newest" },
-          ]}
-        />
-        <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            aria-label="Search skins"
-            placeholder="Search skins"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            className="pl-9"
-          />
+    <>
+      <section
+        aria-label="Community skins"
+        className="flex min-h-0 flex-1 flex-col gap-4 px-6 pt-1 pb-8 split:overflow-y-auto"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-48 flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label="Search skins"
+              placeholder="Search skins"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Button variant="secondary" onClick={() => setSharing(true)}>
+            <Share2 /> Share a skin
+          </Button>
         </div>
-        <Button variant="secondary" onClick={() => setSharing(true)}>
-          <Share2 /> Share a skin
-        </Button>
-      </div>
-      <fieldset className="flex flex-wrap gap-2">
-        <legend className="sr-only">Tags</legend>
-        {TAGS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={tag === t}
-            onClick={() => setTag(tag === t ? null : t)}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-bold outline-none transition-[background-color,translate] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-px",
-              tag === t
-                ? "bg-primary text-primary-foreground"
-                : "bg-raised text-muted-foreground hover:text-foreground",
-            )}
-          >
-            #{t}
-          </button>
-        ))}
-      </fieldset>
-
-      {list.isError ? (
-        <Notice title="Couldn't load community skins">{message(list.error)}</Notice>
-      ) : list.isPending ? (
-        <Grid>
-          {Array.from({ length: 8 }, (_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
-            <div key={i} className="skeleton aspect-[3/4] rounded-xl" />
-          ))}
-        </Grid>
-      ) : skins.length === 0 ? (
-        <Notice title="No skins here yet">
-          {q || tag ? "Nothing matches. Try another search or tag." : "Be the first to share one."}
-        </Notice>
-      ) : (
-        <Grid>
-          {skins.map((s, i) => (
-            <GalleryCard key={s.id} skin={s} index={i % PAGE} onOpen={() => setOpen(s)} />
-          ))}
-          {list.isFetchingNextPage &&
-            Array.from({ length: 4 }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
-              <div key={`more-${i}`} className="skeleton aspect-[3/4] rounded-xl" />
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <Segmented<SkinSort>
+            label="Sort"
+            size="xs"
+            value={sort}
+            onChange={setSort}
+            options={[
+              { value: "trending", label: "Trending" },
+              { value: "popular", label: "Popular" },
+              { value: "newest", label: "Newest" },
+            ]}
+          />
+          <fieldset className="flex flex-wrap gap-1.5">
+            <legend className="sr-only">Tags</legend>
+            {TAGS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tag === t}
+                onClick={() => setTag(tag === t ? null : t)}
+                className={cn(
+                  "rounded-md px-2.5 py-1.5 text-xs font-bold outline-none transition-[background-color,translate] duration-100 focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-px",
+                  tag === t
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-raised text-muted-foreground hover:text-foreground",
+                )}
+              >
+                #{t}
+              </button>
             ))}
-        </Grid>
-      )}
-      <div ref={sentinel} className="h-px" />
+          </fieldset>
+        </div>
 
-      {open && (
-        <SkinDetail skin={open} user={user} account={account} onClose={() => setOpen(null)} />
+        {list.isError ? (
+          <Empty title="Couldn't load community skins">{message(list.error)}</Empty>
+        ) : list.isPending ? (
+          <PickGrid>
+            <PickSkeletons count={8} />
+          </PickGrid>
+        ) : skins.length === 0 ? (
+          <Empty title="No skins here yet">
+            {q || tag
+              ? "Nothing matches. Try another search or tag."
+              : "Be the first to share one."}
+          </Empty>
+        ) : (
+          <PickGrid enter={entering}>
+            {skins.map((s, i) => (
+              <PickCard
+                key={s.id}
+                index={i % PAGE}
+                art={<SkinPicture src={s.texture} variant={s.model} />}
+                name={s.name}
+                picked={picked?.id === s.id}
+                onClick={() => onTry(picked?.id === s.id ? null : { from: "gallery", skin: s })}
+                note={
+                  <>
+                    <span className="truncate">{s.owner?.name}</span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Heart className={cn("size-3", s.liked && "fill-primary text-primary")} />
+                      {formatCount(s.likes)}
+                      <span className="sr-only">likes</span>
+                    </span>
+                  </>
+                }
+              />
+            ))}
+            {list.isFetchingNextPage && <PickSkeletons count={4} />}
+          </PickGrid>
+        )}
+        <div ref={sentinel} className="h-px shrink-0" />
+      </section>
+      {picked && (
+        <GalleryBar
+          key={picked.id}
+          skin={picked}
+          user={user}
+          account={account}
+          onClose={() => onTry(null)}
+        />
       )}
       {sharing && <ShareSkinDialog open onOpenChange={setSharing} />}
-    </section>
+    </>
   );
 }
 
-function Grid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4">{children}</div>
-  );
-}
-
-function Notice({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="grid place-items-center gap-2 rounded-xl border-2 border-dashed border-rule p-10 text-center">
-      <p className="font-extrabold">{title}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{children}</p>
-    </div>
-  );
-}
-
-function GalleryCard({
-  skin,
-  index,
-  onOpen,
-}: {
-  skin: GallerySkin;
-  index: number;
-  onOpen: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={skin.owner ? `${skin.name} by ${skin.owner.name}` : skin.name}
-      style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
-      className="chunky press group flex animate-[rise_320ms_var(--ease-out)_both] flex-col text-left outline-none transition-[translate,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[0_10px_0_var(--color-edge)] focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[6px] active:shadow-none active:duration-75 motion-reduce:animate-none"
-    >
-      <div className="grid aspect-square place-items-center overflow-hidden rounded-t-xl bg-sunken p-3">
-        <SkinThumb
-          src={skin.texture}
-          variant={skin.model}
-          className="transition-transform duration-200 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-col gap-0.5 p-3">
-        <span className="truncate text-sm font-extrabold">{skin.name}</span>
-        <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="truncate">{skin.owner?.name}</span>
-          <span className="flex shrink-0 items-center gap-1">
-            <Heart className={cn("size-3", skin.liked && "fill-primary text-primary")} />
-            {formatCount(skin.likes)}
-          </span>
-        </span>
-      </div>
-    </button>
-  );
-}
-
-function SkinDetail({
+/** What you can do with the community skin you're trying on. */
+function GalleryBar({
   skin: initial,
   user,
   account,
@@ -298,76 +282,57 @@ function SkinDetail({
   });
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
-        <div className="grid gap-6 sm:grid-cols-[16rem_1fr]">
-          <div className="chunky relative overflow-hidden">
-            <SkinViewer
-              skin={skin.texture}
-              variant={skin.model}
-              animation="idle"
-              zoom={0.75}
-              className="aspect-[4/5] w-full"
-              label={`${skin.name} in 3D`}
-            />
-          </div>
-          <div className="flex min-w-0 flex-col gap-4">
-            <DialogHeader>
-              <DialogTitle className="truncate">{skin.name}</DialogTitle>
-              <DialogDescription>
-                {skin.owner && `Shared by ${skin.owner.name} · `}
-                {skin.model === "slim" ? "Slim arms" : "Classic arms"}
-              </DialogDescription>
-            </DialogHeader>
-            {skin.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {skin.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-md bg-sunken px-2 py-1 text-xs text-muted-foreground"
-                  >
-                    #{t}
-                  </span>
-                ))}
-              </div>
-            )}
-            <p className="text-sm text-muted-foreground">
-              {formatCount(skin.likes)} likes · {formatCount(skin.downloads)} downloads
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => save.mutate()} disabled={save.isPending}>
-                <Library /> {save.isPending ? "Adding…" : "Add to my skins"}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => void navigate({ to: "/wardrobe/new", search: { remix: skin.id } })}
-              >
-                <Paintbrush /> Remix
-              </Button>
-              <Button
-                variant="secondary"
-                aria-pressed={Boolean(skin.liked)}
-                onClick={() => like.mutate()}
-                disabled={!user}
-                title={user ? undefined : signInHint(account)}
-              >
-                <Heart className={cn(skin.liked && "fill-current")} />{" "}
-                {skin.liked ? "Liked" : "Like"}
-              </Button>
-            </div>
-            {!user && <SignInPrompt account={account} />}
-            <DialogFooter className="mt-auto">
-              <Button variant="ghost" size="sm" onClick={() => setReporting(true)} disabled={!user}>
-                <Flag /> Report
-              </Button>
-            </DialogFooter>
-          </div>
+    <TryBar
+      label="The skin you picked"
+      onClose={onClose}
+      title={
+        <div className="min-w-0">
+          <p className="truncate font-extrabold">{skin.name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {skin.owner && `By ${skin.owner.name} · `}
+            {skin.model === "slim" ? "Slim arms" : "Classic arms"} · {formatCount(skin.downloads)}{" "}
+            downloads
+          </p>
         </div>
-        {reporting && user && (
-          <ReportDialog user={user} skin={skin} onClose={() => setReporting(false)} />
-        )}
-      </DialogContent>
-    </Dialog>
+      }
+      actions={
+        <>
+          <Button onClick={() => save.mutate()} disabled={save.isPending}>
+            <Plus /> {save.isPending ? "Adding…" : "Add to my skins"}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => void navigate({ to: "/wardrobe/new", search: { remix: skin.id } })}
+          >
+            <Paintbrush /> Remix
+          </Button>
+          <Button
+            variant="secondary"
+            aria-pressed={Boolean(skin.liked)}
+            aria-label={skin.liked ? "Liked" : "Like"}
+            onClick={() => like.mutate()}
+            disabled={!user}
+          >
+            <Heart className={cn(skin.liked && "fill-current")} /> {formatCount(skin.likes)}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            aria-label="Report"
+            onClick={() => setReporting(true)}
+            disabled={!user}
+          >
+            <Flag />
+          </Button>
+        </>
+      }
+    >
+      {!user && <SignInPrompt account={account} />}
+      {reporting && user && (
+        <ReportDialog user={user} skin={skin} onClose={() => setReporting(false)} />
+      )}
+    </TryBar>
   );
 }
 
@@ -383,9 +348,8 @@ function SignInPrompt({ account }: { account: AccountSkin | undefined }) {
   const signIn = useMutation({
     mutationFn: () => {
       if (!account) throw new Error("No account");
-      return cloud.signIn(account.uuid);
+      return signInToSwoop(qc, account.uuid);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cloud", "sessions"] }),
     onError: (e) => toast.error("Couldn't sign in to Swoop", message(e)),
   });
   if (account?.kind !== "msa")
@@ -451,95 +415,6 @@ function ReportDialog({
   );
 }
 
-// ---- player lookup --------------------------------------------------------------------
-
-function PlayerLookup() {
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const [name, setName] = useState("");
-  const find = useMutation({
-    mutationFn: (n: string) => skinCall("skins_lookup", { username: n }),
-    onError: (e) => toast.error("Couldn't find that player", e.message),
-  });
-  const save = useMutation({
-    mutationFn: (n: string) => skinCall("skins_add_username", { username: n }),
-    onSuccess: (e) => {
-      void qc.invalidateQueries({ queryKey: ["skins"] });
-      toast.success(`Added ${e.name}'s skin`);
-    },
-    onError: (e) => toast.error("Couldn't add the skin", e.message),
-  });
-  const found = find.data;
-
-  return (
-    <section className="chunky flex flex-col gap-4 p-5">
-      <form
-        className="flex flex-wrap items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const n = name.trim();
-          if (!isValidUsername(n)) {
-            toast.error(
-              "That isn't a Minecraft name",
-              "Names are 1 to 16 letters, numbers or underscores.",
-            );
-            return;
-          }
-          find.mutate(n);
-        }}
-      >
-        <span className="mr-2 font-extrabold">View a player</span>
-        <Input
-          aria-label="Player name"
-          placeholder="Player name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="max-w-56"
-        />
-        <Button type="submit" variant="secondary" disabled={find.isPending}>
-          <UserRound /> {find.isPending ? "Looking…" : "Look up"}
-        </Button>
-      </form>
-      {found && (
-        <div className="grid items-center gap-4 sm:grid-cols-[10rem_1fr]">
-          <div className="overflow-hidden rounded-lg bg-sunken">
-            <SkinViewer
-              skin={found.skin}
-              variant={found.variant}
-              animation="walk"
-              zoom={0.7}
-              className="aspect-[4/5] w-full"
-              label={`${found.name}'s skin in 3D`}
-            />
-          </div>
-          <div className="flex flex-col gap-3">
-            <p>
-              <span className="font-extrabold">{found.name}</span>
-              <span className="text-sm text-muted-foreground">
-                {" "}
-                · {found.variant === "slim" ? "slim arms" : "classic arms"}
-              </span>
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => save.mutate(found.name)} disabled={save.isPending}>
-                <Library /> Save to my skins
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  void navigate({ to: "/wardrobe/new", search: { player: found.name } })
-                }
-              >
-                <Paintbrush /> Edit a copy
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
 // ---- sharing --------------------------------------------------------------------------
 
 /**
@@ -582,9 +457,8 @@ export function ShareSkinDialog({
   const signIn = useMutation({
     mutationFn: () => {
       if (!acc) throw new Error("No account");
-      return cloud.signIn(acc.uuid);
+      return signInToSwoop(qc, acc.uuid);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cloud", "sessions"] }),
     onError: (e) => toast.error("Couldn't sign in to Swoop", message(e)),
   });
   const upload = useMutation({
