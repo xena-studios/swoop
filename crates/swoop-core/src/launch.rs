@@ -2,7 +2,7 @@
 
 use crate::process::Tree;
 use crate::version::{self, Features};
-use crate::{Account, Dirs, Installed, os};
+use crate::{Account, Dirs, Installed, Loader, os};
 use anyhow::{Context, Result};
 use std::collections::HashMap;
 use std::io::Read;
@@ -187,6 +187,7 @@ fn build(
             };
             copy_legacy_assets(&dirs.assets(), &legacy.objects, &target, link)?;
         }
+        crate::forge::place_in_game_dir(dirs, inst.loader, &inst.game_version, &opts.game_dir)?;
     }
 
     let sep = os::current().classpath_separator();
@@ -264,17 +265,18 @@ fn build(
     if let Some((file, arg)) = &inst.logging {
         jvm.push(arg.replace("${path}", &path(file)));
     }
+    let swoop = match &inst.loader_version {
+        Some(v) if inst.loader == Loader::Forge && !crate::forge::loads_swoop(v) => {
+            crate::compat::SwoopLayer::Off
+        }
+        _ => opts.swoop,
+    };
     // NeoForge/Forge can't add mods by argument: keep Swoop's jars in mods/ instead.
     if write {
-        crate::compat::sync_mods_folder(
-            &opts.game_dir,
-            &inst.game_version,
-            inst.loader,
-            opts.swoop,
-        )
-        .context("putting Swoop in the mods folder")?;
+        crate::compat::sync_mods_folder(&opts.game_dir, &inst.game_version, inst.loader, swoop)
+            .context("putting Swoop in the mods folder")?;
     }
-    jvm.extend(inst.compat_args(opts.swoop, &opts.game_dir).iter().cloned());
+    jvm.extend(inst.compat_args(swoop, &opts.game_dir).iter().cloned());
     jvm.extend(opts.extra_jvm_args.iter().cloned());
     // Forge's bootstrap finds its libraries through `libraryDirectory`; the first 1.20.3 builds
     // (49.0.x) don't declare it and look for `libraries` in the game folder instead.
