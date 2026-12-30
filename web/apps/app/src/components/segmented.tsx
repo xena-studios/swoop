@@ -24,8 +24,9 @@ export function Segmented<T extends string>({
   label: string;
   /** The id of a visible label to name it by instead (a settings row). */
   labelledBy?: string;
-  /** `sm`: a lighter row (sentence case, shorter), for a second choice under a first. */
-  size?: "md" | "sm";
+  /** `sm`: a lighter row (sentence case, shorter), for a second choice under a first; `xs`: a
+   *  small one that sits among icon buttons. */
+  size?: "md" | "sm" | "xs";
   className?: string;
 }) {
   return (
@@ -33,7 +34,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
-      className={cn("flex flex-wrap gap-2.5", className)}
+      className={cn("flex flex-wrap", size === "xs" ? "gap-1" : "gap-2.5", className)}
     >
       {options.map((o, i) => {
         const on = o.value === value;
@@ -65,9 +66,9 @@ export function Segmented<T extends string>({
             }}
             className={cn(
               "inline-flex items-center gap-2 rounded-md text-sm transition-[background-color,color,translate,box-shadow] duration-100 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/45 [&_svg]:size-4.5",
-              size === "md"
-                ? "h-12 px-5 font-extrabold tracking-wide uppercase"
-                : "h-10 px-4 font-bold",
+              size === "md" && "h-12 px-5 font-extrabold tracking-wide uppercase",
+              size === "sm" && "h-10 px-4 font-bold",
+              size === "xs" && "h-9 px-2.5 text-xs font-bold",
               on
                 ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--color-brand-edge)]"
                 : "press bg-sunken text-foreground shadow-[0_4px_0_var(--color-edge)] hover:bg-[color-mix(in_oklab,var(--color-sunken),var(--color-foreground)_6%)] active:translate-y-[4px] active:shadow-none",

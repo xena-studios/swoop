@@ -29,7 +29,7 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
 - Install and launch every version: releases from 1.3.1 on Fabric, Legacy Fabric, Quilt and
   vanilla, and older versions, Beta, Alpha and Classic as vanilla. Forge and NeoForge ship if they pass the test matrix; otherwise they ship marked
   "Experimental" (a setting) rather than hold the release.
-- Microsoft sign-in (needs Mojang's approval: see Blockers), offline names once an account
+- Microsoft sign-in, which signs in to Swoop too, offline names once an account
   that owns the game has signed in, several accounts.
 - Instance creator, library with covers, groups, instance settings with an Advanced section,
   Java manager. A setup screen the first time Swoop opens (account, then Java and Minecraft).
@@ -121,7 +121,6 @@ The steps for each are in `docs/OWNER-TODO.md` (same order).
 | Signing secrets in the GitHub `release` environment | Zachary | Signed release builds |
 | Updater signing key, generated outside the repo (`~/.tauri/swoop-updater.key`) | Zachary | In-app updates |
 | Apple Developer ID + notarization, Windows signing | Zachary | Installers that don't trip OS warnings |
-| Mojang approval of the Azure app ID | Zachary (form submitted 2026-12-23, waiting on Mojang) | Microsoft sign-in, skins, online-mode servers |
 | `ADMIN_UUIDS` for the API (the site and API are live since 2026-12-23) | Zachary | Gallery uploads, and reviewing reports |
 | CurseForge API key, then `wrangler secret put CURSEFORGE_API_KEY` after the API deploy | Zachary | CurseForge search and installs through Swoop's proxy |
 | Manual test matrix on every platform (above) | A person per platform | The Platforms gate |
@@ -146,7 +145,8 @@ run the matrix on Windows and Linux for the first time.
 Known gaps to close (from the agents' reports):
 - (Done) Account tokens in the OS keychain instead of `accounts.json` (`keyring`, with a 0600-file
   fallback where no keychain exists).
-- Microsoft sign-in, skin and cape changes end to end (after Mojang approval).
+- (Done) Microsoft sign-in works with Swoop's app ID (Mojang approved it by 2026-12-30). Still
+  to try: skin and cape changes, and joining an online-mode server.
 - Windows and Linux: first real runs of the launcher, mod, Host tab and installers. Linux
   has had a first headless run in Docker (docs/linux-test.md): tests, smoke, 1.8.9 and 26.4.1
   Swoop packs to the title screen on amd64 and arm64, `.deb`/AppImage build and start. Still

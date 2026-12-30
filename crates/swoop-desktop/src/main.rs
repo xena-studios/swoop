@@ -854,14 +854,22 @@ async fn msa_finish(state: State<'_, AppState>) -> Res<AccountInfo> {
     })
 }
 
-#[tauri::command(async)]
-fn remove_account(state: State<'_, AppState>, name: String) -> Res<()> {
+/// Forgets a Microsoft account, and signs it out of Swoop.
+#[tauri::command]
+async fn remove_account(state: State<'_, AppState>, name: String) -> Res<()> {
+    let uuid = AccountStore::load(&state.dirs)
+        .map_err(err)?
+        .find(&name)
+        .map(|a| a.uuid.replace('-', "").to_lowercase());
     AccountStore::update(&state.dirs, |store| store.remove(&name)).map_err(err)?;
     let _ = settings::update(&state.dirs, |s| {
         s.active_account
             .take_if(|active| active.eq_ignore_ascii_case(&name));
     });
-    Ok(())
+    match uuid {
+        Some(uuid) => cloud::cloud_sign_out(state, uuid).await,
+        None => Ok(()),
+    }
 }
 
 /// Debug builds only: a line from an `SWOOP_DEV_EVAL` script, printed to stderr as
@@ -1066,6 +1074,7 @@ fn main() {
             cosmetics::set_swoop_badge,
             cloud::cloud_sign_in,
             cloud::cloud_sessions,
+            cloud::cloud_renew,
             cloud::cloud_sign_out,
             cloud::cloud_delete_account,
             cloud::cloud_skins,

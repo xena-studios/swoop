@@ -224,7 +224,7 @@ export async function skinsFake(command: string, args: Record<string, unknown>):
       return "offline";
     case "skins_set_cape":
       if (!msa()) throw new Error("Sign in with Microsoft to wear a cape");
-      for (const c of accountCapes()) c.active = c.id === args.cape;
+      capes = accountCapes().map((c) => ({ ...c, active: c.id === args.cape }));
       return null;
     default:
       throw new Error(`fake: unknown command ${command}`);

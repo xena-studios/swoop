@@ -66,6 +66,8 @@ export async function cloudFake(command: Cmd, args: unknown): Promise<unknown> {
     }
     case "cloud_sessions":
       return fakeSignedIn ? [fakeUser] : [];
+    case "cloud_renew":
+      return false;
     case "cloud_delete_account":
       forgetAccount();
       fakeSignedIn = false;

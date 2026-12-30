@@ -105,7 +105,7 @@ export function validateStoreSearch(s: Record<string, unknown>): StoreSearch {
   return out;
 }
 
-export const WARDROBE_TABS = ["skins", "community", "capes", "cosmetics"] as const;
+export const WARDROBE_TABS = ["skins", "community", "cosmetics"] as const;
 export type WardrobeTab = (typeof WARDROBE_TABS)[number];
 export interface WardrobeSearch {
   tab?: WardrobeTab;
