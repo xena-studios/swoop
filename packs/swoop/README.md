@@ -188,6 +188,8 @@ game. The windows stayed in the background.
 - **1.8.9**: all containers and main menus. **1.12.2, 1.9.4**: the screens that differ from
   1.8.9. **1.7.10**: title, inventory, enchanting, achievements, options and packs.
 - GUI scale 2 everywhere, and scale 3 in 26.4.1 and 1.8.9.
+- The Swoop mod for 26.4.1 installed the pack from its jar and turned it on (title and
+  world creation screens).
 
 1.13.2 and 1.19.4 were last opened with an earlier version of the pack; the layouts in the
 table are from that run. Not opened: 1.20.2 to 26.3, 1.10.2 and 1.11.2, the music toast,
