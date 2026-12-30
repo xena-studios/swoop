@@ -199,7 +199,7 @@ every newer field is optional, so older instances still load.
 
 `mods/` is one Gradle build for the legacy versions (`swoop-1.8.9`, and `swoop-1.7.10` to
 `swoop-1.12.2` rendered from its sources), `swoop-common`, `swoop-agent` (a Java agent
-that patches LWJGL for the arm64 GLFW on macOS) and the beacons. `mods/modern` (Stonecutter,
+that patches the arm64 LWJGL on macOS, 2 and 3) and the beacons. `mods/modern` (Stonecutter,
 JDK 25) builds every node from 1.14.4 to 26.4.x for Fabric, Forge and NeoForge, and
 `mods/beacon-fabric` the Fabric server beacons. Each version splits into **Swoop Core**
 (`swoop_core`: settings, the server API and, where no other mod does that job, the

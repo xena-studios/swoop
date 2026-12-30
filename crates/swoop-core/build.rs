@@ -197,10 +197,11 @@ fn row(name: &str, n: usize) -> String {
     let part = part(name).1;
     let node = node(name);
     let (when, kind) = if node == "agent" {
-        // Skips glfwSetWindowIcon on macOS: 1.13-1.16 crash on it with the arm64 LWJGL 3.3.x
-        // that replaces their LWJGL 3.1/3.2. An agent, so Forge gets the fix too.
+        // On macOS, for the versions whose LWJGL is swapped for an arm64 one. 1.13-1.16: skips
+        // glfwSetWindowIcon, which crashes them. Up to 1.5.2: a window of their own instead of
+        // a Java one, where red and blue come out swapped. An agent, so Forge gets it too.
         (
-            "When::Replaced(\"org.lwjgl:lwjgl-glfw\")".to_string(),
+            "When::Replaced(&[\"org.lwjgl:lwjgl-glfw\", \"org.lwjgl.lwjgl:lwjgl\"])".to_string(),
             "Kind::Agent",
         )
     } else {
