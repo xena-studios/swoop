@@ -4,6 +4,8 @@
 @import "@swoop/tokens/fonts.css";
 
 /* lib/theme sets <html data-theme>; `dark:` matches exactly when the dark tokens apply. */
+/* The Wardrobe side by side: from the smallest window up. Narrower only when zoomed in. */
+@custom-variant split (@media (width >= 52rem));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Every colour comes from @swoop/tokens. The UI kit speaks shadcn's names (primary, card,

@@ -37,7 +37,7 @@ const services: { who: string; hosts: string[]; when: string }[] = [
   {
     who: "Microsoft, Xbox Live and Minecraft services",
     hosts: ["login.microsoftonline.com", "user.auth.xboxlive.com", "xsts.auth.xboxlive.com", "api.minecraftservices.com"],
-    when: "Signing in, starting the game with a Microsoft account, changing your skin or cape, and confirming your account when you sign in to Swoop.",
+    when: "Signing in, starting the game with a Microsoft account, changing your skin or cape, and confirming your account to Swoop when you sign in.",
   },
   {
     who: "Mojang profiles and skins",
@@ -124,15 +124,15 @@ const services: { who: string; hosts: string[]; when: string }[] = [
   title="Privacy Policy"
   description="What the Swoop app, its in-game mod, our service and swoopclient.com handle about you, how long it's kept, and how to delete it."
   heading="Privacy Policy"
-  lede="You can use Swoop without a Swoop account. If you sign in to one for friends, skins or cosmetics, this page says what we keep and how to delete it."
-  updated="2026-12-24"
+  lede="Signing in with Microsoft in the launcher also gives you a Swoop account, for friends, skins and cosmetics. This page says what we keep and how to delete it."
+  updated="2026-12-30"
   toc={toc}
 >
   <Fragment slot="summary">
     <ul>
       <li><strong>No analytics.</strong> The app doesn't send us usage data or crash reports.</li>
       <li>
-        <strong>A Swoop account is optional.</strong> If you sign in to Swoop, our service keeps your Minecraft name and UUID,
+        <strong>Signing in with Microsoft makes your Swoop account.</strong> Our service keeps your Minecraft name and UUID,
         and your friends, messages, shared skins, likes and cosmetics.
       </li>
       <li>
@@ -249,14 +249,12 @@ const services: { who: string; hosts: string[]; when: string }[] = [
     file only your user account can read). The app uses them to start the game. The Minecraft access token only goes to Mojang and Microsoft and to the game itself. You can remove a saved
     account at any time from the app, which deletes it from your computer.
   </p>
-  <p>
-    Microsoft sign-in is waiting on Mojang's approval for Swoop's app, so development builds don't use it yet.
-  </p>
 
   <h2 id="swoop-account">{n("swoop-account")}</h2>
   <p>
-    Friends, sharing skins and your cosmetics need a Swoop account. You get one by choosing to sign in to Swoop with your
-    Microsoft account in the launcher; it isn't made for you. The launcher gets a signed certificate for your account from Mojang,
+    Friends, sharing skins and your cosmetics need a Swoop account. When you sign in with Microsoft in the launcher, it
+    also signs you in to Swoop, which makes the account the first time. The launcher renews that sign-in while you use it. If you
+    delete your Swoop account, it stays deleted until you sign in with Microsoft or to Swoop again. The launcher gets a signed certificate for your account from Mojang,
     the one the game uses to sign chat, and our service checks it. We never receive your Microsoft or Minecraft tokens. Our service then keeps:
   </p>
   <ul>

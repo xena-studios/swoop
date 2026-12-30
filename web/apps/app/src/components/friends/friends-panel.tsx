@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { ActionMenu, ContextMenu, type MenuList } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
-import { cloud, isCloudError } from "@/lib/cloud";
+import { cloud, isCloudError, refreshSwoop, signInToSwoop } from "@/lib/cloud";
 import { cn } from "@/lib/cn";
 import {
   ago,
@@ -70,6 +70,14 @@ const GROUPS: { state: PresenceState; label: string }[] = [
 
 /** Mounted once in the app shell: keeps the presence connection, and draws the sheet. */
 export function FriendsPanel() {
+  // Before a session with Swoop runs out, a new one takes its place.
+  const client = useQueryClient();
+  useEffect(() => {
+    cloud
+      .renew()
+      .then((renewed) => renewed && refreshSwoop(client))
+      .catch(() => {});
+  }, [client]);
   const me = useFriendsConnection(toastFor);
   const live = useFriendsLive();
   const join = useJoin();
@@ -243,11 +251,7 @@ function OfflineNote() {
 function SignInNote({ uuid }: { uuid: string }) {
   const client = useQueryClient();
   const signIn = useMutation({
-    mutationFn: () => cloud.signIn(uuid),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ["friends", "me"] });
-      void client.invalidateQueries({ queryKey: ["cloud", "sessions"] });
-    },
+    mutationFn: () => signInToSwoop(client, uuid),
     onError: (e) => toast.error("Couldn't sign in", message(e)),
   });
   return (

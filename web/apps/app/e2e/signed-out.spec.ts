@@ -67,6 +67,13 @@ test("first start: signing in goes on to setting up by itself", async ({ page })
   await page.getByRole("button", { name: "Sign in with Microsoft" }).click();
   await expect(page.getByText("ABCD1234")).toBeVisible();
   await expect(page.getByText("Signed in as Alex_Mines.")).toBeVisible();
+  // Signed in to Swoop with it.
+  const swoop = () =>
+    page.evaluate(async () => {
+      const { cloudFake } = await import("/src/lib/fake/cloud.ts");
+      return ((await cloudFake("cloud_sessions", {})) as { uuid: string }[]).map((s) => s.uuid);
+    });
+  await expect.poll(swoop).toEqual(["ec561538f3fd461daff5086b22154bce"]);
   const play = page.locator('button[data-phase="ready"]');
   await expect(play).toHaveText(/^Play/, { timeout: 15_000 });
   await expect(play).toBeFocused();

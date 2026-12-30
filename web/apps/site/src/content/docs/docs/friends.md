@@ -3,7 +3,7 @@ title: Friends
 description: Add friends in Swoop, see where they're playing, chat and send invites from inside the game.
 ---
 
-Friends need a Microsoft account that's signed in to Swoop. Open **Friends** in the launcher to sign in.
+Friends need a Microsoft account. Signing in with Microsoft in the launcher signs you in to Swoop too, so there's nothing else to set up.
 
 ## Add a friend
 

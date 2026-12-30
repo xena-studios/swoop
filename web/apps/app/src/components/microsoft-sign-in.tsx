@@ -3,6 +3,7 @@ import { ExternalLink, LogIn } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { signInToSwoop } from "@/lib/cloud";
 import { signInProblem } from "@/lib/errors";
 import { queries } from "@/lib/queries";
 import { call, type DeviceCode } from "@/lib/swoop";
@@ -42,6 +43,9 @@ export function MicrosoftSignIn({
       const account = await call("msa_finish");
       // Saved by now, so it shows even if this screen was left meanwhile.
       const shown = client.invalidateQueries({ queryKey: queries.accounts().queryKey });
+      // And in to Swoop, for friends and cosmetics. If Swoop can't be reached they still play,
+      // and the Friends panel and the Wardrobe offer signing in again.
+      void signInToSwoop(client, account.uuid).catch(() => {});
       if (mine !== attempt.current) return;
       setCode(null);
       await shown;
@@ -101,7 +105,8 @@ export function MicrosoftSignIn({
             <LogIn /> Sign in with Microsoft
           </Button>
           <p className="mt-3 text-xs text-muted-foreground">
-            You sign in on Microsoft's own page. Swoop never sees your password.
+            You sign in on Microsoft's own page, and Swoop never sees your password. This also signs
+            you in to Swoop, for friends and cosmetics.
           </p>
         </div>
       )}
