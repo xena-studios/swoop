@@ -45,7 +45,9 @@ touches it.
 
 **macOS**
 - Apple Silicon runs every version natively, old ones included: Swoop swaps in arm64 LWJGL
-  natives where Mojang's are Intel-only.
+  natives where Mojang's are Intel-only. A small Java agent (`mods/swoop-agent`) fixes what
+  that leaves: the window icon crash on 1.13 to 1.16, and the swapped colours and shifted
+  picture up to 1.5.2, which drew inside a Java window.
 - Releases are signed with a Developer ID and notarised, the app and the `.dmg` both
   (release.yml checks them with Gatekeeper). Builds without the Developer ID, such as dry
   runs and local builds, are ad-hoc signed: their first open needs System Settings →

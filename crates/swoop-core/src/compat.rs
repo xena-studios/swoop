@@ -111,8 +111,8 @@ enum Kind {
 }
 
 enum When {
-    /// This library (group:artifact) was swapped by a platform override.
-    Replaced(&'static str),
+    /// Any of these libraries (group:artifact) was swapped by a platform override.
+    Replaced(&'static [&'static str]),
     /// Any of these game versions (one jar can cover a version's patch releases).
     Games(&'static [&'static str]),
 }
@@ -416,7 +416,7 @@ fn needed<'a>(
         .collect();
     let game = game.to_string();
     MODS.iter().filter(move |m| match m.when {
-        When::Replaced(lib) => replaced.iter().any(|k| k == lib),
+        When::Replaced(libs) => replaced.iter().any(|k| libs.contains(&k.as_str())),
         When::Games(list) => list.contains(&game.as_str()),
     })
 }
@@ -1019,7 +1019,7 @@ mod tests {
     }
 
     #[test]
-    fn glfw_agent_on_every_loader() {
+    fn agent_on_every_loader() {
         let dirs = Dirs {
             root: std::env::temp_dir().join(format!("swoop-compat-test-{}", std::process::id())),
         };
@@ -1031,6 +1031,11 @@ mod tests {
             assert!(args[0].starts_with("-javaagent:") && args[0].ends_with(named!("swoop-agent")));
         }
         assert!(dirs.root.join(named!("compat/swoop-agent")).is_file());
+        // LWJGL 2 swapped: old versions that draw in a Java window get one of their own.
+        let old = [lib("org.lwjgl.lwjgl:lwjgl:2.9.0")];
+        let ours = [lib("org.lwjgl.lwjgl:lwjgl:2.9.4+legacyfabric.18")];
+        let args = jvm_args(&dirs, Loader::Vanilla, "1.0", &old, &ours).unwrap();
+        assert_eq!(args.len(), 1);
         // Not swapped: nothing added.
         assert!(
             jvm_args(&dirs, Loader::Forge, "1.13.2", &new, &new)
