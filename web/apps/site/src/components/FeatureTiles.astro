@@ -3,8 +3,15 @@
 // line on it, and a piece of the launcher or the game rising out of the bottom. The whole list
 // is its own page (/features/). Names in the mocks are made up.
 import Arrow from "./Arrow.astro";
+import { menuIcons } from "../data/menu-icons";
 import HudPreview from "./HudPreview.astro";
 
+const sections = [
+  ["Mods", menuIcons.mods],
+  ["HUD", menuIcons.hud],
+  ["Profiles", menuIcons.profiles],
+  ["Settings", menuIcons.settings],
+];
 ---
 
 <section id="features" class="section scroll-mt-24" aria-labelledby="features-title">
@@ -38,14 +45,23 @@ import HudPreview from "./HudPreview.astro";
         </div>
         <div class="tile-ui theme-dark" aria-hidden="true">
           <div class="rs">
-            <div class="rs-side">
-              <span class="rs-search">Search</span>
-              <span class="is-on">Mods <i>12</i></span>
-              <span>HUD <i>10</i></span>
-              <span>Profiles <i>2</i></span>
-              <span>Preferences <i>4</i></span>
+            <div class="rs-rail">
+              {
+                sections.map(([name, d], i) => (
+                  <span class:list={[i === 0 && "is-on"]}>
+                    <svg viewBox="0 0 12 12" shape-rendering="crispEdges" focusable="false"><path d={d} /></svg>
+                    {name}
+                  </span>
+                ))
+              }
             </div>
-            <div class="rs-grid">
+            <div class="rs-main">
+              <div class="rs-head">
+                <b>Mods</b>
+                <span class="rs-search">Search</span>
+                <span class="rs-done">Done</span>
+              </div>
+              <div class="rs-grid">
               {
                 [
                   ["Zoom", true],
@@ -61,6 +77,7 @@ import HudPreview from "./HudPreview.astro";
                   </div>
                 ))
               }
+              </div>
             </div>
           </div>
         </div>
@@ -236,33 +253,65 @@ import HudPreview from "./HudPreview.astro";
   /* Right Shift menu */
   .rs {
     display: grid;
-    grid-template-columns: 9.5rem 1fr;
+    grid-template-columns: 4.4rem 1fr;
     gap: 0.9rem;
   }
-  .rs-side {
+  .rs-rail {
     display: grid;
     align-content: start;
-    gap: 0.25rem;
+    gap: 0.35rem;
   }
-  .rs-side span {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.45rem 0.7rem;
-    border-radius: 0.6rem;
-    color: var(--swoop-text-muted);
-  }
-  .rs-side i {
-    font-style: normal;
+  .rs-rail span {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0 0.5rem;
+    border-radius: 0.8rem;
     font-family: var(--swoop-font-pixel);
     font-size: 0.75rem;
+    font-variant-ligatures: none;
+    line-height: 1;
+    color: var(--swoop-text-muted);
   }
-  .rs-side .rs-search {
+  .rs-rail svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+  }
+  .rs-rail .is-on {
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+  }
+  .rs-main {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .rs-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .rs-head b {
+    font-family: var(--swoop-font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .rs-search {
+    flex: 1;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.7rem;
     background: var(--swoop-sunken);
-    margin-bottom: 0.3rem;
+    color: var(--swoop-text-muted);
   }
-  .rs-side .is-on {
-    background: var(--swoop-muted);
-    color: var(--swoop-text);
+  .rs-done {
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.7rem;
+    background: var(--swoop-accent);
+    color: var(--swoop-on-accent);
+    font-weight: 600;
   }
   .rs-grid {
     display: grid;
@@ -366,7 +415,7 @@ import HudPreview from "./HudPreview.astro";
     .rs {
       grid-template-columns: 1fr;
     }
-    .rs-side {
+    .rs-rail {
       display: none;
     }
   }

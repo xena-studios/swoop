@@ -112,7 +112,7 @@ public final class ArmorModule extends HudModule {
 			return ICON + 3 + BAR;
 		}
 		String l = label(i, s);
-		return ICON + (l.isEmpty() ? 0 : 3 + client.textRenderer.getStringWidth(l));
+		return ICON + (l.isEmpty() ? 0 : 3 + HudPainter.width(client, style(), l));
 	}
 
 	private static final int BAR = 22;

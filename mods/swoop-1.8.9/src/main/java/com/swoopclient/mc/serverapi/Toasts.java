@@ -206,7 +206,9 @@ public final class Toasts {
 			Draw.rect(left, y, w, h - 2, 0xC0101010);
 		}
 		int tx = left + (swoop ? 10 : 6);
-		int ty = y + 5;
+		// The text sits in the middle of the box, whatever its height.
+		int tall = (t.title.isEmpty() ? 0 : font.fontHeight + 2) + lines.size() * (font.fontHeight + 1) - 3;
+		int ty = y + (h - 2 - tall) / 2;
 		if (!t.title.isEmpty()) {
 			UiText.text(font, t.heading, tx, ty, swoop ? Brand.ACCENT : 0xFFFFFF55, true);
 			ty += font.fontHeight + 2;

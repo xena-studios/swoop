@@ -33,13 +33,13 @@ public final class UiText {
 
 	public enum Face {
 		/** DM Sans Medium: body text. */
-		BODY("body", 9, 18, 27, 36),
+		BODY("body", 9, 18, 27, 36, 54),
 		/** DM Sans SemiBold: buttons, card titles. */
-		STRONG("strong", 9, 18, 27, 36),
+		STRONG("strong", 9, 18, 27, 36, 54),
 		/** Epilogue ExtraBold: headings and the wordmark. */
-		HEADING("heading", 13, 26, 39, 52, 80, 120),
+		HEADING("heading", 16, 32, 48, 64, 80, 120),
 		/** Pixelify Sans: small uppercase labels and kickers only. */
-		LABEL("label", 9, 18, 27, 36);
+		LABEL("label", 9, 18, 27, 36, 54);
 
 		final String file;
 		/** The pixel sizes baked for it (tools/font_atlases.py), smallest first. */
@@ -58,7 +58,7 @@ public final class UiText {
 
 	/** Drop-in for {@code Draw.text}: Swoop's body face in the Swoop style, Minecraft's otherwise. */
 	public static void text(TextRenderer font, String s, float x, float y, int argb, boolean shadow) {
-		if (!Draw.smooth() || !draw(s, x, y, SIZE, face(s), argb)) {
+		if (!Draw.smooth() || !draw(s, x, y, SIZE, Face.BODY, argb)) {
 			Draw.text(font, s, x, y, argb, shadow);
 		}
 	}
@@ -84,28 +84,12 @@ public final class UiText {
 	/** Drop-in for {@code font.getStringWidth}: matches {@link #text}. */
 	public static int width(TextRenderer font, String s) {
 		if (Draw.smooth()) {
-			float w = width(s, SIZE, face(s));
+			float w = width(s, SIZE, Face.BODY);
 			if (w >= 0) {
 				return (int) Math.ceil(w);
 			}
 		}
 		return font.getStringWidth(s);
-	}
-
-	/** The face plain text gets: Pixelify for short all-caps labels ("PROFILE"), DM Sans otherwise. */
-	static Face face(String s) {
-		if (s == null || s.length() < 5 || s.length() > 24) {
-			return Face.BODY;
-		}
-		boolean letters = false;
-		for (int i = 0; i < s.length(); i++) {
-			char c = s.charAt(i);
-			if (Character.isLowerCase(c)) {
-				return Face.BODY;
-			}
-			letters |= Character.isUpperCase(c);
-		}
-		return letters ? Face.LABEL : Face.BODY;
 	}
 
 	/**

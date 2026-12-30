@@ -109,10 +109,23 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 		int[] ids = {MODULES, PROFILES, SETTINGS, STYLE, RESET, DONE};
 		int gap = 4;
 		int sep = 10;
+		int pad = 18;
+		int min = 48;
+		int text = 0;
+		for (String l : labels) {
+			text += Math.max(min, UiText.width(textRenderer, l) + pad);
+		}
+		if (text + gap * 5 + sep * 2 > width - 20) {
+			// A small window: the same buttons, closer together.
+			gap = 2;
+			sep = 4;
+			pad = 10;
+			min = 30;
+		}
 		int[] ws = new int[labels.length];
 		int total = sep * 2;
 		for (int i = 0; i < labels.length; i++) {
-			ws[i] = Math.max(48, UiText.width(textRenderer, labels[i]) + 18);
+			ws[i] = Math.max(min, UiText.width(textRenderer, labels[i]) + pad);
 			total += ws[i] + (i > 0 ? gap : 0);
 		}
 		int x = (width - total) / 2;
@@ -173,7 +186,7 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 			if (lastB != null) {
 				last = lastB.x + lastB.getWidth();
 			}
-			Draw.block(first - 6, barY + barOffset - 5, last - first + 12, SwoopButton.HEIGHT + 12, 2, 0xE6161616, 0xE6080808);
+			Draw.block(first - 6, barY + barOffset - 5, last - first + 12, SwoopButton.HEIGHT + 12, 2, Brand.withAlpha(Brand.BG, 0.94f), Brand.withAlpha(Brand.EDGE, 0.94f));
 		}
 		// Faint centre lines, so the middle is easy to find.
 		Draw.rect(width / 2, 0, 1, height, 0x14FFFFFF);
@@ -258,7 +271,7 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 		drawHint();
 		if (shown().isEmpty()) {
 			String none = "No HUD modules are on. Turn some on in HUD modules.";
-			drawCenteredString(textRenderer, none, width / 2, height / 2 - 4, Brand.TEXT);
+			UiText.text(textRenderer, none, (width - UiText.width(textRenderer, none)) / 2, height / 2 - 4, Brand.TEXT, false);
 		}
 		super.render(mouseX, mouseY, delta);
 		renderSwitcher(mouseX, mouseY);
@@ -299,7 +312,7 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 			}
 		}
 		Draw.pushAlpha(a);
-		Draw.rounded(hx, hy, hw, 14, 0xCC121212);
+		Draw.rounded(hx, hy, hw, 14, Brand.withAlpha(Brand.BG, 0.85f));
 		UiText.text(textRenderer, hint, hx + 6, hy + 3, Brand.TEXT_MUTED, false);
 		Draw.popAlpha();
 	}
@@ -350,12 +363,12 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 		int x = Math.max(4, Math.min(width - w - 4, anchor.x + anchor.getWidth() / 2 - w / 2));
 		int y = anchor.y - h - 6 + Math.round((1 - f) * 6);
 		Draw.pushAlpha(f);
-		Draw.block(x, y, w, h + 2, 2, 0xFF1C1C1C, Brand.EDGE);
+		Draw.block(x, y, w, h + 2, 2, Brand.RAISED, Brand.EDGE);
 		int ry = y + 3;
 		for (Object[] r : rows) {
 			boolean hov = mx >= x && mx < x + w && my >= ry && my < ry + rh;
 			if (hov) {
-				Draw.rounded(x + 2, ry, w - 4, rh, 0xFF2A2A2A);
+				Draw.rounded(x + 2, ry, w - 4, rh, Brand.MUTED);
 			}
 			boolean on = (Boolean) r[2];
 			if (on) {
@@ -495,8 +508,8 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 			int ty = py + 26 + (i / cols) * (TILE_H + 6);
 			boolean hov = mx >= tx && my >= ty && mx < tx + TILE_W && my < ty + TILE_H;
 			boolean on = kinds[i] == current;
-			Draw.rounded(tx, ty, TILE_W, TILE_H, on ? Brand.ACCENT : hov ? 0xFF3A3A3A : 0xFF2A2A2A);
-			Draw.rounded(tx + 1, ty + 1, TILE_W - 2, TILE_H - 2, 0xFF141414);
+			Draw.rounded(tx, ty, TILE_W, TILE_H, on ? Brand.ACCENT : hov ? Brand.LIFT_STRONG : Brand.MUTED);
+			Draw.rounded(tx + 1, ty + 1, TILE_W - 2, TILE_H - 2, Brand.SUNKEN);
 			// A slice of sky so light and dark styles both read.
 			Draw.rect(tx + 3, ty + 13, TILE_W - 6, TILE_H - 16, 0xFF2D3B4A);
 			UiText.text(textRenderer, kinds[i].label, tx + 5, ty + 3, on ? Brand.ACCENT : Brand.TEXT, false);
@@ -592,7 +605,7 @@ public class HudEditorScreen extends Screen implements com.swoopclient.mc.gui.Bl
 	}
 
 	private void label(int x, int y, String s, int color) {
-		textRenderer.draw(s, x + 2, y, color);
+		UiText.text(textRenderer, s, x + 2, y, color, false);
 	}
 
 	private static void outline(int x, int y, int w, int h, int c) {

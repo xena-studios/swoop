@@ -67,7 +67,7 @@ public class WaypointListScreen extends BaseScreen {
 			if (y + ROW > top - 1 && y < bottom) {
 				boolean hov = mouseX >= panelX + 6 && mouseX < panelX + PANEL_W - 6 && mouseY >= y && mouseY < y + ROW - 2;
 				if (hov) {
-					Draw.rounded(panelX + 6, y, PANEL_W - 12, ROW - 2, 0xFF262626);
+					Draw.rounded(panelX + 6, y, PANEL_W - 12, ROW - 2, Brand.MUTED);
 				}
 				Draw.rect(panelX + 10, y + 4, 3, ROW - 10, 0xFF000000 | w.color());
 				int tc = w.visible() ? Brand.TEXT : Brand.TEXT_MUTED;

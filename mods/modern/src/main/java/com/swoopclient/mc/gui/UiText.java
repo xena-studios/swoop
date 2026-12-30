@@ -32,13 +32,13 @@ public final class UiText {
 
 	public enum Face {
 		/** DM Sans Medium: body text. */
-		BODY("body", 9, 18, 27, 36),
+		BODY("body", 9, 18, 27, 36, 54),
 		/** DM Sans SemiBold: buttons, card titles. */
-		STRONG("strong", 9, 18, 27, 36),
+		STRONG("strong", 9, 18, 27, 36, 54),
 		/** Epilogue ExtraBold: headings and the wordmark. */
-		HEADING("heading", 13, 26, 39, 52, 80, 120),
+		HEADING("heading", 16, 32, 48, 64, 80, 120),
 		/** Pixelify Sans: small uppercase labels and kickers only. */
-		LABEL("label", 9, 18, 27, 36);
+		LABEL("label", 9, 18, 27, 36, 54);
 
 		final String file;
 		final int[] baked;
@@ -59,7 +59,7 @@ public final class UiText {
 
 	/** Drop-in for {@code Draw.text}: Swoop's body face in the Swoop style, the game's font otherwise. */
 	public static void text(String s, float x, float y, int argb, boolean shadow) {
-		if (!Draw.smooth() || !draw(s, x, y, SIZE, face(s), argb)) {
+		if (!Draw.smooth() || !draw(s, x, y, SIZE, Face.BODY, argb)) {
 			Draw.text(s, x, y, argb, shadow);
 		}
 	}
@@ -73,7 +73,7 @@ public final class UiText {
 
 	/** Drop-in for {@code Draw.width}: matches {@link #text}. */
 	public static int width(String s) {
-		return width(s, face(s));
+		return width(s, Face.BODY);
 	}
 
 	/** Width of {@link #text(String, float, float, int, Face)}. */
@@ -164,22 +164,6 @@ public final class UiText {
 			w += a.glyph(s.charAt(i)).advance;
 		}
 		return w / a.scale + tracking(face) * size * (s.length() - 1);
-	}
-
-	/** The face plain text gets: Pixelify for all-caps labels ("PROFILE"), DM Sans otherwise. */
-	static Face face(String s) {
-		if (s == null || s.length() < 5 || s.length() > 24) {
-			return Face.BODY;
-		}
-		boolean letters = false;
-		for (int i = 0; i < s.length(); i++) {
-			char ch = s.charAt(i);
-			if (Character.isLowerCase(ch)) {
-				return Face.BODY;
-			}
-			letters |= Character.isUpperCase(ch);
-		}
-		return letters ? Face.LABEL : Face.BODY;
 	}
 
 	private static Atlas atlas(Face face, float size) {
