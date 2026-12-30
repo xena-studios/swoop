@@ -17,9 +17,10 @@ import javax.swing.SwingUtilities;
  * the canvas follows the real window's size and closing the real window closes it too.
  *
  * <p>Runs in the boot class loader, called from LWJGL's Display (see {@link Patches}), and so
- * works Display by reflection.
+ * works Display by reflection. No lambdas or generic overrides: Forge before 1.8 looks through
+ * every jar and logs a long error about what they compile to.
  */
-public final class OwnWindow implements BiConsumer<Class<?>, Object> {
+public final class OwnWindow implements BiConsumer<Object, Object> {
 	private static final int POLL_MS = 50;
 	/** On the way to fullscreen the window is as big as the screen for a moment: not a size to keep. */
 	private static final int SETTLED_MS = 1000;
@@ -31,7 +32,8 @@ public final class OwnWindow implements BiConsumer<Class<?>, Object> {
 
 	/** Called by Display's own methods, with their argument. */
 	@Override
-	public void accept(Class<?> display, Object argument) {
+	public void accept(Object caller, Object argument) {
+		Class<?> display = (Class<?>) caller;
 		if (argument instanceof Boolean) {
 			try {
 				setFullscreen(display, (Boolean) argument);
@@ -69,7 +71,12 @@ public final class OwnWindow implements BiConsumer<Class<?>, Object> {
 			System.err.println("[Swoop] couldn't set up the game's window: " + e);
 		}
 		if (first) {
-			Thread follow = new Thread(() -> follow(display), "Swoop window");
+			Thread follow = new Thread("Swoop window") {
+				@Override
+				public void run() {
+					follow(display);
+				}
+			};
 			follow.setDaemon(true);
 			follow.start();
 		}
@@ -127,11 +134,20 @@ public final class OwnWindow implements BiConsumer<Class<?>, Object> {
 				Frame frame = frame();
 				if (!hidden && frame != null) {
 					hidden = true;
-					EventQueue.invokeLater(() -> frame.setVisible(false));
+					EventQueue.invokeLater(new Runnable() {
+						@Override
+						public void run() {
+							frame.setVisible(false);
+						}
+					});
 				}
 				if ((Boolean) isCloseRequested.invoke(null) && frame != null) {
-					EventQueue.invokeLater(
-							() -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING)));
+					EventQueue.invokeLater(new Runnable() {
+						@Override
+						public void run() {
+							frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING));
+						}
+					});
 					return;
 				}
 				Dimension now = new Dimension((Integer) getWidth.invoke(null), (Integer) getHeight.invoke(null));
