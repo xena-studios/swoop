@@ -223,6 +223,9 @@ async fn install_with(
     let mut libraries =
         version::apply_overrides(version.libraries.clone(), &version::platform_overrides());
     libraries.extend(version::platform_additions(&libraries));
+    if loader == Loader::Forge {
+        forge::read_java_8(&mut libraries);
+    }
     let jvm_args = crate::compat::jvm_args(dirs, loader, game, &version.libraries, &libraries)?;
     let jvm_args_core = crate::compat::jvm_args_for(
         dirs,
