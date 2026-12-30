@@ -121,15 +121,15 @@ public enum Glyph {
 			"########",
 			"########");
 
-	/** The filled runs, as x, y, length, one after another. */
-	private final int[] runs;
+	/** The filled pixels as few rectangles: x, y, width, height, one after another. */
+	private final int[] rects;
 	private final int width;
 	private final int height;
 
 	Glyph(String... rows) {
 		width = rows[0].length();
 		height = rows.length;
-		int[] out = new int[width * height * 3];
+		int[] out = new int[width * height * 4];
 		int n = 0;
 		for (int y = 0; y < height; y++) {
 			String row = rows[y];
@@ -141,14 +141,25 @@ public enum Glyph {
 				while (x < width && row.charAt(x) == '#') {
 					x++;
 				}
-				if (x > from) {
+				if (x == from) {
+					continue;
+				}
+				// The same run on the row above: that rectangle grows down.
+				int above = 0;
+				while (above < n && !(out[above] == from && out[above + 2] == x - from && out[above + 1] + out[above + 3] == y)) {
+					above += 4;
+				}
+				if (above < n) {
+					out[above + 3]++;
+				} else {
 					out[n++] = from;
 					out[n++] = y;
 					out[n++] = x - from;
+					out[n++] = 1;
 				}
 			}
 		}
-		runs = java.util.Arrays.copyOf(out, n);
+		rects = java.util.Arrays.copyOf(out, n);
 	}
 
 	public int width() {
@@ -159,15 +170,15 @@ public enum Glyph {
 		return height;
 	}
 
-	/** Draws one run of pixels. */
+	/** Draws one rectangle of pixels. */
 	public interface Painter {
-		void run(int x, int y, int length);
+		void rect(int x, int y, int w, int h);
 	}
 
-	/** Every run of filled pixels, with the icon's top left at (x, y). */
+	/** Every filled pixel once, as rectangles, with the icon's top left at (x, y). */
 	public void paint(int x, int y, Painter painter) {
-		for (int i = 0; i < runs.length; i += 3) {
-			painter.run(x + runs[i], y + runs[i + 1], runs[i + 2]);
+		for (int i = 0; i < rects.length; i += 4) {
+			painter.rect(x + rects[i], y + rects[i + 1], rects[i + 2], rects[i + 3]);
 		}
 	}
 }

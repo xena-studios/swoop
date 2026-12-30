@@ -1503,6 +1503,9 @@ public class SwoopSettingsScreen extends BaseScreen implements Blur.Wanted, Menu
 			int cx = columnX(i % cols, cols, w, gap);
 			int cardW = columnX(i % cols + 1, cols, w, gap) - gap - cx;
 			int cy = y + (i / cols) * (ch + gap);
+			if (cy > listY + listH || cy + ch < listY) {
+				continue; // scrolled out of sight
+			}
 			// Cards rise in one after another when a page opens (instant with Reduce motion).
 			float in = swoop() ? Motion.progress(since, Math.min(i, 12) * 22, Motion.MEDIUM) : 1;
 			boolean staggering = in < 0.999f;
@@ -1621,6 +1624,22 @@ public class SwoopSettingsScreen extends BaseScreen implements Blur.Wanted, Menu
 
 	/** Break {@code s} into at most {@code lines} lines of {@code width}, ellipsizing the last. */
 	private List<String> wrap(String s, int width, int lines) {
+		// The same few texts every frame: measured once.
+		String key = width + "/" + lines + (Draw.smooth() ? "/s/" : "/") + s;
+		List<String> known = wrapped.get(key);
+		if (known == null) {
+			if (wrapped.size() > 400) {
+				wrapped.clear();
+			}
+			known = wrapNow(s, width, lines);
+			wrapped.put(key, known);
+		}
+		return known;
+	}
+
+	private final Map<String, List<String>> wrapped = new java.util.HashMap<String, List<String>>();
+
+	private List<String> wrapNow(String s, int width, int lines) {
 		List<String> out = new ArrayList<String>();
 		if (s == null || s.isEmpty()) {
 			return out;

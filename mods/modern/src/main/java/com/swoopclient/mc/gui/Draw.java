@@ -87,8 +87,8 @@ public final class Draw {
 	public static void glyph(Glyph icon, int x, int y, final int argb) {
 		icon.paint(x, y, new Glyph.Painter() {
 			@Override
-			public void run(int px, int py, int length) {
-				rect(px, py, length, 1, argb);
+			public void rect(int px, int py, int w, int h) {
+				Draw.rect(px, py, w, h, argb);
 			}
 		});
 	}

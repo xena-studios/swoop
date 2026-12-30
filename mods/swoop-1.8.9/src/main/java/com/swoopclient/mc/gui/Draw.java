@@ -69,14 +69,31 @@ public final class Draw {
 		//?}
 	}
 
-	/** One of the menu's own icons, in one colour. */
-	public static void glyph(Glyph icon, int x, int y, final int argb) {
-		icon.paint(x, y, new Glyph.Painter() {
-			@Override
-			public void run(int px, int py, int length) {
-				rect(px, py, length, 1, argb);
-			}
-		});
+	private static final Glyph.Painter QUAD = new Glyph.Painter() {
+		@Override
+		public void rect(int x, int y, int w, int h) {
+			GL11.glVertex2f(x, y);
+			GL11.glVertex2f(x, y + h);
+			GL11.glVertex2f(x + w, y + h);
+			GL11.glVertex2f(x + w, y);
+		}
+	};
+
+	/** One of the menu's own icons, in one colour, all in one go. */
+	public static void glyph(Glyph icon, int x, int y, int argb) {
+		int c = fade(argb);
+		if ((c >>> 24) == 0) {
+			return;
+		}
+		GlStateManager.enableBlend();
+		GlStateManager.disableTexture();
+		GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+		color(c);
+		GL11.glBegin(GL11.GL_QUADS);
+		icon.paint(x, y, QUAD);
+		GL11.glEnd();
+		GlStateManager.enableTexture();
+		GlStateManager.color(1, 1, 1, 1);
 	}
 
 	public static void rect(int x, int y, int w, int h, int argb) {
