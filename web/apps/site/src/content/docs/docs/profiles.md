@@ -30,7 +30,7 @@ The panel has four sections down the side, each with a count:
 - **Mods**: modules that aren't HUD elements, filtered by **All**, **PvP**, **Visual**, **Performance** and **Quality of life**.
 - **HUD**: the HUD elements.
 - **Profiles**: see below.
-- **Preferences**: the style (Swoop, like the launcher; Pixel, chunky with the pixel font; or Minecraft, vanilla menus for resource packs), menu layouts, and settings such as Interface and HUD style.
+- **Settings**: the style (Swoop, like the launcher; Pixel, chunky with the pixel font; or Minecraft, vanilla menus for resource packs), menu layouts, and settings such as Interface and HUD style.
 
 Each module is a card with an on/off switch. The gear opens its settings, and the star pins it to the front of every list. The search box at the top looks through module names, descriptions and setting names; typing anywhere in the panel goes to it.
 
@@ -48,7 +48,7 @@ A module a server has turned off shows a lock and the server's reason. A module 
 
 In edit mode, the arrow keys nudge the selected element by one pixel.
 
-**Reduce motion** (Preferences → Interface) turns off every animation in the menu.
+**Reduce motion** (Settings → Interface) turns off every animation in the menu.
 
 ## Profiles
 

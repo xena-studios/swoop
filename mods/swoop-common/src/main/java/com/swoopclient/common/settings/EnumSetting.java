@@ -48,6 +48,11 @@ public final class EnumSetting extends Setting<String> {
 		return labels[index()];
 	}
 
+	/** What every option is shown as. */
+	public String[] labels() {
+		return labels.clone();
+	}
+
 	public boolean is(String option) {
 		return value.equals(option);
 	}

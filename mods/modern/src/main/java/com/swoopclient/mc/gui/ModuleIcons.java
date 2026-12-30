@@ -47,7 +47,7 @@ public final class ModuleIcons {
 		}
 		Draw.rounded(x + size / 8, y + size / 8, size * 3 / 4, size * 3 / 4, tinted(Brand.MUTED, tint));
 		String t = m.name().isEmpty() ? "?" : m.name().substring(0, 1).toUpperCase(Locale.ROOT);
-		Draw.text(t, x + (size - Draw.width(t)) / 2f, y + (size - 8) / 2f + 1, tinted(Brand.ACCENT, tint), false);
+		UiText.text(t, x + (size - UiText.width(t, UiText.Face.STRONG)) / 2f, y + (size - 8) / 2f + 1, tinted(Brand.ACCENT, tint), UiText.Face.STRONG);
 	}
 
 	private static int tinted(int argb, int tint) {

@@ -1,5 +1,6 @@
 package com.swoopclient.mc.hud;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.swoopclient.common.Brand;
 import com.swoopclient.common.hud.JoinCache;
 import com.swoopclient.common.hud.Rows;
@@ -96,6 +97,21 @@ public final class HudPainter {
 			}
 		}
 		return client.textRenderer.getStringWidth(str);
+	}
+
+	/** A line at half size, centred on {@code cx} (a key's clicks per second). */
+	public static void small(MinecraftClient client, Style s, String str, float cx, float y, int color) {
+		if (s.smooth) {
+			float w = UiText.width(str, UiText.SIZE / 2, UiText.Face.STRONG);
+			if (w >= 0 && UiText.draw(str, cx - w / 2, y, UiText.SIZE / 2, UiText.Face.STRONG, color)) {
+				return;
+			}
+		}
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(cx, y, 0);
+		GlStateManager.scale(0.5F, 0.5F, 1);
+		Draw.text(client.textRenderer, str, -client.textRenderer.getStringWidth(str) / 2f, 0, color, s.shadow);
+		GlStateManager.popMatrix();
 	}
 
 	/** Size of a labelled value: {w, h}. An empty label shows the value alone. */

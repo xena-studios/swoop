@@ -188,14 +188,14 @@ public final class MenuView {
 			case DOCK:
 				Draw.block(p.x, p.y, p.w, p.h, 3, Brand.withAlpha(Brand.RAISED, 0.93f), Brand.EDGE);
 				if (!Draw.smooth()) {
-					Draw.rect(p.x + 2, p.y, p.w - 4, 1, 0xFF2E2E2E);
+					Draw.rect(p.x + 2, p.y, p.w - 4, 1, Brand.LIFT);
 				}
 				break;
 			case BLOCK:
 			default:
 				Draw.block(p.x, p.y, p.w, p.h, MenuGeometry.PANEL_DEPTH, Brand.RAISED, Brand.EDGE);
 				if (!Draw.smooth()) {
-					Draw.rect(p.x + 2, p.y, p.w - 4, 1, 0xFF2E2E2E);
+					Draw.rect(p.x + 2, p.y, p.w - 4, 1, Brand.LIFT);
 				}
 				break;
 		}
@@ -291,7 +291,7 @@ public final class MenuView {
 			}
 			int rows = Math.min(3, servers.size());
 			int h = 22 + Math.max(1, rows) * 22 + 6;
-			Draw.block(c.x, y, c.w, h, 3, 0xE61C1C1C, Brand.EDGE);
+			Draw.block(c.x, y, c.w, h, 3, Brand.withAlpha(Brand.RAISED, 0.94f), Brand.EDGE);
 			UiText.text(font, "Servers", c.x + 10, y + 9, Brand.TEXT, false);
 			int ry = y + 24;
 			if (servers.isEmpty()) {
@@ -301,7 +301,7 @@ public final class MenuView {
 				final String[] s = servers.get(i);
 				boolean hov = mx >= c.x + 4 && mx < c.x + c.w - 4 && my >= ry && my < ry + 20;
 				if (hov) {
-					Draw.rounded(c.x + 4, ry, c.w - 8, 20, 0xFF262626);
+					Draw.rounded(c.x + 4, ry, c.w - 8, 20, Brand.MUTED);
 				}
 				MenuIcons.draw("server", c.x + 10, ry + 6, 1, Brand.ACCENT);
 				UiText.text(font, ellipsize(font, s[0], c.w - 40), c.x + 24, ry + 2, hov ? Brand.ACCENT_STRONG : Brand.TEXT, false);
@@ -321,13 +321,13 @@ public final class MenuView {
 			ServerInfo entry = client.getCurrentServerEntry();
 			String where = entry != null ? entry.address : "Singleplayer";
 			String title = entry != null ? "Playing on" : "Playing";
-			Draw.block(c.x, y, c.w, 40, 3, 0xE61C1C1C, Brand.EDGE);
+			Draw.block(c.x, y, c.w, 40, 3, Brand.withAlpha(Brand.RAISED, 0.94f), Brand.EDGE);
 			UiText.text(font, title, c.x + 10, y + 9, Brand.TEXT_MUTED, false);
 			UiText.text(font, ellipsize(font, where, c.w - 20), c.x + 10, y + 21, Brand.TEXT, false);
 			y += 48;
 		}
 		if (y + 34 <= c.y + c.h) {
-			Draw.block(c.x, y, c.w, 34, 3, 0xE61C1C1C, Brand.EDGE);
+			Draw.block(c.x, y, c.w, 34, 3, Brand.withAlpha(Brand.RAISED, 0.94f), Brand.EDGE);
 			UiText.text(font, "Change this layout under", c.x + 10, y + 7, Brand.TEXT_MUTED, false);
 			UiText.text(font, "Swoop > Menus.", c.x + 10, y + 17, Brand.TEXT_MUTED, false);
 		}

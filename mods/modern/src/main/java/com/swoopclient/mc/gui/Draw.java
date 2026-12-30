@@ -1,5 +1,6 @@
 package com.swoopclient.mc.gui;
 
+import com.swoopclient.common.Glyph;
 import com.swoopclient.common.hud.WidthCache;
 import com.swoopclient.mc.platform.Gfx;
 import com.swoopclient.mc.platform.Mc;
@@ -80,6 +81,16 @@ public final class Draw {
 
 	public static int lineHeight() {
 		return Mc.font().lineHeight;
+	}
+
+	/** One of the menu's own icons, in one colour. */
+	public static void glyph(Glyph icon, int x, int y, final int argb) {
+		icon.paint(x, y, new Glyph.Painter() {
+			@Override
+			public void run(int px, int py, int length) {
+				rect(px, py, length, 1, argb);
+			}
+		});
 	}
 
 	public static void rect(int x, int y, int w, int h, int argb) {

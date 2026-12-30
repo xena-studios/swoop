@@ -43,6 +43,11 @@ public final class Brand {
 	public static final int DANGER = 0xFFFF6B7F;
 	// tokens:end
 
+	/** MUTED under the pointer, and the rim that sets a dark control off a dark panel. */
+	public static final int LIFT = 0xFF312E2A;
+	/** LIFT under the pointer. */
+	public static final int LIFT_STRONG = 0xFF3D3934;
+
 	/** "Swoop 0.1 · Minecraft 1.8.9" */
 	public static String footer(String minecraftVersion) {
 		return NAME + " " + VERSION + " · Minecraft " + minecraftVersion;

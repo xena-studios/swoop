@@ -1,5 +1,6 @@
 package com.swoopclient.mc.gui;
 
+import com.swoopclient.common.Glyph;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.gui.DrawableHelper;
 import org.lwjgl.opengl.GL11;
@@ -66,6 +67,16 @@ public final class Draw {
 		*///?} else {
 		font.draw(s, x, y, c, shadow);
 		//?}
+	}
+
+	/** One of the menu's own icons, in one colour. */
+	public static void glyph(Glyph icon, int x, int y, final int argb) {
+		icon.paint(x, y, new Glyph.Painter() {
+			@Override
+			public void run(int px, int py, int length) {
+				rect(px, py, length, 1, argb);
+			}
+		});
 	}
 
 	public static void rect(int x, int y, int w, int h, int argb) {

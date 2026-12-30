@@ -28,7 +28,7 @@ public final class MenuThumbs {
 	public static void draw(MenuScreen screen, MenuPreset preset, int x, int y, int w, int h, boolean selected, float hover) {
 		MenuLayout layout = Menus.layouts().get(screen, preset);
 		// Frame: the accent when it's the one in use, brightening on hover.
-		int frame = selected ? Brand.ACCENT : Ease.lerpColor(0xFF2E2E2E, Brand.ACCENT_STRONG, hover * 0.7f);
+		int frame = selected ? Brand.ACCENT : Ease.lerpColor(Brand.LIFT, Brand.ACCENT_STRONG, hover * 0.7f);
 		Draw.rounded(x - 2, y - 2, w + 4, h + 4, frame);
 		Draw.rect(x, y, w, h, backgroundColour(layout, screen));
 		if (layout.background == MenuBackground.SWOOP) {
@@ -62,7 +62,7 @@ public final class MenuThumbs {
 			}
 		}
 		for (MenuGeometry.ButtonBox b : r.buttons) {
-			box(x, y, b.box, sx, sy, b.item.primary ? Brand.ACCENT : 0xFF3A3A3A);
+			box(x, y, b.box, sx, sy, b.item.primary ? Brand.ACCENT : Brand.LIFT_STRONG);
 		}
 	}
 
