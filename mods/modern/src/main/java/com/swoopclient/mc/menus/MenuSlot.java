@@ -180,14 +180,14 @@ public final class MenuSlot {
 				int size = MenuIcons.SIZE * px;
 				int ix = x + 8;
 				MenuIcons.draw(icon, ix, y + s + (faceH - size) / 2, px, primary ? Brand.ON_ACCENT : Ease.lerpColor(Brand.ACCENT, Brand.ACCENT_STRONG, hv));
-				UiText.text(MenuView.ellipsize(label, w - (ix - x) - size - 12), ix + size + 8, y + s + (faceH - 8) / 2f + 1, text, UiText.Face.STRONG);
+				UiText.text(MenuView.ellipsize(label, w - (ix - x) - size - 12), ix + size + 8, y + s + (faceH - 7) / 2, text, UiText.Face.STRONG);
 				break;
 			}
 			case CENTER:
 			default: {
 				String l = MenuView.ellipsize(label, w - 8);
 				int lw = UiText.width(l, UiText.Face.STRONG);
-				UiText.text(l, x + (w - lw) / 2f, y + s + (faceH - 8) / 2f + 1, text, UiText.Face.STRONG);
+				UiText.text(l, x + (w - lw) / 2f, y + s + (faceH - 7) / 2, text, UiText.Face.STRONG);
 				break;
 			}
 		}

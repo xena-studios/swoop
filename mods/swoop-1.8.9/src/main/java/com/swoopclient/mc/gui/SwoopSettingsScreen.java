@@ -5,6 +5,7 @@ import com.swoopclient.mc.core.Mc;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.swoopclient.common.Brand;
 import com.swoopclient.common.Category;
+import com.swoopclient.common.Glyph;
 import com.swoopclient.common.Module;
 import com.swoopclient.common.UiTheme;
 import com.swoopclient.common.motion.Ease;
@@ -60,21 +61,24 @@ import java.util.Set;
 public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 //?}
 	private static final int OFFER_PACK_OFF = 1001;
+	/** The Minecraft style's column of section buttons (the other styles have {@link UiStyle#rail}). */
 	private static final int SIDEBAR_W = 88;
 	private static final int CONTROL_W = 112;
 
 	/** The panel's sections, in the sidebar. */
 	public enum Section {
-		MODS("Mods"),
-		HUD("HUD"),
-		PROFILES("Profiles"),
-		FRIENDS("Friends"),
-		PREFERENCES("Preferences");
+		MODS("Mods", Glyph.MODS),
+		HUD("HUD", Glyph.HUD),
+		PROFILES("Profiles", Glyph.PROFILES),
+		FRIENDS("Friends", Glyph.FRIENDS),
+		PREFERENCES("Settings", Glyph.SETTINGS);
 
 		private final String label;
+		private final Glyph icon;
 
-		Section(String label) {
+		Section(String label, Glyph icon) {
 			this.label = label;
+			this.icon = icon;
 		}
 
 		public String label() {
@@ -128,8 +132,12 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private int listY;
 	private int listW;
 	private int listH;
-	/** Top of the search box: under the header, or under the tab bar when tabs are on top. */
+	/** The search box: in the header, or on a row of its own in the Minecraft style. */
+	private int searchX;
 	private int searchY;
+	private int searchW;
+	/** Whether the header has room for the page's title. */
+	private boolean titled;
 	/** Tabs-on-top layout when last laid out, to rebuild if the setting changes while open. */
 	private boolean laidOutTop;
 	/** Cards view: the module whose settings are shown on their own, or null. */
@@ -150,6 +158,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private final long openedAt = Motion.nanos();
 	private final Map<Object, Tween> openAnim = new IdentityHashMap<Object, Tween>();
 	private final Map<Object, Tween> switchAnim = new IdentityHashMap<Object, Tween>();
+	private final Map<Object, Tween> tileAnim = new java.util.HashMap<Object, Tween>();
 	private final Map<Object, Tween> hoverAnim = new IdentityHashMap<Object, Tween>();
 	private final Map<Object, Tween> controlHover = new IdentityHashMap<Object, Tween>();
 	private final Map<Object, Tween> sliderAnim = new IdentityHashMap<Object, Tween>();
@@ -243,8 +252,8 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		Keyboard.enableRepeatEvents(true);
 		String text = search == null ? "" : search.getText();
 		layout();
-		search = Mc.textField(0, textRenderer, listX + (swoop() ? 18 : 2), searchY + (swoop() ? 4 : 2),
-				listW - (swoop() ? 24 : 4), swoop() ? 10 : 16);
+		search = Mc.textField(0, textRenderer, searchX + (swoop() ? 20 : 2), searchY + (swoop() ? 4 : 2),
+				searchW - (swoop() ? 26 : 4), swoop() ? 10 : 16);
 		search.setHasBorder(!swoop());
 		search.setMaxLength(40);
 		search.setText(text);
@@ -257,22 +266,46 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		if (!shown(section)) {
 			section = Section.PREFERENCES;
 		}
-		pw = Math.min(width - 16, 440);
-		ph = Math.min(height - 16, 300);
+		boolean own = swoop();
+		pw = Math.min(width - 16, own ? 520 : 440);
+		ph = Math.min(height - 16, own ? 320 : 300);
 		px = (width - pw) / 2;
 		py = (height - ph) / 2;
 		laidOutTop = features() != null && features().settingsTabsOnTop();
-		if (laidOutTop) {
-			listX = px + 8;
-			listW = pw - 16;
-			searchY = py + 32 + (swoop() ? 22 : 24);
-		} else {
-			listX = px + 8 + SIDEBAR_W + 8;
+		if (!own) {
+			// Minecraft's style: vanilla's buttons down the side (or on top), search above the list.
+			listX = laidOutTop ? px + 8 : px + 8 + SIDEBAR_W + 8;
 			listW = px + pw - 8 - listX;
-			searchY = py + 32;
+			searchX = listX;
+			searchW = listW;
+			searchY = py + 32 + (laidOutTop ? 24 : 0);
+			listY = searchY + 26;
+			listH = py + ph - 8 - listY;
+			return;
 		}
-		listY = searchY + (swoop() ? 18 : 20) + 6;
-		listH = py + ph - 8 - listY;
+		listX = px + (laidOutTop ? 0 : UiStyle.RAIL_W) + 10;
+		listW = px + pw - 10 - listX;
+		// One header row: the title, search, and the buttons on the right.
+		int buttons = headerButton("Done") + (features() == null ? 0 : headerButton("Edit HUD") + 4);
+		int title = 0;
+		if (laidOutTop) {
+			title = 22 + UiStyle.titleWidth("Swoop");
+		} else {
+			for (Section s : sections()) {
+				title = Math.max(title, UiStyle.titleWidth(s.label()));
+			}
+		}
+		titled = listW - buttons - title - 22 >= 96;
+		searchX = listX + (titled ? title + 12 : 0);
+		searchW = listX + listW - buttons - 8 - searchX;
+		searchY = py + 9;
+		listY = py + 36 + (laidOutTop ? 28 : 0);
+		listH = py + ph - 11 - listY;
+	}
+
+	/** How wide a button in the header is. */
+	private int headerButton(String label) {
+		return UiText.width(textRenderer, label, UiText.Face.STRONG) + 16;
 	}
 
 	@Override
@@ -316,14 +349,20 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(0, enterOffset, 0);
 		}
-		if (swoop()) {
-			Draw.block(px, py, pw, ph, 3, Brand.RAISED, Brand.EDGE);
-			SwoopMark.drawSmooth(px + 10, py + 8, 16, 0, Brand.TEXT);
-			UiText.drawOrVanilla("Swoop", px + 32, py + 9, 13, UiText.Face.HEADING, Brand.TEXT);
-			Draw.rect(px + 8, py + 28, pw - 16, 1, Brand.RULE);
-		} else {
-			Draw.rect(px, py, pw, ph, 0x90000000);
+		UiStyle.panel(px, py, pw, ph);
+		if (!swoop()) {
 			UiText.text(textRenderer, "Swoop", px + 10, py + 11, 0xFFFFFF, true);
+		} else if (laidOutTop) {
+			if (titled) {
+				mark(listX, py + 10);
+				UiStyle.title("Swoop", listX + 22, py + 10, Brand.TEXT);
+			}
+		} else {
+			UiStyle.rail(px, py, ph);
+			mark(px + (UiStyle.RAIL_W - 16) / 2, py + 10);
+			if (titled) {
+				UiStyle.title(query().isEmpty() ? section.label() : "Search", listX, py + 10, Brand.TEXT);
+			}
 		}
 		headerButtons(mouseX, mouseY);
 		if (laidOutTop) {
@@ -340,36 +379,39 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		}
 	}
 
+	/** Swoop's bird. */
+	private static void mark(int x, int y) {
+		SwoopMark.drawSmooth(x, y, 16, 0, Brand.TEXT);
+	}
+
 	private void headerButtons(int mx, int my) {
-		int h = swoop() ? 16 : ClassicUi.BUTTON_H;
-		int y = py + (swoop() ? 6 : 4);
-		int x = px + pw - 8;
+		boolean own = swoop();
+		int h = own ? 18 : ClassicUi.BUTTON_H;
+		int y = py + (own ? 9 : 4);
+		int x = own ? listX + listW : px + pw - 8;
+		if (own || laidOutTop) {
+			// Minecraft's style has Done under its column of sections instead.
+			int dw = headerButton("Done");
+			x -= dw;
+			button(x, y, dw, h, "Done", true, mx, my, new Runnable() {
+				@Override
+				public void run() {
+					close();
+				}
+			});
+			x -= 4;
+		}
 		// The HUD editor is the full Swoop mod's; with Swoop Core alone it's left out.
 		final Features features = features();
 		if (features != null) {
-			String label = "Edit HUD";
-			int ew = UiText.width(textRenderer, label) + 16;
+			int ew = headerButton("Edit HUD");
 			x -= ew;
-			button(x, y, ew, h, label, !laidOutTop, mx, my, new Runnable() {
+			button(x, y, ew, h, "Edit HUD", false, mx, my, new Runnable() {
 				@Override
 				public void run() {
 					features.openHudEditor(client.world != null && parent == null ? null : SwoopSettingsScreen.this);
 				}
 			});
-			x -= 6;
-		}
-		if (laidOutTop) {
-			// No sidebar to hold Done: it moves up here.
-			int dw = UiText.width(textRenderer, "Done") + 20;
-			x -= dw;
-			if (x > px + 32 + UiText.width(textRenderer, "Swoop") + 8) {
-				button(x, y, dw, h, "Done", true, mx, my, new Runnable() {
-					@Override
-					public void run() {
-						close();
-					}
-				});
-			}
 		}
 	}
 
@@ -416,9 +458,9 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 
 	/** Sections along the top: a highlight glides to the active one and stretches to its width. */
 	private void topTabs(int mx, int my) {
-		int x = px + 8;
-		int y = py + 32;
-		int h = swoop() ? 18 : ClassicUi.BUTTON_H;
+		int x = px + (swoop() ? 10 : 8);
+		int y = py + (swoop() ? 36 : 32);
+		int h = swoop() ? 20 : ClassicUi.BUTTON_H;
 		boolean searching = !query().isEmpty();
 		List<Section> secs = sections();
 		int gap = 3;
@@ -427,7 +469,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			natural += UiText.width(textRenderer, c.label()) + 16;
 		}
 		natural += gap * (secs.size() - 1);
-		int extra = (pw - 16 - natural) / Math.max(1, secs.size());
+		int extra = (pw - 2 * (x - px) - natural) / Math.max(1, secs.size());
 		int tx = x;
 		float targetX = Float.NaN;
 		float targetW = 0;
@@ -452,9 +494,9 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				topTabX.animateTo(targetX, Motion.MEDIUM);
 				topTabW.animateTo(targetW, Motion.MEDIUM);
 			}
-			Draw.rounded(x, y, pw - 16, h, Brand.SUNKEN);
+			UiStyle.well(x, y, pw - 2 * (x - px), h);
 			if (!searching && !Float.isNaN(targetX)) {
-				Draw.rounded(Math.round(topTabX.get()), y, Math.round(topTabW.get()), h, Brand.ACCENT);
+				Draw.block(Math.round(topTabX.get()), y, Math.round(topTabW.get()), h, 2, Brand.ACCENT, Brand.ACCENT_EDGE);
 			}
 		}
 		for (int i = 0; i < secs.size(); i++) {
@@ -481,43 +523,86 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		}
 	}
 
+	/** The sections: an icon rail like the launcher's, or vanilla buttons in the Minecraft style. */
 	private void sidebar(int mx, int my) {
+		if (!swoop()) {
+			classicSidebar(mx, my);
+			return;
+		}
+		List<Section> secs = sections();
+		boolean searching = !query().isEmpty();
+		int w = UiStyle.RAIL_W - 8;
+		int x = px + 4;
+		int top = py + 34;
+		int gap = 2;
+		// As tall as an icon over its name; only the icon where the window is too low for that.
+		int h = Math.min(32, (ph - 34 - 9 - gap * (secs.size() - 1)) / Math.max(1, secs.size()));
+		boolean named = h >= 28;
+		int at = secs.indexOf(section);
+		float target = top + at * (h + gap);
+		// The highlight glides to the active section (and goes while searching).
+		if (Float.isNaN(tabIndicator.target()) || railItem != h) {
+			tabIndicator.snap(target);
+			railItem = h;
+		} else {
+			tabIndicator.animateTo(target, Motion.MEDIUM);
+		}
+		int iy = Math.round(tabIndicator.get());
+		for (int i = 0; i < secs.size(); i++) {
+			final Section c = secs.get(i);
+			int y = top + i * (h + gap);
+			boolean hov = in(mx, my, x, y, w, h);
+			float hv = anim(hoverAnim, c, false).toggle(hov && (searching || i != at), Motion.HOVER).get();
+			if (hv > 0.01f) {
+				Draw.rounded(x, y, w, h, Brand.withAlpha(Brand.MUTED, hv));
+			}
+			railItem(c, x, y, w, h, named, Ease.lerpColor(Brand.TEXT_MUTED, Brand.TEXT, hv));
+			hits.add(new Hit(x, y, w, h, new Runnable() {
+				@Override
+				public void run() {
+					go(c);
+				}
+			}));
+		}
+		if (searching) {
+			return;
+		}
+		// Two-tone: inside the gliding highlight the items are drawn dark, outside light, split
+		// exactly at its edge, so every one stays readable while it moves.
+		Draw.block(x, iy, w, h, 2, Brand.ACCENT, Brand.ACCENT_EDGE);
+		scissor(x, Math.round(iy + enterOffset), w, h - 2);
+		for (int i = 0; i < secs.size(); i++) {
+			railItem(secs.get(i), x, top + i * (h + gap), w, h, named, Brand.ON_ACCENT);
+		}
+		GL11.glDisable(GL11.GL_SCISSOR_TEST);
+	}
+
+	/** The rail items' height last frame: when the window changes, the highlight goes along at once. */
+	private int railItem;
+
+	/** One section on the rail: its icon, its name below, and a count of friends online. */
+	private void railItem(Section c, int x, int y, int w, int h, boolean named, int color) {
+		int ix = x + (w - c.icon.width()) / 2;
+		int iy = named ? y + 5 : y + (h - 2 - c.icon.height()) / 2;
+		Draw.glyph(c.icon, ix, iy, color);
+		if (named) {
+			int lw = UiText.width(textRenderer, c.label(), UiText.Face.LABEL);
+			UiText.text(textRenderer, c.label(), x + (w - lw) / 2, iy + 14, color, UiText.Face.LABEL);
+		}
+		int online = c == Section.FRIENDS ? onlineFriends() : 0;
+		if (online > 0) {
+			UiText.text(textRenderer, online > 9 ? "9+" : Integer.toString(online), ix + 14, iy - 2, color == Brand.ON_ACCENT ? color : Brand.OK, false);
+		}
+	}
+
+	private void classicSidebar(int mx, int my) {
 		int x = px + 8;
 		int y = py + 34;
-		int h = swoop() ? 18 : ClassicUi.BUTTON_H;
+		int h = ClassicUi.BUTTON_H;
 		boolean searching = !query().isEmpty();
-		List<Section> secs = sections();
-		if (swoop()) {
-			// The highlight glides to the active section (and fades away while searching).
-			int ty = y;
-			float target = Float.NaN;
-			for (Section c : secs) {
-				if (c == section) {
-					target = ty;
-				}
-				ty += h + 3;
-			}
-			if (Float.isNaN(tabIndicator.target()) && !Float.isNaN(target)) {
-				tabIndicator.snap(target);
-			} else if (!Float.isNaN(target)) {
-				tabIndicator.animateTo(target, Motion.MEDIUM);
-			}
-			if (!searching && !Float.isNaN(target)) {
-				Draw.rounded(x, Math.round(tabIndicator.get()), SIDEBAR_W, h, Brand.ACCENT);
-			}
-		}
-		for (final Section c : secs) {
+		for (final Section c : sections()) {
 			boolean active = !searching && c == section;
-			if (swoop()) {
-				boolean hov = in(mx, my, x, y, SIDEBAR_W, h);
-				Tween hv = anim(hoverAnim, c, false).toggle(hov && !active, Motion.HOVER);
-				if (hv.get() > 0.01f) {
-					Draw.rounded(x, y, SIDEBAR_W, h, Brand.withAlpha(Brand.MUTED, hv.get()));
-				}
-				tabLabel(c, x, y, Ease.lerpColor(Brand.TEXT_MUTED, Brand.TEXT, hv.get()), Brand.withAlpha(Brand.TEXT_MUTED, 0.6f));
-			} else {
-				ClassicUi.button(client, x, y, SIDEBAR_W, c.label(), active ? 0 : in(mx, my, x, y, SIDEBAR_W, h) ? 2 : 1);
-			}
+			ClassicUi.button(client, x, y, SIDEBAR_W, c.label(), active ? 0 : in(mx, my, x, y, SIDEBAR_W, h) ? 2 : 1);
 			hits.add(new Hit(x, y, SIDEBAR_W, h, new Runnable() {
 				@Override
 				public void run() {
@@ -526,38 +611,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			}));
 			y += h + 3;
 		}
-		if (swoop() && !searching && !Float.isNaN(tabIndicator.target())) {
-			// Two-tone labels: inside the gliding highlight they're drawn dark, outside light,
-			// split exactly at its edge, so every label stays readable while it moves.
-			int iy = Math.round(tabIndicator.get());
-			scissor(x, Math.round(iy + enterOffset), SIDEBAR_W, h);
-			int ly = py + 34;
-			for (Section c : secs) {
-				tabLabel(c, x, ly, Brand.ON_ACCENT, Brand.withAlpha(Brand.ON_ACCENT, 0.6f));
-				ly += h + 3;
-			}
-			GL11.glDisable(GL11.GL_SCISSOR_TEST);
-		}
-		// The active profile, one click from switching.
-		Profile active = Profiles.cached().active();
-		String pl = active == null ? "No profile" : active.name();
-		int dh = swoop() ? SwoopButton.HEIGHT : ClassicUi.BUTTON_H;
-		int profileY = py + ph - 8 - dh - 4 - 22;
-		if (swoop()) {
-			boolean hov = in(mx, my, x, profileY, SIDEBAR_W, 22);
-			Draw.rounded(x, profileY, SIDEBAR_W, 22, hov ? 0xFF262626 : Brand.SUNKEN);
-			UiText.text(textRenderer, "PROFILE", x + 6, profileY + 3, Brand.withAlpha(Brand.TEXT_MUTED, 0.7f), false);
-			UiText.text(textRenderer, ellipsize(pl, SIDEBAR_W - 12), x + 6, profileY + 12, active == null ? Brand.TEXT_MUTED : Brand.ACCENT, false);
-		} else {
-			ClassicUi.button(client, x, profileY, SIDEBAR_W, ellipsize(pl, SIDEBAR_W - 8), in(mx, my, x, profileY, SIDEBAR_W, 20) ? 2 : 1);
-		}
-		hits.add(new Hit(x, profileY, SIDEBAR_W, 22, new Runnable() {
-			@Override
-			public void run() {
-				go(Section.PROFILES);
-			}
-		}));
-		button(x, py + ph - 8 - dh, SIDEBAR_W, dh, "Done", true, mx, my, new Runnable() {
+		button(x, py + ph - 8 - h, SIDEBAR_W, h, "Done", true, mx, my, new Runnable() {
 			@Override
 			public void run() {
 				close();
@@ -568,33 +622,43 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private void searchBox() {
 		int y = searchY;
 		if (swoop()) {
-			Draw.rounded(listX, y, listW, 18, Brand.SUNKEN);
-			// A small pixel magnifier.
-			Draw.rect(listX + 6, y + 5, 5, 1, Brand.TEXT_MUTED);
-			Draw.rect(listX + 6, y + 9, 5, 1, Brand.TEXT_MUTED);
-			Draw.rect(listX + 5, y + 6, 1, 3, Brand.TEXT_MUTED);
-			Draw.rect(listX + 11, y + 6, 1, 3, Brand.TEXT_MUTED);
-			Draw.rect(listX + 11, y + 10, 2, 2, Brand.TEXT_MUTED);
+			UiStyle.well(searchX, y, searchW, 18);
+			Draw.glyph(Glyph.SEARCH, searchX + 6, y + 5, Brand.TEXT_MUTED);
 		}
-		search.render();
+		field(search);
 		if (search.getText().isEmpty()) {
-			UiText.text(textRenderer, "Search modules and settings", Mc.fieldX(search) + (swoop() ? 0 : 4), Mc.fieldY(search) + (swoop() ? 1 : 4),
+			UiText.text(textRenderer, searchHint(), Mc.fieldX(search) + (swoop() ? 3 : 4), Mc.fieldY(search) + (swoop() ? 1 : 4),
 					swoop() ? Brand.withAlpha(Brand.TEXT_MUTED, 0.7f) : 0x707070, false);
 		}
 	}
 
-	private void tabLabel(Section c, int x, int y, int color, int countColor) {
-		UiText.text(textRenderer, c.label(), x + 7, y + 5, color, false);
-		int count = c == Section.MODS ? modsIn(null).size() : c == Section.HUD ? SwoopCore.MODULES.in(Category.HUD).size()
-				: c == Section.PROFILES ? Profiles.cached().all().size() : c == Section.FRIENDS ? onlineFriends() : -1;
-		if (count < 0) {
+	/**
+	 * A text field's text and caret in the launcher's face. While part of it is selected, or the
+	 * caret is inside it, the game draws it (its clicks and selection go by its own font).
+	 */
+	private void field(TextFieldWidget f) {
+		String s = f.getText();
+		if (!swoop() || !f.isFocused() || f.getCursor() != s.length() || !f.getSelectedText().isEmpty()) {
+			f.render();
 			return;
 		}
-		String n = Integer.toString(count);
-		// The count only where it fits beside the name.
-		if (UiText.width(textRenderer, c.label()) + UiText.width(textRenderer, n) + 20 <= SIDEBAR_W) {
-			UiText.text(textRenderer, n, x + SIDEBAR_W - 7 - UiText.width(textRenderer, n), y + 5, countColor, false);
+		int max = f.getInnerWidth() - 4;
+		while (!s.isEmpty() && UiText.width(textRenderer, s) > max) {
+			s = s.substring(1);
 		}
+		int x = Mc.fieldX(f);
+		int y = Mc.fieldY(f);
+		UiText.text(textRenderer, s, x, y + 1, Brand.TEXT, false);
+		if (System.nanoTime() / 500_000_000L % 2 == 0) {
+			Draw.rect(x + (s.isEmpty() ? 0 : UiText.width(textRenderer, s) + 1), y, 1, 10, Brand.TEXT);
+		}
+	}
+
+	/** What the empty search box says: as much as fits. */
+	private String searchHint() {
+		int room = searchW - 30;
+		String hint = "Search mods and settings";
+		return UiText.width(textRenderer, hint) <= room ? hint : "Search";
 	}
 
 	private String query() {
@@ -687,7 +751,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
 		int shownScroll = Math.round(scrollAnim.animateTo(scroll, Motion.MEDIUM).get());
 
-		scissor(listX, listY, listW, listH);
+		scissor(listX - 1, listY - 1, listW + 2, listH + 1);
 		drawingList = true;
 		// A new tab's list slides in from the side it lies on, and fades up.
 		float tabIn = swoop() && tabChangedAt != 0 ? Motion.progress(tabChangedAt, 0, Motion.MEDIUM) : 1;
@@ -744,30 +808,30 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				focusId = null;
 			}
 			boolean open = expanded.contains(m.id()) || (searching && hasVisibleSettings(m));
-			y = moduleRow(m, y, open, mx, inList ? my : -1000);
-			// Settings slide open under their module: the section grows while its rows fade in.
+			// Settings slide open under their module: its card grows while their rows fade in.
 			Tween oa = anim(openAnim, m, open);
 			if (typed || searching) {
 				oa.snap(open ? 1 : 0);
 			} else {
 				oa.toggle(open, Motion.MEDIUM);
 			}
-			float f = oa.get();
+			float f = hasVisibleSettings(m) ? oa.get() : 0;
+			int[] full = sectionHeight(m);
+			if (full[0] == 0) {
+				// Never drawn yet: start from the rows' usual heights.
+				int rows = 0;
+				for (Setting<?> s : m.settings()) {
+					if (s.isShown()) {
+						rows++;
+					}
+				}
+				full[0] = rows * (swoop() ? 20 : 22) + 4;
+			}
+			y = moduleRow(m, y, open, Math.round(full[0] * f), mx, inList ? my : -1000);
 			if (f > 0.001f) {
 				int top = y;
 				int hitsBefore = hits.size();
 				boolean partial = f < 0.999f;
-				int[] full = sectionHeight(m);
-				if (full[0] == 0) {
-					// Never drawn yet: start from the rows' usual heights.
-					int rows = 0;
-					for (Setting<?> s : m.settings()) {
-						if (s.isShown()) {
-							rows++;
-						}
-					}
-					full[0] = rows * (swoop() ? 20 : 22) + 4;
-				}
 				if (partial) {
 					Draw.pushAlpha(f);
 					clipInList(top, Math.round(full[0] * f));
@@ -787,7 +851,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 					y = top + Math.round(full[0] * f);
 				}
 			}
-			y += swoop() ? 4 : 2;
+			y += swoop() ? 8 : 2;
 		}
 		contentHeight = y - start;
 		drawingList = false;
@@ -801,8 +865,12 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		if (contentHeight > listH) {
 			int bar = Math.max(16, listH * listH / contentHeight);
 			int by = listY + (listH - bar) * Math.min(shownScroll, contentHeight - listH) / Math.max(1, contentHeight - listH);
-			Draw.rect(listX + listW - 2, listY, 2, listH, swoop() ? Brand.SUNKEN : 0x40000000);
-			Draw.rect(listX + listW - 2, by, 2, bar, swoop() ? Brand.ACCENT : 0xFFC0C0C0);
+			if (swoop()) {
+				Draw.rect(listX + listW - 1, by, 2, bar, Brand.LIFT_STRONG);
+			} else {
+				Draw.rect(listX + listW - 2, listY, 2, listH, 0x40000000);
+				Draw.rect(listX + listW - 2, by, 2, bar, 0xFFC0C0C0);
+			}
 		}
 	}
 
@@ -810,8 +878,9 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private int preferencesBlock(int y, int mx, int my) {
 		int x = listX;
 		int w = listW - 6;
-		text("Style", x + 2, y, UiStyle.text());
-		y += 12;
+		y += 2;
+		strong("Style", x + 1, y, UiStyle.text());
+		y += 14;
 		// One card per style; picking one redraws this screen in it straight away.
 		UiTheme[] styles = UiTheme.values();
 		int gap = 6;
@@ -824,18 +893,22 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		int h = 22 + lines * 10;
 		for (int i = 0; i < styles.length; i++) {
 			final UiTheme t = styles[i];
-			int cx = x + i * (cw + gap);
+			int cx = columnX(i, styles.length, w, gap);
+			int cardW = columnX(i + 1, styles.length, w, gap) - gap - cx;
 			boolean on = t == Theme.current();
-			boolean hov = in(mx, my, cx, y, cw, h);
+			boolean hov = in(mx, my, cx, y, cardW, h);
 			int nameColor;
 			int descColor;
 			if (swoop()) {
 				float hv = anim(hoverAnim, t, false).toggle(hov && !on, Motion.HOVER).get();
-				Draw.block(cx, y, cw, h, 2, on ? Brand.ACCENT : Ease.lerpColor(Brand.SUNKEN, Brand.MUTED, hv), on ? Brand.ACCENT_EDGE : Brand.EDGE);
-				nameColor = on ? Brand.ON_ACCENT : Brand.TEXT;
-				descColor = on ? Brand.withAlpha(Brand.ON_ACCENT, 0.75f) : Brand.TEXT_MUTED;
+				if (on) {
+					UiStyle.ring(cx, y, cardW, h, 1);
+				}
+				UiStyle.card(cx, y, cardW, h, hv);
+				nameColor = Brand.TEXT;
+				descColor = Brand.TEXT_MUTED;
 			} else {
-				Draw.rect(cx, y, cw, h, on ? 0x80FFFFFF : hov ? 0x50000000 : 0x30000000);
+				Draw.rect(cx, y, cardW, h, on ? 0x80FFFFFF : hov ? 0x50000000 : 0x30000000);
 				nameColor = on ? 0x202020 : 0xFFFFFF;
 				descColor = on ? 0x404040 : 0xA0A0A0;
 			}
@@ -845,7 +918,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				text(line, cx + 8, ly, descColor);
 				ly += 10;
 			}
-			hits.add(new Hit(cx, y, cw, h, new Runnable() {
+			hits.add(new Hit(cx, y, cardW, h, new Runnable() {
 				@Override
 				public void run() {
 					switchTheme(t);
@@ -859,7 +932,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	/** Mods: a row of category chips; the picked one filters the grid. */
 	private int chipsRow(int y, int mx, int my) {
 		int x = listX;
-		int h = 14;
+		int h = swoop() ? 17 : 14;
 		List<Category> cats = new ArrayList<Category>();
 		cats.add(null);
 		for (Category c : Category.values()) {
@@ -869,9 +942,10 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		}
 		for (final Category c : cats) {
 			String label = c == null ? "All" : c.label();
-			int w = UiText.width(textRenderer, label) + 14;
-			if (x + w > listX + listW - 6) {
-				break;
+			int w = UiStyle.tabWidth(label);
+			if (x + w > listX + listW - 6 && x > listX) {
+				x = listX;
+				y += h + 3;
 			}
 			boolean on = c == chip;
 			boolean hov = in(mx, my, x, y, w, h);
@@ -930,13 +1004,13 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			return y + 14;
 		}
 		int bh = swoop() ? 14 : ClassicUi.BUTTON_H;
-		int rowH = bh + 12;
+		int rowH = bh + 16;
 		// An invite waiting (its toast is still up).
 		com.swoopclient.common.social.Toast invite = Social.pendingInvite();
 		if (invite != null) {
 			card(x, y, w, rowH, mx, my);
-			strong(ellipsize(invite.title(), w - 80), x + 10, y + rowH / 2 - 8, UiStyle.text());
-			text(ellipsize(invite.body() == null ? "their server" : invite.body(), w - 80), x + 10, y + rowH / 2 + 2, UiStyle.muted());
+			strong(ellipsize(invite.title(), w - 80), x + 10, y + rowH / 2 - 9, UiStyle.text());
+			text(ellipsize(invite.body() == null ? "their server" : invite.body(), w - 80), x + 10, y + rowH / 2 + 1, UiStyle.muted());
 			int jw = UiText.width(textRenderer, "Join") + 20;
 			button(x + w - 8 - jw, y + (rowH - bh) / 2, jw, bh, "Join", true, mx, my, new Runnable() {
 				@Override
@@ -962,7 +1036,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				if (swoop()) {
 					Draw.rounded(x + 6, fy - 2, fw + 6, bh, Brand.SUNKEN);
 				}
-				editField.render();
+				field(editField);
 			} else {
 				if (swoop()) {
 					Draw.rounded(x + 6, fy - 2, fw + 6, bh, Brand.SUNKEN);
@@ -1000,8 +1074,8 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		for (final com.swoopclient.common.social.Friend f : online) {
 			card(x, y, w, rowH, mx, my);
 			String name = f.name() == null ? "A friend" : f.name();
-			strong(ellipsize(name, w - 90), x + 10, y + rowH / 2 - 8, UiStyle.text());
-			text(ellipsize(f.where(), w - 90), x + 10, y + rowH / 2 + 2, UiStyle.muted());
+			strong(ellipsize(name, w - 90), x + 10, y + rowH / 2 - 9, UiStyle.text());
+			text(ellipsize(f.where(), w - 90), x + 10, y + rowH / 2 + 1, UiStyle.muted());
 			// Invite to the server the game is on (not to one they're already on).
 			if (here != null && !here.equalsIgnoreCase(f.server())) {
 				int iw = UiText.width(textRenderer, "Invite") + 20;
@@ -1020,11 +1094,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	/** A row's background on the Friends page. */
 	private void card(int x, int y, int w, int h, int mx, int my) {
 		boolean hov = in(mx, my, x, y, w, h);
-		if (swoop()) {
-			Draw.block(x, y, w, h, 2, hov ? 0xFF262626 : 0xFF202020, Brand.EDGE);
-		} else {
-			Draw.rect(x, y, w, h, hov ? 0x50000000 : 0x30000000);
-		}
+		UiStyle.card(x, y, w, h, hov ? 1 : 0);
 	}
 
 	/** Friends: sends the reply line to whoever sent the last message (Send, Enter, the dev walk). */
@@ -1060,7 +1130,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			text(line, x + 2, y + 2, UiStyle.muted());
 			y += 10;
 		}
-		y += 4;
+		y += 7;
 		int bh = swoop() ? 16 : ClassicUi.BUTTON_H;
 		int nw = UiText.width(textRenderer, "New profile") + 16;
 		button(x, y, nw, bh, "New profile", true, mx, my, new Runnable() {
@@ -1071,8 +1141,14 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				startEditing("name:" + p.id(), p.name());
 			}
 		});
-		int iw = UiText.width(textRenderer, "Import from clipboard") + 16;
-		button(x + nw + 6, y, iw, bh, "Import from clipboard", false, mx, my, new Runnable() {
+		String offLabel = "Use none";
+		int ow = UiText.width(textRenderer, offLabel) + 16;
+		String importLabel = "Import from clipboard";
+		if (nw + ow + UiText.width(textRenderer, importLabel) + 36 > w) {
+			importLabel = "Import";
+		}
+		int iw = UiText.width(textRenderer, importLabel) + 16;
+		button(x + nw + 6, y, iw, bh, importLabel, false, mx, my, new Runnable() {
 			@Override
 			public void run() {
 				Profile p = Profiles.store().importJson(getClipboard());
@@ -1083,8 +1159,6 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			}
 		});
 		Profile active = store.active();
-		String offLabel = "Use none";
-		int ow = UiText.width(textRenderer, offLabel) + 16;
 		if (active != null) {
 			button(x + w - ow, y, ow, bh, offLabel, false, mx, my, new Runnable() {
 				@Override
@@ -1109,26 +1183,18 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			boolean on = p == active;
 			List<Action> acts = profileActions(p, on, def);
 			int rows = actionRows(acts, w - 18);
-			int h = 34 + rows * (ah + 4);
+			int h = 37 + rows * (ah + 4);
 			boolean hov = in(mx, my, x, y, w, h);
-			if (swoop()) {
-				float hv = anim(hoverAnim, "profile:" + p.id(), false).toggle(hov, Motion.HOVER).get();
-				Draw.block(x, y, w, h, 2, Ease.lerpColor(0xFF202020, 0xFF262626, hv), Brand.EDGE);
-				if (on) {
-					Draw.rect(x, y + 6, 2, h - 14, Brand.ACCENT);
-				}
-			} else {
-				Draw.rect(x, y, w, h, hov ? 0x50000000 : 0x30000000);
-			}
+			UiStyle.card(x, y, w, h, anim(hoverAnim, "profile:" + p.id(), false).toggle(hov, Motion.HOVER).get());
 			// Name: click to rename.
 			String nameKey = "name:" + p.id();
 			if (nameKey.equals(editing)) {
 				placeField(x + 10, y + 6, Math.min(160, w - 140));
-				editField.render();
+				field(editField);
 			} else {
 				String nm = ellipsize(p.name(), w - 150);
-				text(nm, x + 10, y + 7, UiStyle.text());
-				int nmw = UiText.width(textRenderer, nm);
+				strong(nm, x + 10, y + 7, UiStyle.text());
+				int nmw = swoop() ? UiText.width(textRenderer, nm, UiText.Face.STRONG) : UiText.width(textRenderer, nm);
 				if (on) {
 					UiStyle.chip("In use", x + 16 + nmw, y + 7, UiStyle.Tone.ON);
 				} else if (p == def) {
@@ -1145,7 +1211,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			String serversKey = "servers:" + p.id();
 			if (serversKey.equals(editing)) {
 				placeField(x + 10, y + 20, w - 20);
-				editField.render();
+				field(editField);
 				if (editField.getText().isEmpty()) {
 					text("*.hypixel.net, play.example.net", Mc.fieldX(editField) + (swoop() ? 0 : 4), Mc.fieldY(editField) + (swoop() ? 1 : 4), 0xFF707070);
 				}
@@ -1162,7 +1228,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			}
 			// Actions along the bottom, wrapping to another row when the panel is narrow.
 			int ax = x + 10;
-			int ay = y + 32;
+			int ay = y + 35;
 			for (Action a : acts) {
 				int aw = a.width();
 				if (ax + aw > x + w - 8 && ax > x + 10) {
@@ -1200,6 +1266,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		for (int i = 0; i < parts.size(); i++) {
 			sb.append(i == 0 ? "" : ", ").append(parts.get(i));
 		}
+		sb.setCharAt(0, Character.toUpperCase(sb.charAt(0)));
 		return sb.toString();
 	}
 
@@ -1395,10 +1462,9 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		int w = listW - 6;
 		int gap = 6;
 		int count = com.swoopclient.common.menus.MenuPreset.values().length;
-		int tw = (w - gap * (count - 1)) / count;
-		int th = Math.max(24, tw * 9 / 16);
+		int th = Math.max(24, (w - gap * (count - 1)) / count * 9 / 16);
 		for (final com.swoopclient.common.menus.MenuScreen screen : com.swoopclient.common.menus.MenuScreen.values()) {
-			text(screen.label(), x + 2, y + 3, UiStyle.text());
+			strong(screen.label(), x + 1, y + 3, UiStyle.text());
 			String edit = "Edit layout";
 			int ew = UiText.width(textRenderer, edit) + 14;
 			button(x + w - ew, y - 1, ew, swoop() ? 14 : ClassicUi.BUTTON_H, edit, false, mx, my, new Runnable() {
@@ -1411,7 +1477,8 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			com.swoopclient.common.menus.MenuPreset current = features.preset(screen);
 			int i = 0;
 			for (final com.swoopclient.common.menus.MenuPreset p : com.swoopclient.common.menus.MenuPreset.values()) {
-				int tx = x + i * (tw + gap);
+				int tx = columnX(i, count, w, gap);
+				int tw = columnX(i + 1, count, w, gap) - gap - tx;
 				boolean hov = in(mx, my, tx, y, tw, th + 12);
 				float hv = anim(hoverAnim, THUMB_KEYS[screen.ordinal()][p.ordinal()], false).toggle(hov, Motion.HOVER).get();
 				features.drawMenuThumb(screen, p, tx + 2, y + 2, tw - 4, th - 4, p == current, hv);
@@ -1440,11 +1507,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		int h = 16;
 		boolean hov = in(mx, my, x, y, w, h);
 		int c = hov ? UiStyle.hover() : UiStyle.muted();
-		// A small left-pointing arrow.
-		for (int i = 0; i < 3; i++) {
-			Draw.rect(x + 3 + i, y + 7 - i, 2, 1, c);
-			Draw.rect(x + 3 + i, y + 7 + i, 2, 1, c);
-		}
+		Draw.glyph(Glyph.BACK, x + 2, y + 4, c);
 		Module m = peek == null ? null : SwoopCore.MODULES.get(peek);
 		String crumb = section.label() + (chip != null && section == Section.MODS ? " / " + chip.label() : "");
 		text(crumb, x + 12, y + 4, c);
@@ -1469,21 +1532,25 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private int cardGrid(List<Module> modules, int y, int mx, int my) {
 		int w = listW - 6;
 		int gap = 6;
-		int cols = w >= 330 ? 3 : 2;
+		int cols = columns();
 		int cw = (w - gap * (cols - 1)) / cols;
-		// Room for the name, the description (up to three lines: the grid is as tall as its
-		// longest needs), then the controls row.
+		// The icon, name and switch, then the description (up to three lines: the grid is as tall
+		// as its longest needs).
 		int lines = 2;
 		for (Module m : modules) {
-			lines = Math.max(lines, wrap(cardText(m), cw - 16, 3).size());
+			lines = Math.max(lines, wrap(cardText(m), cw - (swoop() ? 16 : 28), 3).size());
 		}
-		int ch = 34 + lines * 9 + controlH();
+		int ch = 8 + UiStyle.TILE + 6 + lines * 10 + 6;
 		long since = tabChangedAt != 0 ? tabChangedAt : openedAt;
 		for (int i = 0; i < modules.size(); i++) {
 			final Module m = modules.get(i);
 			cardOrder.add(m);
-			int cx = listX + (i % cols) * (cw + gap);
+			int cx = columnX(i % cols, cols, w, gap);
+			int cardW = columnX(i % cols + 1, cols, w, gap) - gap - cx;
 			int cy = y + (i / cols) * (ch + gap);
+			if (cy > listY + listH || cy + ch < listY) {
+				continue; // scrolled out of sight
+			}
 			// Cards rise in one after another when a page opens (instant with Reduce motion).
 			float in = swoop() ? Motion.progress(since, Math.min(i, 12) * 22, Motion.MEDIUM) : 1;
 			boolean staggering = in < 0.999f;
@@ -1492,61 +1559,61 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				GlStateManager.pushMatrix();
 				GlStateManager.translate(0, (1 - in) * 6, 0);
 			}
-			boolean hov = in(mx, my, cx, cy, cw, ch);
+			boolean hov = in(mx, my, cx, cy, cardW, ch);
 			boolean focused = i == focusCard;
 			boolean blocked = m.isBlockedByServer();
 			String provider = m.providedBy();
 			boolean fav = favourites.contains(m.id());
-			UiStyle.card(cx, cy, cw, ch, anim(hoverAnim, m, false).toggle(hov || focused, Motion.HOVER).get());
-			if (swoop()) {
-				float on = anim(switchAnim, m.id(), m.isActive()).toggle(m.isActive() && !m.isAlwaysOn(), Motion.SMALL).get();
-				UiStyle.activeBar(cx, cy, cw, on);
-				if (focused) {
-					outlineRect(cx - 1, cy - 1, cw + 2, ch, Brand.ACCENT_STRONG);
-				}
+			if (focused) {
+				UiStyle.ring(cx, cy, cardW, ch, 1);
 			}
-			int iconTint = blocked || provider != null || !m.isActive() && !m.isAlwaysOn() ? 0x99FFFFFF : 0xFFFFFFFF;
-			ModuleIcons.draw(m, cx + 8, cy + 8, 16, iconTint);
-			int nameColor = blocked || provider != null ? UiStyle.muted() : UiStyle.text();
-			strong(ellipsize(m.name(), cw - 44), cx + 30, cy + 12, nameColor);
-			int line = 0;
-			for (String part : wrap(cardText(m), cw - 16, 3)) {
-				text(part, cx + 8, cy + 26 + line++ * 9, blocked ? UiStyle.danger() : UiStyle.muted());
-			}
-			int controlW = 34;
-			int ctrlY = cy + ch - controlH() - 5;
+			UiStyle.card(cx, cy, cardW, ch, anim(hoverAnim, m, false).toggle(hov || focused, Motion.HOVER).get());
+			boolean dimmed = blocked || provider != null;
+			icon(m, cx + (swoop() ? 8 : 4), cy + 8);
 			// The card opens the module's page; the star and the switch are their own targets.
-			hits.add(new Hit(cx, cy, cw, ch, new Runnable() {
+			hits.add(new Hit(cx, cy, cardW, ch, new Runnable() {
 				@Override
 				public void run() {
 					openPage(m);
 				}
 			}));
-			if (hasVisibleSettings(m)) {
-				gear(cx + 8, ctrlY + (controlH() - 7) / 2, hov ? UiStyle.hover() : UiStyle.muted());
-			}
-			int sx = cx + cw - 16;
-			boolean starHov = in(mx, my, sx - 2, cy + 6, 12, 11);
-			star(sx, cy + 8, fav ? UiStyle.highlight() : starHov ? UiStyle.text() : (swoop() ? 0xFF4A4A4A : 0xFF606060), fav);
-			hits.add(new Hit(sx - 3, cy + 5, 13, 12, new Runnable() {
-				@Override
-				public void run() {
-					toggleFavourite(m);
-				}
-			}));
-			int tx = cx + cw - 8 - controlW;
-			if (m.isAlwaysOn() || provider != null) {
-				// Settings only, or another mod does this job: nothing to switch.
-			} else if (blocked) {
-				lock(tx + controlW - 10, ctrlY + 1, UiStyle.muted());
-			} else {
-				toggle(m, tx, ctrlY, controlW, m.isUserEnabled(), mx, my, new Runnable() {
+			int right = cx + cardW - 8;
+			int controlW = swoop() ? UiStyle.SWITCH_W : 28;
+			int ctrlY = cy + 8 + (UiStyle.TILE - controlH()) / 2;
+			if (blocked) {
+				right -= Glyph.LOCK.width();
+				Draw.glyph(Glyph.LOCK, right, cy + 13, UiStyle.muted());
+				right -= 5;
+			} else if (!m.isAlwaysOn() && provider == null) {
+				right -= controlW;
+				toggle(m, right, ctrlY, controlW, m.isUserEnabled(), mx, my, new Runnable() {
 					@Override
 					public void run() {
 						m.setUserEnabled(!m.isUserEnabled());
 						SwoopCore.saveConfig();
 					}
 				});
+				right -= 5;
+			}
+			// The star: always there on a favourite, and on the card under the pointer.
+			int starX = swoop() ? right - Glyph.STAR.width() : cx + cardW - 6 - Glyph.STAR.width();
+			int starY = swoop() ? cy + 13 : cy + ch - 6 - Glyph.STAR.height();
+			boolean starHov = in(mx, my, starX - 2, starY - 3, 13, 15);
+			boolean starred = fav || hov || focused;
+			if (starred) {
+				Draw.glyph(fav ? Glyph.STAR : Glyph.STAR_EMPTY, starX, starY, starHov ? UiStyle.hover() : fav ? UiStyle.highlight() : UiStyle.muted());
+			}
+			hits.add(new Hit(starX - 2, starY - 3, 13, 15, new Runnable() {
+				@Override
+				public void run() {
+					toggleFavourite(m);
+				}
+			}));
+			int nameX = cx + UiStyle.TILE + (swoop() ? 12 : 7);
+			strong(ellipsize(m.name(), (swoop() && starred ? starX - 2 : right) - nameX), nameX, cy + 14, dimmed ? UiStyle.muted() : UiStyle.text());
+			int line = 0;
+			for (String part : wrap(cardText(m), cw - (swoop() ? 16 : 28), 3)) {
+				text(part, cx + 8, cy + 8 + UiStyle.TILE + 6 + line++ * 10, blocked ? UiStyle.danger() : UiStyle.muted());
 			}
 			if (staggering) {
 				GlStateManager.popMatrix();
@@ -1555,6 +1622,25 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		}
 		int rows = (modules.size() + cols - 1) / cols;
 		return y + rows * (ch + gap);
+	}
+
+	/** How many cards fit side by side. */
+	private int columns() {
+		return listW - 6 >= (swoop() ? 420 : 330) ? 3 : listW - 6 >= 250 ? 2 : 1;
+	}
+
+	/** Where column {@code i} of {@code n} starts, the last one ending exactly at the right edge. */
+	private int columnX(int i, int n, int w, int gap) {
+		return listX + i * (w + gap) / n;
+	}
+
+	/** A module's icon in its tile, both lit while the module does something. */
+	private void icon(Module m, int x, int y) {
+		boolean live = m.isActive() || m.isAlwaysOn();
+		float on = anim(tileAnim, m.id(), live).toggle(live, Motion.SMALL).get();
+		UiStyle.tile(x, y, on);
+		int alpha = Math.round(Ease.lerp(0x80, 0xFF, on));
+		ModuleIcons.draw(m, x + (UiStyle.TILE - 16) / 2, y + (UiStyle.TILE - 16) / 2, 16, alpha << 24 | 0xFFFFFF);
 	}
 
 	/** What a card says under its name: the module's description, or why it can't be switched. */
@@ -1581,38 +1667,24 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		tabChangedAt = Motion.nanos();
 	}
 
-	/** A small pixel star; filled for favourites. */
-	private static void star(int x, int y, int c, boolean filled) {
-		Draw.rect(x + 3, y, 1, 2, c);
-		Draw.rect(x, y + 2, 7, 1, c);
-		Draw.rect(x + 1, y + 3, 5, 1, c);
-		Draw.rect(x + 2, y + 4, 3, 1, c);
-		Draw.rect(x + 1, y + 5, 2, 1, c);
-		Draw.rect(x + 4, y + 5, 2, 1, c);
-		Draw.rect(x, y + 6, 2, 1, c);
-		Draw.rect(x + 5, y + 6, 2, 1, c);
-		if (!filled) {
-			Draw.rect(x + 3, y + 3, 1, 1, 0xFF202020);
-		}
-	}
-
-	/** A small pixel gear: this module has settings. */
-	private static void gear(int x, int y, int c) {
-		Draw.rect(x + 2, y, 3, 7, c);
-		Draw.rect(x, y + 2, 7, 3, c);
-		Draw.rect(x + 1, y + 1, 5, 5, c);
-		Draw.rect(x + 3, y + 3, 1, 1, 0xFF202020);
-	}
-
-	private static void outlineRect(int x, int y, int w, int h, int c) {
-		Draw.rect(x, y, w, 1, c);
-		Draw.rect(x, y + h - 1, w, 1, c);
-		Draw.rect(x, y, 1, h, c);
-		Draw.rect(x + w - 1, y, 1, h, c);
-	}
-
 	/** Break {@code s} into at most {@code lines} lines of {@code width}, ellipsizing the last. */
 	private List<String> wrap(String s, int width, int lines) {
+		// The same few texts every frame: measured once.
+		String key = width + "/" + lines + (Draw.smooth() ? "/s/" : "/") + s;
+		List<String> known = wrapped.get(key);
+		if (known == null) {
+			if (wrapped.size() > 400) {
+				wrapped.clear();
+			}
+			known = wrapNow(s, width, lines);
+			wrapped.put(key, known);
+		}
+		return known;
+	}
+
+	private final Map<String, List<String>> wrapped = new java.util.HashMap<String, List<String>>();
+
+	private List<String> wrapNow(String s, int width, int lines) {
 		List<String> out = new ArrayList<String>();
 		if (s == null || s.isEmpty()) {
 			return out;
@@ -1656,11 +1728,11 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	private void clipInList(int y, int h) {
 		int top = Math.max(listY, y);
 		int bottom = Math.max(top, Math.min(listY + listH, y + h));
-		scissor(listX, top, listW, bottom - top);
+		scissor(listX - 1, top, listW + 2, bottom - top);
 	}
 
 	private void restoreListClip() {
-		scissor(listX, listY, listW, listH);
+		scissor(listX - 1, listY - 1, listW + 2, listH + 1);
 	}
 
 	private static boolean hasVisibleSettings(Module m) {
@@ -1672,38 +1744,36 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		return false;
 	}
 
-	private int moduleRow(final Module m, int y, boolean open, int mx, int my) {
+	/** One module across the list, its card tall enough for the {@code below} pixels of settings under it. */
+	private int moduleRow(final Module m, int y, boolean open, int below, int mx, int my) {
 		int x = listX;
 		int w = listW - 6;
 		boolean blocked = m.isBlockedByServer();
 		int controlW = 44;
 		String desc = blocked ? blockedReason(m) : m.providedBy() != null ? "Provided by " + m.providedBy() : m.description();
 		// Two lines in a list; on the module's own page all of it (a server's whole reason too).
-		List<String> descLines = wrap(desc, w - 40 - controlW - 10, m.id().equals(peek) ? 4 : 2);
-		int h = (swoop() ? 30 : 26) + Math.max(0, descLines.size() - 1) * 9;
+		List<String> descLines = wrap(desc, w - 44 - controlW - 10, m.id().equals(peek) ? 4 : 2);
+		int h = (swoop() ? 34 : 26) + Math.max(0, descLines.size() - 1) * 10;
 		boolean hov = in(mx, my, x, y, w, h);
+		float hv = anim(hoverAnim, m, false).toggle(hov && !open, Motion.HOVER).get();
 		if (swoop()) {
-			float hv = anim(hoverAnim, m, false).toggle(hov || open, Motion.HOVER).get();
-			Draw.rounded(x, y, w, h, Ease.lerpColor(0xFF202020, open ? 0xFF262626 : 0xFF242424, hv));
-			// The accent bar of an active module grows out from its middle when switched on.
-			float on = anim(switchAnim, m.id(), m.isActive()).toggle(m.isActive() && !m.isAlwaysOn(), Motion.SMALL).get();
-			int barH = Math.round((h - 12) * on);
-			if (barH > 0) {
-				Draw.rect(x, y + h / 2 - barH / 2, 2, barH, Brand.ACCENT);
+			UiStyle.card(x, y, w, h + below + 2, hv);
+			if (below > 0) {
+				Draw.rect(x + 10, y + h - 1, w - 20, 1, Brand.RULE);
 			}
 		} else {
-			Draw.rect(x, y, w, h, hov ? 0x50000000 : 0x30000000);
+			UiStyle.card(x, y, w, h, hv);
 		}
 		int nameColor = blocked ? UiStyle.muted() : UiStyle.text();
-		ModuleIcons.draw(m, x + 8, y + (h - 16) / 2, 16, blocked || (!m.isActive() && !m.isAlwaysOn()) ? 0x99FFFFFF : 0xFFFFFFFF);
-		int textX = x + 30;
-		int ty = swoop() ? y + 6 : y + 3;
+		icon(m, x + 8, y + (h - UiStyle.TILE) / 2);
+		int textX = x + 8 + UiStyle.TILE + 8;
+		int ty = swoop() ? y + 8 : y + 3;
 		strong(m.name(), textX, ty, nameColor);
-		if (hasVisibleSettings(m)) {
+		if (hasVisibleSettings(m) && !m.id().equals(peek)) {
 			chevron(textX + UiText.width(textRenderer, m.name(), UiText.Face.STRONG) + 5, ty + 2, open, UiStyle.muted());
 		}
 		for (int i = 0; i < descLines.size(); i++) {
-			text(descLines.get(i), textX, ty + 11 + i * 9,
+			text(descLines.get(i), textX, ty + 11 + i * 10,
 					blocked ? UiStyle.danger() : UiStyle.muted());
 		}
 		// The whole row expands; the switch on the right toggles.
@@ -1722,7 +1792,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		if (m.isAlwaysOn() || m.providedBy() != null) {
 			// A group of settings, or another mod does this job: nothing to switch.
 		} else if (blocked) {
-			lock(cx + controlW - 10, y + h / 2 - 5, UiStyle.muted());
+			Draw.glyph(Glyph.LOCK, cx + controlW - 10, y + h / 2 - 5, UiStyle.muted());
 		} else {
 			toggle(m, cx, cy, controlW, m.isUserEnabled(), mx, my, new Runnable() {
 				@Override
@@ -1739,12 +1809,20 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		if (UiText.width(textRenderer, s) <= width) {
 			return s;
 		}
-		String cut = textRenderer.trimToWidth(s, width - UiText.width(textRenderer, "..."));
+		String cut = s;
+		int room = width - UiText.width(textRenderer, "...");
+		while (!cut.isEmpty() && UiText.width(textRenderer, cut) > room) {
+			cut = cut.substring(0, cut.length() - 1);
+		}
 		int space = cut.lastIndexOf(' ');
 		if (space > cut.length() / 2) {
 			cut = cut.substring(0, space);
 		}
-		return cut.trim() + "...";
+		cut = cut.trim();
+		while (cut.endsWith(".") || cut.endsWith(",")) {
+			cut = cut.substring(0, cut.length() - 1);
+		}
+		return cut + "...";
 	}
 
 	private static String blockedReason(Module m) {
@@ -1760,15 +1838,17 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 	}
 
 	private int settingRow(Module m, Setting<?> s, int y, int mx, int my) {
-		int x = listX + 14;
-		int w = listW - 6 - 14;
+		int x = listX + (swoop() ? 8 : 14);
+		int w = listW - 6 - (swoop() ? 8 : 14);
 		int h = swoop() ? 20 : 22;
 		boolean hov = in(mx, my, x, y, w, h);
 		if (swoop() && hov) {
-			Draw.rounded(x - 4, y, w + 4, h, 0xFF1F1F1F);
+			Draw.rounded(x - 3, y, w - 2, h, Brand.MUTED);
 		}
-		text(s.name(), x + 2, y + (h - 8) / 2, swoop() ? Brand.TEXT_MUTED : 0xC0C0C0);
-		int cx = x + w - 10 - CONTROL_W;
+		text(s.name(), x + 2, y + (h - 8) / 2, swoop() ? hov ? Brand.TEXT : Ease.lerpColor(Brand.TEXT_MUTED, Brand.TEXT, 0.5f) : 0xC0C0C0);
+		// Narrower in a small window, where the name needs the room.
+		int control = Math.max(72, Math.min(CONTROL_W, w - 20 - UiText.width(textRenderer, s.name())));
+		int cx = x + w - 10 - control;
 		int cy = y + (h - controlH()) / 2;
 		if (s instanceof BoolSetting) {
 			final BoolSetting b = (BoolSetting) s;
@@ -1780,13 +1860,17 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 				}
 			});
 		} else if (s instanceof NumberSetting) {
-			slider((NumberSetting) s, cx, cy, CONTROL_W, mx, my);
+			slider((NumberSetting) s, cx, cy, control, mx, my);
 		} else if (s instanceof EnumSetting) {
 			final EnumSetting e = (EnumSetting) s;
-			cycler(e, cx, cy, CONTROL_W, mx, my);
+			int cw = control;
+			for (String l : e.labels()) {
+				cw = Math.max(cw, Math.min(w / 2, UiText.width(textRenderer, l) + 28));
+			}
+			cycler(e, x + w - 10 - cw, cy, cw, mx, my);
 		} else if (s instanceof ColorSetting) {
 			final ColorSetting c = (ColorSetting) s;
-			swatch(c, cx, cy, CONTROL_W, mx, my);
+			swatch(c, cx, cy, control, mx, my);
 			// The picker unfolds under its swatch, and folds away when closed.
 			float f = anim(pickerAnim, c, c == openColor).toggle(c == openColor, Motion.MEDIUM).get();
 			if (f > 0.001f) {
@@ -1815,7 +1899,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		} else if (s instanceof KeySetting) {
 			final KeySetting k = (KeySetting) s;
 			String label = capturing == k ? "> Key or button <" : k.isBound() ? GameOptions.getFormattedNameForKeyCode(k.keyCode()) : "None";
-			button(cx, cy, CONTROL_W, controlH(), label, capturing == k, mx, my, new Runnable() {
+			keyBox(cx, cy, control, label, capturing == k, mx, my, new Runnable() {
 				@Override
 				public void run() {
 					capturing = k;
@@ -1895,7 +1979,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			}
 		};
 		if (swoop()) {
-			Draw.rounded(x, y, w, 12, hov ? 0xFF333333 : 0xFF2A2A2A);
+			Draw.rounded(x, y, w, 12, hov ? Brand.LIFT_STRONG : Brand.LIFT);
 			String l = ellipsize(e.label(), w - 20);
 			UiText.text(textRenderer, l, x + (w - UiText.width(textRenderer, l)) / 2, y + 2, Brand.TEXT, false);
 			UiText.text(textRenderer, "<", x + 4, y + 2, hov ? Brand.ACCENT : Brand.TEXT_MUTED, false);
@@ -1904,6 +1988,19 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			ClassicUi.button(client, x, y, w, e.label(), hov ? 2 : 1);
 		}
 		hits.add(new Hit(x, y, w, controlH(), next).right(prev));
+	}
+
+	/** The key a setting is bound to; a click waits for the next one. */
+	private void keyBox(int x, int y, int w, String label, boolean waiting, int mx, int my, Runnable action) {
+		if (!swoop()) {
+			button(x, y, w, controlH(), label, waiting, mx, my, action);
+			return;
+		}
+		boolean hov = in(mx, my, x, y, w, 12);
+		Draw.rounded(x, y, w, 12, waiting ? Brand.ACCENT : hov ? Brand.LIFT_STRONG : Brand.LIFT);
+		String l = ellipsize(label, w - 8);
+		UiText.text(textRenderer, l, x + (w - UiText.width(textRenderer, l)) / 2, y + 2, waiting ? Brand.ON_ACCENT : Brand.TEXT, false);
+		hits.add(new Hit(x, y, w, 12, action));
 	}
 
 	private void swatch(final ColorSetting c, int x, int y, int w, int mx, int my) {
@@ -1919,7 +2016,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			}
 		};
 		if (swoop()) {
-			Draw.rounded(x, y, w, 12, hov || openColor == c ? 0xFF333333 : 0xFF2A2A2A);
+			Draw.rounded(x, y, w, 12, hov || openColor == c ? Brand.LIFT_STRONG : Brand.LIFT);
 			checker(x + 2, y + 2, 18, 8);
 			Draw.rect(x + 2, y + 2, 18, 8, c.argb());
 			UiText.text(textRenderer, hex, x + 26, y + 2, Brand.TEXT, false);
@@ -2008,7 +2105,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		final int sy = y + 2;
 		int sq = 40;
 		if (swoop()) {
-			Draw.rounded(sx - 4, y - 2, CONTROL_W + 8, h, 0xFF141414);
+			UiStyle.well(sx - 4, y - 2, CONTROL_W + 8, h);
 		} else {
 			Draw.rect(sx - 4, y - 2, CONTROL_W + 8, h, 0xA0000000);
 		}
@@ -2116,15 +2213,6 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 			Draw.rect(x + 1, y, 1, 3, c);
 			Draw.rect(x + 2, y + 1, 1, 1, c);
 		}
-	}
-
-	/** A small pixel padlock. */
-	private static void lock(int x, int y, int c) {
-		Draw.rect(x + 2, y, 4, 1, c);
-		Draw.rect(x + 1, y + 1, 1, 3, c);
-		Draw.rect(x + 6, y + 1, 1, 3, c);
-		Draw.rect(x, y + 4, 8, 6, c);
-		Draw.rect(x + 3, y + 6, 2, 2, 0xFF121212);
 	}
 
 	private static void ring(int x, int y) {
@@ -2282,7 +2370,7 @@ public class SwoopSettingsScreen extends Screen implements Blur.Wanted {
 		}
 		if (!cardOrder.isEmpty() && peek == null && (key == Keyboard.KEY_LEFT || key == Keyboard.KEY_RIGHT || key == Keyboard.KEY_UP
 				|| key == Keyboard.KEY_DOWN || (focusCard >= 0 && (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_SPACE)))) {
-			int cols = listW - 6 >= 330 ? 3 : 2;
+			int cols = columns();
 			int n = cardOrder.size();
 			if (key == Keyboard.KEY_RETURN) {
 				openPage(cardOrder.get(focusCard));

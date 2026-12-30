@@ -162,13 +162,13 @@ public class MenuButton extends ButtonWidget {
 				int size = MenuIcons.SIZE * px;
 				int ix = x + 8;
 				MenuIcons.draw(icon, ix, y + s + (faceH - size) / 2, px, primary ? Brand.ON_ACCENT : Ease.lerpColor(Brand.ACCENT, Brand.ACCENT_STRONG, h));
-				UiText.text(client.textRenderer, message, ix + size + 8, y + s + (faceH - 8) / 2 + 1, text, UiText.Face.STRONG);
+				UiText.text(client.textRenderer, message, ix + size + 8, y + s + (faceH - 7) / 2, text, UiText.Face.STRONG);
 				break;
 			}
 			case CENTER:
 			default: {
 				int tw = UiText.width(client.textRenderer, message, UiText.Face.STRONG);
-				UiText.text(client.textRenderer, message, x + (width - tw) / 2, y + s + (faceH - 8) / 2 + 1, text, UiText.Face.STRONG);
+				UiText.text(client.textRenderer, message, x + (width - tw) / 2, y + s + (faceH - 7) / 2, text, UiText.Face.STRONG);
 				break;
 			}
 		}

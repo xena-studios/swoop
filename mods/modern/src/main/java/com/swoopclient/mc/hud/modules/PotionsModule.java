@@ -119,9 +119,9 @@ public final class PotionsModule extends HudModule {
 		List<MobEffectInstance> list = effects(client, preview);
 		for (int i = 0; i < list.size(); i++) {
 			MobEffectInstance e = list.get(i);
-			int tw = Draw.width(time(i, e));
+			int tw = HudPainter.width(client, s, time(i, e));
 			if (layout.is("full")) {
-				tw = Math.max(tw, Draw.width(title(i, e)));
+				tw = Math.max(tw, HudPainter.width(client, s, title(i, e)));
 			}
 			w = Math.max(w, ICON + 3 + tw);
 		}

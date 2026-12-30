@@ -47,13 +47,13 @@ public final class TextBox {
 	public void render() {
 		String shown = text;
 		int max = width - 6;
-		while (Draw.width(shown) > max && shown.length() > 0) {
+		while (UiText.width(shown) > max && shown.length() > 0) {
 			shown = shown.substring(1);
 		}
-		Draw.text(shown, x, y + (height - 8) / 2f, color, false);
+		UiText.text(shown, x, y + (height - 8) / 2f, color, false);
 		boolean blink = ((System.nanoTime() - born) / 500_000_000L) % 2 == 0;
 		if (focused && blink) {
-			Draw.rect(x + Draw.width(shown) + 1, y + (height - 9) / 2, 1, 9, color);
+			Draw.rect(x + UiText.width(shown) + 1, y + (height - 9) / 2, 1, 9, color);
 		}
 	}
 

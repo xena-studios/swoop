@@ -98,6 +98,21 @@ public final class HudPainter {
 		return Draw.width(str);
 	}
 
+	/** A line at half size, centred on {@code cx} (a key's clicks per second). */
+	public static void small(Minecraft client, Style s, String str, float cx, float y, int color) {
+		if (s.smooth) {
+			float w = UiText.width(str, UiText.SIZE / 2, UiText.Face.STRONG);
+			if (w >= 0 && UiText.draw(str, cx - w / 2, y, UiText.SIZE / 2, UiText.Face.STRONG, color)) {
+				return;
+			}
+		}
+		Draw.push();
+		Draw.translate(cx, y);
+		Draw.scale(0.5F, 0.5F);
+		Draw.text(str, -Draw.width(str) / 2f, 0, color, s.shadow);
+		Draw.pop();
+	}
+
 	/** Size of a labelled value: {w, h}. An empty label shows the value alone. */
 	public static int[] measure(Minecraft client, Style s, String label, String value) {
 		int[] out = new int[2];

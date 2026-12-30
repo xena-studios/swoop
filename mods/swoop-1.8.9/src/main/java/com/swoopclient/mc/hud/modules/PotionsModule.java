@@ -153,9 +153,9 @@ public final class PotionsModule extends HudModule {
 		List<StatusEffectInstance> list = effects(client, preview);
 		for (int i = 0; i < list.size(); i++) {
 			StatusEffectInstance e = list.get(i);
-			int tw = client.textRenderer.getStringWidth(time(i, e));
+			int tw = HudPainter.width(client, s, time(i, e));
 			if (layout.is("full")) {
-				tw = Math.max(tw, client.textRenderer.getStringWidth(title(client, i, e)));
+				tw = Math.max(tw, HudPainter.width(client, s, title(client, i, e)));
 			}
 			w = Math.max(w, ICON + 3 + tw);
 		}

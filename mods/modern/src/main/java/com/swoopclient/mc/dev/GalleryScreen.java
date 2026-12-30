@@ -96,7 +96,6 @@ public final class GalleryScreen extends BaseScreen {
 		UiStyle.panel(rightX, y, col, ph);
 		int cw = col - 16;
 		UiStyle.card(rightX + 8, y + 8, cw, ph - 16, 0);
-		UiStyle.activeBar(rightX + 8, y + 8, cw, 1);
 		ModuleIcons.draw(Hud.FPS, rightX + 14, y + 14, 16, 0xFFFFFFFF);
 		UiText.text("FPS", rightX + 36, y + 13, UiStyle.text(), UiText.Face.STRONG);
 		UiText.text("Frames per second.", rightX + 36, y + 22, UiStyle.muted(), false);

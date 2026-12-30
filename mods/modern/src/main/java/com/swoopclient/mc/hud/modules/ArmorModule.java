@@ -117,7 +117,7 @@ public final class ArmorModule extends HudModule {
 			return ICON + 3 + BAR;
 		}
 		String l = label(i, s);
-		return ICON + (l.isEmpty() ? 0 : 3 + Draw.width(l));
+		return ICON + (l.isEmpty() ? 0 : 3 + HudPainter.width(client, style(), l));
 	}
 
 	private static final int BAR = 22;
@@ -139,7 +139,7 @@ public final class ArmorModule extends HudModule {
 			w -= GAP * 2;
 		}
 		if (preview && items.isEmpty()) {
-			return Draw.width("Armour") + 2 * style().padX;
+			return HudPainter.width(client, style(), "Armour") + 2 * style().padX;
 		}
 		return Math.max(ICON, w) + 2 * style().padX;
 	}

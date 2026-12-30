@@ -28,45 +28,51 @@ Controls (default Right Shift); every path goes through `SwoopCore.openMenu`.
   - It never hides a HUD element: with elements under it, it moves to the top edge if that's
     clear, else just above them (lower half); with no clear place it stays and draws those
     elements over itself (they take the click there). It settles when a drag ends.
-  - Mods → panel, Mods section. Settings → panel, Preferences.
+  - Mods → panel, Mods section. Settings → panel, Settings section.
   - The middle button is the **quick profile switcher**: it shows the active profile's name
     ("Profiles" when none) and opens a popup above the bar (below it at the top) listing every profile (active one
     marked), "No profile", and "Manage profiles..." (panel, Profiles section).
 
 ### The panel
 
+Laid out like the launcher: a dark rail of sections with an icon over each name, then the page
+with its title, search and buttons in one row, and cards below.
+
 ```
-┌──────────────────────────────────────────────────────────┐
-│ ◆ Swoop                                       [Edit HUD] │
-│ ┌────────────┐ ┌───────────────────────────────────────┐ │
-│ │ Mods    19 │ │ ⌕ Search modules and settings         │ │
-│ │ HUD     12 │ └───────────────────────────────────────┘ │
-│ │ Profiles 3 │ (All) (PvP) (Visual) (Performance) (QoL)  │
-│ │ Preferences│ ┌──────────────────┐ ┌──────────────────┐ │
-│ │            │ │ ▣ Zoom         ★ │ │ ▣ Entity culling ☆│ │
-│ │            │ │ Disabled by      │ │ Skips drawing    │ │
-│ │ PROFILE    │ │ server (...)     │ │ mobs, chests...  │ │
-│ │ PvP        │ │ ⚙            🔒 │ │ ⚙          [==●] │ │
-│ │ [ Done ]   │ └──────────────────┘ └──────────────────┘ │
-└──────────────────────────────────────────────────────────┘
+┌────────┬─────────────────────────────────────────────────┐
+│   ◆    │ Mods   (⌕ Search mods and settings) [Edit HUD] [Done]
+│ ┌────┐ │ [All] [PvP] [Visual] [Performance] [QoL]        │
+│ │ ▦  │ │ ┌─────────────────────┐ ┌─────────────────────┐ │
+│ │Mods│ │ │ ▣ Zoom        ★  🔒 │ │ ▣ Entity culling [●]│ │
+│ └────┘ │ │ Disabled by server  │ │ Skips drawing mobs, │ │
+│  HUD   │ │ (...)               │ │ chests...           │ │
+│Profiles│ └─────────────────────┘ └─────────────────────┘ │
+│Friends │ ┌─────────────────────┐ ┌─────────────────────┐ │
+│Settings│ │ ...                 │ │ ...                 │ │
+└────────┴─────────────────────────────────────────────────┘
 ```
 
-- **Sidebar**: Mods, HUD, Profiles, Friends, Preferences, each with a count (Friends: friends
-  online, shown only with the launcher); sections with nothing in them are hidden (Core alone
-  shows Profiles, Friends and Preferences). Below: a "PROFILE <name>" chip
-  that opens Profiles, and Done. On narrow windows the sections become tabs along the top.
+- **Size**: up to 520 × 320 GUI pixels, never closer than 8 to the window's edge.
+- **Rail** (`UiStyle.rail`, 56 wide): Mods, HUD, Profiles, Friends, Settings, the active one on
+  the accent. Friends shows how many are online (with the launcher). Sections with nothing in
+  them are hidden (Core alone shows Profiles, Friends and Settings). In a window too low for
+  names the rail keeps only the icons. The Menus setting "Settings tabs" moves the sections to a
+  row along the top.
+- **Header**: the page's title, search, "Edit HUD" (full Swoop only) and Done. A narrow window
+  drops the title so search keeps its room.
 - **Mods**: every switchable module that isn't a HUD element; **category chips** (All, PvP,
-  Visual, Performance, Quality of life) filter it. **HUD**: the HUD elements. **Preferences**:
-  a **Style** row of three cards (below), the title-screen and pause-menu layouts (presets
-  Classic, Centred, Sidebar, Dock, Compact, each with a live thumbnail and "Edit layout"), then
-  the always-on modules (groups of settings such as Interface, HUD style, Menus).
-- **Cards** (2 columns, 3 when the list is ≥330 px wide): a 16×16 icon, the name, the
-  description (wrapped, up to three lines), a gear when the module has settings, a star, and the
-  on/off switch. The grid is as tall as its longest description needs (`34 + 9 × lines + control
-  height`, at least two lines), so text never runs under the controls. An accent bar along the
-  top grows from the middle when the module is on. Module rows (Preferences) wrap their
-  description to two lines, and a module's own page shows all of it.
-  - **Favourites**: the star pins a module to the front of every list it's in. Stored in
+  Visual, Performance, Quality of life) filter it, on a second row when they don't fit one.
+  **HUD**: the HUD elements. **Settings**: a **Style** row of three cards (below), the
+  title-screen and pause-menu layouts (presets Classic, Centred, Sidebar, Dock, Compact, each
+  with a live thumbnail and "Edit layout"), then the always-on modules (groups of settings such
+  as Interface, HUD style, Menus).
+- **Cards** (2 columns, 3 when the list is ≥420 px wide, 1 below 250): the 16×16 icon in a tile that lights up
+  while the module is on, the name, the switch, and the description under them (wrapped, up to
+  three lines; the grid is as tall as its longest needs). Module rows (Settings, search results,
+  the list view) wrap their description to two lines; a module's own page shows all of it. A
+  module's settings open inside its own card.
+  - **Favourites**: the star pins a module to the front of every list it's in. It shows on
+    favourites and on the card under the pointer or the keyboard. Stored in
     `swoop.json` → `panel.favourites` (a list of module ids).
   - **Blocked by the server**: muted name and icon, the server's reason in red where the
     description goes, a lock in place of the switch. The page shows the whole reason, wrapped.
@@ -76,15 +82,15 @@ Controls (default Right Shift); every path goes through `SwoopCore.openMenu`.
 - **Search** (top, always there) covers module names, descriptions and setting names across
   every section. A match is a substring or, for queries of 3+ characters, the letters in order
   ("zom" finds Zoom). Matching modules show expanded, so a setting match is visible at once.
-- **Header**: "Edit HUD" (full Swoop only) opens edit mode. The key binding in Controls has the
-  same name ("Edit HUD"; a key bound under its old name, "Edit HUD layout", is kept:
-  `common.KeyRenames` renames the line in options.txt before the game reads it).
+- **"Edit HUD"** opens edit mode. The key binding in Controls has the same name (a key bound under
+  its old name, "Edit HUD layout", is kept: `common.KeyRenames` renames the line in options.txt
+  before the game reads it).
 - **Profiles**: a profile's state shows as chips, as in the launcher: `[ IN USE ]`, `[ DEFAULT ]`
   beside its name, and its switches as "Singleplayer `[ ON ]`" / "Default `[ OFF ]`".
 
 ### Styles
 
-Preferences → Style has three cards; picking one redraws the panel in it at once. Stored as
+Settings → Style has three cards; picking one redraws the panel in it at once. Stored as
 `ui.theme` in swoop.json (`swoop`, `pixel`, `classic`).
 
 | Style | What it looks like |
@@ -94,12 +100,23 @@ Preferences → Style has three cards; picking one redraws the panel in it at on
 | **Minecraft** (stored as `classic`) | Vanilla's widgets and colours, so a resource pack's GUI shows. |
 
 Swoop and Pixel share every screen and layout; only the painting differs, and it all goes
-through `gui/UiStyle` (button faces, switches, sliders, tabs, chips, panels, cards, colours) and
-`Draw.rounded` (smooth or stepped). In those two styles vanilla's own text buttons and sliders
+through `gui/UiStyle` (button faces, switches, sliders, tabs, chips, the rail, titles, panels,
+cards, tiles, colours) and `Draw.rounded` (smooth or stepped). Colours are the launcher's dark
+tokens (`common.Brand`, checked against `tokens.json` by a test), plus two steps above `MUTED`
+for controls under the pointer. The Minecraft style keeps a column of vanilla buttons in place
+of the rail. In those two styles vanilla's own text buttons and sliders
 (Options, Video Settings, Multiplayer...) are painted by the same `UiStyle` painter: on 1.8.9
 `ButtonWidgetMixin` (exactly `ButtonWidget`, `OptionButtonWidget` and `OptionSliderWidget`), on
 modern `menus/VanillaButtons` from `AbstractButtonMixin` and `AbstractSliderButtonMixin` (vanilla's
 classes only, with a label; icon buttons, checkboxes and other mods' widgets draw themselves).
+
+### Type
+
+In the Swoop style: **DM Sans** Medium for running text and SemiBold for names and buttons, both 9
+GUI pixels; **Epilogue** for page titles (16) and the wordmark; **Pixelify Sans** only for the
+rail's names and status chips, always asked for by the caller. Baked at GUI scales 1 to 4 and 6 so
+text lands on whole screen pixels at the scales people play at, and spaced by the fonts' true
+advances. Pixel and Minecraft styles use Minecraft's own font throughout.
 
 ### The HUD
 
@@ -113,7 +130,8 @@ the nearest of the four, and the old "Use HUD style" (`style.shared`) becomes th
 
 ### Icons
 
-Original 16×16 pixel art, one per module, generated by `mods/swoop-1.8.9/tools/module_icons.py`
+The panel's own icons (sections, search, star, lock) are one-colour bitmaps in `common.Glyph`,
+drawn in the colour of the text beside them. Module icons: original 16×16 pixel art, one per module, generated by `mods/swoop-1.8.9/tools/module_icons.py`
 into `assets/swoop/textures/gui/module_icons.png` (8 columns) and `module_icons.txt` (ids in cell
 order). Modules without an icon get their initial on a rounded tile. The modern mod uses the same
 atlas and index file. No Mojang art.
@@ -230,8 +248,9 @@ All on the shared motion clock (`common.motion`), Swoop and Pixel styles; the Mi
 | Screen changes (edit mode ↔ panel, close) | `ScreenTransition`: the old frame fades out, sliding 14 px the way you go |
 | Cards | Rise 6 px and fade in, 22 ms apart (first 12 cards), `Motion.MEDIUM` |
 | Section / chip / page change | The list slides 12 px in from the side you're going, cards stagger again |
-| Switches | Knob and fill animate (`Motion.SMALL`); the card's top bar grows from the middle |
-| Hover / focus | Card background eases (`Motion.HOVER`); focus is a 1 px accent outline |
+| Switches | Knob and fill animate (`Motion.SMALL`); the module's icon tile lights up with them |
+| Sections | The accent highlight glides to the picked one (`Motion.MEDIUM`); names change colour at its edge |
+| Hover / focus | Card background eases (`Motion.HOVER`); focus is a 1 px accent ring that follows the card's corners |
 | Scrolling | Wheel input sets a target; the list eases to it (`Motion.MEDIUM`) |
 
 ## 5. Blur

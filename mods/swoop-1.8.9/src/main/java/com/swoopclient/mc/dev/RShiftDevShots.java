@@ -11,6 +11,7 @@ import com.swoopclient.mc.core.Profiles;
 import com.swoopclient.mc.gui.SwoopSettingsScreen;
 import com.swoopclient.mc.gui.Interface;
 import com.swoopclient.mc.hud.HudEditorScreen;
+import com.swoopclient.mc.menus.Menus;
 import com.swoopclient.mc.menus.SwoopTitleScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ConnectScreen;
@@ -464,6 +465,26 @@ public final class RShiftDevShots {
 			}
 		});
 		snap(c, "17-classic-panel");
+		for (final String look : new String[] {"pixel-mods", "pixel-settings", "tabs-top", "list"}) {
+			then(12, new Runnable() {
+				@Override
+				public void run() {
+					Menus.SETTINGS_TABS.set(look.equals("tabs-top") ? "top" : "side");
+					Menus.SETTINGS_VIEW.set(look.equals("list") ? "list" : "grid");
+					SwoopCore.config().setTheme(look.startsWith("pixel") ? UiTheme.PIXEL : UiTheme.SWOOP);
+					c.setScreen(new SwoopSettingsScreen(null, look.equals("pixel-settings") ? SwoopSettingsScreen.Section.PREFERENCES
+							: SwoopSettingsScreen.Section.MODS));
+				}
+			});
+			snap(c, "17-" + look);
+		}
+		then(1, new Runnable() {
+			@Override
+			public void run() {
+				Menus.SETTINGS_VIEW.set("grid");
+				SwoopCore.config().setTheme(UiTheme.CLASSIC);
+			}
+		});
 		then(4, new Runnable() {
 			@Override
 			public void run() {

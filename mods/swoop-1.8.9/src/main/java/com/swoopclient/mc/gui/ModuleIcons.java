@@ -32,8 +32,8 @@ public final class ModuleIcons {
 		Draw.rounded(x + size / 8, y + size / 8, size * 3 / 4, size * 3 / 4, Brand.MUTED);
 		String s = m.name().isEmpty() ? "?" : m.name().substring(0, 1).toUpperCase(Locale.ROOT);
 		MinecraftClient c = MinecraftClient.getInstance();
-		int tw = c.textRenderer.getStringWidth(s);
-		Draw.text(c.textRenderer, s, x + (size - tw) / 2f, y + (size - 8) / 2f + 1, Brand.ACCENT, false);
+		int tw = UiText.width(c.textRenderer, s, UiText.Face.STRONG);
+		UiText.text(c.textRenderer, s, x + (size - tw) / 2f, y + (size - 8) / 2f + 1, Brand.ACCENT, UiText.Face.STRONG);
 	}
 
 	private static synchronized Map<String, Integer> cells() {
