@@ -194,8 +194,8 @@ Known gaps to close (from the agents' reports):
 - Resource pack on 1.13–1.19.4: checked in 1.13.2, 1.16.5 and 1.19.4 (packs/swoop/README.md,
   "Older versions"). Villager, 1.19.4 smithing, effect cards and the accessibility button fixed;
   left as documented: 1.13 effect icons, 1.16–1.19.3 smithing table and pre-1.19.3 creative tabs
-  (same file paths as 1.20.1 with another layout, so one zip can't serve both), loom and
-  cartography table stay vanilla. **Moved to 0.1.x** (a separate legacy pack zip if players ask).
+  (same file paths as 1.20.1 with another layout, so one zip can't serve both). Loom,
+  cartography table, recipe book and toasts are covered since. **Moved to 0.1.x** (a separate legacy pack zip if players ask).
 - Quilt on the newest version only once Quilt publishes a build for it (the creator already hides
   loaders without builds).
 - Install-and-restart of an update with the real key and the GitHub manifests (first signed

@@ -7,8 +7,7 @@ packs/swoop/dist/preview-<name>.png. Needs Pillow.
 
 Packs:
 - 1.8.9: Minecraft 1.8.9 (pack_format 1).
-- 1.7.10, 1.9.4, 1.12.2: the 1.8.9 pack for the other Legacy Fabric versions
-  (build_legacy.py).
+- 1.7.10, 1.9.4, 1.12.2: the same for the other Legacy Fabric versions.
 - modern: one pack for 1.20.1 through 26.x (root files, plus the swoop_modern
   overlay for 1.20.2+ and swoop_1_21_4 for 1.21.4+).
 """
@@ -21,20 +20,17 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import build_189  # noqa: E402
+import build_modern  # noqa: E402  (first: it loads menus.py and sheets.py)
 import build_legacy  # noqa: E402
-import build_modern  # noqa: E402
-from draw import LABEL_TEXT, SWOOP, contrast  # noqa: E402
+import checks  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 
 PACKS = {
-    "1.8.9": build_189,
-    "modern": build_modern,
-    # 1.7.10 and 1.9.4 to 1.12.2 (the other Legacy Fabric versions): see build_legacy.
-    **build_legacy.PACKS,
+    "modern": build_modern,        # 1.20.1 to 26.x
+    **build_legacy.PACKS,          # 1.8.9, 1.7.10, 1.9.4 and 1.12.2
 }
 
 
@@ -105,14 +101,14 @@ def preview(name, mod):
 
 
 def main():
-    ratio = contrast(LABEL_TEXT, SWOOP)
-    assert ratio >= 4.5, f"label contrast too low: {ratio:.2f}"
+    checks.check_tokens()
+    ratio = checks.check_text()
     only = sys.argv[1:]
     for name, mod in PACKS.items():
         if only and name not in only:
             continue
         zpath, n = build(name, mod)
-        print(f"{name}: {zpath}  ({n} textures, label contrast {ratio:.1f}:1)")
+        print(f"{name}: {zpath}  ({n} textures, lowest text contrast {ratio:.1f}:1)")
 
 
 if __name__ == "__main__":

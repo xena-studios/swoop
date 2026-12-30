@@ -7,6 +7,70 @@ the game uses (column + 8 * row in the 8-wide grid).
 from draw import glyph
 
 S = {  # 14 x 14 shapes; '#' main colour, 'o' outline, '+' highlight
+    "rise": [
+        "......oo......",
+        ".....o++o.....",
+        "....o+##+o....",
+        "...o######o...",
+        "...ooo##ooo...",
+        ".....o##o.....",
+        ".....oooo.....",
+        "..............",
+        ".....oooo.....",
+        ".....o##o.....",
+        ".....oooo.....",
+        "..oooo..oooo..",
+        "..o##o..o##o..",
+        "..oooo..oooo..",
+    ],
+    "glow": [
+        "......oo......",
+        "..oo.o++o.oo..",
+        ".o+#oo##oo#+o.",
+        ".o##oooooo##o.",
+        "..ooo++##ooo..",
+        ".ooo++####ooo.",
+        "o+#o+#####o##o",
+        "o+#o######o##o",
+        ".ooo######ooo.",
+        "..ooo####ooo..",
+        ".o##oooooo##o.",
+        ".o##oo##oo##o.",
+        "..oo.o##o.oo..",
+        "......oo......",
+    ],
+    "clover": [
+        "...ooo..ooo...",
+        "..o++#oo+##o..",
+        ".o++##oo####o.",
+        ".o+###oo####o.",
+        "..o##########o",
+        "...ooo##oooo..",
+        "..oooo##ooo...",
+        ".o++###+###o..",
+        "o++###oo####o.",
+        ".o####oo####o.",
+        "..o##oo#o##o..",
+        "...oo.o#ooo...",
+        ".......o#o....",
+        "........oo....",
+    ],
+    "wilted": [
+        "..............",
+        ".....ooooo....",
+        "....o++###o...",
+        "...o+######o..",
+        "...o#oo####o..",
+        "...oo..o##o...",
+        "...o#o.o##o...",
+        "..o+##oo#o....",
+        "..o###oo#o....",
+        "...ooo.o#o....",
+        ".......o#o....",
+        "......o##o....",
+        "......o#o.....",
+        ".......o......",
+    ],
     "heart": [
         "..............",
         ".oooo....oooo.",
@@ -264,10 +328,16 @@ EFFECTS = {
     23: ("plus", (248, 125, 35)),           # health boost
 }
 EFFECTS[18] = ("heart", (230, 180, 40))
+EFFECTS_19 = {  # new in 1.9
+    19: ("rise", (206, 255, 255)),         # levitation
+    20: ("glow", (148, 160, 97)),          # glowing
+    21: ("clover", (51, 153, 0)),          # luck
+    22: ("wilted", (192, 164, 77)),        # bad luck
+}
 
 
-def draw_effects(img, x0, y0):
-    for idx, (shape, rgb) in EFFECTS.items():
+def draw_effects(img, x0, y0, since_19=False):
+    for idx, (shape, rgb) in {**EFFECTS, **(EFFECTS_19 if since_19 else {})}.items():
         cx = x0 + (idx % 8) * 18 + 2
         cy = y0 + (idx // 8) * 18 + 2
         # lift dark potion colours so the icon reads on a dark card
