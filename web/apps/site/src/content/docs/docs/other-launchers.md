@@ -31,8 +31,6 @@ The launcher installs Minecraft, the loader and the mods for you.
    - **Official launcher**: install the loader with its installer first (Fabric, Quilt, Legacy Fabric, Forge or NeoForge), then use the `mods` folder in your Minecraft folder (`%appdata%\.minecraft` on Windows, `~/Library/Application Support/minecraft` on macOS, `~/.minecraft` on Linux).
 3. Start the game with that loader.
 
-Where only Swoop Core exists (1.7.10), you get Swoop's settings and the [Server API](/docs/server-api/), but not the HUD or menus yet.
-
 ## What's different from Swoop's launcher
 
 - **Updates:** other launchers don't update Swoop. Download the files again when a new version is out.

@@ -10,6 +10,9 @@ package com.swoopclient.common.hud;
  * window at the largest GUI scale it allows. The row at 0.08 is left to the compass.
  */
 public enum InfoElement {
+	LOW_FPS("lowfps", "1% low FPS", "1% low", "Your frame rate in the slowest moments, which is what a stutter feels like.", "88 FPS", 0.27, 0.72, false),
+	FRAME_TIME("frametime", "Frame time", "Frame", "How long each frame takes to draw.", "6.9 ms", 0.27, 0.79, false),
+	TPS("tps", "Server TPS", "TPS", "How well the server is keeping up. 20 is full speed.", "20.0", 0.66, 0.72, false),
 	MEMORY("memory", "Memory", "Memory", "How much of the memory given to the game is in use.", "41%", 0.27, 0, false),
 	SESSION("session", "Session time", "Session", "How long the game has been running.", "1:24:05", 0.27, 0.16, false),
 	STOPWATCH("stopwatch", "Stopwatch", "Stopwatch", "Starts, stops and clears with one key, which you pick in Controls.", "0:12.4", 0.27, 0.24, false),

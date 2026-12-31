@@ -354,7 +354,7 @@ final class DebugData {
 		s.row("Players", Integer.toString(client.getNetworkHandler().getPlayerList().size()));
 		//?}
 		if (f3.tps.isOn()) {
-			double tps = f3.tpsEstimator.tps();
+			double tps = com.swoopclient.common.debug.TpsEstimator.SERVER.tps();
 			s.row("TPS (estimated)", Double.isNaN(tps) ? "measuring" : String.format("%.1f", tps),
 					Double.isNaN(tps) ? Level.NONE : Level.higherIsBetter(tps, 19, 15));
 		}

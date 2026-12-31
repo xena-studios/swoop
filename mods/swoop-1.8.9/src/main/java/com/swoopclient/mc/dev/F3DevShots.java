@@ -95,11 +95,8 @@ public final class F3DevShots {
 			case 242:
 				cmd(c, "/gamerule reducedDebugInfo false");
 				c.options.debugEnabled = false;
-				BetterF3.PINS.setUserEnabled(true);
 				break;
-			case 260: shot(c, "f3-8-pins"); break;
 			case 262:
-				BetterF3.PINS.setUserEnabled(false);
 				c.options.debugEnabled = false;
 				break;
 			case 264:

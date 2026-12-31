@@ -101,6 +101,10 @@ pub fn loaders_for(kind: Kind, target: &Target) -> Result<Vec<&'static str>, Str
         // Quilt runs Fabric mods too.
         (Kind::Mod, "quilt") => Ok(vec!["quilt", "fabric"]),
         (Kind::Mod, "forge") => Ok(vec!["forge"]),
+        // The first NeoForge still ran Forge's mods.
+        (Kind::Mod, "neoforge") if target.game == crate::forge::NEOFORGE_AS_FORGE => {
+            Ok(vec!["neoforge", "forge"])
+        }
         (Kind::Mod, "neoforge") => Ok(vec!["neoforge"]),
         (Kind::Mod, "ornithe") => Ok(vec!["ornithe"]),
         (Kind::Mod, "babric") => Ok(vec!["babric"]),

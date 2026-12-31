@@ -224,7 +224,13 @@ pub fn swoop_jars(game: &str, loader: Loader) -> Vec<SwoopJar> {
     needed(game, &[], &[])
         .filter(|m| match m.kind {
             Kind::FabricMod => loader.is_fabric_like(),
-            Kind::ModsFolder(l) => l == loader,
+            // NeoForge for 1.20.1 runs Forge's mods.
+            Kind::ModsFolder(l) => {
+                l == loader
+                    || (l == Loader::Forge
+                        && loader == Loader::NeoForge
+                        && game == crate::forge::NEOFORGE_AS_FORGE)
+            }
             Kind::Agent => false,
         })
         .map(|m| SwoopJar {
@@ -503,7 +509,12 @@ mod tests {
                 ]
             );
         }
-        assert!(swoop_jars("1.8.8", Loader::Forge).is_empty());
+        // Forge's 1.8.8 and 1.8.9 share a build.
+        assert_eq!(
+            swoop_jars("1.8.8", Loader::Forge).len(),
+            swoop_jars("1.8.9", Loader::Forge).len()
+        );
+        assert!(swoop_jars("1.8.7", Loader::Forge).is_empty());
         // One modern jar covers a node's game versions, e.g. 1.21.10's covers 1.21.9.
         for (game, node) in [
             ("26.3", "26.3"),
@@ -888,9 +899,16 @@ mod tests {
                 );
             }
         }
-        // Swoop has no NeoForge 1.20.1 build. 26.1, 26.1.1, 1.21.6 and 1.20.3 have only NeoForge
+        // 1.20.1's NeoForge runs Forge's mods, so it gets the Forge build.
+        assert_eq!(names("1.20.1"), {
+            swoop_jars("1.20.1", Loader::Forge)
+                .iter()
+                .map(|m| m.file)
+                .collect::<Vec<_>>()
+        });
+        // 26.1, 26.1.1, 1.21.6 and 1.20.3 have only NeoForge
         // betas the jars don't run on (docs/modern-status.md).
-        for game in ["1.20.1", "1.19.4", "26.1", "26.1.1", "1.21.6", "1.20.3"] {
+        for game in ["1.19.4", "26.1", "26.1.1", "1.21.6", "1.20.3"] {
             assert!(names(game).is_empty(), "{game}");
         }
     }

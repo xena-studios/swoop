@@ -11,7 +11,7 @@ Core). Forge 1.8.9 is also in
 |---|---|---|---|---|
 | 1.7.10 | `swoop-1.7.10` | Core, Swoop | Core (without the performance modules), Swoop | Yes |
 | 1.8, 1.8.1 | `swoop-1.8` | Core, Swoop | 1.8: Core, Swoop (no Forge for 1.8.1) | Yes |
-| 1.8.2 to 1.8.9 | `swoop-1.8.9` | Core, Swoop | 1.8.9: Core, Swoop | Yes |
+| 1.8.2 to 1.8.9 | `swoop-1.8.9` | Core, Swoop | 1.8.8 and 1.8.9: Core, Swoop (no Forge for the others) | Yes |
 | 1.9.4 | `swoop-1.9.4` | 1.9.4 (no Legacy Fabric for 1.9 to 1.9.3) | 1.9.4 (not Forge's 1.9 build) | Yes |
 | 1.10, 1.10.2 | `swoop-1.10.2` | 1.10.2 (no Legacy Fabric for 1.10, 1.10.1) | 1.10 and 1.10.2 | Yes |
 | 1.11, 1.11.2 | `swoop-1.11.2` | 1.11.2 (no Legacy Fabric for 1.11, 1.11.1) | 1.11 and 1.11.2 | Yes |
@@ -207,7 +207,7 @@ and copies the jars into `crates/swoop-core/src/compat/`.
     tint. The poses are drawn with 1.8's hand and item-model transforms and the item's own model
     without this version's first-person transform, so Forge (which applies those transforms its
     own way) and Legacy Fabric show the same picture as 1.8.9.
-- **Forge 1.10, 1.11, 1.12 and 1.12.1** run the 1.10.2, 1.11.2 and 1.12.2 Forge jars: their
+- **Forge 1.8.8, 1.10, 1.11, 1.12 and 1.12.1** run the 1.8.9, 1.10.2, 1.11.2 and 1.12.2 Forge jars: their
   SRG names match, and `forge_minecraft` in each version's `gradle.properties` widens
   `acceptedMinecraftVersions` (for example `[1.12,1.12.2]`). Forge 1.9 isn't covered: it moves a
   render section by `BlockPos` (1.9.4 by x, y, z), and Mixin 0.7 fails on a missing target even
@@ -407,7 +407,7 @@ version projects apply it after `legacy-versions.gradle` and `mod.gradle`, and `
 Forge replaces `GuiIngame.renderGameOverlay` (SRG `func_175180_a`, 1.7.10 `func_73830_a`) with
 its own, which never calls vanilla's. As on 1.8.9:
 
-- `ForgeHudMixin` draws Swoop's HUD and the toggle sprint/sneak line at the end of Forge's method
+- `ForgeHudMixin` draws Swoop's HUD at the end of Forge's method
   (full jar).
 - `ForgeToastsMixin` draws the Server API notices there (Core jar, all versions, 1.7.10 too).
 

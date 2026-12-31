@@ -26,6 +26,16 @@ public final class Hitboxes {
 		*///?}
 	}
 
+	/** Whether vanilla's eye-height box is left out (the module is on, "Eye height" off). */
+	public static boolean hidesEyes() {
+		return Tweaks.hitboxes != null && Tweaks.hitboxes.isActive() && !Tweaks.hbEyes.isOn();
+	}
+
+	/** Whether vanilla's look-direction line is left out (the module is on, "Look direction" off). */
+	public static boolean hidesLook() {
+		return Tweaks.hitboxes != null && Tweaks.hitboxes.isActive() && !Tweaks.hbLook.isOn();
+	}
+
 	/** The colour for the box of the entity being drawn, or {@code vanilla} when the module is off. */
 	public static int colour(int vanilla) {
 		Entity e = drawing;

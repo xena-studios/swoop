@@ -26,7 +26,6 @@ public final class BetterF3 extends Module {
 	private static final String[] SECTION_NAMES = {"Performance", "Position", "Target", "System", "Server"};
 	public static final BetterF3 MODULE = new BetterF3();
 	/** A few debug lines kept on screen during play. */
-	public static final DebugPinsModule PINS = new DebugPinsModule();
 
 
 	public final BoolSetting vanilla;
@@ -53,7 +52,6 @@ public final class BetterF3 extends Module {
 	public final BoolSetting tps;
 	public final BoolSetting blocked;
 
-	final TpsEstimator tpsEstimator = new TpsEstimator();
 	final MemoryHistory memory = new MemoryHistory();
 
 	private BetterF3() {
@@ -102,7 +100,6 @@ public final class BetterF3 extends Module {
 
 	public static void register(Modules modules) {
 		modules.register(MODULE);
-		Hud.add(PINS);
 	}
 
 	/** Whether Swoop draws the debug screen (otherwise vanilla does). */
@@ -116,7 +113,7 @@ public final class BetterF3 extends Module {
 		DebugScreen.tick(client);
 		if (client.world != lastWorld) {
 			lastWorld = client.world;
-			MODULE.tpsEstimator.reset(); // another world or server
+			TpsEstimator.SERVER.reset(); // another world or server
 		}
 		MODULE.memory.sample();
 	}
@@ -125,7 +122,7 @@ public final class BetterF3 extends Module {
 
 	/** A world time packet from the server, as it arrives on the network thread. */
 	public static void onServerTime(long worldTicks) {
-		MODULE.tpsEstimator.sample(worldTicks, System.nanoTime());
+		TpsEstimator.SERVER.sample(worldTicks, System.nanoTime());
 	}
 
 	/** Draws the debug screen in place of vanilla's. */

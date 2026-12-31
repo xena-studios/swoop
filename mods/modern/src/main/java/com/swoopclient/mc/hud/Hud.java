@@ -105,6 +105,7 @@ public final class Hud {
 
 	/** After the vanilla HUD each frame. */
 	public static void render() {
+		com.swoopclient.common.debug.FrameLog.GAME.frame(System.nanoTime());
 		Minecraft client = Mc.client();
 		if (com.swoopclient.mc.core.BuildFlags.DEV && com.swoopclient.mc.dev.HudPixelCheck.checkingF3()) {
 			com.swoopclient.mc.dev.HudPixelCheck.frame();

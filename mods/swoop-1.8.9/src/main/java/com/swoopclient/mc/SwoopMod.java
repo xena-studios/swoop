@@ -35,6 +35,7 @@ public final class SwoopMod {
 		com.swoopclient.common.menus.MenuLayout.modListButton = "forge".equals(com.swoopclient.mc.core.Platform.loader());
 		Hud.init();
 		com.swoopclient.mc.tweaks.Tweaks.register(MODULES);
+		Hud.add(new com.swoopclient.mc.tweaks.SprintStatusModule()); // its status comes from Toggle Sprint
 		com.swoopclient.mc.waypoints.Waypoints.register(MODULES);
 		Menus.register(MODULES);
 		com.swoopclient.mc.debug.BetterF3.register(MODULES);
@@ -42,6 +43,7 @@ public final class SwoopMod {
 		com.swoopclient.mc.skins.Skins3D.register(MODULES);
 		SwoopCore.addKey(Hud.EDIT_KEY);
 		SwoopCore.addKey(Hud.STOPWATCH_KEY);
+		SwoopCore.addKey(com.swoopclient.mc.tweaks.Tweaks.ZOOM_KEY);
 		SwoopCore.setFeatures(new FullFeatures());
 	}
 
@@ -57,6 +59,7 @@ public final class SwoopMod {
 	public static void init() {
 		SwoopCore.addKey(Hud.STOPWATCH_KEY);
 		SwoopCore.addKey(Hud.EDIT_KEY); // again: null above if Hud was loading then
+		SwoopCore.addKey(com.swoopclient.mc.tweaks.Tweaks.ZOOM_KEY);
 		BuiltinPack.install(com.swoopclient.mc.core.Platform.gameDir());
 		com.swoopclient.mc.safety.Session.start(MODULES); // again, now with the full mod's modules
 		SwoopCore.onTick(new SwoopCore.Tick() {

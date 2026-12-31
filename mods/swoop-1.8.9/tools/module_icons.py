@@ -321,14 +321,6 @@ def betterf3(i):
     i.rect(3, 12, 7, 1, M)
 
 
-def debugpins(i):  # a pin with lines
-    i.rect(3, 4, 6, 1, M)
-    i.rect(3, 7, 8, 1, M)
-    i.rect(3, 10, 5, 1, M)
-    i.circle(11.5, 4, 2, A, fill=True)
-    i.line(11, 6, 11, 9, A)
-
-
 def hudstyle(i):  # a palette
     i.circle(8, 8, 6, M, fill=True)
     i.circle(10, 10, 1.6, (0, 0, 0, 0), fill=True)
@@ -521,6 +513,33 @@ def freeslots(i):  # inventory slots, one taken
     i.rect(4, 4, 2, 2, A)
 
 
+def lowfps(i):  # a frame rate that dips
+    i.line(1, 5, 4, 5)
+    i.line(5, 6, 6, 10)
+    i.rect(6, 11, 3, 3, A)
+    i.line(9, 10, 10, 6)
+    i.line(11, 5, 14, 5)
+
+
+def frametime(i):  # one frame, measured
+    i.box(2, 2, 12, 8)
+    i.rect(4, 4, 8, 4, M)
+    i.rect(2, 13, 12, 1, A)
+    i.rect(2, 12, 1, 3, A)
+    i.rect(13, 12, 1, 3, A)
+
+
+def tps(i):  # a server with its pulse
+    i.box(1, 1, 14, 5)
+    i.p(3, 3, G)
+    i.p(5, 3, G)
+    i.line(1, 11, 5, 11, A)
+    i.line(6, 10, 7, 8, A)
+    i.line(8, 9, 9, 13, A)
+    i.line(10, 12, 11, 11, A)
+    i.line(12, 11, 14, 11, A)
+
+
 ICONS = [
     ("fps", fps), ("cps", cps), ("keystrokes", keystrokes), ("armor", armor),
     ("potions", potions), ("coords", coords), ("ping", ping), ("clock", clock),
@@ -529,13 +548,14 @@ ICONS = [
     ("lowfire", lowfire), ("particles", particles), ("clearwater", clearwater), ("nofog", nofog),
     ("oldanimations", oldanimations), ("togglesprint", togglesprint), ("waypoints", waypoints), ("skins3d", skins3d),
     ("perf.entityculling", entityculling), ("perf.chunks", chunks), ("perf.memory", memory), ("perf.renderer", renderer),
-    ("betterf3", betterf3), ("debugpins", debugpins), ("hudstyle", hudstyle), ("interface", interface),
+    ("betterf3", betterf3), ("sprintstatus", togglesprint), ("hudstyle", hudstyle), ("interface", interface),
     ("menus", menus), ("cosmetics", cosmetics), ("badges", badges), ("friendtoasts", friendtoasts),
     ("compass", compass), ("memory", ram), ("session", session), ("stopwatch", stopwatch),
     ("server", server), ("online", online), ("worldtime", worldtime), ("day", day),
     ("light", light), ("speed", speed), ("rotation", rotation), ("nethercoords", nethercoords),
     ("saturation", saturation), ("xp", xp), ("arrows", arrows), ("helditems", helditems),
     ("totems", totems), ("freeslots", freeslots),
+    ("lowfps", lowfps), ("frametime", frametime), ("tps", tps),
 ]
 
 

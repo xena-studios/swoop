@@ -97,6 +97,7 @@ const COVERS: &[(&str, &[&str])] = &[
     // Forge. Its builds of a legacy version's earlier releases have the same SRG names
     // (`forge_minecraft` in the build's gradle.properties). Forge 1.9 isn't covered: it moves
     // render sections by `BlockPos`, which the renderer's 1.9.4 hook doesn't find there.
+    ("1.8.9-forge", &["1.8.8", "1.8.9"]),
     ("1.10.2-forge", &["1.10", "1.10.2"]),
     ("1.11.2-forge", &["1.11", "1.11.2"]),
     ("1.12.2-forge", &["1.12", "1.12.1", "1.12.2"]),

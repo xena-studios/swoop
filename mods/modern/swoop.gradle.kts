@@ -130,14 +130,14 @@ val cosmeticsMixins =
     // The Swoop badge in the tab list and on name tags (docs/core-social.md, hook 4).
     listOf("TabBadgeMixin", "NameTagMarkMixin", "NameTagDrawMixin")
 // The same for the full mod's 3D skins.
-val skinsMixins = listOf("PlayerModelMixin", "Skins3DMixin", "SkinManagerAccessor")
+val skinsMixins = listOf("PlayerModelMixin", "Skins3DMixin", "SkinManagerAccessor", "SkullSkinMixin", "SkullModelMixin")
 // Menus (title, pause, loading overlay) are restyled in place on every loader.
 val menuMixins = listOf("AbstractButtonMixin", "AbstractSliderButtonMixin", "SliderAccessor", "LoadingOverlayMixin", "LogoRendererMixin", "PanoramaMixin",
     "PauseScreenMixin", "ScreenInvoker", "ScreenMixin", "SplashRendererMixin", "TitleScreenMixin", "WidgetAccessor", "WindowMixin") +
     // Tweaks (mc.tweaks): zoom, crosshair, hit colour, low fire, particles, water and fog, fullbright, hitboxes, held item.
     listOf("OptionInstanceAccessor", "OverlayTextureMixin", "TweaksAttackMixin", "TweaksCrosshairMixin", "TweaksFogMixin",
         "TweaksFovMixin", "GameRendererInvoker", "BetterF3Mixin", "DebugEntriesMixin", "DebugCollectorAccessor", "LateDepthClearMixin", "MobsOutOfViewMixin", "FrustumAccessor",
-        "HitColourGlMixin", "KeyHoldMixin", "TweaksHandMixin", "TweaksHitboxMixin", "TweaksLightMixin", "TweaksParticlesMixin", "TweaksScreenEffectMixin")
+        "HitColourGlMixin", "KeyHoldMixin", "TweaksHandMixin", "TweaksHitboxMixin", "TweaksHitboxEyesMixin", "ServerTimeMixin", "TweaksLightMixin", "TweaksParticlesMixin", "TweaksScreenEffectMixin")
 val fullMixins = when (loader) {
     "fabric" -> listOf("HudMixin", "MouseHandlerMixin", "WindowTitleMixin")
     else -> listOf("MouseHandlerMixin", "WindowTitleMixin")
@@ -155,12 +155,12 @@ fun mcAtLeast(v: String): Boolean {
     }
     return true
 }
-val mixinSince = mapOf("LateDepthClearMixin" to "26.4", "MobsOutOfViewMixin" to "26.4", "FrustumAccessor" to "26.4", "DebugEntriesMixin" to "26.4", "DebugCollectorAccessor" to "26.4", "SplashRendererMixin" to "1.20", "LoadingOverlayMixin" to "1.14", "LogoRendererMixin" to "1.19.4", "AbstractSliderButtonMixin" to "1.19.4", "OptionInstanceAccessor" to "1.19",
+val mixinSince = mapOf("LateDepthClearMixin" to "26.4", "MobsOutOfViewMixin" to "26.4", "TweaksHitboxEyesMixin" to "1.21.5", "FrustumAccessor" to "26.4", "DebugEntriesMixin" to "26.4", "DebugCollectorAccessor" to "26.4", "SplashRendererMixin" to "1.20", "LoadingOverlayMixin" to "1.14", "LogoRendererMixin" to "1.19.4", "AbstractSliderButtonMixin" to "1.19.4", "OptionInstanceAccessor" to "1.19",
     // 1.14 and before tint hurt mobs with GL state (HitColourGlMixin instead) and set the window title once.
     "OverlayTextureMixin" to "1.15", "WindowTitleMixin" to "1.15")
 // Before 1.15 only: the hurt tint's GL colour, the keys Toggle Sprint holds (no vanilla toggles
 // there) and the Screen invoker (1.13/1.14 name its methods differently).
-val mixinBefore = mapOf("HitColourGlMixin" to "1.15", "KeyHoldMixin" to "1.15", "ScreenInvoker" to "1.15",
+val mixinBefore = mapOf("TweaksHitboxEyesMixin" to "1.21.11", "HitColourGlMixin" to "1.15", "KeyHoldMixin" to "1.15", "ScreenInvoker" to "1.15",
     // 1.20.2 rewrote Connection.sendPacket.
     "ConnectionAutoReadMixin" to "1.20.2")
 fun forThisVersion(mixins: List<String>) =

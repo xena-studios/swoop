@@ -1378,7 +1378,10 @@ fn mmc_components(
     let patch = std::fs::read_to_string(dir.join(INTERMEDIARY_PATCH)).unwrap_or_default();
     let patched = |by: &str| patch.contains(by);
     let (loader, lv) = if let Some(v) = get("net.neoforged") {
-        (Loader::NeoForge, Some(v))
+        (
+            Loader::NeoForge,
+            Some(crate::forge::neoforge_version(&v).into()),
+        )
     } else if let Some(v) = get("net.minecraftforge") {
         (Loader::Forge, Some(forge_full(&game, &v)))
     } else if let Some(v) = get("org.quiltmc.quilt-loader") {
@@ -1492,7 +1495,10 @@ fn cf_loader(info: &CfInstance) -> (String, Loader, Option<String>) {
 fn parse_cf_loader_id(id: &str, game: &str) -> (Loader, Option<String>) {
     let strip_game = |v: &str| v.strip_suffix(&format!("-{game}")).unwrap_or(v).to_string();
     if let Some(v) = id.strip_prefix("neoforge-") {
-        (Loader::NeoForge, Some(v.to_string()))
+        (
+            Loader::NeoForge,
+            Some(crate::forge::neoforge_version(v).to_string()),
+        )
     } else if let Some(v) = id.strip_prefix("forge-") {
         (Loader::Forge, Some(forge_full(game, v)))
     } else if let Some(v) = id.strip_prefix("fabric-") {
@@ -1539,6 +1545,8 @@ fn atl_loader(info: &AtlInstance) -> (Loader, Option<String>) {
             };
             let v = if loader == Loader::Forge {
                 forge_full(&info.id, &l.version)
+            } else if loader == Loader::NeoForge {
+                crate::forge::neoforge_version(&l.version).to_string()
             } else {
                 l.version.clone()
             };

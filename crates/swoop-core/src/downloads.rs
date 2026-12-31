@@ -282,7 +282,12 @@ mod tests {
         assert!(find("1.7.10", "legacy-fabric").unwrap().jars.full.is_some());
         // NeoForge and Forge.
         assert!(find("26.4", "neoforge").is_some());
-        assert!(find("1.20.1", "neoforge").is_none());
+        assert!(find("1.20.3", "neoforge").is_none());
+        // Forge's build, under the loader the player is looking for.
+        assert_eq!(
+            find("1.20.1", "neoforge").unwrap().jars.core,
+            "swoop-core-1.20.1-neoforge.jar"
+        );
         assert_eq!(
             find("26.4", "forge").unwrap().jars.core,
             "swoop-core-26.4.1-forge.jar"

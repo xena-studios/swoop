@@ -58,6 +58,25 @@ fn artifact(loader: Loader) -> (&'static str, &'static str) {
     }
 }
 
+/// NeoForge's first builds, for this version alone, are a continuation of Forge 47: published
+/// as "forge" ("1.20.1-47.1.106"), and they run Forge's mods.
+pub const NEOFORGE_AS_FORGE: &str = "1.20.1";
+const NEOFORGE_AS_FORGE_PATH: &str = "net/neoforged/forge";
+
+/// A NeoForge version as Swoop stores it: packs and launchers write 1.20.1's either as
+/// "47.1.106" or "1.20.1-47.1.106".
+pub fn neoforge_version(named: &str) -> &str {
+    named
+        .strip_prefix(NEOFORGE_AS_FORGE)
+        .and_then(|v| v.strip_prefix('-'))
+        .unwrap_or(named)
+}
+
+/// Whether this NeoForge is one of 1.20.1's.
+fn is_neoforge_as_forge(version: &str) -> bool {
+    neoforge_version(version).starts_with("47.")
+}
+
 // ---------- versions ----------
 
 /// The `<version>` entries of a Maven metadata file, in file order.
@@ -71,7 +90,7 @@ pub fn maven_versions(xml: &str) -> Vec<String> {
 }
 
 /// NeoForge numbers its builds after the game: 1.21.1 → `21.1.x`, 1.21 → `21.0.x`,
-/// 26.4 → `26.4.0.x`, 26.4.1 → `26.4.1.x`. NeoForge starts at 1.20.2.
+/// 26.4 → `26.4.0.x`, 26.4.1 → `26.4.1.x`. 1.20.1 has Forge's numbers (`47.1.x`).
 pub fn neoforge_prefix(game: &str) -> Option<String> {
     let parts: Vec<&str> = game.split('.').collect();
     if parts.iter().any(|p| p.parse::<u32>().is_err()) {
@@ -80,6 +99,9 @@ pub fn neoforge_prefix(game: &str) -> Option<String> {
     if parts[0] == "1" {
         let minor: u32 = parts.get(1)?.parse().ok()?;
         let patch = parts.get(2).copied().unwrap_or("0");
+        if game == NEOFORGE_AS_FORGE {
+            return Some("47.".into());
+        }
         if minor < 20 || (minor == 20 && patch.parse::<u32>().ok()? < 2) {
             return None;
         }
@@ -128,15 +150,17 @@ pub fn neoforge_builds_from(versions: &[String], game: &str) -> Vec<LoaderBuild>
     };
     let mut out: Vec<LoaderBuild> = versions
         .iter()
+        .map(|v| neoforge_version(v))
         .filter(|v| v.starts_with(&prefix))
         .map(|v| LoaderBuild {
-            version: v.clone(),
-            label: v.clone(),
+            version: v.to_string(),
+            label: v.to_string(),
             stable: !v.contains("beta") && !v.contains("alpha"),
             recommended: false,
         })
         .collect();
     sort_newest_first(&mut out);
+    out.dedup_by(|a, b| a.version == b.version); // one 1.20.1 build is listed both ways
     mark_recommended(&mut out);
     out
 }
@@ -160,6 +184,9 @@ fn has_installer(game: &str) -> bool {
 /// "21.1.77" → "1.21.1", "21.0.3-beta" → "1.21", "26.4.0.34-beta" → "26.4",
 /// "26.4.1.2" → "26.4.1". Snapshot builds ("0.25w14craftmine.3-beta") give None.
 pub fn neoforge_game(version: &str) -> Option<String> {
+    if is_neoforge_as_forge(version) {
+        return Some(NEOFORGE_AS_FORGE.into());
+    }
     let base = version.split('-').next()?;
     let parts: Vec<u32> = base
         .split('.')
@@ -169,6 +196,7 @@ pub fn neoforge_game(version: &str) -> Option<String> {
     if major < 20 {
         return None;
     }
+
     if major < 26 {
         return Some(if minor == 0 {
             format!("1.{major}")
@@ -200,12 +228,19 @@ pub async fn games(net: &Net, loader: Loader) -> Result<Vec<String>> {
             out.push(g);
         }
     }
+    if loader == Loader::NeoForge {
+        out.push(NEOFORGE_AS_FORGE.into()); // on a list of its own
+    }
     out.sort_by(|a, b| compare_versions(b, a));
     Ok(out)
 }
 
 pub async fn builds(net: &Net, loader: Loader, game: &str) -> Result<Vec<LoaderBuild>> {
-    let (path, _) = artifact(loader);
+    let path = if loader == Loader::NeoForge && game == NEOFORGE_AS_FORGE {
+        NEOFORGE_AS_FORGE_PATH
+    } else {
+        artifact(loader).0
+    };
     let url = format!("{}{path}/maven-metadata.xml", maven_base(loader));
     let xml = String::from_utf8(net.bytes(&url).await?)?;
     let versions = maven_versions(&xml);
@@ -320,6 +355,12 @@ impl Processor {
 }
 
 fn installer_url(loader: Loader, version: &str) -> String {
+    if loader == Loader::NeoForge && is_neoforge_as_forge(version) {
+        let full = format!("{NEOFORGE_AS_FORGE}-{}", neoforge_version(version));
+        return format!(
+            "{NEOFORGE_MAVEN}{NEOFORGE_AS_FORGE_PATH}/{full}/forge-{full}-installer.jar"
+        );
+    }
     let (path, name) = artifact(loader);
     format!(
         "{}{path}/{version}/{name}-{version}-installer.jar",
@@ -866,7 +907,8 @@ mod tests {
         assert_eq!(neoforge_prefix("1.21.1").as_deref(), Some("21.1."));
         assert_eq!(neoforge_prefix("1.21").as_deref(), Some("21.0."));
         assert_eq!(neoforge_prefix("1.20.2").as_deref(), Some("20.2."));
-        assert_eq!(neoforge_prefix("1.20.1"), None);
+        assert_eq!(neoforge_prefix("1.20.1").as_deref(), Some("47."));
+        assert_eq!(neoforge_prefix("1.20"), None);
         assert_eq!(neoforge_prefix("26.4").as_deref(), Some("26.4.0."));
         assert_eq!(neoforge_prefix("26.4.1").as_deref(), Some("26.4.1."));
         assert_eq!(neoforge_prefix("24w14a"), None);
@@ -1057,5 +1099,25 @@ mod tests {
         assert!(p(None).runs_on_client());
         assert!(p(Some(vec!["client"])).runs_on_client());
         assert!(!p(Some(vec!["server"])).runs_on_client());
+    }
+
+    #[test]
+    fn neoforge_for_1_20_1_is_published_as_forge() {
+        let listed = ["1.20.1-47.1.82", "1.20.1-47.1.106", "47.1.82"].map(String::from);
+        let builds: Vec<String> = neoforge_builds_from(&listed, "1.20.1")
+            .into_iter()
+            .map(|b| b.version)
+            .collect();
+        assert_eq!(builds, ["47.1.106", "47.1.82"]);
+        // However a pack writes it, it's the same build.
+        for named in ["47.1.106", "1.20.1-47.1.106"] {
+            assert_eq!(neoforge_version(named), "47.1.106");
+            assert_eq!(super::neoforge_game(named).as_deref(), Some("1.20.1"));
+            assert_eq!(
+                installer_url(Loader::NeoForge, named),
+                "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar"
+            );
+        }
+        assert_eq!(neoforge_version("21.1.77"), "21.1.77");
     }
 }

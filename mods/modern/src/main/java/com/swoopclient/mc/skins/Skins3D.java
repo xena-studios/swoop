@@ -46,6 +46,9 @@ public final class Skins3D {
 	public static BoolSetting pants;
 	public static NumberSetting thickness;
 	public static NumberSetting lodDistance;
+	private static BoolSetting self;
+	private static BoolSetting others;
+	private static BoolSetting skulls;
 
 	/** The outer-layer parts of every player model Swoop has seen, and which skin part each is. */
 	private static final Map<ModelPart, SkinVoxels.Part[]> PARTS = new IdentityHashMap<ModelPart, SkinVoxels.Part[]>();
@@ -81,6 +84,10 @@ public final class Skins3D {
 		thickness = module.add(new NumberSetting("thickness", "Thickness", 1.0, 0.5, 2.0, 0.25).suffix("px"));
 		lodDistance = module.add(new NumberSetting("lod", "3D up to", 12, 4, 64, 1).suffix(" blocks")
 				.describe("Players further away use the flat layer, which is cheaper to draw."));
+		self = module.add(new BoolSetting("self", "My skin", true));
+		others = module.add(new BoolSetting("others", "Other players", true));
+		skulls = module.add(new BoolSetting("skulls", "Player heads", true)
+				.describe("Placed, worn and held player heads get a 3D hat layer too."));
 	}
 
 	/** A player model's outer parts (once per model). */
@@ -98,15 +105,21 @@ public final class Skins3D {
 	}
 
 	/** A player model is being posed for the player with this skin, this far from the camera. */
-	public static void posing(String skinTexture, double distanceSq, boolean slim) {
+	public static void posing(String skinTexture, double distanceSq, boolean slim, boolean mine) {
 		current = null;
-		if (module == null || !module.isActive() || skinTexture == null) {
+		if (module == null || !module.isActive() || skinTexture == null || !(mine ? self : others).isOn()) {
 			return;
 		}
 		double lod = lodDistance.get();
 		if (distanceSq > lod * lod) {
 			return;
 		}
+		current = mesh(skinTexture);
+		currentSlim = slim;
+	}
+
+	/** The cubes for a skin, or null until they're built. */
+	private static Mesh mesh(String skinTexture) {
 		float t = thickness.getFloat();
 		if (t != builtThickness) {
 			builtThickness = t;
@@ -119,9 +132,71 @@ public final class Skins3D {
 			final Mesh mesh = m;
 			LOADER.execute(() -> mesh.build(skinTexture, t));
 		}
-		current = m.ready ? m : null;
-		currentSlim = slim;
+		return m.ready ? m : null;
 	}
+
+	// ---- player heads: placed, held or worn ----
+
+	/** The skin each head's render type draws (the game keeps one type per skin). */
+	private static final Map<Object, String> HEAD_TYPES = new IdentityHashMap<Object, String>();
+	/** Heads waiting to be drawn, from 1.21.9: their state and skin. */
+	private static final Map<Object, String> HEAD_STATES = new java.util.WeakHashMap<Object, String>();
+
+	/** A head model's hat (once per model): the same cubes, in the same place, as a player's. */
+	public static void rememberHead(ModelPart hatPart) {
+		PARTS.put(hatPart, new SkinVoxels.Part[] {SkinVoxels.Part.HAT});
+	}
+
+	public static void headType(Object renderType, String skinTexture) {
+		HEAD_TYPES.put(renderType, skinTexture);
+	}
+
+	/** The head drawn next has this render type and is this far from the camera. */
+	public static void head(Object renderType, double distanceSq) {
+		headTexture(HEAD_TYPES.get(renderType), distanceSq);
+	}
+
+	public static void headTexture(String skinTexture, double distanceSq) {
+		current = skinTexture != null && headsIn3D(distanceSq) ? mesh(skinTexture) : null;
+	}
+
+	/** The head drawn is a mob's, or done: nothing else that wears a hat should pick its skin up. */
+	public static void noHead() {
+		current = null;
+	}
+
+	public static void headState(Object state, Object renderType, double distanceSq) {
+		String skin = HEAD_TYPES.get(renderType);
+		if (skin != null && headsIn3D(distanceSq)) {
+			HEAD_STATES.put(state, skin);
+		} else {
+			HEAD_STATES.remove(state);
+		}
+	}
+
+	/** The head waiting with this state is drawn now. */
+	public static void head(Object state) {
+		String skin = HEAD_STATES.get(state);
+		current = skin == null ? null : mesh(skin);
+	}
+
+	private static boolean headsIn3D(double distanceSq) {
+		return module != null && module.isActive() && skulls.isOn() && distanceSq <= lodDistance.get() * lodDistance.get();
+	}
+
+	//? if >=1.15 {
+	/** How far from the camera things drawn with this pose are. */
+	public static double distanceSq(PoseStack pose) {
+		//? if >=1.19.3 {
+		Matrix4f m = pose.last().pose();
+		return m.m30() * m.m30() + m.m31() * m.m31() + m.m32() * m.m32();
+		//?} else {
+		/*POSITION.set(0, 0, 0, 1);
+		POSITION.transform(pose.last().pose());
+		return POSITION.x() * POSITION.x() + POSITION.y() * POSITION.y() + POSITION.z() * POSITION.z();
+		*///?}
+	}
+	//?}
 
 	/** From the part hook: draw this part in 3D instead. Returns true when drawn. */
 	//? if >=1.15 {
@@ -270,7 +345,6 @@ public final class Skins3D {
 	/** One skin's cubes, per part, built off the render thread. */
 	private static final class Mesh {
 		final Map<SkinVoxels.Part, float[]> parts = new EnumMap<SkinVoxels.Part, float[]>(SkinVoxels.Part.class);
-		float texHeight = 64;
 		volatile boolean ready;
 
 		void build(String texture, float t) {
@@ -281,11 +355,14 @@ public final class Skins3D {
 				}
 				int w = img.getWidth();
 				int h = img.getHeight();
-				SkinVoxels.Skin skin = new SkinVoxels.Skin(w, h, img.getRGB(0, 0, w, h, null, 0, w));
+				int[] argb = img.getRGB(0, 0, w, h, null, 0, w);
+				if (h * 2 == w) {
+					clearSolidHat(argb, w, h);
+				}
+				SkinVoxels.Skin skin = new SkinVoxels.Skin(w, h, argb);
 				if (skin.isBlank()) {
 					return;
 				}
-				texHeight = skin.isTall() ? 64 : 32;
 				int before = 0;
 				int after = 0;
 				for (SkinVoxels.Part p : SkinVoxels.Part.values()) {
@@ -317,7 +394,7 @@ public final class Skins3D {
 							arr[o + 1] = qd[k * 5 + 1] / 16f;
 							arr[o + 2] = qd[k * 5 + 2] / 16f;
 							arr[o + 3] = qd[k * 5 + 3] / 64f;
-							arr[o + 4] = qd[k * 5 + 4] / texHeight;
+							arr[o + 4] = qd[k * 5 + 4] / 64f; // the game makes old 64x32 skins 64x64 too
 						}
 						arr[i * 23 + 20] = qd[20];
 						arr[i * 23 + 21] = qd[21];
@@ -330,6 +407,20 @@ public final class Skins3D {
 			} catch (Throwable e) {
 				SwoopCore.LOG.debug("Swoop: no 3D layers for {}", texture, e);
 			}
+		}
+	}
+
+	/** Old 64x32 skins could fill the hat's space with a solid colour, meaning no hat: the game clears those. */
+	private static void clearSolidHat(int[] argb, int w, int h) {
+		for (int y = 0; y < h; y++) {
+			for (int x = w / 2; x < w; x++) {
+				if (argb[y * w + x] >>> 24 < 128) {
+					return;
+				}
+			}
+		}
+		for (int y = 0; y < h; y++) {
+			java.util.Arrays.fill(argb, y * w + w / 2, (y + 1) * w, 0);
 		}
 	}
 

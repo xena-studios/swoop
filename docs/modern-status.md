@@ -3,7 +3,7 @@
 "Swoop Performance" in the tables is Swoop's performance modules, a mod of their own from
 2026-12-19 to 2026-12-23 and part of Swoop Core since ([perf.md](perf.md)).
 
-Working notes for `mods/modern` (Fabric and Quilt 1.14 to 26.4.1, Legacy Fabric 1.13.2, NeoForge 1.20.2 to 26.4.1, Forge 1.13.2 to 26.4.1; Stonecutter). Design and rules are in
+Working notes for `mods/modern` (Fabric and Quilt 1.14 to 26.4.1, Legacy Fabric 1.13.2, NeoForge 1.20.1 to 26.4.1 (1.20.1 with the Forge jar), Forge 1.13.2 to 26.4.1; Stonecutter). Design and rules are in
 [mod-modern.md](mod-modern.md). Updated after each milestone.
 
 ## Done and verified
@@ -374,6 +374,10 @@ waypoints=2`).
 | `1.20.6-neoforge` | 1.20.5, 1.20.6 | 20.5.21-beta, 20.6.144 | 21 | layouts on both | Embeddium 0.3.20 (1.20.6) | Live on 1.20.6 |
 | `1.20.4-neoforge` | 1.20.4 | 20.4.253 | 17 | layouts, tweaks, menus | Embeddium 0.3.25 | Live (beacon 1.20.4) |
 | `1.20.2-neoforge` | 1.20.2 | 20.2.93 | 17 | layouts, tweaks, menus | Embeddium 0.2.12 | Live (beacon 1.20.4 build) |
+
+1.20.1 has no node of its own: NeoForge there (47.1.x) is a continuation of Forge 47 that runs
+Forge's mods, so the launcher gives it the `1.20.1-forge` jars. Checked with NeoForge 47.1.106 and
+the Swoop pack: title screen, and the HUD on a server.
 
 The performance mod is the newest NeoForge build Modrinth has for that version (Sodium's own
 NeoForge builds from 1.21; Embeddium before), walked with `layouts` in its own instance.

@@ -15,7 +15,7 @@ These were measured on one Apple Silicon Mac (M1 Pro) with nothing else heavy ru
 
 ## 1.8.9
 
-On 1.8.9 (Legacy Fabric and Forge), Swoop has its own performance modules, all on by default. They're part of Swoop Core, so they also run in [other launchers](/docs/other-launchers/), with or without the rest of Swoop. You can switch each one in the Right Shift menu under **Mods → Performance**. Servers can't turn them off.
+On 1.8.9 (Legacy Fabric and Forge), Swoop has its own performance modules, all on by default. 1.7.10 on Legacy Fabric and 1.8 to 1.12.2 on both loaders have them too; the numbers below are from 1.8.9. They're part of Swoop Core, so they also run in [other launchers](/docs/other-launchers/), with or without the rest of Swoop. You can switch each one in the Right Shift menu under **Mods → Performance**. Servers can't turn them off.
 
 | Module | What it does |
 | --- | --- |
@@ -64,7 +64,9 @@ How the benchmark works, and every run, is in [docs/perf.md](https://github.com/
 
 ## Modern versions
 
-From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the Sodium family on Fabric and Quilt, Sodium's NeoForge builds on NeoForge from 1.21 (Embeddium before that), and Embeddium or Rubidium (with Oculus for shaders) on Forge 1.16.5 to 1.20.2. Swoop's own mod doesn't change rendering on these versions.
+From 1.16, the [Swoop modpack](/docs/instances/#the-swoop-modpack) installs the Sodium family on Fabric and Quilt, Sodium's NeoForge builds on NeoForge from 1.21 (Embeddium before that), and Embeddium or Rubidium (with Oculus for shaders) on Forge 1.16.5 to 1.20.2. Dynamic FPS, which saves power while the game is in the background, comes with every loader that has a build.
+
+Forge has no Sodium, and nothing like it on 1.17.1 or from 1.20.4. There Swoop uses its own entity culling, described [below](#114-and-115). Everywhere else from 1.16, Swoop's own mod leaves rendering alone.
 
 1.14 and 1.15 have no Sodium or entity culling mod, so there Swoop has [its own performance modules](#114-and-115).
 

@@ -523,7 +523,7 @@ fn pack_loader(
 ) -> Option<(crate::Loader, String)> {
     use crate::Loader;
     if let Some(v) = deps.get("neoforge") {
-        return Some((Loader::NeoForge, v.clone()));
+        return Some((Loader::NeoForge, crate::forge::neoforge_version(v).into()));
     }
     if let Some(v) = deps.get("forge") {
         let full = match game {

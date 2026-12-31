@@ -53,6 +53,12 @@ final class TweaksShots {
 		return null;
 	}
 
+	private static void numbers(boolean on) {
+		for (String id : new String[] {"lowfps", "frametime", "tps"}) {
+			set(SwoopCore.MODULES.get(id), on);
+		}
+	}
+
 	private static void set(Module m, boolean on) {
 		m.setUserEnabled(on);
 	}
@@ -113,8 +119,27 @@ final class TweaksShots {
 				Tweaks.itemX.set(40.0);
 				set(Tweaks.itemModel, true);
 				SwoopCore.saveConfig();
-				step++;
+				step = 20;
 				return "tweaks-on";
+			case 20: // the hitboxes' other parts, and the elements with the debug numbers
+				Tweaks.hbEyes.set(true);
+				Tweaks.hbLook.set(false);
+				numbers(true);
+				sub = 0;
+				step++;
+				return "";
+			case 21:
+				if (sub++ < 160) {
+					return ""; // a few seconds of server time for the TPS
+				}
+				step++;
+				return "hitbox-eyes";
+			case 22:
+				Tweaks.hbEyes.set(false);
+				Tweaks.hbLook.set(true);
+				numbers(false);
+				step = 4;
+				return "";
 			case 4:
 				Tweaks.devForceZoom = true;
 				set(Tweaks.zoom, true);

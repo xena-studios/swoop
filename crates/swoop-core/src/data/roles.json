@@ -1,7 +1,7 @@
 {
   "$comment": "What each well-known mod does, which mods do the same job on other loaders, and the per-version performance sets. One source for three things: 'Copy setup to another version' (carryover.rs), 'Add performance mods' for Custom profiles (essentials.rs), and the Swoop modpack definition per version (docs/profiles.md: each profile's `pack` block, read by the pack generator). Every project is checked against Modrinth at install time (only builds for the exact version and loader are used), and roles-verified.json records the last live check (scripts/verify-roles.py). Bump `revision` when profiles change: Swoop pack updates and 'Update performance mods' follow it.",
   "schema": 1,
-  "revision": 9,
+  "revision": 10,
   "projects": {
     "sodium": {
       "id": "AANobbMI",
@@ -598,7 +598,8 @@
           "ferrite-core",
           "modernfix",
           "entityculling",
-          "immediatelyfast"
+          "immediatelyfast",
+          "dynamic-fps"
         ],
         "shaders": [
           "embeddium",
@@ -627,6 +628,8 @@
           "immediatelyfast",
           "entityculling",
           "modernfix",
+          "moreculling",
+          "dynamic-fps",
           "slipstream"
         ],
         "shaders": [
@@ -671,7 +674,9 @@
         "min": "1.17",
         "max": "1.17.1",
         "builtin": "Built into Swoop on this version: entity culling and lighter chunk handling. No Embeddium or Rubidium build exists for Forge 1.17.1, and Entity Culling's build measured no gain here (docs/perf.md).",
-        "projects": [],
+        "projects": [
+          "dynamic-fps"
+        ],
         "shaders": [],
         "pack": {
           "swoop_mod": true,
@@ -693,7 +698,8 @@
         "max": "1.21.10",
         "builtin": "Built into Swoop on this version: entity culling. It matches Entity Culling's frame time with less CPU, so the pack leaves Entity Culling out; if you add Entity Culling yourself, Swoop's stands aside.",
         "projects": [
-          "immediatelyfast"
+          "immediatelyfast",
+          "dynamic-fps"
         ],
         "shaders": [],
         "pack": {
@@ -736,7 +742,8 @@
         "projects": [
           "rubidium",
           "ferrite-core",
-          "entityculling"
+          "entityculling",
+          "dynamic-fps"
         ],
         "shaders": [
           "rubidium",
@@ -765,7 +772,8 @@
           "ferrite-core",
           "modernfix",
           "entityculling",
-          "immediatelyfast"
+          "immediatelyfast",
+          "dynamic-fps"
         ],
         "shaders": [
           "rubidium",
@@ -795,6 +803,7 @@
           "modernfix",
           "entityculling",
           "immediatelyfast",
+          "dynamic-fps",
           "slipstream"
         ],
         "shaders": [

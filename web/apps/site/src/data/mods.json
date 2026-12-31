@@ -1204,6 +1204,18 @@
       }
     },
     {
+      "game": "1.8.8",
+      "loader": "forge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.8.9-forge.jar",
+        "full": "swoop-1.8.9-forge.jar"
+      },
+      "packs": {
+        "forge": "swoop-pack-1.8.8-forge.mrpack"
+      }
+    },
+    {
       "game": "1.8",
       "loader": "forge",
       "layer": "full",
@@ -1468,6 +1480,18 @@
       }
     },
     {
+      "game": "1.20.1",
+      "loader": "neoforge",
+      "layer": "full",
+      "jars": {
+        "core": "swoop-core-1.20.1-neoforge.jar",
+        "full": "swoop-1.20.1-neoforge.jar"
+      },
+      "packs": {
+        "neoforge": "swoop-pack-1.20.1-neoforge.mrpack"
+      }
+    },
+    {
       "game": "1.13.2",
       "loader": "legacy-fabric",
       "layer": "full",
@@ -1671,6 +1695,7 @@
     "swoop-1.19.4-forge.jar",
     "swoop-1.20.1-fabric.jar",
     "swoop-1.20.1-forge.jar",
+    "swoop-1.20.1-neoforge.jar",
     "swoop-1.20.2-fabric.jar",
     "swoop-1.20.2-forge.jar",
     "swoop-1.20.2-neoforge.jar",
@@ -1747,6 +1772,7 @@
     "swoop-core-1.19.4-forge.jar",
     "swoop-core-1.20.1-fabric.jar",
     "swoop-core-1.20.1-forge.jar",
+    "swoop-core-1.20.1-neoforge.jar",
     "swoop-core-1.20.2-fabric.jar",
     "swoop-core-1.20.2-forge.jar",
     "swoop-core-1.20.2-neoforge.jar",
@@ -1846,6 +1872,7 @@
     "swoop-pack-1.20-forge.mrpack",
     "swoop-pack-1.20.1-fabric.mrpack",
     "swoop-pack-1.20.1-forge.mrpack",
+    "swoop-pack-1.20.1-neoforge.mrpack",
     "swoop-pack-1.20.1-quilt.mrpack",
     "swoop-pack-1.20.2-fabric.mrpack",
     "swoop-pack-1.20.2-forge.mrpack",
@@ -1914,6 +1941,7 @@
     "swoop-pack-1.7.10-forge.mrpack",
     "swoop-pack-1.7.10-legacy-fabric.zip",
     "swoop-pack-1.8-forge.mrpack",
+    "swoop-pack-1.8.8-forge.mrpack",
     "swoop-pack-1.8.8-legacy-fabric.zip",
     "swoop-pack-1.8.9-forge.mrpack",
     "swoop-pack-1.8.9-legacy-fabric.zip",

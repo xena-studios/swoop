@@ -11,6 +11,9 @@ package com.swoopclient.common.debug;
  * The daylight cycle being off doesn't matter: total world time always advances.
  */
 public final class TpsEstimator {
+	/** The server being played on, for F3 and the HUD. */
+	public static final TpsEstimator SERVER = new TpsEstimator();
+
 	private static final int SLOTS = 16;
 	/** Compare against a sample at least this old. */
 	private static final long WINDOW_NANOS = 5_000_000_000L;
