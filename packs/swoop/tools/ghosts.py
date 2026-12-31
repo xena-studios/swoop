@@ -5,9 +5,9 @@ slots, so they'd vanish on Swoop's dark ones; these are original light outlines.
 Each is 16x16 pixel art, '#' filled and '.' empty.
 """
 
-from draw import new, glyph
+from draw import glyph, grey, new
 
-GHOST_LIGHT = (78, 78, 78, 255)
+GHOST_LIGHT = grey(104)
 
 ART = {
     "helmet": [

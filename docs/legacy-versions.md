@@ -261,9 +261,10 @@ and copies the jars into `crates/swoop-core/src/compat/`.
 | `Swoop-1.9.4.zip` | 1.9.4, 1.10.2 | 2 |
 | `Swoop-1.12.2.zip` | 1.11.2, 1.12.2 | 3 |
 
-Some textures changed layout after 1.8.9: the 1.9+ inventory with its off-hand slot, the 1.9
-brewing stand, and the 1.11 horse screen. Those keep the game's own texture rather than drawing
-parts in the wrong places. The 1.9+ hotbar gains the off-hand slot frames.
+Screens whose layout changed after 1.8.9 have their own drawings: the 1.9+ inventory with its
+off-hand slot, the 1.9 brewing stand with fuel, the 1.11 horse screen and shulker box, and
+1.12's recipe book, toasts and advancements. 1.7.10 has its one-slot enchanting table. What's
+covered and checked is in [packs/swoop/README.md](../packs/swoop/README.md).
 
 Only the full jar carries the pack. 1.7.10 has one now, so `Swoop-1.7.10.zip` ships in it.
 

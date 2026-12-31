@@ -8,9 +8,8 @@ How one zip serves every version:
   1.20.1 to 26.x; 1.20.1 also reads a few extra sprites from the spare area of
   the same sheet (to the right of or below the panel), which newer versions
   ignore. So one file per container works for both.
-- The few sheets whose spare area means different things per version (loom,
-  cartography table, recipe book) are only replaced for 1.20.2+, through the
-  `swoop_modern` overlay. 1.20.1 keeps vanilla for those three.
+- `villager.png` is the exception: 1.13 reads it with an older layout, so the
+  one for 1.20.2+ is in the `swoop_modern` overlay.
 - The system toast is stretched by the game itself until 1.21.3 and by nine-slice
   settings from 1.21.4: those settings are in the `swoop_1_21_4` overlay.
 
@@ -18,30 +17,24 @@ How one zip serves every version:
 files there cover sheets they read from other paths (see the README's "Older
 versions" section).
 
+This file draws the widgets, HUD and containers; menus.py the toasts, advancements,
+lists and other menus; sheets.py the sheets that older versions cut both out of.
+
 Layout (where a slot, label or sprite sits) comes from the game's GUI code and
 the size of vanilla's files; every pixel here is drawn by this code.
 """
 
 from draw import (
-    SWOOP, SWOOP_DARK, SWOOP_DEEP, SWOOP_HI, CHECK, CLEAR, CROSS, EDGE, GHOST,
-    INK, MUTED, OUTLINE, PANEL, PLUS, WHITE, arrow, band, big_slot, card, flame,
-    glyph, grid, hline, new, px, player_inventory, rect, rrect, slot, vline, well,
+    CHECK, CLEAR, CROSS, DANGER, EDGE, GHOST, INK, MUTED, OK, OUTLINE, PANEL, PLUS, SLOT,
+    SWOOP, SWOOP_DARK, SWOOP_DEEP, SWOOP_HI, WARN, WHITE, arrow, band, big_slot, card, flame,
+    glyph, grey, grid, hline, label_band, new, px, player_inventory, rect, rrect, slot,
+    title_band, vline, well,
 )
 import build_189 as old
-from build_189 import BTN, DOWN_ARROW, BUBBLES, CHEVRON, GLOBE, LOCK_CLOSED, LOCK_OPEN, SMALL_ARROW
+import menus
+from build_189 import BTN, DOWN_ARROW, BUBBLES, CHEVRON, LOCK_CLOSED, LOCK_OPEN, SMALL_ARROW
 from ghosts import ART as GHOST_ART, LEGACY_ITEM_PATHS, ghost
-
-DANGER = (251, 113, 140, 255)
-OK = (107, 216, 138, 255)
-
-
-def _title(img, x0=4, x1=171, y=6):
-    """Swoop band behind a title the game draws in #404040 at text row y."""
-    band(img, x0, y - 3, x1, y + 9)
-
-
-def _label(img, y, x0=4, x1=76):
-    band(img, x0, y - 2, x1, y + 9)
+from glyphs import GLOBE, PENCIL, PERSON, centred
 
 
 # ================================================================ widgets
@@ -61,25 +54,25 @@ def _icon_button(art, state, size=20):
 
 def text_field(focused):
     img = new(200, 20)
-    rrect(img, 0, 0, 200, 20, SWOOP if focused else (58, 58, 58, 255), 1)
-    rect(img, 1, 1, 198, 18, (10, 10, 10, 255))
+    rrect(img, 0, 0, 200, 20, SWOOP if focused else grey(58), 1)
+    rect(img, 1, 1, 198, 18, grey(10))
     return img
 
 
 def slider_track(focused):
     img = new(200, 20)
     rrect(img, 0, 0, 200, 20, SWOOP if focused else OUTLINE, 1)
-    rect(img, 1, 1, 198, 18, (20, 20, 20, 255))
-    hline(img, 1, 198, 18, (30, 30, 30, 255))
+    rect(img, 1, 1, 198, 18, grey(20))
+    hline(img, 1, 198, 18, grey(30))
     return img
 
 
 def slider_handle(hover):
     img = new(8, 20)
     rrect(img, 0, 0, 8, 20, OUTLINE, 2)
-    rrect(img, 1, 1, 6, 18, SWOOP_DEEP if hover else (20, 20, 20, 255), 1)
-    rrect(img, 1, 1, 6, 15, SWOOP if hover else (78, 78, 78, 255), 1)
-    hline(img, 2, 5, 1, SWOOP_HI if hover else (104, 104, 104, 255))
+    rrect(img, 1, 1, 6, 18, SWOOP_DEEP if hover else grey(20), 1)
+    rrect(img, 1, 1, 6, 15, SWOOP if hover else grey(112), 1)
+    hline(img, 2, 5, 1, SWOOP_HI if hover else grey(140))
     return img
 
 
@@ -98,8 +91,8 @@ TICK = [  # 10 x 8
 def checkbox(selected, hover):
     img = new(20, 20)
     rrect(img, 0, 0, 20, 20, SWOOP if hover else OUTLINE, 3)
-    rrect(img, 1, 1, 18, 18, (12, 12, 12, 255), 2)
-    hline(img, 3, 16, 18, (40, 40, 40, 255))
+    rrect(img, 1, 1, 18, 18, grey(12), 2)
+    hline(img, 3, 16, 18, grey(40))
     if selected:
         rrect(img, 3, 3, 14, 14, SWOOP, 2)
         glyph(img, 5, 6, TICK, {"#": INK})
@@ -109,7 +102,7 @@ def checkbox(selected, hover):
 def tab(selected, hover):
     """Tabs in the Create World screen: 130x24, nine-sliced, no bottom border."""
     img = new(130, 24)
-    body = (40, 40, 40, 255) if selected else (22, 22, 22, 255)
+    body = grey(40) if selected else grey(22)
     rrect(img, 0, 0, 130, 24, SWOOP if hover else OUTLINE, 3, bottom=False)
     rrect(img, 1, 1, 128, 23, body, 2, bottom=False)
     if selected:
@@ -120,7 +113,7 @@ def tab(selected, hover):
 def cross_button(hover):
     img = new(14, 14)
     rrect(img, 0, 0, 14, 14, SWOOP if hover else OUTLINE, 2)
-    rrect(img, 1, 1, 12, 12, (40, 40, 40, 255), 1)
+    rrect(img, 1, 1, 12, 12, grey(40), 1)
     small = ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"]
     glyph(img, 3, 3, small, {"#": SWOOP if hover else WHITE})
     return img
@@ -142,8 +135,8 @@ PAGE_ARROW = [  # 17 x 9, pointing right
 def page_arrow(forward, hover):
     img = new(23, 13)
     art = PAGE_ARROW if forward else [r[::-1] for r in PAGE_ARROW]
-    # No button behind it, so hover shows as muted to bright (the accent is white).
-    glyph(img, 3, 2, art, {"#": SWOOP if hover else SWOOP_DARK})
+    # Books only, so it sits on the warm-white page: hover goes from soft to full ink.
+    glyph(img, 3, 2, art, {"#": INK if hover else SWOOP_DEEP})
     return img
 
 
@@ -157,8 +150,8 @@ def scroller():
 
 def scroller_background():
     img = new(6, 32)
-    rect(img, 0, 0, 6, 32, (14, 14, 14, 255))
-    vline(img, 5, 0, 31, (34, 34, 34, 255))
+    rect(img, 0, 0, 6, 32, grey(14))
+    vline(img, 5, 0, 31, grey(34))
     return img
 
 
@@ -166,14 +159,14 @@ def scroller_background():
 def _hotbar_cells(img, x0, y0, cells):
     for i in range(cells):
         x = x0 + i * 20
-        rrect(img, x + 1, y0 + 1, 18, 18, (14, 14, 14, 225), 2)
-        hline(img, x + 3, x + 16, y0 + 18, (40, 40, 40, 230))
+        rrect(img, x + 1, y0 + 1, 18, 18, grey(14, 225), 2)
+        hline(img, x + 3, x + 16, y0 + 18, grey(40, 230))
 
 
 def hotbar():
     img = new(182, 22)
-    rrect(img, 0, 0, 182, 22, (6, 6, 6, 235), 3)
-    rrect(img, 1, 1, 180, 20, (22, 22, 22, 215), 2)
+    rrect(img, 0, 0, 182, 22, grey(6, 235), 3)
+    rrect(img, 1, 1, 180, 20, grey(22, 215), 2)
     _hotbar_cells(img, 1, 1, 9)
     return img
 
@@ -192,10 +185,10 @@ def hotbar_selection(h=23):
 def hotbar_offhand(right):
     img = new(29, 24)
     x = 7 if right else 0
-    rrect(img, x, 1, 22, 22, (6, 6, 6, 235), 3)
-    rrect(img, x + 1, 2, 20, 20, (22, 22, 22, 215), 2)
-    rrect(img, x + 2, 3, 18, 18, (14, 14, 14, 225), 2)
-    hline(img, x + 4, x + 17, 20, (40, 40, 40, 230))
+    rrect(img, x, 1, 22, 22, grey(6, 235), 3)
+    rrect(img, x + 1, 2, 20, 20, grey(22, 215), 2)
+    rrect(img, x + 2, 3, 18, 18, grey(14, 225), 2)
+    hline(img, x + 4, x + 17, 20, grey(40, 230))
     return img
 
 
@@ -218,9 +211,9 @@ DAGGER = [  # 12 x 14
 def attack_indicator(progress):
     img = new(18, 18)
     if not progress:
-        rrect(img, 0, 1, 18, 17, (6, 6, 6, 220), 3)
-        rrect(img, 1, 2, 16, 15, (22, 22, 22, 210), 2)
-        glyph(img, 3, 3, DAGGER, {"#": (70, 70, 70, 255)})
+        rrect(img, 0, 1, 18, 17, grey(6, 220), 3)
+        rrect(img, 1, 2, 16, 15, grey(22, 210), 2)
+        glyph(img, 3, 3, DAGGER, {"#": grey(70)})
     else:
         glyph(img, 3, 3, DAGGER, {"#": SWOOP})
     return img
@@ -229,18 +222,18 @@ def attack_indicator(progress):
 # ================================================================ containers
 def effect_card(img, x, y, w, h, ambient=False):
     card(img, x, y, w, h, r=3, edge_h=2,
-         body=(26, 26, 26, 255) if ambient else PANEL,
+         body=grey(26) if ambient else PANEL,
          outline=SWOOP_DARK if ambient else OUTLINE)
 
 
-def inventory(legacy=True):
+def inventory(legacy=True, crafting_y=6):
     img = new()
     card(img, 0, 0, 176, 166)
     for i in range(4):
         slot(img, 8, 8 + i * 18)
     slot(img, 77, 62)
     well(img, 25, 7, 51, 72)
-    band(img, 95, 3, 168, 15)                 # "Crafting" at (97, 6)
+    band(img, 94, 4, 170, crafting_y + 8)      # "Crafting" at (97, 6), (97, 8) in 1.12
     grid(img, 98, 18, 2, 2)
     glyph(img, 136, 29, SMALL_ARROW, {"#": MUTED})
     slot(img, 154, 28, accent=True)
@@ -257,11 +250,11 @@ def inventory(legacy=True):
 def crafting_table():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     grid(img, 30, 17, 3, 3)
     arrow(img, 90, 35, MUTED)
     big_slot(img, 120, 31)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     return img
 
@@ -271,13 +264,13 @@ def furnace():
     from (176,0) and the arrow from (176,14) of the same sheet."""
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     slot(img, 56, 17)
     slot(img, 56, 53)
     flame(img, 57, 37, GHOST, GHOST)
     arrow(img, 80, 35, MUTED)
     big_slot(img, 112, 31)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     flame(img, 176, 0, SWOOP, SWOOP_HI)
     arrow(img, 177, 15, SWOOP)
@@ -289,9 +282,9 @@ def generic_54():
     last 96 px (from y 126) for the player inventory."""
     img = new()
     card(img, 0, 0, 176, 222)
-    _title(img)
+    title_band(img)
     grid(img, 8, 18, 9, 6)
-    _label(img, 128)
+    label_band(img, 128)
     player_inventory(img, 8, 140)
     return img
 
@@ -299,9 +292,9 @@ def generic_54():
 def shulker_box():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     grid(img, 8, 18, 9, 3)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     return img
 
@@ -317,8 +310,8 @@ def hopper():
 def brewing_stand():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
-    c = GHOST
+    title_band(img)
+    c = grey(66)
     # Fuel slot, ingredient and the three bottles, joined by pipes.
     slot(img, 17, 17)
     slot(img, 79, 17)
@@ -330,57 +323,56 @@ def brewing_stand():
     rect(img, 110, 46, 3, 4, c)
     # Fuel gauge track at (60, 44), 18x4.
     rrect(img, 59, 43, 20, 6, OUTLINE, 1)
-    rect(img, 60, 44, 18, 4, (14, 14, 14, 255))
-    glyph(img, 97, 16, DOWN_ARROW, {"#": (34, 34, 34, 255)})
-    _label(img, 72)
+    rect(img, 60, 44, 18, 4, grey(14))
+    glyph(img, 97, 16, DOWN_ARROW, {"#": GHOST})
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     # 1.20.1 sprites: brew progress (176,0), bubbles (185,0), fuel (176,29).
     glyph(img, 176, 0, DOWN_ARROW, {"#": SWOOP})
     glyph(img, 185, 0, BUBBLES, {"#": SWOOP_HI})
-    rect(img, 176, 29, 18, 4, SWOOP)
-    hline(img, 176, 193, 29, SWOOP_HI)
+    img.alpha_composite(fuel_length(), (176, 29))
     return img
 
 
 def enchanting_table():
     img = old.enchanting_table()
+    band(img, 5, 3, 56, 14)                 # the title is at (12, 5) or, in newer versions, (8, 6)
     # No lapis outline on the panel: modern clients draw their own hint there.
     rect(img, 34, 46, 18, 18, CLEAR)
     slot(img, 35, 47)
-    band(img, 4, 3, 57, 15)
     return img
 
 
 def anvil():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
-    rrect(img, 57, 18, 114, 20, (12, 12, 12, 255), 2)   # behind the name field at (59, 20)
+    title_band(img)
+    rrect(img, 57, 18, 114, 20, grey(12), 2)   # behind the name field at (59, 20)
     slot(img, 27, 47)
     glyph(img, 53, 52, PLUS, {"#": MUTED})
     slot(img, 76, 47)
     arrow(img, 102, 48, MUTED)
     slot(img, 134, 47, accent=True)
-    _label(img, 72)
+    label_band(img, 72, x1=58)                 # the cost starts right after it
     player_inventory(img, 8, 84)
     # 1.20.1 sprites: name field (0,166) / disabled (0,182), error (176,0) 28x21.
-    rrect(img, 0, 166, 110, 16, (58, 58, 58, 255), 1)
-    rect(img, 1, 167, 108, 14, (10, 10, 10, 255))
-    rrect(img, 0, 182, 110, 16, (24, 24, 24, 255), 1)
+    rrect(img, 0, 166, 110, 16, grey(58), 1)
+    rect(img, 1, 167, 108, 14, grey(10))
+    rrect(img, 0, 182, 110, 16, grey(24), 1)
     glyph(img, 176 + 7, 4, CROSS, {"#": DANGER})
     return img
 
 
 def beacon():
-    return old.beacon()
+    return old.beacon(pay_x=16)
 
 
 def horse():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     well(img, 25, 17, 54, 54)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     # 1.20.1 sprites: chest grid (0,166) 90x54, slot backgrounds at y 220.
     for r in range(3):
@@ -397,15 +389,15 @@ def villager():
     one ships in the overlay and the base folder carries the 1.13 sheet."""
     img = new(512, 256)
     card(img, 0, 0, 276, 166)
-    band(img, 4, 3, 271, 15)                   # "Trades" and the title, both at y 6
+    title_band(img, x1=270)                    # "Trades" and the title, both at y 6
     well(img, 4, 17, 97, 144, r=3)              # trade list
     rrect(img, 93, 17, 8, 144, OUTLINE, 1)
-    rect(img, 94, 18, 6, 142, (14, 14, 14, 255))
+    rect(img, 94, 18, 6, 142, grey(14))
     slot(img, 136, 37)
     slot(img, 162, 37)
     arrow(img, 186, 35, MUTED)
     big_slot(img, 216, 33)
-    band(img, 105, 70, 180, 81)                 # "Inventory" at (107, 72)
+    label_band(img, 72, x0=104, x1=180)         # "Inventory" at (107, 72)
     player_inventory(img, 108, 84)
     return img
 
@@ -432,13 +424,13 @@ def legacy_smithing():
     which here has the 1.20 layout."""
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img, x0=57, y=18)                    # title at (60, 18)
+    title_band(img, y=18, x0=57)                    # title at (60, 18)
     slot(img, 27, 47)
     glyph(img, 53, 52, PLUS, {"#": MUTED})
     slot(img, 76, 47)
     arrow(img, 102, 48, MUTED)
     slot(img, 134, 47, accent=True)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     glyph(img, 176 + 7, 4, CROSS, {"#": DANGER})   # error (176,0), drawn at (99,45)
     return img
@@ -447,13 +439,12 @@ def legacy_smithing():
 def grindstone():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     slot(img, 49, 19)
     slot(img, 49, 40)
-    glyph(img, 70, 34, PLUS, {"#": GHOST})
     arrow(img, 94, 33, MUTED)
     slot(img, 129, 34, accent=True)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     glyph(img, 176 + 7, 4, CROSS, {"#": DANGER})           # 1.20.1 error (176,0)
     return img
@@ -462,13 +453,13 @@ def grindstone():
 def stonecutter():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img, y=5)
+    title_band(img, y=5)
     slot(img, 20, 33)
-    well(img, 51, 13, 66, 56, r=2, fill=(14, 14, 14, 255))  # recipe grid
+    well(img, 51, 14, 66, 56, r=2, fill=grey(14))  # recipe grid
     rrect(img, 118, 14, 14, 56, OUTLINE, 1)                # scroll track
-    rect(img, 119, 15, 12, 54, (14, 14, 14, 255))
+    rect(img, 119, 15, 12, 54, grey(14))
     big_slot(img, 139, 29)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     # 1.20.1 sprites: recipe buttons at (0,166/184/202) 16x18; scroller (176,0)/(188,0).
     for y, kind in ((166, "normal"), (184, "selected"), (202, "hover")):
@@ -480,9 +471,9 @@ def stonecutter():
 
 def _recipe_button(img, x, y, kind):
     outline = {"normal": OUTLINE, "selected": SWOOP, "hover": SWOOP_DARK}[kind]
-    body = {"normal": (36, 36, 36, 255), "selected": SWOOP_DEEP, "hover": (50, 50, 50, 255)}[kind]
+    body = {"normal": grey(36), "selected": SWOOP_DEEP, "hover": grey(50)}[kind]
     rrect(img, x, y, 16, 18, outline, 2)
-    rrect(img, x + 1, y + 1, 14, 16, (16, 16, 16, 255), 1)
+    rrect(img, x + 1, y + 1, 14, 16, grey(16), 1)
     rrect(img, x + 1, y + 1, 14, 14, body, 1)
 
 
@@ -493,20 +484,20 @@ def _knob(img, x, y, enabled, w=12, h=15):
         for gy in (5, 7, 9):
             hline(img, x + 3, x + w - 4, y + gy, SWOOP_DEEP)
     else:
-        rrect(img, x, y, w, h, (30, 30, 30, 255), 2)
-        rrect(img, x, y, w, h - 1, (52, 52, 52, 255), 2)
+        rrect(img, x, y, w, h, grey(30), 2)
+        rrect(img, x, y, w, h - 1, grey(52), 2)
 
 
 def smithing():
     img = new()
     card(img, 0, 0, 176, 166)
-    band(img, 42, 12, 117, 24)                  # title at (44, 15), stops before the preview
+    title_band(img, y=15, x0=41, x1=117)        # title at (44, 15), stops before the preview
     for x in (8, 26, 44):
         slot(img, x, 48)
     arrow(img, 66, 49, MUTED)
     slot(img, 98, 48, accent=True)
     well(img, 120, 8, 50, 70)                    # armour stand preview
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
     glyph(img, 176 + 7, 4, CROSS, {"#": DANGER})    # 1.20.1 error (176,0)
     return img
@@ -515,53 +506,12 @@ def smithing():
 def crafter():
     img = new()
     card(img, 0, 0, 176, 166)
-    _title(img)
+    title_band(img)
     grid(img, 26, 17, 3, 3)
-    arrow(img, 98, 35, MUTED)
+    # No arrow here: the game draws its own at (97, 35), lit by redstone.
     slot(img, 134, 35, accent=True)
-    _label(img, 72)
+    label_band(img, 72)
     player_inventory(img, 8, 84)
-    return img
-
-
-def loom():
-    """26.x loom (overlay only: 1.20.1 keeps sprites in this sheet)."""
-    img = new()
-    card(img, 0, 0, 176, 166)
-    _title(img, y=4)
-    slot(img, 13, 26)
-    slot(img, 33, 26)
-    slot(img, 23, 45)
-    well(img, 59, 12, 58, 58, r=2, fill=(14, 14, 14, 255))
-    rrect(img, 118, 12, 14, 58, OUTLINE, 1)
-    rect(img, 119, 13, 12, 56, (14, 14, 14, 255))
-    well(img, 140, 7, 22, 42)
-    big_slot(img, 139, 53)
-    _label(img, 72)
-    player_inventory(img, 8, 84)
-    return img
-
-
-def cartography_table():
-    img = new()
-    card(img, 0, 0, 176, 166)
-    _title(img, y=4)
-    slot(img, 15, 15)
-    slot(img, 15, 52)
-    glyph(img, 17, 36, PLUS, {"#": GHOST})
-    well(img, 65, 12, 70, 70, r=3, fill=(14, 14, 14, 255))
-    big_slot(img, 141, 35)
-    _label(img, 72)
-    player_inventory(img, 8, 84)
-    return img
-
-
-def recipe_book_panel():
-    """26.x recipe book background: a 147x166 card at (1,1)."""
-    img = new()
-    card(img, 1, 1, 147, 166)
-    well(img, 24, 11, 84, 16, fill=(10, 10, 10, 255))     # search box
-    well(img, 9, 30, 131, 110, r=3, fill=(16, 16, 16, 255))
     return img
 
 
@@ -570,13 +520,13 @@ def _creative_panel(title_to=None, search=False):
     img = new()
     card(img, 0, 0, 195, 136)
     if title_to:
-        band(img, 4, 3, title_to, 15)
+        title_band(img, x1=title_to)
     grid(img, 9, 18, 9, 5)
     grid(img, 9, 112, 9, 1)
     rrect(img, 174, 17, 14, 112, OUTLINE, 2)
-    rect(img, 175, 18, 12, 110, (14, 14, 14, 255))
+    rect(img, 175, 18, 12, 110, grey(14))
     if search:
-        well(img, 80, 4, 90, 12, fill=(10, 10, 10, 255))
+        well(img, 80, 4, 90, 12, fill=grey(10))
     return img
 
 
@@ -617,8 +567,8 @@ def _tab(top, selected, left_flush, right_flush):
                 rect(img, 25, 29, 1, 3, PANEL)
         else:
             rrect(img, 0, 2, 26, 30, OUTLINE, 3, bottom=False)
-            rrect(img, 1, 3, 24, 29, (22, 22, 22, 255), 2, bottom=False)
-            hline(img, 3, 22, 3, (34, 34, 34, 255))
+            rrect(img, 1, 3, 24, 29, grey(22), 2, bottom=False)
+            hline(img, 3, 22, 3, grey(34))
     else:
         if selected:
             rrect(img, 0, 0, 26, 32, OUTLINE, 3, top=False)
@@ -631,7 +581,7 @@ def _tab(top, selected, left_flush, right_flush):
                 rect(img, 25, 0, 1, 4, EDGE)
         else:
             rrect(img, 0, 0, 26, 30, OUTLINE, 3, top=False)
-            rrect(img, 1, 0, 24, 29, (22, 22, 22, 255), 2, top=False)
+            rrect(img, 1, 0, 24, 29, grey(22), 2, top=False)
     return img
 
 
@@ -673,8 +623,8 @@ def bubbles():
 
 def fuel_length():
     def f(i):
-        rect(i, 0, 0, 18, 4, SWOOP)
-        hline(i, 0, 17, 0, SWOOP_HI)
+        rect(i, 0, 0, 18, 4, SWOOP_DARK)     # dimmer than the bubbles just above it
+        hline(i, 0, 17, 0, SWOOP)
     return _sprite(18, 4, f)
 
 
@@ -690,22 +640,16 @@ def enchantment_slot(state):
 
 
 def enchant_level(n, enabled):
-    def f(i):
-        fill = SWOOP if enabled else MUTED
-        for p in range(n):
-            cx = 2 + p * 5 - ((n - 1) * 5) // 2 + 4
-            rrect(i, cx, 5, 5, 5, OUTLINE, 1)
-            rect(i, cx + 1, 6, 3, 3, fill)
-    return _sprite(16, 16, f)
+    return _sprite(16, 16, lambda i: old.level_bars(i, 0, 0, n, enabled))
 
 
 def anvil_field(enabled):
     def f(i):
         if enabled:
-            rrect(i, 0, 0, 110, 16, (58, 58, 58, 255), 1)
-            rect(i, 1, 1, 108, 14, (10, 10, 10, 255))
+            rrect(i, 0, 0, 110, 16, grey(58), 1)
+            rect(i, 1, 1, 108, 14, grey(10))
         else:
-            rrect(i, 0, 0, 110, 16, (24, 24, 24, 255), 1)
+            rrect(i, 0, 0, 110, 16, grey(24), 1)
     return _sprite(110, 16, f)
 
 
@@ -715,10 +659,10 @@ def error_cross(w=28, h=21):
 
 def beacon_button(kind):
     outline, body, edge = {
-        "normal": (OUTLINE, (44, 44, 44, 255), (18, 18, 18, 255)),
+        "normal": (OUTLINE, grey(44), grey(18)),
         "selected": (SWOOP, SWOOP_DEEP, (40, 37, 33, 255)),
-        "disabled": ((10, 10, 10, 255), (24, 24, 24, 255), (20, 20, 20, 255)),
-        "hover": (SWOOP, (56, 56, 56, 255), SWOOP_DEEP),
+        "disabled": (grey(10), grey(24), grey(20)),
+        "hover": (SWOOP, grey(56), SWOOP_DEEP),
     }[kind]
 
     def f(i):
@@ -783,7 +727,7 @@ def loom_pattern(kind):
     def f(i):
         outline = {"normal": OUTLINE, "selected": SWOOP, "hover": SWOOP_DARK}[kind]
         rrect(i, 0, 0, 14, 14, outline, 2)
-        rrect(i, 1, 1, 12, 12, SWOOP_DEEP if kind == "selected" else (36, 36, 36, 255), 1)
+        rrect(i, 1, 1, 12, 12, SWOOP_DEEP if kind == "selected" else grey(36), 1)
     return _sprite(14, 14, f)
 
 
@@ -796,7 +740,7 @@ def xp_bar(kind):
     def f(i):
         if kind == "background":
             rrect(i, 0, 0, 102, 5, OUTLINE, 1)
-            rect(i, 1, 1, 100, 3, (14, 14, 14, 255))
+            rect(i, 1, 1, 100, 3, grey(14))
         elif kind == "current":
             rect(i, 1, 1, 100, 3, OK)
             hline(i, 1, 100, 1, (150, 236, 170, 255))
@@ -839,7 +783,7 @@ def recipe_tab(selected):
 
     def f(i):
         rrect(i, 0, 0, w, 26, OUTLINE, 3)
-        rrect(i, 1, 1, w - 1, 24, PANEL if selected else (24, 24, 24, 255), 2)
+        rrect(i, 1, 1, w - 1, 24, PANEL if selected else grey(24), 2)
         if selected:
             rrect(i, 1, 4, 2, 18, SWOOP, 1)
     return _sprite(35, 27, f)
@@ -858,12 +802,12 @@ FIRE = ["..#..", ".###.", "#####", "#####", ".###."]
 def recipe_filter(enabled, hover, furnace_kind):
     def f(i):
         rrect(i, 0, 0, 26, 16, SWOOP if hover else OUTLINE, 3)
-        rrect(i, 1, 1, 24, 14, SWOOP_DEEP if enabled else (30, 30, 30, 255), 2)
+        rrect(i, 1, 1, 24, 14, SWOOP_DEEP if enabled else grey(30), 2)
         # Toggle knob: right when on.
         x = 14 if enabled else 3
-        rrect(i, x, 3, 9, 10, SWOOP if enabled else (70, 70, 70, 255), 2)
+        rrect(i, x, 3, 9, 10, SWOOP if enabled else grey(70), 2)
         if furnace_kind:
-            glyph(i, x + 2, 5, FIRE, {"#": INK if enabled else (34, 34, 34, 255)})
+            glyph(i, x + 2, 5, FIRE, {"#": INK if enabled else grey(34)})
     return _sprite(26, 16, f)
 
 
@@ -874,12 +818,12 @@ def recipe_slot(kind):
 
     def f(i):
         if many:
-            rrect(i, 2, 0, 23, 23, (10, 10, 10, 255), 3)
+            rrect(i, 2, 0, 23, 23, grey(10), 3)
         rrect(i, 0, 2 if many else 0, 25 - (2 if many else 0), 25 - (2 if many else 0) if many else 25,
-              SWOOP_DARK if craftable else (110, 40, 52, 255), 3)
+              SWOOP_DARK if craftable else (84, 44, 52, 255), 3)
         x0, y0 = 0, 2 if many else 0
         size = 23 if many else 25
-        rrect(i, x0 + 1, y0 + 1, size - 2, size - 2, (28, 28, 28, 255) if craftable else (44, 20, 26, 255), 2)
+        rrect(i, x0 + 1, y0 + 1, size - 2, size - 2, grey(28) if craftable else (40, 24, 26, 255), 2)
     return _sprite(25, 25, f)
 
 
@@ -900,22 +844,14 @@ def overlay_recipe():
 def crafting_overlay(disabled, hover):
     def f(i):
         rrect(i, 0, 0, 24, 24, SWOOP if hover else OUTLINE, 3)
-        rrect(i, 1, 1, 22, 22, (44, 20, 26, 255) if disabled else (36, 36, 36, 255), 2)
+        rrect(i, 1, 1, 22, 22, (40, 24, 26, 255) if disabled else grey(36), 2)
     return _sprite(24, 24, f)
 
 
-# ---------------------------------------------------------------- toasts, tooltip, menus
-def toast(h):
-    """Advancement and system toasts (their text is yellow/white, so dark works)."""
-    def f(i):
-        card(i, 0, 0, 160, h, r=4, edge_h=3)
-        rrect(i, 2, 2, 3, h - 7, SWOOP, 1)
-    return _sprite(160, h, f)
-
-
+# ---------------------------------------------------------------- tooltip, menus
 def tooltip_background():
     def f(i):
-        rrect(i, 8, 8, 84, 84, (12, 12, 12, 240), 2)
+        rrect(i, 8, 8, 84, 84, grey(12, 240), 2)
     return _sprite(100, 100, f)
 
 
@@ -938,7 +874,7 @@ def menu_background(alpha):
 def separator(header):
     img = new(32, 2)
     hline(img, 0, 31, 0 if header else 1, SWOOP[:3] + (150,))
-    hline(img, 0, 31, 1 if header else 0, (0, 0, 0, 160))
+    hline(img, 0, 31, 1 if header else 0, grey(0, 160))
     return img
 
 
@@ -947,8 +883,8 @@ def legacy_widgets():
     """1.20.1 widgets.png: hotbar, selection, off-hand cells, buttons (rows 46/66/86,
     nine-sliced 20px sides x 4px top/bottom), language and lock buttons."""
     img = new()
-    rrect(img, 0, 0, 182, 22, (6, 6, 6, 235), 3)
-    rrect(img, 1, 1, 180, 20, (22, 22, 22, 215), 2)
+    rrect(img, 0, 0, 182, 22, grey(6, 235), 3)
+    rrect(img, 1, 1, 180, 20, grey(22, 215), 2)
     _hotbar_cells(img, 1, 1, 9)
     img.alpha_composite(hotbar_selection(24), (0, 22))
     img.alpha_composite(hotbar_offhand(False), (24, 22))
@@ -959,13 +895,14 @@ def legacy_widgets():
     for i, state in enumerate(("normal", "hover")):
         y = 106 + i * 20
         old.button(img, 0, y, 20, 20, state)
-        glyph(img, 6, y + 4, GLOBE, {"#": SWOOP if state == "hover" else WHITE})
+        glyph(img, 4, y + 3, GLOBE, {"#": SWOOP if state == "hover" else WHITE})
     for col, art in ((0, LOCK_CLOSED), (20, LOCK_OPEN)):
         for row, state in enumerate(("normal", "hover", "disabled")):
             y = 146 + row * 20
             old.button(img, col, y, 20, 20, state)
             c = {"normal": WHITE, "hover": SWOOP, "disabled": MUTED}[state]
             glyph(img, col + 6, y + 4, art, {"#": c})
+    centred(img, PENCIL, 182, 24, 15, 15, {"#": WARN})    # a report being written (1.19.4+)
     return img
 
 
@@ -984,20 +921,6 @@ def legacy_slider():
         strip.alpha_composite(h.crop((4, 0, 8, 20)), (196, 0))
         img.alpha_composite(strip, (0, y))
     return img
-
-
-PERSON = [  # 11 x 10, the accessibility button's figure
-    "....###....",
-    "....###....",
-    "...........",
-    ".#########.",
-    ".....#.....",
-    ".....#.....",
-    ".....#.....",
-    "....#.#....",
-    "...#...#...",
-    "...#...#...",
-]
 
 
 def legacy_accessibility():
@@ -1102,6 +1025,8 @@ TEXTURES = {
     "gui/sprites/container/slot.png": slot_sprite,
     "gui/sprites/container/slot_highlight_back.png": lambda: slot_highlight(False),
     "gui/sprites/container/slot_highlight_front.png": lambda: slot_highlight(True),
+    "gui/sprites/container/bundle/slot_highlight_back.png": lambda: slot_highlight(False),
+    "gui/sprites/container/bundle/slot_highlight_front.png": lambda: slot_highlight(True),
     "gui/sprites/container/inventory/effect_background.png": lambda: effect_background(False),
     "gui/sprites/container/inventory/effect_background_ambient.png": lambda: effect_background(True),
     "gui/sprites/container/furnace/lit_progress.png": furnace_lit,
@@ -1162,8 +1087,8 @@ TEXTURES = {
     "gui/sprites/recipe_book/overlay_recipe.png": overlay_recipe,
     "gui/sprites/recipe_book/slot_highlight_back.png": lambda: recipe_slot_highlight(False),
     "gui/sprites/recipe_book/slot_highlight_front.png": lambda: recipe_slot_highlight(True),
-    "gui/sprites/toast/advancement.png": lambda: toast(32),
-    "gui/sprites/toast/system.png": lambda: toast(64),
+    "gui/sprites/toast/advancement.png": lambda: menus.dark_toast(32),
+    "gui/sprites/toast/system.png": lambda: menus.dark_toast(64),
     "gui/sprites/tooltip/background.png": tooltip_background,
     "gui/sprites/tooltip/frame.png": tooltip_frame,
     "gui/menu_background.png": lambda: menu_background(150),
@@ -1204,17 +1129,19 @@ for _name in GHOST_ART:
 for _path, _name in LEGACY_ITEM_PATHS.items():
     TEXTURES[_path] = lambda n=_name: ghost(n)
 
-# Sheets whose spare area means something else in 1.20.1, and villager.png,
-# which 1.13 reads with another layout: modern clients only.
+TEXTURES.update(menus.SPRITES)
+import sheets  # noqa: E402  (it draws with the functions above)
+
+TEXTURES.update(sheets.TEXTURES)
+
+# villager.png: 1.13 reads this path with another layout, so the merchant sheet is for
+# modern clients only.
 OVERLAYS = {
     "swoop_modern": {
-        "gui/container/loom.png": loom,
-        "gui/container/cartography_table.png": cartography_table,
-        "gui/recipe_book.png": recipe_book_panel,
         "gui/container/villager.png": villager,
     },
     "swoop_1_21_4": {
-        "gui/sprites/toast/system.png": lambda: toast(64),
+        "gui/sprites/toast/system.png": lambda: menus.dark_toast(64),
     },
 }
 
@@ -1250,6 +1177,10 @@ META = {
     "gui/sprites/recipe_book/overlay_recipe.png": _nine(32, 32, {"left": 4, "top": 4, "right": 4, "bottom": 5}),
     "gui/sprites/tooltip/background.png": _nine(100, 100, 9),
     "gui/sprites/tooltip/frame.png": _nine(100, 100, 10, stretch_inner=True),
+    "gui/sprites/widget/preedit.png": _nine(200, 20, 2),
+    "gui/sprites/container/bundle/slot_highlight_back.png": _nine(24, 24, 4),
+    "gui/sprites/container/bundle/slot_highlight_front.png": _nine(24, 24, 4),
+    **menus.META,
 }
 
 # Nine-slice settings only an overlay has. Until 1.21.3 the game cuts the system toast into pieces

@@ -9,27 +9,57 @@ places its textures at fixed coordinates.
 from PIL import Image
 
 # ---------------------------------------------------------------- palette
-# Screen colours. They follow web/packages/tokens (dark theme), adjusted so the
-# game's fixed text colours stay readable.
-OUTLINE = (7, 7, 7, 255)
-PANEL = (32, 32, 32, 255)          # card body
-PANEL_HI = (44, 44, 44, 255)       # 1px top highlight on cards
-EDGE = (14, 14, 14, 255)           # the solid "3D" bottom edge
-INSET = (18, 18, 18, 255)          # wells, previews, text fields
-INSET_RIM = (52, 52, 52, 255)
-SLOT = (22, 22, 22, 255)
-SLOT_SHADE = (9, 9, 9, 255)
-SLOT_LIP = (58, 58, 58, 255)
-MUTED = (70, 70, 70, 255)          # empty arrows, ghosts
-GHOST = (40, 40, 40, 255)
+# The launcher's dark tokens (web/packages/tokens/tokens.json), which the mod's menu uses
+# too. build.py checks these against that file, so the three can't drift apart.
+TOKENS = {
+    "bg": "#0D0C0B",
+    "raised": "#181715",
+    "muted": "#23211E",
+    "text": "#F3EFE7",
+    "text-muted": "#A8A196",
+    "accent": "#F3EFE7",
+    "accent-strong": "#FFFFFF",
+    "on-accent": "#14120F",
+    "ok": "#5BD98A",
+    "warn": "#F2C94C",
+    "danger": "#FF6B7F",
+}
+
+
+def _token(name):
+    h = TOKENS[name][1:]
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+
+def grey(v, a=255):
+    """A grey of the launcher's family: slightly warm, like its surfaces.
+    grey(23) is `raised` and grey(33) is `muted`, exactly."""
+    return (v + round(v / 20), v, v - round(v / 12), a)
+
+
+OUTLINE = grey(7)
+PANEL = _token("muted")            # card body
+PANEL_HI = grey(46)                # 1px top highlight on cards
+EDGE = _token("bg")                # the solid "3D" bottom edge
+INSET = grey(18)                   # wells, previews, text fields
+INSET_RIM = grey(54)
+SLOT = _token("raised")
+SLOT_SHADE = grey(9)
+SLOT_LIP = grey(60)
+MUTED = grey(82)                   # empty arrows, plus signs, disabled glyphs
+GHOST = grey(56)                   # shapes that only hint at what goes there
 # The accent. Swoop is monotone (tokens: dark `accent` is the text colour,
 # warm white), so the accent is warm white and its shades are warm greys.
-SWOOP = (243, 239, 231, 255)      # #F3EFE7, tokens dark accent
-SWOOP_HI = (255, 255, 255, 255)   # accent-strong: top highlights
-SWOOP_DARK = (168, 161, 150, 255) # #A8A196: bottom edges and inner rings
-SWOOP_DEEP = (92, 86, 78, 255)    # #5C564E: selected fills, grip lines
-INK = (20, 18, 15, 255)            # #14120F, on-accent: dark glyphs drawn on the accent
+SWOOP = _token("accent")
+SWOOP_HI = _token("accent-strong")  # top highlights
+SWOOP_DARK = _token("text-muted")  # bottom edges and inner rings
+SWOOP_DEEP = (92, 86, 78, 255)     # #5C564E: selected fills, grip lines
+INK = _token("on-accent")          # dark glyphs drawn on the accent
 WHITE = (240, 236, 228, 255)
+OK = _token("ok")
+WARN = _token("warn")
+DANGER = _token("danger")
+DANGER_DEEP = (110, 40, 52, 255)   # fills behind white text
 CLEAR = (0, 0, 0, 0)
 
 # Text the game draws in a fixed #404040 on container panels can't be
@@ -104,6 +134,17 @@ def band(img, x0, y0, x1, y1, r=2):
     rrect(img, x0, y0, x1 - x0 + 1, y1 - y0 + 1, SWOOP_DARK, r)
     rrect(img, x0, y0, x1 - x0 + 1, y1 - y0, SWOOP, r)
     hline(img, x0 + r + 1, x1 - r - 1, y0, SWOOP_HI)
+
+
+def title_band(img, y=6, x0=5, x1=170):
+    """The band behind a title whose text starts on row y. The slots below start 11 rows
+    further down, so one row of panel stays between the two."""
+    band(img, x0, y - 2, x1, y + 8)
+
+
+def label_band(img, y, x0=5, x1=76):
+    """The band behind "Inventory" on row y: a row tighter on top, where slots end close."""
+    band(img, x0, y - 1, x1, y + 8)
 
 
 def well(img, x, y, w, h, r=2, fill=INSET):
