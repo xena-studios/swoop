@@ -108,7 +108,8 @@ public final class PolishDevShots {
 				Tweaks.crossStyle.set("cross"); break;
 
 			// ---- toggle sneak: tap the sneak key, it stays on; tap again, it's off ----
-			case 130: Tweaks.toggleSprint.setUserEnabled(true); Tweaks.sneakEnabled.set(true); Tweaks.showStatus.set(true);
+			case 130: Tweaks.toggleSprint.setUserEnabled(true); Tweaks.sneakEnabled.set(true);
+				numbers(true);
 				client.options.perspective = 1; break;
 			case 140: key(client.options.sneakKey, true); break;
 			case 142: key(client.options.sneakKey, false); break;
@@ -117,7 +118,8 @@ public final class PolishDevShots {
 			case 170: key(client.options.sneakKey, true); break;
 			case 172: key(client.options.sneakKey, false); break;
 			case 190: log("sneak after a second tap: sneaking=" + p.isSneaking() + " status=" + Tweaks.status(client));
-				shot(client, "sneak-off"); client.options.perspective = 0; Tweaks.toggleSprint.setUserEnabled(false); break;
+				shot(client, "sneak-off"); client.options.perspective = 0; Tweaks.toggleSprint.setUserEnabled(false);
+				numbers(false); break;
 
 			// ---- scroll to zoom: the wheel changes the zoom while zooming, the hotbar otherwise ----
 			case 200: Tweaks.zoom.setUserEnabled(true); Tweaks.zoomScroll.set(true); Tweaks.zoomFactor.set(4.0);
@@ -131,20 +133,13 @@ public final class PolishDevShots {
 			case 265: log("one notch down, not zooming: zoom " + fmt(Tweaks.zoomDivisor()) + "x, slot "
 					+ p.inventory.selectedSlot + " (1 = the wheel went to the hotbar)"); p.inventory.selectedSlot = 0; break;
 
-			// ---- zoom on a mouse button: bind it in the settings screen, then hold the button ----
-			case 270: client.setScreen(new SwoopSettingsScreen(null, Tweaks.zoom)); break;
-			case 290: setField(client.currentScreen, "capturing", Tweaks.zoomKey); break;
-			case 295: shot(client, "zoom-key-capturing"); mouseEvent(3, true, 0); break;
-			case 296: mouseEvent(3, false, 0); break;
-			case 305: log("zoom key after clicking side button 4 in the settings screen: " + Tweaks.zoomKey.keyCode()
-					+ " (" + GameOptions.getFormattedNameForKeyCode(Tweaks.zoomKey.keyCode()) + ")");
-				shot(client, "zoom-key-bound"); break;
-			case 310: client.setScreen(null); break;
-			case 320: KeyBinding.setKeyPressed(Tweaks.zoomKey.keyCode(), true); break; // what the game does on a button-4 press
+			// ---- zoom on a mouse button, as Controls would bind it: hold the button ----
+			case 270: Tweaks.ZOOM_KEY.setCode(-97); KeyBinding.updateKeysByCode(); break;
+			case 320: KeyBinding.setKeyPressed(-97, true); break; // what the game does on a button-4 press
 			case 345: shot(client, "zoom-mouse-button"); log("holding mouse button 4: zooming=" + Tweaks.isZooming()
-					+ " zoom " + fmt(Tweaks.zoomDivisor()) + "x"); KeyBinding.setKeyPressed(Tweaks.zoomKey.keyCode(), false); break;
-			case 365: log("released: zooming=" + Tweaks.isZooming()); Tweaks.zoomKey.set(Keyboard.KEY_C);
-				Tweaks.zoom.setUserEnabled(false); break;
+					+ " zoom " + fmt(Tweaks.zoomDivisor()) + "x"); KeyBinding.setKeyPressed(-97, false); break;
+			case 365: log("released: zooming=" + Tweaks.isZooming()); Tweaks.ZOOM_KEY.setCode(Keyboard.KEY_C);
+				KeyBinding.updateKeysByCode(); Tweaks.zoom.setUserEnabled(false); break;
 
 			// ---- 3D hats on player heads: placed, and held ----
 			case 370: command(client, "setblock 0 4 2 skull 1 replace {SkullType:3b,Rot:0b}",
@@ -159,6 +154,13 @@ public final class PolishDevShots {
 
 			case 450: log("done"); client.options.fov = 70f; client.scheduleStop(); break;
 			default: break;
+		}
+	}
+
+	/** The elements that go with Toggle Sprint and the debug numbers. */
+	private static void numbers(boolean on) {
+		for (String id : new String[] {"sprintstatus", "lowfps", "frametime"}) {
+			SwoopMod.MODULES.get(id).setUserEnabled(on);
 		}
 	}
 

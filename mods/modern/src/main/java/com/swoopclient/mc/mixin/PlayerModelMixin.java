@@ -39,17 +39,24 @@ public abstract class PlayerModelMixin {
 	@Final
 	private boolean slim;
 
+	//? if >=1.21.2 {
+	private static boolean swoop$mine(int id) {
+		net.minecraft.client.player.LocalPlayer you = net.minecraft.client.Minecraft.getInstance().player;
+		return you != null && you.getId() == id;
+	}
+	//?}
+
 	//? if >=1.21.9 {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("HEAD"))
 	private void swoop$pose(net.minecraft.client.renderer.entity.state.AvatarRenderState state, CallbackInfo ci) {
 		Skins3D.remember(((net.minecraft.client.model.HumanoidModel<?>) (Object) this).hat, jacket, leftSleeve, rightSleeve, leftPants, rightPants, slim);
-		Skins3D.posing(state.skin.body().texturePath().toString(), state.distanceToCameraSq, slim);
+		Skins3D.posing(state.skin.body().texturePath().toString(), state.distanceToCameraSq, slim, swoop$mine(state.id));
 	}
 	//?} else if >=1.21.2 {
 	/*@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;)V", at = @At("HEAD"))
 	private void swoop$pose(net.minecraft.client.renderer.entity.state.PlayerRenderState state, CallbackInfo ci) {
 		Skins3D.remember(((net.minecraft.client.model.HumanoidModel<?>) (Object) this).hat, jacket, leftSleeve, rightSleeve, leftPants, rightPants, slim);
-		Skins3D.posing(state.skin.texture().toString(), state.distanceToCameraSq, slim);
+		Skins3D.posing(state.skin.texture().toString(), state.distanceToCameraSq, slim, swoop$mine(state.id));
 	}
 	*///?} else if >=1.14 {
 	/*// 1.14's setupAnim also takes the model scale.
@@ -69,7 +76,7 @@ public abstract class PlayerModelMixin {
 				? ((net.minecraft.client.player.AbstractClientPlayer) entity).getSkinTextureLocation().toString() : null;
 		^///?}
 		net.minecraft.world.phys.Vec3 cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-		Skins3D.posing(skin, entity.distanceToSqr(cam), slim);
+		Skins3D.posing(skin, entity.distanceToSqr(cam), slim, entity == net.minecraft.client.Minecraft.getInstance().player);
 	}
 	*///?} else {
 	/*// 1.13: models aren't generic, setupAnim takes the entity last, and there's no camera object
@@ -80,7 +87,7 @@ public abstract class PlayerModelMixin {
 		String skin = entity instanceof net.minecraft.client.player.AbstractClientPlayer
 				? ((net.minecraft.client.player.AbstractClientPlayer) entity).getSkinTextureLocation().toString() : null;
 		net.minecraft.world.entity.Entity cam = net.minecraft.client.Minecraft.getInstance().getCameraEntity();
-		Skins3D.posing(skin, cam == null ? 0 : entity.distanceToSqr(cam), slim);
+		Skins3D.posing(skin, cam == null ? 0 : entity.distanceToSqr(cam), slim, entity == net.minecraft.client.Minecraft.getInstance().player);
 	}
 	*///?}
 }

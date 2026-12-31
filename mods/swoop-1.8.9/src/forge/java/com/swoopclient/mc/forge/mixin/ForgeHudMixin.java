@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Forge's GuiIngameForge replaces vanilla's HUD render (see ForgeToastsMixin), so the vanilla
- * hooks for Swoop's HUD, the toggle-sprint line and (before 1.9) the crosshair are repeated here
+ * hooks for Swoop's HUD and (before 1.9) the crosshair are repeated here
  * (SRG names).
  */
 @Pseudo
@@ -27,15 +27,6 @@ public abstract class ForgeHudMixin {
 	//?}
 		MinecraftClient client = MinecraftClient.getInstance();
 		Hud.render(client);
-		if (Tweaks.toggleSprint == null || client.options.debugEnabled || client.options.hudHidden) {
-			return;
-		}
-		String status = Tweaks.status(client);
-		if (status != null) {
-			Window window = com.swoopclient.mc.core.Mc.window(client);
-			client.textRenderer.drawWithShadow(status, window.getWidth() / 2 + 96, window.getHeight() - 10,
-					Tweaks.statusColor());
-		}
 	}
 
 	//? if <1.9 {

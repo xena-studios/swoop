@@ -103,6 +103,7 @@ public final class Hud {
 
 	/** After the vanilla HUD each frame. */
 	public static void render(MinecraftClient client) {
+		com.swoopclient.common.debug.FrameLog.GAME.frame(System.nanoTime());
 		// F3 covers the corners. Menus (both themes) sit over a clean screen, as in vanilla
 		// clients; chat is the exception, since you keep playing with it open.
 		if (client.options.debugEnabled

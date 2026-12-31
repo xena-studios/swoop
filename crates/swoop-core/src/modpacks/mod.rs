@@ -691,8 +691,10 @@ pub fn loader_from_version_json(json: &serde_json::Value, game: &str) -> Option<
         let mut parts = name.split(':');
         let (group, artifact, version) = (parts.next()?, parts.next()?, parts.next()?);
         match (group, artifact) {
-            ("net.neoforged", "neoforge") => return Some((Loader::NeoForge, version.into())),
-            ("net.neoforged", "forge") => return Some((Loader::NeoForge, version.into())),
+            ("net.neoforged", "neoforge" | "forge") => {
+                let version = crate::forge::neoforge_version(version);
+                return Some((Loader::NeoForge, version.into()));
+            }
             ("net.minecraftforge", "forge" | "minecraftforge") => {
                 let build = crate::forge::forge_build_number(game, version)?;
                 return Some((Loader::Forge, build));
@@ -720,7 +722,10 @@ async fn loader_for(
             Loader::Forge,
             crate::forge::resolve_forge(net, game, Some(version)).await?,
         )),
-        "neoforge" => Some((Loader::NeoForge, version.to_string())),
+        "neoforge" => Some((
+            Loader::NeoForge,
+            crate::forge::neoforge_version(version).to_string(),
+        )),
         "fabric" => Some((crate::loader::fabric_for(game), version.to_string())),
         "legacyfabric" | "legacy-fabric" => Some((Loader::LegacyFabric, version.to_string())),
         "quilt" => Some((Loader::Quilt, version.to_string())),

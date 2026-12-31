@@ -1,18 +1,21 @@
 package com.swoopclient.common.hud;
 
+import com.swoopclient.common.debug.FrameLog;
+import com.swoopclient.common.debug.TpsEstimator;
+
 /**
  * The text of one {@link InfoElement}, read once a tick while it's on. The same {@code String}
  * comes back while it reads the same. Client thread only.
  */
 public final class InfoReader {
 	private static final long STARTED = System.nanoTime();
-	/** Used memory jumps with every collection: twice a second is enough to read. */
-	private static final int MEMORY_TICKS = 10;
+	/** Used memory and frame times jump about: twice a second is enough to read. */
+	private static final int SLOW_TICKS = 10;
 
 	public final InfoElement element;
 	private final TextSlot text = new TextSlot();
 	private final SpeedMeter speed = new SpeedMeter();
-	private int memoryWait;
+	private int wait;
 	private String label;
 
 	public InfoReader(InfoElement element) {
@@ -28,23 +31,36 @@ public final class InfoReader {
 	/** Forget what was measured; called while the element is off. */
 	public void reset() {
 		speed.reset();
-		memoryWait = 0;
+		wait = 0;
 	}
 
 	/** The value now, or null when there's nothing to show. */
 	public String read(InfoSource s) {
 		if (!s.inWorld()) {
 			speed.reset();
+			if (element == InfoElement.TPS) {
+				TpsEstimator.SERVER.reset(); // the next server starts fresh
+			}
 			return null;
 		}
 		switch (element) {
 			case MEMORY:
-				if (memoryWait-- <= 0) {
-					memoryWait = MEMORY_TICKS - 1;
+				if (due()) {
 					Runtime r = Runtime.getRuntime();
 					text.of(percent(r.totalMemory() - r.freeMemory(), r.maxMemory()), "%");
 				}
 				return text.get();
+			case LOW_FPS:
+				if (due()) {
+					text.of((int) Math.round(FrameLog.GAME.stats().low1Fps), " FPS");
+				}
+				return text.get();
+			case FRAME_TIME:
+				return due() ? decimal(text, FrameLog.GAME.stats().avgMs, " ms") : text.get();
+			case TPS:
+				double tps = TpsEstimator.SERVER.tps();
+				// Nothing in your own world, or until the server has sent its time for a few seconds.
+				return s.server() == null || Double.isNaN(tps) ? null : decimal(text, tps, "");
 			case SESSION:
 				return duration(text, (System.nanoTime() - STARTED) / 1000000000L);
 			case STOPWATCH:
@@ -82,6 +98,14 @@ public final class InfoReader {
 			default:
 				return null;
 		}
+	}
+
+	private boolean due() {
+		if (wait-- > 0) {
+			return false;
+		}
+		wait = SLOW_TICKS - 1;
+		return true;
 	}
 
 	private String netherCoords(InfoSource s) {

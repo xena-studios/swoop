@@ -405,7 +405,7 @@ function fakeLoaderGames(loader: string): string[] {
     return versions
       .map((v) => v.id)
       .filter((id) => fakeLoaderChoices(id).some((c) => c.loader === loader));
-  const from = { quilt: "1.14", neoforge: "1.20.2", forge: "1.1" }[loader] ?? "1.3.1";
+  const from = { quilt: "1.14", neoforge: "1.20.1", forge: "1.1" }[loader] ?? "1.3.1";
   return versions
     .filter((v) => v.kind === "release" || v.kind === "snapshot")
     .map((v) => v.id)

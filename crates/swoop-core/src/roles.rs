@@ -339,7 +339,8 @@ pub(crate) mod tests {
         // own culling on every version, never Entity Culling (same frame time, more CPU), and
         // ImmediatelyFast, which does another job, where the pack had it.
         let f1171 = r.profile("1.17.1", "forge").unwrap();
-        assert!(f1171.builtin.is_some() && f1171.projects.is_empty());
+        assert!(f1171.builtin.is_some());
+        assert!(!f1171.projects.contains(&"entityculling".to_string()));
         for game in [
             "1.20.3", "1.20.4", "1.20.6", "1.21.1", "1.21.5", "1.21.8", "1.21.10", "1.21.11",
             "26.4.1",

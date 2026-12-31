@@ -33,9 +33,10 @@ Swoop uses Fabric for 1.14 and newer and Legacy Fabric for older versions. The v
 | Loader | Performance |
 | --- | --- |
 | Fabric and Quilt | The Sodium family (Sodium and the mods that go with it) |
-| NeoForge | Sodium's NeoForge builds from 1.21, Embeddium on 1.20.2 to 1.20.6 |
+| NeoForge | Sodium's NeoForge builds from 1.21, Embeddium on 1.20.1 to 1.20.6 |
 | Forge 1.16.5 to 1.20.2 | Embeddium, or Rubidium where Embeddium has no build, with Oculus for shaders |
-| Legacy Fabric 1.8.9 and Forge 1.8.9 | Swoop's own [performance modules and renderer](/docs/performance/#189), in Swoop Core |
+| Legacy Fabric 1.7.10, and both on 1.8 to 1.12.2 | Swoop's own [performance modules and renderer](/docs/performance/#189), in Swoop Core |
+| 1.14, 1.15, and Forge where Embeddium has no build | Swoop's own [entity culling](/docs/performance/#114-and-115), in Swoop Core |
 
 With OptiFine installed on Forge 1.8.9, Swoop's performance modules and renderer turn themselves off and leave the job to OptiFine. Adding a mod that does the same job as one already there (OptiFine or Embeddium next to Sodium, for example) shows a warning first.
 

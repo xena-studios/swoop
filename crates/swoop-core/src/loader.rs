@@ -211,6 +211,17 @@ pub async fn builds(net: &Net, loader: Loader, game: &str) -> Result<Vec<LoaderB
                 .collect();
             sort_newest_first(&mut out);
             mark_recommended(&mut out);
+            // Quilt lists every build for every game, but a game newer than its last release has
+            // no profile for it, and Fabric API there wants a newer Fabric than Quilt stands in
+            // for. Not offered until Quilt's release runs it.
+            if loader == Loader::Quilt
+                && let Some(b) = out.iter().find(|b| b.recommended)
+            {
+                let url = format!("{meta}/{path}/{game}/{}/profile/json", b.version);
+                if net.bytes(&url).await.is_err_and(|e| refused(&e)) {
+                    return Ok(Vec::new());
+                }
+            }
             Ok(out)
         }
     }

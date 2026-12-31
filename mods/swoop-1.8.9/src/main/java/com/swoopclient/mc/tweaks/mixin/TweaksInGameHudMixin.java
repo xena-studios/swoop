@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The custom crosshair (in place of vanilla's) and the toggle sprint/sneak status line. */
+/** The custom crosshair (in place of vanilla's). */
 @Mixin(InGameHud.class)
 public abstract class TweaksInGameHudMixin {
 	//? if >=1.9 {
@@ -48,24 +48,4 @@ public abstract class TweaksInGameHudMixin {
 		return show;
 	}
 	//?}
-
-	//? if <1.8 {
-	/*@Inject(method = "render", at = @At("TAIL"))
-	private void swoop$status(float tickDelta, boolean inScreen, int mouseX, int mouseY, CallbackInfo ci) {
-	*///?} else {
-	@Inject(method = "render", at = @At("TAIL"))
-	private void swoop$status(float tickDelta, CallbackInfo ci) {
-	//?}
-		MinecraftClient client = MinecraftClient.getInstance();
-		if (Tweaks.toggleSprint == null || client.options.debugEnabled || client.options.hudHidden) {
-			return;
-		}
-		String status = Tweaks.status(client);
-		if (status != null) {
-			Window window = com.swoopclient.mc.core.Mc.window(client);
-			// Right of the hotbar, where nothing else draws.
-			client.textRenderer.drawWithShadow(status, window.getWidth() / 2 + 96, window.getHeight() - 10,
-					Tweaks.statusColor());
-		}
-	}
 }

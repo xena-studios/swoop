@@ -13,7 +13,6 @@ export interface GameVersion {
 }
 
 const OLD = "Minecraft as it was, set up for you";
-const CORE = "Settings and cosmetics";
 const FULL = "The HUD, the menu and the modules";
 const LF = "Legacy Fabric";
 const v = (id: string, name: string | undefined, year: number, java: string, loaders: string[], swoop: string): GameVersion => ({ id, name, year, java, loaders, swoop });
@@ -26,7 +25,7 @@ export const versions: GameVersion[] = [
   v("1.4", "Pretty Scary Update", 2012, "8", [LF], OLD),
   v("1.5", "Redstone Update", 2013, "8", [LF], OLD),
   v("1.6", "Horse Update", 2013, "8", [LF], OLD),
-  v("1.7", "The Update that Changed the World", 2013, "8", ["Forge", LF], CORE),
+  v("1.7", "The Update that Changed the World", 2013, "8", ["Forge", LF], FULL),
   v("1.8", "Bountiful Update", 2014, "8", ["Forge", LF], FULL),
   v("1.9", "Combat Update", 2016, "8", ["Forge", LF], FULL),
   v("1.10", "Frostburn Update", 2016, "8", ["Forge", LF], FULL),
@@ -41,8 +40,8 @@ export const versions: GameVersion[] = [
   v("1.19", "The Wild Update", 2022, "17", ["Fabric", "Forge", "Quilt"], FULL),
   v("1.20", "Trails & Tales", 2023, "17, or 21 from 1.20.5", ["Fabric", "NeoForge", "Forge", "Quilt"], FULL),
   v("1.21", "Tricky Trials", 2024, "21", ["Fabric", "NeoForge", "Forge", "Quilt"], FULL),
-  v("26.1", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge"], FULL),
-  v("26.2", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge"], FULL),
-  v("26.3", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge"], FULL),
+  v("26.1", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge", "Quilt"], FULL),
+  v("26.2", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge", "Quilt"], FULL),
+  v("26.3", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge", "Quilt"], FULL),
   v("26.4", undefined, 2026, "25", ["Fabric", "NeoForge", "Forge"], FULL),
 ];

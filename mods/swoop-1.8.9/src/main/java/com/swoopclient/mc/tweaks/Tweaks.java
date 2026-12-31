@@ -1,15 +1,14 @@
 package com.swoopclient.mc.tweaks;
 
-import com.swoopclient.common.Brand;
 import com.swoopclient.common.Category;
 import com.swoopclient.common.Module;
 import com.swoopclient.common.Modules;
 import com.swoopclient.common.settings.BoolSetting;
 import com.swoopclient.common.settings.ColorSetting;
 import com.swoopclient.common.settings.EnumSetting;
-import com.swoopclient.common.settings.KeySetting;
 import com.swoopclient.common.settings.NumberSetting;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
@@ -27,10 +26,10 @@ public final class Tweaks {
 	public static Module toggleSprint;
 	public static BoolSetting sprintEnabled;
 	public static BoolSetting sneakEnabled;
-	public static BoolSetting showStatus;
 
 	public static Module zoom;
-	public static KeySetting zoomKey;
+	/** In Controls under "Swoop", as on newer versions; a mouse button works too. */
+	public static final KeyBinding ZOOM_KEY = new KeyBinding("Zoom", Keyboard.KEY_C, "Swoop");
 	public static NumberSetting zoomFactor;
 	public static BoolSetting zoomScroll;
 	public static BoolSetting zoomSmooth;
@@ -119,11 +118,9 @@ public final class Tweaks {
 				.describe("Tap sprint or sneak to keep it on."));
 		sprintEnabled = toggleSprint.add(new BoolSetting("sprint", "Toggle sprint", true));
 		sneakEnabled = toggleSprint.add(new BoolSetting("sneak", "Toggle sneak", false));
-		showStatus = toggleSprint.add(new BoolSetting("status", "Show status on screen", true));
 
 		zoom = modules.register(new Module("zoom", "Zoom", Category.PVP, false)
 				.describe("Hold a key to zoom in. Scroll to adjust."));
-		zoomKey = zoom.add(new KeySetting("key", "Zoom key", Keyboard.KEY_C)); // a mouse button works too
 		zoomFactor = zoom.add(new NumberSetting("factor", "Zoom", 4, 1.5, 10, 0.5).suffix("x"));
 		zoomScroll = zoom.add(new BoolSetting("scroll", "Scroll to adjust", true));
 		zoomSmooth = zoom.add(new BoolSetting("smooth", "Smooth", true));
@@ -240,7 +237,7 @@ public final class Tweaks {
 		}
 
 		boolean zooming = zoom.isActive() && inGame
-				&& (devForceZoom || zoomKey.isBound() && isDown(zoomKey.keyCode()));
+				&& (devForceZoom || isDown(ZOOM_KEY.getCode()));
 		if (!zooming) {
 			scrolledFactor = -1;
 		}
@@ -340,7 +337,7 @@ public final class Tweaks {
 
 	/** "[Sprinting (Toggled)]"-style status line, or null for none. */
 	public static String status(MinecraftClient client) {
-		if (!toggleSprint.isActive() || !showStatus.isOn() || client.player == null) {
+		if (!toggleSprint.isActive() || client.player == null) {
 			return null;
 		}
 		if (sneakHeld()) {
@@ -350,10 +347,6 @@ public final class Tweaks {
 			return client.player.isSprinting() ? "Sprinting (toggled)" : "Sprint toggled";
 		}
 		return null;
-	}
-
-	public static int statusColor() {
-		return Brand.ACCENT;
 	}
 
 	public static boolean isZooming() {

@@ -41,12 +41,15 @@ const of = (kind: Kind, list: [name: string, icon: IconName, text: string][]): M
 export const modules: Module[] = [
   ...of("HUD", [
     ["FPS", "gauge", "Frames per second."],
+    ["1% low FPS", "trending-down", "The frame rate in the slowest moments."],
+    ["Frame time", "activity", "How long each frame takes to draw."],
     ["CPS", "mouse-pointer-click", "Clicks per second."],
     ["Keystrokes", "keyboard", "The keys and buttons you're pressing."],
     ["Armour", "shield", "Your armour and how much is left of it."],
     ["Potion effects", "flask-conical", "Active effects and the time left."],
     ["Coordinates", "map-pin", "Where you are."],
     ["Ping", "wifi", "Your connection to the server."],
+    ["Server TPS", "refresh-cw", "How well the server is keeping up. 20 is full speed."],
     ["Clock", "clock", "The time, without leaving the game."],
     ["Combo", "swords", "Hits in a row the server confirmed."],
     ["Reach", "ruler", "The distance of your last confirmed hit."],
@@ -78,7 +81,7 @@ export const modules: Module[] = [
     ["1.7 Animations", "history", "Blockhitting and the old rod, on older versions."],
   ]),
   ...of("Visual", [
-    ["3D Skin Layers", "box", "The outer layer of skins, in 3D."],
+    ["3D Skin Layers", "box", "The outer layer of skins and player heads, in 3D."],
     ["Cosmetics", "shirt", "Your cape and wings, and other players'."],
     ["Swoop badges", "badge-check", "A mark by the names of Swoop players who show it."],
     ["Fullbright", "sun", "See in the dark."],

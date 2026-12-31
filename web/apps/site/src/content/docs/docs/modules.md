@@ -3,7 +3,7 @@ title: HUD and modules
 description: Every HUD element and module in Swoop, what it does, and whether it starts on.
 ---
 
-Turn these on and off in the [Right Shift menu](/docs/profiles/). A version only shows the modules it has, and [some servers](/docs/servers/#why-is-a-module-off-here) turn a few off.
+Turn these on and off in the [Right Shift menu](/docs/profiles/). Almost every module is on every version ([the exceptions](/docs/supported-versions/#what-differs-between-versions)), and [some servers](/docs/servers/#why-is-a-module-off-here) turn a few off.
 
 ## HUD
 
@@ -12,12 +12,15 @@ Drag, resize and restyle these in edit mode. There are seven styles, for all of 
 | Element | Shows | Starts |
 | --- | --- | --- |
 | **FPS** | Frames per second | On |
+| **1% low FPS** | The frame rate in the slowest moments, which is what stutter feels like | Off |
+| **Frame time** | How many milliseconds each frame takes | Off |
 | **CPS** | Clicks per second | On |
 | **Keystrokes** | The keys and buttons you're pressing | On |
 | **Armour** | Your armour and its durability | On |
 | **Potion effects** | Active effects and time left | On |
 | **Coordinates** | Where you are | On |
 | **Ping** | Your connection to the server | Off |
+| **Server TPS** | How well the server is keeping up. 20 is full speed | Off |
 | **Clock** | The time | Off |
 | **Combo** | Hits in a row the server confirmed | Off |
 | **Reach** | The distance of your last confirmed hit | Off |
@@ -48,18 +51,18 @@ These all start off.
 
 | Module | What it does |
 | --- | --- |
-| **Toggle Sprint** | Tap sprint or sneak to keep it on. |
+| **Toggle Sprint** | Tap sprint or sneak to keep it on. The status on screen is an element you can move or turn off. |
 | **Zoom** | Hold **C** to zoom in, and scroll to adjust. |
 | **Crosshair** | Draws your own crosshair. |
 | **Hit Colour** | Changes the tint on players and mobs when they're hit. |
-| **Hitboxes** | Minecraft's hitboxes (F3 + B), coloured by type. |
-| **1.7 Animations** | Blockhitting, red armour when hit and the old rod. Older versions only. |
+| **Hitboxes** | Minecraft's hitboxes (F3 + B), coloured by type, with or without the eye height and look direction. |
+| **1.7 Animations** | Blockhitting, red armour when hit and the old rod. On 1.8 to 1.12.2. |
 
 ## Visual
 
 | Module | What it does | Starts |
 | --- | --- | --- |
-| **3D Skin Layers** | Draws the outer layer of skins in 3D. | On |
+| **3D Skin Layers** | Draws the outer layer of skins and player heads in 3D. | On |
 | **Cosmetics** | Your [cape and wings](/docs/cosmetics/), and other Swoop players'. Also [emotes](/docs/friends/#emotes). | On |
 | **Swoop badges** | A small mark by the names of Swoop players who show it. | On |
 | **Low Fire** | Lowers and fades the fire when you're burning. | Off |
@@ -81,4 +84,4 @@ These start on.
 
 ## Performance
 
-On 1.8.9, 1.14 and 1.15 Swoop has its own performance modules, on by default. [Performance](/docs/performance/) says what each does.
+On versions without a good performance mod, Swoop has its own modules, on by default. [Supported versions](/docs/supported-versions/#performance) says where, and [Performance](/docs/performance/) what each does.

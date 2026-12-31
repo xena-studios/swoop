@@ -60,6 +60,8 @@ public final class Tweaks {
 	public static ColorSetting hbItem;
 	public static ColorSetting hbProjectile;
 	public static ColorSetting hbOther;
+	public static BoolSetting hbLook;
+	public static BoolSetting hbEyes;
 
 	public static Module lowFire;
 	public static NumberSetting fireHeight;
@@ -150,6 +152,8 @@ public final class Tweaks {
 		hbItem = hitboxes.add(new ColorSetting("item", "Items", 0xFF55FFFF, true));
 		hbProjectile = hitboxes.add(new ColorSetting("projectile", "Projectiles", 0xFFFFFF55, true));
 		hbOther = hitboxes.add(new ColorSetting("other", "Everything else", 0x80FFFFFF, true));
+		hbLook = hitboxes.add(new BoolSetting("look", "Look direction", true));
+		hbEyes = hitboxes.add(new BoolSetting("eyes", "Eye height", false));
 
 		lowFire = modules.register(new Module("lowfire", "Low Fire", Category.VISUAL, false)
 				.describe("Lower and fade the fire overlay when you're burning."));

@@ -27,7 +27,7 @@ perf.chunks
 perf.memory
 perf.renderer
 betterf3
-debugpins
+sprintstatus
 hudstyle
 interface
 menus
@@ -52,3 +52,6 @@ arrows
 helditems
 totems
 freeslots
+lowfps
+frametime
+tps

@@ -167,10 +167,15 @@ public final class Mc {
 	/** A key binding's current key, as Controls shows it ("W", "Left Button"). */
 	public static String keyLabel(KeyMapping key) {
 		//? if >=1.16 {
-		return key.getTranslatedKeyMessage().getString();
+		return capital(key.getTranslatedKeyMessage().getString());
 		//?} else {
-		/*return key.getTranslatedKeyMessage();
+		/*return capital(key.getTranslatedKeyMessage());
 		*///?}
+	}
+
+	/** Letter keys as capitals: 1.13 to 1.16 name them in lower case. */
+	private static String capital(String key) {
+		return key.length() == 1 ? key.toUpperCase(java.util.Locale.ROOT) : key;
 	}
 
 	/** An entity's position (fields before 1.15). */
@@ -445,9 +450,13 @@ public final class Mc {
 		//? if >=26.3 {
 		return InputConstants.Type.KEYBOARD.getOrCreate(glfwKey).getDisplayName().getString();
 		//?} else if >=1.16 {
-		/*return InputConstants.Type.KEYSYM.getOrCreate(glfwKey).getDisplayName().getString();
+		/*return capital(InputConstants.Type.KEYSYM.getOrCreate(glfwKey).getDisplayName().getString());
 		*///?} else {
-		/*return net.minecraft.client.resources.language.I18n.get(InputConstants.Type.KEYSYM.getOrCreate(glfwKey).getName());
+		/*String letter = org.lwjgl.glfw.GLFW.glfwGetKeyName(glfwKey, 0);
+		if (letter != null) {
+			return capital(letter);
+		}
+		return net.minecraft.client.resources.language.I18n.get(InputConstants.Type.KEYSYM.getOrCreate(glfwKey).getName());
 		*///?}
 	}
 

@@ -34,16 +34,15 @@ grass block for vanilla or the mod loader's mark.
   on Fabric/Quilt, Sodium's NeoForge builds on NeoForge, Embeddium + Oculus on Forge 1.16.5–1.20.1,
   Swoop's own modules on 1.8.9 (Legacy Fabric and Forge 1.8.9, both built from mods/swoop-1.8.9;
   with OptiFine on Forge, Swoop's performance modules and renderer stand aside). The other
-  Legacy Fabric versions are in [legacy-versions.md](legacy-versions.md): Swoop's modules on
-  1.8.2–1.8.8, Phosphor on 1.12.2, none on 1.9.4–1.11.2, Swoop Core only on 1.7.10.
+  Legacy Fabric versions are in [legacy-versions.md](legacy-versions.md): Swoop's own
+  modules on 1.7.10 to 1.12.2 (with Phosphor on 1.12.2), none on 1.13.2.
 
 - **One pack per supported version**, generated from one data file (the Essentials profiles, now
   the pack's definition): Swoop + Swoop Core, the version's performance set (Sodium family on
   modern, Swoop's built-in modules on 1.8.9), the Swoop resource pack, and default settings.
   On Fabric/Quilt 1.14 and 1.15, which Sodium and its family don't cover, the set is LazyDFU and
-  Dynamic FPS. The Fabric versions with Swoop jars are the ones `compat.rs` lists; below 1.20
-  those are 1.14.1 to 1.14.4, 1.15.2, 1.16.2 to 1.16.5, 1.17 and 1.17.1, 1.18.2 and 1.19 to
-  1.19.4 (docs/modern-status.md says why the others are left out).
+  Dynamic FPS. Every Fabric version from 1.14 has Swoop jars; which
+  versions each jar covers is in `COVERS` in `crates/swoop-core/build.rs`.
 - **The same artifact** is the launcher's Swoop instance and the standalone modpack people install
   in Prism or the Modrinth App (`.mrpack` for modern; a Prism instance zip for 1.8.9, since
   `.mrpack` can't describe Legacy Fabric). Publishing it waits for the owner's Modrinth account.

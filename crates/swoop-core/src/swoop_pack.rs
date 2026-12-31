@@ -691,13 +691,13 @@ const LEGACY_PACKS: &[&str] = &[
 ];
 
 /// Forge versions besides 1.8.9 with a Swoop pack.
-const LEGACY_FORGE_PACKS: &[&str] = &["1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.7.10"];
+const LEGACY_FORGE_PACKS: &[&str] = &["1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.8", "1.7.10"];
 
-/// The versions and loaders `build` supports: every bundled Swoop jar's game versions on the
-/// loaders that run them.
 /// The newest game version Quilt Loader supports. Newer versions get no Quilt pack.
 const QUILT_NEWEST: &str = "26.3";
 
+/// The versions and loaders `build` supports: every bundled Swoop jar's game versions on the
+/// loaders that run them.
 pub fn buildable() -> Vec<(String, Loader)> {
     let mut out = Vec::new();
     // Modern Fabric: every version after 1.20.1 a bundled jar covers (compat.rs), and for the
@@ -737,7 +737,7 @@ pub fn buildable() -> Vec<(String, Loader)> {
             out.push((game.to_string(), Loader::Forge));
         }
     }
-    // NeoForge: every version a bundled NeoForge jar covers (1.20.2 to 26.4).
+    // NeoForge: every version a bundled NeoForge jar covers (1.20.1 to 26.4).
     for game in compat::swoop_games() {
         if !compat::swoop_jars(game, Loader::NeoForge).is_empty() {
             out.push((game.to_string(), Loader::NeoForge));
@@ -941,11 +941,11 @@ mod tests {
 
     #[test]
     fn missing_swoop_is_explained() {
-        let p = run(plan(&fake(), "1.20.1", Loader::NeoForge)).unwrap();
+        let p = run(plan(&fake(), "1.20.3", Loader::NeoForge)).unwrap();
         assert!(!p.swoop.core && !p.swoop.full);
         assert_eq!(
             p.swoop.note.as_deref(),
-            Some("Swoop isn't available for NeoForge 1.20.1 yet")
+            Some("Swoop isn't available for NeoForge 1.20.3 yet")
         );
         // Still a performance pack.
         assert!(!p.files.is_empty());
@@ -974,6 +974,7 @@ mod tests {
             ("26.1.2", Loader::NeoForge),
             ("1.21.1", Loader::NeoForge),
             ("1.20.2", Loader::NeoForge),
+            ("1.20.1", Loader::NeoForge),
         ] {
             let a = swoop_info(game, loader);
             assert!(a.core && a.full && a.note.is_none(), "{game} {loader:?}");
@@ -982,11 +983,11 @@ mod tests {
             let a = swoop_info("1.7.10", loader);
             assert!(a.core && a.full && a.note.is_none(), "1.7.10 {loader:?}");
         }
-        let a = swoop_info("1.20.1", Loader::NeoForge);
+        let a = swoop_info("1.20.3", Loader::NeoForge);
         assert!(!a.core && !a.full);
         assert_eq!(
             a.note.as_deref(),
-            Some("Swoop isn't available for NeoForge 1.20.1 yet")
+            Some("Swoop isn't available for NeoForge 1.20.3 yet")
         );
         assert_eq!(
             swoop_info("1.20.1", Loader::Vanilla).note.as_deref(),
@@ -1183,7 +1184,7 @@ mod tests {
         ] {
             assert!(b.contains(&(game.into(), Loader::NeoForge)), "{game}");
         }
-        assert!(!b.contains(&("1.20.1".into(), Loader::NeoForge)));
+        assert!(b.contains(&("1.20.1".into(), Loader::NeoForge)));
         assert!(!b.contains(&("1.20.3".into(), Loader::NeoForge)));
     }
 }
