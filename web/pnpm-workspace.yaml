@@ -106,3 +106,6 @@ overrides:
   # css-select (svgo, via Astro) asks for domutils 3; 4.1.0 fixes GHSA-5pwf-qwq7-cwxj and four
   # more (deeply nested documents use too much time or stack). Only the site's build uses it.
   domutils: 4.1.2
+  # miniflare (wrangler and the Workers test pool, development only) pins ws 8.23.1; 8.23.2 fixes
+  # GHSA-w7p6-25gg-jppr and GHSA-rx28-c24h-x234. Drop this once miniflare asks for 8.23.2 or newer.
+  ws: 8.23.2
