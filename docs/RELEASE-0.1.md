@@ -37,10 +37,12 @@ A server owner can host with Raptr or add Swoop Beacon to their own server.
   CurseForge and the official launcher.
 - Instances from the Swoop modpack, any modpack, vanilla or custom (docs/instances.md); the Swoop
   pack per version (Sodium family on modern, Swoop's own on 1.8.9); Swoop Core switch.
+- Ornithe, Babric and LiteLoader for old versions.
+- A Playing page while the game runs, Stats, and memory and settings suggested for the computer.
 - Copy setup to another version.
 - Join by address, `swoop://join` invite links, recent servers.
 - Host tab powered by Raptr: create, share, console, files, players, backups, client features.
-- Wardrobe: skin library, skin editor, Microsoft skin and cape changes, 3D viewer.
+- Wardrobe (signing in with Microsoft signs in to Swoop): skin library, skin editor, Microsoft skin and cape changes, 3D viewer.
 - Wardrobe cosmetics, and the community gallery for sharing skins (moderated: `ADMIN_UUIDS` must
   be set before uploads open).
 - Store: the Winter Collection, bought through PayNow in the browser or with Swoop Coins.
