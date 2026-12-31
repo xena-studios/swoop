@@ -2,7 +2,7 @@ plugins {
 	id "java"
 }
 
-// A tiny Java agent the launcher adds on macOS when it swaps in the arm64 GLFW. It works on
+// A tiny Java agent the launcher adds on macOS when it swaps in arm64 LWJGL. It works on
 // every loader (vanilla, Fabric, Quilt, Forge, NeoForge) because it patches LWJGL itself, not
 // Minecraft, before any class loader sees it. No dependencies.
 base {
@@ -25,6 +25,17 @@ jar {
 	}
 }
 
+// Patched classes ask the boot class loader for OwnWindow, as they do in a game.
+tasks.register("bootJar", Jar) {
+	archiveClassifier = "boot-test"
+	destinationDirectory = layout.buildDirectory.dir("tmp")
+	from(sourceSets.main.output) {
+		include "**/OwnWindow*"
+	}
+}
+
 test {
+	dependsOn "bootJar"
+	jvmArgs "-Xbootclasspath/a:${tasks.bootJar.archiveFile.get().asFile}"
 	useJUnitPlatform()
 }

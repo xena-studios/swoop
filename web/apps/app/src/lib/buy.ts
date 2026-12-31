@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
-import { cloud } from "./cloud";
+import { signInToSwoop } from "./cloud";
 import {
   type CoinPack,
   type CosmeticItem,
@@ -81,9 +81,7 @@ async function signedIn(client: QueryClient): Promise<LockerView> {
   const fresh = () => client.fetchQuery({ ...cosmeticQueries.locker(), staleTime: 0 });
   const locker = await fresh();
   if (locker.signed_in) return locker;
-  await cloud.signIn(locker.uuid);
-  void client.invalidateQueries({ queryKey: ["cloud", "sessions"] });
-  void client.invalidateQueries({ queryKey: ["friends", "me"] });
+  await signInToSwoop(client, locker.uuid);
   return await fresh();
 }
 

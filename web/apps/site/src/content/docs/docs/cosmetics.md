@@ -15,7 +15,7 @@ The item belongs to that Minecraft account, usually within a minute of paying. A
 
 ## Wear it
 
-Sign in to Swoop, then open **Wardrobe → Cosmetics** and choose what to put on. You can wear one cape and one pair of wings at a time.
+Sign in with the Microsoft account you bought them for, then open **Wardrobe → Cosmetics** and click what you want to put on. Click it again to take it off. You can wear one cape and one pair of wings at a time.
 
 In game, the **Cosmetics** module turns them on and off. Your **Cape** skin setting in Minecraft hides the cape too, and wings are hidden while you wear an elytra.
 

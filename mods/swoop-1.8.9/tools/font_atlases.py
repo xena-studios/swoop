@@ -8,9 +8,12 @@ Writes, under assets/swoop/fonts/baked/ in both mods/swoop-1.8.9 and mods/modern
 per face and pixel size: <face>-<px>.png (white glyphs, coverage in alpha) and <face>-<px>.txt (one line per
 glyph: code x y w h xoff yoff advance; offsets from the pen on the baseline, in pixels).
 
-Sizes: body text (DM Sans, Pixelify) is 9 GUI pixels, baked at GUI scales 1 to 4 so it lands
-texel for texel on the screen; headings (Epilogue) are baked at a few sizes and scaled with
-linear filtering in between. Figures stay proportional: the Latin subset of DM Sans the
+Sizes: body text (DM Sans, Pixelify) is 9 GUI pixels, baked at GUI scales 1 to 4 and 6 so it
+lands texel for texel on the screen; headings (Epilogue) are baked for the panel's 16-pixel title
+at scales 1 to 4 and at two sizes for the wordmark, plain ASCII only (they're all Swoop's own
+words). Sizes in between scale with linear filtering. Glyphs are spaced by the font's true
+advances, not the whole pixels hinting rounds them to, so words are as tight as the launcher's;
+the pixel face keeps whole pixels. Figures stay proportional: the Latin subset of DM Sans the
 launcher uses has no tabular figures, and spacing narrow digits out to the widest leaves gaps. Nothing is rasterised at run time, on any version: the same
 atlases draw the same text on 1.7.10 and on 26.x (whose own TrueType fonts would need a
 resource pack to reach the game).
@@ -27,31 +30,37 @@ SRC = os.path.join(HERE, "fonts")
 OUTS = [os.path.join(ROOT, "mods", tree, "src", "main", "resources", "assets", "swoop", "fonts", "baked")
         for tree in ("swoop-1.8.9", "modern")]
 
-BODY_PX = [9, 18, 27, 36]
+BODY_PX = [9, 18, 27, 36, 54]
 FACES = [
     ("body", "dmsans-medium.ttf", BODY_PX),
     ("strong", "dmsans-semibold.ttf", BODY_PX),
     ("label", "pixelifysans-medium.ttf", BODY_PX),
-    ("heading", "epilogue-extrabold.ttf", [13, 26, 39, 52, 80, 120]),
+    ("heading", "epilogue-extrabold.ttf", [16, 32, 48, 64, 80, 120]),
 ]
 
 CHARS = "".join(chr(c) for c in range(32, 127)) + "".join(chr(c) for c in range(160, 256)) + \
     "‘’“”–—•…←→↑↓€™−"
 
 
-def bake(ttf, px, tabular):
+ASCII = "".join(chr(c) for c in range(32, 127))
+# Big enough that hinting no longer rounds an advance noticeably.
+TRUE_PX = 2000
+
+
+def bake(ttf, px, tabular, chars=CHARS, whole=False):
     font = ImageFont.truetype(os.path.join(SRC, ttf), px)
+    true = ImageFont.truetype(os.path.join(SRC, ttf), TRUE_PX)
     width = 512 if px <= 27 else 1024
     pad = 2
     x = y = pad
     row = 0
     glyphs = []
-    for ch in CHARS:
+    for ch in chars:
         if font.getmask(ch).getbbox() is None and ch != " ":
             # Not in the font (or blank): skip, except space.
             if ch.strip():
                 continue
-        adv = font.getlength(ch)
+        adv = font.getlength(ch) if whole else true.getlength(ch) * px / TRUE_PX
         l, t, r, b = font.getbbox(ch, anchor="ls")
         w, h = max(0, r - l), max(0, b - t)
         if w and h:
@@ -95,7 +104,7 @@ def main():
     want = {}
     for name, ttf, sizes in FACES:
         for px in sizes:
-            png, txt = bake(ttf, px, False)
+            png, txt = bake(ttf, px, False, ASCII if name == "heading" else CHARS, name == "label")
             want["%s-%d.png" % (name, px)] = png
             want["%s-%d.txt" % (name, px)] = txt
     for out in OUTS:

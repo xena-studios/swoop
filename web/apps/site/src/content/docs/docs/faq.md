@@ -67,7 +67,7 @@ Each instance's worlds, mods and settings are under `instances/<name>`. You can 
 
 ## Does Swoop collect data about me?
 
-Swoop has no analytics or telemetry, and you can use it without a Swoop account. If you sign in to Swoop for friends, community skins or cosmetics, our service keeps what those need, such as your Minecraft name, your friends and the skins you share. The [privacy policy](/legal/privacy/) lists all of it, how long it's kept, how to have it deleted, and every other service the app connects to.
+Swoop has no analytics or telemetry, and no ads. Signing in with Microsoft also gives you a Swoop account for friends, community skins and cosmetics, and our service keeps what those need, such as your Minecraft name, your friends and the skins you share. The [privacy policy](/legal/privacy/) lists all of it, how long it's kept, how to have it deleted, and every other service the app connects to.
 
 ## How do I report a skin or a player?
 

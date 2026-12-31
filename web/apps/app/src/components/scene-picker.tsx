@@ -4,9 +4,8 @@
 import { Popover } from "@base-ui/react/popover";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { ChevronDown } from "lucide-react";
 import { type RefObject, useId, useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
 import { type Background, backgrounds, type Place } from "@/lib/art";
 import { cn } from "@/lib/cn";
 
@@ -58,12 +57,12 @@ export function ScenePicker({
   const heading = useId();
   return (
     <Popover.Root>
-      <Popover.Trigger className={cn(buttonVariants({ variant: "secondary" }), "pl-2")}>
-        <Picture scene={value} className="size-7 rounded-sm" />
-        <span className="sr-only">Background: </span>
-        {value?.name ?? "None"}
-        <ChevronDown />
-      </Popover.Trigger>
+      <Tip label="Background">
+        <Popover.Trigger className="press size-9 rounded-md p-1 shadow-[0_4px_0_var(--color-edge)] outline-none transition-[translate,box-shadow] duration-100 bg-sunken focus-visible:ring-3 focus-visible:ring-ring/45 active:translate-y-[4px] active:shadow-none">
+          <Picture scene={value} className="size-full rounded-sm" />
+          <span className="sr-only">Background: {value?.name ?? "None"}</span>
+        </Popover.Trigger>
+      </Tip>
       <Popover.Portal>
         <Popover.Positioner
           anchor={beside}

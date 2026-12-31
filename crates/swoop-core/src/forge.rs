@@ -16,7 +16,7 @@
 
 use crate::loader::{LoaderBuild, compare_versions, mark_recommended, sort_newest_first};
 use crate::net::Download;
-use crate::version::{VersionJson, maven_path};
+use crate::version::{Argument, Library, VersionJson, maven_path};
 use crate::{Dirs, Event, Loader, Net, Reporter, os};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
@@ -29,6 +29,18 @@ const FORGE_MAVEN: &str = "https://maven.minecraftforge.net/";
 const NEOFORGE_MAVEN: &str = "https://maven.neoforged.net/releases/";
 const FORGE_PROMOS: &str =
     "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json";
+
+/// The oldest Minecraft whose Forge has an installer; before it, Forge was unzipped into the
+/// game's jar by hand.
+const FORGE_OLDEST: &str = "1.5.2";
+
+/// What Forge 1.5.2 fetches for itself on its first start, from an address that's gone. The
+/// same file, by the checksum Forge asks for, from Prism Launcher's copy.
+const FML_1_5_2: (&str, &str) = (
+    "deobfuscation_data_1.5.2.zip",
+    "446e55cd986582c70fcf12cb27bc00114c5adfd9",
+);
+const FMLLIBS: &str = "https://files.prismlauncher.org/fmllibs/";
 
 fn maven_base(loader: Loader) -> &'static str {
     if loader == Loader::NeoForge {
@@ -85,6 +97,9 @@ pub fn forge_builds_from(
     promos: &HashMap<String, String>,
     game: &str,
 ) -> Vec<LoaderBuild> {
+    if !has_installer(game) {
+        return Vec::new();
+    }
     let prefix = format!("{game}-");
     let suffix = format!("-{game}");
     let recommended = promos.get(&format!("{game}-recommended"));
@@ -137,6 +152,10 @@ pub fn forge_game(version: &str) -> Option<String> {
     game.starts_with("1.").then(|| game.to_string())
 }
 
+fn has_installer(game: &str) -> bool {
+    compare_versions(game, FORGE_OLDEST).is_ge()
+}
+
 /// The game version a NeoForge version is for, the reverse of `neoforge_prefix`:
 /// "21.1.77" → "1.21.1", "21.0.3-beta" → "1.21", "26.4.0.34-beta" → "26.4",
 /// "26.4.1.2" → "26.4.1". Snapshot builds ("0.25w14craftmine.3-beta") give None.
@@ -177,7 +196,7 @@ pub async fn games(net: &Net, loader: Loader) -> Result<Vec<String>> {
     };
     let mut out: Vec<String> = Vec::new();
     for g in maven_versions(&xml).iter().filter_map(|v| map(v)) {
-        if !out.contains(&g) {
+        if !out.contains(&g) && (loader == Loader::NeoForge || has_installer(&g)) {
             out.push(g);
         }
     }
@@ -235,6 +254,11 @@ pub fn forge_maven_for(builds: &[LoaderBuild], game: &str, build: &str) -> Strin
 /// The Maven version of the Forge a pack names (see [`forge_build_number`]); Forge's
 /// recommended build for `game` when the name can't be read.
 pub async fn resolve_forge(net: &Net, game: &str, named: Option<&str>) -> Result<String> {
+    if !has_installer(game) {
+        bail!(
+            "Swoop can install Forge for Minecraft {FORGE_OLDEST} and newer, and this needs it for {game}"
+        );
+    }
     let builds = builds(net, Loader::Forge, game).await?;
     if let Some(build) = named.and_then(|n| forge_build_number(game, n)) {
         return Ok(forge_maven_for(&builds, game, &build));
@@ -353,7 +377,10 @@ fn read_installer(loader: Loader, version: &str, installer: &Path) -> Result<Set
 
     if let (Some(info), Some(install)) = (profile.get("versionInfo"), profile.get("install")) {
         // Legacy: the version JSON is inline; the universal jar is inside the installer.
-        let child = legacy_version_json(info.clone())?;
+        let mut child = legacy_version_json(info.clone())?;
+        if loader == Loader::Forge {
+            run_on_java_8(&mut child, version);
+        }
         let file = install["filePath"]
             .as_str()
             .context("no install.filePath")?;
@@ -397,6 +424,112 @@ fn legacy_version_json(mut info: Value) -> Result<VersionJson> {
     Ok(serde_json::from_value(info)?)
 }
 
+/// "1.7.10-10.13.4.1614-1.7.10" → "1.7.10", "10.13.4.1614".
+fn game_and_build(version: &str) -> (&str, &str) {
+    let mut parts = version.split('-');
+    (
+        parts.next().unwrap_or_default(),
+        parts.next().unwrap_or_default(),
+    )
+}
+
+/// Whether this Forge (its Maven version) can load Swoop's mods. Early 1.7.10 and 1.8 builds,
+/// which old modpacks use, can't read classes made for Java 8.
+pub fn loads_swoop(version: &str) -> bool {
+    let (game, build) = game_and_build(version);
+    let since = match game {
+        "1.7.10" => "10.13.2.1307",
+        "1.8" => "11.14.0.1296",
+        _ => return true,
+    };
+    compare_versions(build, since).is_ge()
+}
+
+/// Old Forge on a current Java 8. `version` is Forge's Maven version.
+fn run_on_java_8(child: &mut VersionJson, version: &str) {
+    let (game, build) = game_and_build(version);
+    // Forge's own fixes for all of this came with 10.13.1.1217.
+    if compare_versions(build, "10.13.1.1217").is_ge() {
+        return;
+    }
+    // It wants Mojang's signature on the game's jar, which Java stopped accepting (SHA-1).
+    // Swoop has checked the jar against Mojang's checksum.
+    let mut jvm = vec!["-Dfml.ignoreInvalidMinecraftCertificates=true"];
+    if game == "1.5.2" {
+        // Else it keeps worlds, mods and settings in the official launcher's folder.
+        jvm.push("-Dminecraft.applet.TargetDirectory=${game_directory}");
+    }
+    // It stops with a ConcurrentModificationException since Java 8u20; this is Forge's fix for
+    // builds that are out. Older ones don't have the sorting it's about, and can't load it.
+    if compare_versions(build, "9.11.1.937").is_ge() {
+        child.libraries.push(Library {
+            sha1: Some("f4950fef67462a42e02e5a94d0750050be08b424".into()),
+            ..library("net.minecraftforge:legacyjavafixer:2.0.1", FORGE_MAVEN)
+        });
+        jvm.push("-Dfml.coreMods.load=net.minecraftforge.legacyjavafixer.LoadingPlugin");
+    }
+    child
+        .arguments
+        .get_or_insert_default()
+        .jvm
+        .extend(jvm.into_iter().map(|a| Argument::Plain(a.into())));
+}
+
+fn library(name: &str, maven: &str) -> Library {
+    Library {
+        name: name.into(),
+        url: Some(maven.into()),
+        downloads: None,
+        sha1: None,
+        size: None,
+        rules: None,
+        natives: None,
+        extract: None,
+    }
+}
+
+/// Forge up to 1.7.2 reads every class with an ASM that stops at Java 7's, and the arm64
+/// LWJGL 2 is made for Java 8: give it the ASM that Forge itself moved to in 1.7.10.
+pub fn read_java_8(libs: &mut [Library]) {
+    if !libs
+        .iter()
+        .any(|l| l.name.starts_with("org.lwjgl.lwjgl:lwjgl:2.9.4"))
+    {
+        return;
+    }
+    for lib in libs.iter_mut() {
+        if lib.base_key() == "org.ow2.asm:asm-all" && lib.version().starts_with("4.") {
+            *lib = Library {
+                sha1: Some("4333508b8dd8ee72aa4e39afa713b3a74579b773".into()),
+                ..library(
+                    "org.ow2.asm:asm-all:5.0.3",
+                    "https://libraries.minecraft.net/",
+                )
+            };
+        }
+    }
+}
+
+fn fml_lib(dirs: &Dirs) -> PathBuf {
+    dirs.libraries()
+        .join("net/minecraftforge/fmllibs")
+        .join(FML_1_5_2.0)
+}
+
+/// Put what this Forge would fetch for itself in the instance's folder, where it looks first.
+pub fn place_in_game_dir(dirs: &Dirs, loader: Loader, game: &str, game_dir: &Path) -> Result<()> {
+    if loader != Loader::Forge || game != "1.5.2" {
+        return Ok(());
+    }
+    let bytes = std::fs::read(fml_lib(dirs)).context("reading Forge's own library")?;
+    let to = game_dir.join("lib").join(FML_1_5_2.0);
+    if std::fs::read(&to).ok().as_ref() != Some(&bytes) {
+        std::fs::create_dir_all(game_dir.join("lib"))?;
+        crate::net::write_atomic(&to, &bytes)?;
+    }
+    Ok(())
+}
+
 /// `files.minecraftforge.net/maven` moved to `maven.minecraftforge.net`; also force https.
 pub fn fix_maven_url(url: &str) -> String {
     let url = url.replace("http://", "https://");
@@ -404,8 +537,17 @@ pub fn fix_maven_url(url: &str) -> String {
 }
 
 impl Setup {
-    /// Libraries the processors need (not on the game's classpath).
+    /// Files that aren't on the game's classpath: libraries the processors need, and what
+    /// [`place_in_game_dir`] copies.
     pub fn tool_downloads(&self, dirs: &Dirs) -> Vec<Download> {
+        if self.loader == Loader::Forge && forge_game(&self.version).as_deref() == Some("1.5.2") {
+            return vec![Download {
+                url: format!("{FMLLIBS}{}", FML_1_5_2.0),
+                path: fml_lib(dirs),
+                sha1: Some(FML_1_5_2.1.into()),
+                size: None,
+            }];
+        }
         let Some(m) = &self.modern else {
             return Vec::new();
         };
@@ -765,6 +907,58 @@ mod tests {
         assert_eq!(list[0].version, "1.8.9-11.15.1.2318-1.8.9");
         assert_eq!(list[0].label, "11.15.1.2318");
         assert!(list[0].recommended && !list[1].recommended);
+    }
+
+    #[test]
+    fn no_forge_without_an_installer() {
+        let list = v(&["1.4.7-6.6.2.534", "1.5.1-7.7.2.682", "1.5.2-7.8.1.738"]);
+        for (game, builds) in [("1.4.7", 0), ("1.5.1", 0), ("1.5.2", 1)] {
+            let found = forge_builds_from(&list, &HashMap::new(), game);
+            assert_eq!(found.len(), builds, "{game}");
+        }
+        assert!(has_installer("1.10") && has_installer("1.21.11"));
+    }
+
+    #[test]
+    fn old_forge_gets_what_java_8_needs() {
+        for (version, args, fixer) in [
+            ("1.5.2-7.8.1.738", 2, false),
+            ("1.6.2-9.10.1.871", 1, false),
+            ("1.6.4-9.11.1.935", 1, false),
+            ("1.6.4-9.11.1.1345", 2, true),
+            ("1.7.2-10.12.2.1161-mc172", 2, true),
+            ("1.7.10-10.13.0.1208", 2, true),
+            ("1.7.10-10.13.4.1614-1.7.10", 0, false),
+            ("1.8.9-11.15.1.2318-1.8.9", 0, false),
+        ] {
+            let info = serde_json::json!({ "id": "forge", "libraries": [] });
+            let mut child = legacy_version_json(info).unwrap();
+            run_on_java_8(&mut child, version);
+            let jvm = child.arguments.map_or(0, |a| a.jvm.len());
+            assert_eq!(jvm, args, "{version}");
+            assert_eq!(!child.libraries.is_empty(), fixer, "{version}");
+        }
+    }
+
+    #[test]
+    fn early_forge_goes_without_swoop() {
+        assert!(!loads_swoop("1.7.10-10.13.2.1291"));
+        assert!(loads_swoop("1.7.10-10.13.4.1614-1.7.10"));
+        assert!(!loads_swoop("1.8-11.14.0.1290-1.8"));
+        assert!(loads_swoop("1.8.9-11.15.1.2318-1.8.9"));
+        assert!(loads_swoop("1.20.1-47.4.28"));
+    }
+
+    #[test]
+    fn newer_asm_only_with_the_java_8_lwjgl() {
+        for (lwjgl, asm) in [("2.9.4+legacyfabric.18", "5.0.3"), ("2.9.0", "4.1")] {
+            let mut libs = vec![
+                library("org.ow2.asm:asm-all:4.1", FORGE_MAVEN),
+                library(&format!("org.lwjgl.lwjgl:lwjgl:{lwjgl}"), FORGE_MAVEN),
+            ];
+            read_java_8(&mut libs);
+            assert_eq!(libs[0].version(), asm, "{lwjgl}");
+        }
     }
 
     #[test]

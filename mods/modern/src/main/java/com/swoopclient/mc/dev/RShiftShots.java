@@ -35,6 +35,8 @@ final class RShiftShots {
 	private final String server;
 	private int step;
 	private int sub;
+	/** How far through the other looks (case 18): two ticks each. */
+	private int look;
 	private long sum;
 	private int samples;
 	private final double[] fps = new double[3];
@@ -137,6 +139,22 @@ final class RShiftShots {
 			case 17:
 				return "panel-classic";
 			case 18: {
+				// The other looks: Pixel, tabs along the top, a list instead of cards.
+				String[] looks = {"pixel-mods", "pixel-settings", "tabs-top", "list"};
+				if (look < looks.length * 2) {
+					String name = looks[look / 2];
+					step--;
+					if (look++ % 2 == 1) {
+						return "panel-" + name;
+					}
+					com.swoopclient.mc.menus.Menus.SETTINGS_TABS.set(name.equals("tabs-top") ? "top" : "side");
+					com.swoopclient.mc.menus.Menus.SETTINGS_VIEW.set(name.equals("list") ? "list" : "grid");
+					Theme.set(name.startsWith("pixel") ? UiTheme.PIXEL : UiTheme.SWOOP);
+					Mc.setScreen(new SwoopSettingsScreen(new TitleScreen(), name.equals("pixel-settings")
+							? SwoopSettingsScreen.Section.PREFERENCES : SwoopSettingsScreen.Section.MODS));
+					return "";
+				}
+				com.swoopclient.mc.menus.Menus.SETTINGS_VIEW.set("grid");
 				Theme.set(UiTheme.SWOOP);
 				boolean used = panel().debugMenuKey(); // Right Shift closes the panel
 				log("menuKey in panel used={} screen={}", used, Mc.screen());

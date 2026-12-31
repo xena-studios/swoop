@@ -228,7 +228,7 @@ public class SwoopTitleScreen extends Screen {
 		SwoopMod.saveConfig();
 		client.setScreen(new ConfirmScreen(this,
 				"Use your resource pack's menus?",
-				"A resource pack you use changes Minecraft's menus. Switch Swoop to the Minecraft style to see them? You can change it any time in Swoop's Preferences.",
+				"A resource pack you use changes Minecraft's menus. Switch Swoop to the Minecraft style to see them? You can change it any time in Swoop's settings.",
 				"Use Minecraft style", "Keep Swoop", OFFER_CLASSIC));
 	}
 

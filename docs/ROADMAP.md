@@ -25,7 +25,6 @@ The plan for the first release (scope, gates, milestones) is in [RELEASE-0.1.md]
 
 | Work | Waiting on |
 |---|---|
-| Microsoft sign-in, end to end | Mojang approving the Azure app ID |
 | Publishing the repo, CI runs, signed releases | creating the GitHub repo and signing secrets |
 | Deploying the Swoop API and the site | a Cloudflare account, D1/R2 resources and the swoopclient.com domain |
 

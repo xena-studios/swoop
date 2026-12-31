@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { ContextMenu, type MenuList } from "@/components/ui/menu";
 import { toast } from "@/components/ui/toast";
+import { refreshSwoop } from "@/lib/cloud";
 import { cn } from "@/lib/cn";
 import { powerQueries } from "@/lib/power";
 import { queries } from "@/lib/queries";
@@ -64,6 +65,7 @@ export function RemoveAccountDialog({
     onSuccess: () => {
       onClose();
       void qc.invalidateQueries({ queryKey: queries.accounts().queryKey });
+      refreshSwoop(qc);
       toast.success(`Removed ${name}`);
     },
     onError: (e) => toast.error("Couldn't remove the account", e.message),
@@ -74,8 +76,8 @@ export function RemoveAccountDialog({
         <DialogHeader>
           <DialogTitle>Remove {name}?</DialogTitle>
           <DialogDescription>
-            Swoop forgets this Microsoft account. Your Minecraft account itself isn't changed; sign
-            in again to play as it.
+            It's signed out of Swoop on this computer. Your Minecraft account, friends and cosmetics
+            aren't changed; sign in again to play as it.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

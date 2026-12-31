@@ -8,8 +8,8 @@ import java.util.Locale;
 
 /**
  * What the current interface style looks like, in one place, so screens don't branch on it: the
- * colours, and the painters for the pieces every screen shares (button faces, status chips, the
- * switched-on bar, vanilla's buttons and sliders). Swoop and Pixel share every shape ({@link
+ * colours, and the painters for the pieces every screen shares (button faces, status chips,
+ * cards, the section rail, vanilla's buttons and sliders). Swoop and Pixel share every shape ({@link
  * Draw#rounded} makes it smooth or stepped); Minecraft gets vanilla's colours and the resource
  * pack's widgets.
  */
@@ -79,11 +79,11 @@ public final class UiStyle {
 			edge = Brand.ACCENT_EDGE;
 			text = Brand.ON_ACCENT;
 		} else {
-			face = Ease.lerpColor(Brand.MUTED, 0xFF303030, hover);
+			face = Ease.lerpColor(Brand.MUTED, Brand.LIFT, hover);
 			edge = Brand.EDGE;
 			text = Ease.lerpColor(Brand.TEXT, Brand.ACCENT_STRONG, hover);
 			// A one-pixel rim so dark buttons stand off a dark panel.
-			rim = Ease.lerpColor(0xFF3A3A3A, Brand.ACCENT, hover);
+			rim = Ease.lerpColor(Brand.LIFT_STRONG, Brand.ACCENT, hover);
 		}
 		Draw.rounded(x, y + DEPTH, w, h - DEPTH, edge);
 		Draw.rounded(x, y + sink, w, h - DEPTH, face);
@@ -104,7 +104,7 @@ public final class UiStyle {
 		}
 		int color = buttonFace(x, y, w, h, primary, active, hover, sink);
 		int tw = UiText.width(label, UiText.Face.STRONG);
-		UiText.text(label, x + (w - tw) / 2, y + sink + (h - DEPTH - 8) / 2 + 1, color, UiText.Face.STRONG);
+		UiText.text(label, x + (w - tw) / 2, y + sink + (h - DEPTH - 7) / 2, color, UiText.Face.STRONG);
 	}
 
 	/**
@@ -120,7 +120,7 @@ public final class UiStyle {
 		int lw = UiText.width(label, UiText.Face.STRONG);
 		int total = lw + 6 + chipWidth(on ? "On" : "Off");
 		int tx = x + (w - total) / 2;
-		int ty = y + (h - DEPTH - 8) / 2 + 1;
+		int ty = y + (h - DEPTH - 7) / 2;
 		UiText.text(label, tx, ty, color, UiText.Face.STRONG);
 		chip(on ? "On" : "Off", tx + lw + 6, ty, on ? Tone.ON : Tone.OFF);
 	}
@@ -130,7 +130,7 @@ public final class UiStyle {
 		if (!own()) {
 			return UiText.width(label + ": OFF") + 12;
 		}
-		return UiText.width(label, UiText.Face.STRONG) + 6 + Math.max(chipWidth("On"), chipWidth("Off")) + 14;
+		return UiText.width(label, UiText.Face.STRONG) + 6 + Math.max(chipWidth("On"), chipWidth("Off")) + 12;
 	}
 
 	/**
@@ -144,34 +144,14 @@ public final class UiStyle {
 		Draw.rounded(x, y, w, face, Brand.SUNKEN);
 		int knobW = 2;
 		int kx = x + 2 + Math.round(Math.max(0, Math.min(1, fraction)) * (w - 4 - knobW));
-		Draw.rounded(x, y, kx + knobW - x, face, hovered ? 0xFF3C3934 : 0xFF33302B);
+		Draw.rounded(x, y, kx + knobW - x, face, hovered ? Brand.LIFT_STRONG : Brand.LIFT);
 		// The handle stops short of the label's line, above and below it.
 		int knob = !active ? Brand.TEXT_MUTED : hovered ? Brand.ACCENT_STRONG : Brand.ACCENT;
 		int textTop = y + (face - 8) / 2;
 		Draw.rect(kx, y + 2, knobW, textTop - 1 - (y + 2), knob);
 		Draw.rect(kx, textTop + 10, knobW, y + face - 2 - (textTop + 10), knob);
 		int tw = UiText.width(label, UiText.Face.STRONG);
-		UiText.text(label, x + (w - tw) / 2, y + (face - 8) / 2 + 1, active ? Brand.TEXT : Brand.TEXT_MUTED, UiText.Face.STRONG);
-	}
-
-	/**
-	 * The bar along the top of a switched-on card, {@code on} 0..1 as it grows from the middle:
-	 * inside the rounded corners in the Swoop style, edge to edge in Pixel.
-	 */
-	public static void activeBar(int x, int y, int w, float on) {
-		if (!own()) {
-			return; // Minecraft's style has no accent
-		}
-		boolean smooth = Draw.smooth();
-		int barW = Math.round((w - (smooth ? 32 : 12)) * on);
-		if (barW <= 0) {
-			return;
-		}
-		if (smooth) {
-			Draw.round(x + w / 2f - barW / 2f, y + 2, barW, 2, 1, Brand.ACCENT);
-		} else {
-			Draw.rect(x + w / 2 - barW / 2, y, barW, 2, Brand.ACCENT);
-		}
+		UiText.text(label, x + (w - tw) / 2, y + (face - 7) / 2, active ? Brand.TEXT : Brand.TEXT_MUTED, UiText.Face.STRONG);
 	}
 
 	// ---------------------------------------------------------------- controls and surfaces
@@ -189,7 +169,7 @@ public final class UiStyle {
 			return;
 		}
 		int sx = x + w - SWITCH_W;
-		int offTrack = Ease.lerpColor(0xFF303030, 0xFF3A3A3A, hover);
+		int offTrack = Ease.lerpColor(Brand.LIFT, Brand.LIFT_STRONG, hover);
 		int onTrack = Ease.lerpColor(Brand.ACCENT, Brand.ACCENT_STRONG, hover);
 		Draw.rounded(sx, y, SWITCH_W, 12, Ease.lerpColor(offTrack, onTrack, t));
 		int thumbX = Math.round(Ease.lerp(sx + 2, sx + SWITCH_W - 10, t));
@@ -207,7 +187,7 @@ public final class UiStyle {
 		}
 		int vw = UiText.width(value);
 		int trackW = w - vw - 6;
-		Draw.rounded(x, y + 5, trackW, 3, 0xFF303030);
+		Draw.rounded(x, y + 5, trackW, 3, Brand.LIFT);
 		int fill = Math.round(fraction * trackW);
 		Draw.rounded(x, y + 5, Math.max(3, fill), 3, Brand.ACCENT);
 		int kx = x + Math.max(0, Math.min(trackW - 6, fill - 3));
@@ -216,34 +196,101 @@ public final class UiStyle {
 		return trackW;
 	}
 
-	/** A tab or filter chip (Mods' categories): the accent when picked, darker when not. */
+	/** A tab or filter chip (Mods' categories): a small button, the accent when picked. */
 	public static void tab(int x, int y, int w, int h, String label, boolean on, float hover) {
 		if (own()) {
-			Draw.rounded(x, y, w, h, on ? Brand.ACCENT : Ease.lerpColor(Brand.SUNKEN, 0xFF2A2A2A, hover));
-			UiText.text(label, x + (w - UiText.width(label)) / 2, y + (h - 8) / 2, on ? Brand.ON_ACCENT
-					: Ease.lerpColor(Brand.TEXT_MUTED, Brand.TEXT, hover), false);
+			if (on) {
+				Draw.block(x, y, w, h, DEPTH, Brand.ACCENT, Brand.ACCENT_EDGE);
+			} else {
+				Draw.block(x, y, w, h, DEPTH, Ease.lerpColor(Brand.SUNKEN, Brand.MUTED, hover), Brand.EDGE);
+			}
+			int tw = UiText.width(label, UiText.Face.STRONG);
+			UiText.text(label, x + (w - tw) / 2, y + (h - DEPTH - 7) / 2, on ? Brand.ON_ACCENT
+					: Ease.lerpColor(Brand.TEXT_MUTED, Brand.TEXT, hover), UiText.Face.STRONG);
 		} else {
 			Draw.rect(x, y, w, h, on ? 0x80FFFFFF : hover > 0.5f ? 0x50000000 : 0x30000000);
 			UiText.text(label, x + (w - UiText.width(label)) / 2, y + (h - 8) / 2, on ? 0x202020 : 0xE0E0E0, !on);
 		}
 	}
 
-	/** A screen's main panel: raised, on a solid edge. Minecraft: a dark see-through box. */
+	/** The width {@link #tab} needs, padding included. */
+	public static int tabWidth(String label) {
+		return (own() ? UiText.width(label, UiText.Face.STRONG) : UiText.width(label)) + 14;
+	}
+
+	/** How big a page's title is. */
+	private static final float TITLE = 16f;
+
+	/** A page's title, as the launcher sets its own. Pixel: Minecraft's font, on the same line. */
+	public static void title(String s, int x, int y, int argb) {
+		if (Draw.smooth()) {
+			UiText.drawSized(s, x, y, TITLE, UiText.Face.HEADING, argb);
+		} else {
+			UiText.text(s, x, y + 5, argb, false);
+		}
+	}
+
+	/** The width of {@link #title}. */
+	public static int titleWidth(String s) {
+		return Draw.smooth() ? (int) Math.ceil(UiText.widthSized(s, TITLE, UiText.Face.HEADING)) : UiText.width(s);
+	}
+
+	/** A screen's main panel, on a solid edge. Minecraft: a dark see-through box. */
 	public static void panel(int x, int y, int w, int h) {
 		if (own()) {
-			Draw.block(x, y, w, h, 3, Brand.RAISED, Brand.EDGE);
+			// A hairline around it: Swoop's own backdrop is as dark as the panel.
+			Draw.rounded(x - 1, y - 1, w + 2, h + 2, Brand.withAlpha(Brand.RULE, 0.7f));
+			Draw.block(x, y, w, h, 3, Brand.BG, Brand.EDGE);
 		} else {
 			Draw.rect(x, y, w, h, 0x90000000);
 		}
 	}
 
+	/** The width of {@link #rail}. */
+	public static final int RAIL_W = 56;
+
+	/** The dark strip down a panel's left side that holds its sections, like the launcher's. */
+	public static void rail(int x, int y, int h) {
+		int face = h - 3;
+		if (Draw.smooth()) {
+			float r = Draw.radius(RAIL_W * 4, face);
+			Draw.round(x, y, RAIL_W + r, face, r, Brand.SUNKEN);
+		} else {
+			Draw.rounded(x, y, RAIL_W + 10, face, Brand.SUNKEN);
+		}
+		Draw.rect(x + RAIL_W, y, 11, face, Brand.BG);
+		Draw.rect(x + RAIL_W, y, 1, face, Brand.withAlpha(Brand.RULE, 0.6f));
+	}
+
 	/** A card in a list or grid (a module), a little lighter under the pointer. */
 	public static void card(int x, int y, int w, int h, float hover) {
 		if (own()) {
-			Draw.block(x, y, w, h, 2, Ease.lerpColor(0xFF202020, 0xFF292929, hover), Brand.EDGE);
+			Draw.block(x, y, w, h, DEPTH, Ease.lerpColor(Brand.RAISED, Brand.MUTED, hover * 0.7f), Brand.EDGE);
 		} else {
 			Draw.rect(x, y, w, h, hover > 0.5f ? 0x50000000 : 0x30000000);
 		}
+	}
+
+	/** The ring around the picked or focused card, drawn before the card itself. */
+	public static void ring(int x, int y, int w, int h, float shown) {
+		if (shown > 0.01f) {
+			Draw.rounded(x - 1, y - 1, w + 2, h + 2, Brand.withAlpha(own() ? Brand.ACCENT : 0xFFFFFFFF, shown));
+		}
+	}
+
+	/** How big a module icon's tile is. */
+	public static final int TILE = 20;
+
+	/** The tile a module's icon sits in: lit when the module is on ({@code on} 0..1). */
+	public static void tile(int x, int y, float on) {
+		if (own()) {
+			Draw.rounded(x, y, TILE, TILE, Ease.lerpColor(Brand.SUNKEN, Brand.LIFT, on));
+		}
+	}
+
+	/** The box you type in, and the well a value sits in. */
+	public static void well(int x, int y, int w, int h) {
+		Draw.rounded(x, y, w, h, Brand.SUNKEN);
 	}
 
 	// ---------------------------------------------------------------- chips

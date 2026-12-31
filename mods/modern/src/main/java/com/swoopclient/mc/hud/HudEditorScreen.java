@@ -116,10 +116,23 @@ public class HudEditorScreen extends BaseScreen implements com.swoopclient.mc.gu
 		int[] ids = {MODULES, PROFILES, SETTINGS, STYLE, RESET, DONE};
 		int gap = 4;
 		int sep = 10;
+		int pad = 18;
+		int min = 48;
+		int text = 0;
+		for (String l : labels) {
+			text += Math.max(min, UiText.width(l) + pad);
+		}
+		if (text + gap * 5 + sep * 2 > width - 20) {
+			// A small window: the same buttons, closer together.
+			gap = 2;
+			sep = 4;
+			pad = 10;
+			min = 30;
+		}
 		int[] ws = new int[labels.length];
 		int total = sep * 2;
 		for (int i = 0; i < labels.length; i++) {
-			ws[i] = Math.max(48, UiText.width(labels[i]) + 18);
+			ws[i] = Math.max(min, UiText.width(labels[i]) + pad);
 			total += ws[i] + (i > 0 ? gap : 0);
 		}
 		int x = (width - total) / 2;
@@ -263,7 +276,7 @@ public class HudEditorScreen extends BaseScreen implements com.swoopclient.mc.gu
 			strip[1] = by - 5;
 			strip[2] = last.x + last.width - first.x + 12;
 			strip[3] = SwoopButton.HEIGHT + 12;
-			Draw.block(strip[0], strip[1], strip[2], strip[3], 2, 0xE6161616, 0xE6080808);
+			Draw.block(strip[0], strip[1], strip[2], strip[3], 2, Brand.withAlpha(Brand.BG, 0.94f), Brand.withAlpha(Brand.EDGE, 0.94f));
 		}
 		// Faint centre lines, so the middle is easy to find.
 		Draw.rect(width / 2, 0, 1, height, 0x14FFFFFF);
@@ -406,7 +419,7 @@ public class HudEditorScreen extends BaseScreen implements com.swoopclient.mc.gu
 			}
 		}
 		Draw.pushAlpha(a);
-		Draw.rounded(hx, hy, hw, 14, 0xCC121212);
+		Draw.rounded(hx, hy, hw, 14, Brand.withAlpha(Brand.BG, 0.85f));
 		UiText.text(hint, hx + 6, hy + 3, Brand.TEXT_MUTED, false);
 		Draw.popAlpha();
 	}
@@ -456,12 +469,12 @@ public class HudEditorScreen extends BaseScreen implements com.swoopclient.mc.gu
 		int x = Math.max(4, Math.min(width - w - 4, anchor.x + anchor.width / 2 - w / 2));
 		int y = barTop ? anchor.y + SwoopButton.HEIGHT + 6 - Math.round((1 - f) * 6) : anchor.y - h - 6 + Math.round((1 - f) * 6);
 		Draw.pushAlpha(f);
-		Draw.block(x, y, w, h + 2, 2, 0xFF1C1C1C, Brand.EDGE);
+		Draw.block(x, y, w, h + 2, 2, Brand.RAISED, Brand.EDGE);
 		int ry = y + 3;
 		for (Object[] r : rows) {
 			boolean hov = mx >= x && mx < x + w && my >= ry && my < ry + rh;
 			if (hov) {
-				Draw.rounded(x + 2, ry, w - 4, rh, 0xFF2A2A2A);
+				Draw.rounded(x + 2, ry, w - 4, rh, Brand.MUTED);
 			}
 			boolean on = (Boolean) r[2];
 			if (on) {
@@ -628,8 +641,8 @@ public class HudEditorScreen extends BaseScreen implements com.swoopclient.mc.gu
 			int ty = py + 26 + (i / cols) * (TILE_H + 6);
 			boolean hov = mx >= tx && my >= ty && mx < tx + TILE_W && my < ty + TILE_H;
 			boolean on = kinds[i] == current;
-			Draw.rounded(tx, ty, TILE_W, TILE_H, on ? Brand.ACCENT : hov ? 0xFF3A3A3A : 0xFF2A2A2A);
-			Draw.rounded(tx + 1, ty + 1, TILE_W - 2, TILE_H - 2, 0xFF141414);
+			Draw.rounded(tx, ty, TILE_W, TILE_H, on ? Brand.ACCENT : hov ? Brand.LIFT_STRONG : Brand.MUTED);
+			Draw.rounded(tx + 1, ty + 1, TILE_W - 2, TILE_H - 2, Brand.SUNKEN);
 			// A slice of sky so light and dark styles both read.
 			Draw.rect(tx + 3, ty + 13, TILE_W - 6, TILE_H - 16, 0xFF2D3B4A);
 			UiText.text(kinds[i].label, tx + 5, ty + 3, on ? Brand.ACCENT : Brand.TEXT, false);

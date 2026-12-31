@@ -1,7 +1,7 @@
 package com.swoopclient.common;
 
 /**
- * How Swoop draws its menus (Swoop settings, Preferences, "Style"). The first two are Swoop's
+ * How Swoop draws its menus (Settings → Style). The first two are Swoop's
  * own screens and share their layout and behaviour; they differ only in how things are painted.
  * <ul>
  * <li>{@link #SWOOP}: like the launcher: its typefaces, smooth rounded panels. The default.</li>

@@ -11,7 +11,7 @@ use swoop_core::cloud::{
     unix_now,
 };
 use swoop_core::cosmetics::Remote;
-use swoop_core::{AccountStore, msa};
+use swoop_core::{AccountStore, msa, settings};
 use tauri::State;
 
 /// An error the UI can act on: `code` is the API's (`duplicate`, `rate_limited`, …), or
@@ -111,7 +111,11 @@ pub async fn cloud_sign_in(state: State<'_, AppState>, account: String) -> Cloud
             skin_id: None,
             retry_after: None,
         })?;
-    let mc = msa::login_saved(&state.net, &state.dirs, &saved.name)
+    start_session(&state, &saved.name).await
+}
+
+async fn start_session(state: &AppState, name: &str) -> CloudRes<CloudUser> {
+    let mc = msa::login_saved(&state.net, &state.dirs, name)
         .await
         .map_err(cloud_err)?;
     let session = Cloud::new(&state.net)
@@ -121,6 +125,34 @@ pub async fn cloud_sign_in(state: State<'_, AppState>, account: String) -> Cloud
     let user = CloudUser::from(&session);
     SessionStore::update(&state.dirs, |s| s.put(session)).map_err(cloud_err)?;
     Ok(user)
+}
+
+/// A session is renewed once it has this long left, in seconds.
+const RENEW_BEFORE: u64 = 7 * 86_400;
+
+/// Sessions last 30 days: keeps the active account signed in to Swoop when its session is
+/// about to run out, or has. An account with no session (never signed in, signed out, or its
+/// Swoop account deleted) stays that way. True when a new session was started.
+#[tauri::command]
+pub async fn cloud_renew(state: State<'_, AppState>) -> CloudRes<bool> {
+    let active = settings::load(&state.dirs).active_account;
+    let Some(saved) =
+        active.and_then(|name| AccountStore::load(&state.dirs).ok()?.find(&name).cloned())
+    else {
+        return Ok(false);
+    };
+    let store = SessionStore::load(&state.dirs).map_err(cloud_err)?;
+    let due = store.sessions.iter().any(|s| {
+        s.uuid == saved.uuid.replace('-', "").to_lowercase() && renews(s.expires_at, unix_now())
+    });
+    if !due {
+        return Ok(false);
+    }
+    start_session(&state, &saved.name).await.map(|_| true)
+}
+
+fn renews(expires_at: u64, now: u64) -> bool {
+    expires_at < now + RENEW_BEFORE
 }
 
 /// Who's signed in to Swoop's API on this computer (from the stored sessions; no network).
@@ -294,6 +326,14 @@ pub async fn cloud_download_skin(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sessions_renew_in_their_last_week_and_after() {
+        let now = 1_800_000_000;
+        assert!(!renews(now + 30 * 86_400, now));
+        assert!(renews(now + 86_400, now));
+        assert!(renews(now - 86_400, now));
+    }
 
     #[test]
     fn api_errors_keep_their_code_and_skin() {

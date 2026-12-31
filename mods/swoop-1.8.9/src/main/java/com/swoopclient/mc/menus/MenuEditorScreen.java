@@ -419,7 +419,7 @@ public class MenuEditorScreen extends Screen {
 		for (final String[] e : entries) {
 			int h = 22;
 			boolean hov = mx >= left && mx < left + w && my >= y && my < y + h;
-			Draw.rounded(left, y, w, h, hov ? 0xFF2A2A2A : 0xFF202020);
+			Draw.rounded(left, y, w, h, hov ? Brand.LIFT : Brand.MUTED);
 			MenuIcons.draw(servers ? "server" : "world", left + 5, y + 7, 1, Brand.ACCENT);
 			UiText.text(textRenderer, MenuView.ellipsize(textRenderer, e[0], w - 22), left + 18, y + 3, hov ? Brand.ACCENT_STRONG : Brand.TEXT, false);
 			UiText.text(textRenderer, MenuView.ellipsize(textRenderer, e[1], w - 22), left + 18, y + 12, Brand.TEXT_MUTED, false);
@@ -536,7 +536,7 @@ public class MenuEditorScreen extends Screen {
 			for (int i = 0; i < n; i++) {
 				final int c = MenuLayout.SOLID_COLOURS[i];
 				int sx = left + i * (sw + 3);
-				Draw.rounded(sx - 1, y - 1, sw + 2, 14, c == layout.solidColour ? Brand.ACCENT : 0xFF3A3A3A);
+				Draw.rounded(sx - 1, y - 1, sw + 2, 14, c == layout.solidColour ? Brand.ACCENT : Brand.LIFT_STRONG);
 				Draw.rect(sx + 1, y + 1, sw - 2, 10, c);
 				hits.add(new Hit(sx, y, sw, 12, new Runnable() {
 					@Override
@@ -588,11 +588,11 @@ public class MenuEditorScreen extends Screen {
 	private void button(int x, int y, int w, int h, String label, boolean on, int mx, int my, Runnable action) {
 		boolean hov = mx >= x && mx < x + w && my >= y && my < y + h;
 		float hv = hov ? 1 : 0;
-		int face = on ? (hov ? Brand.ACCENT_STRONG : Brand.ACCENT) : (hov ? 0xFF333333 : Brand.MUTED);
+		int face = on ? (hov ? Brand.ACCENT_STRONG : Brand.ACCENT) : (hov ? Brand.LIFT : Brand.MUTED);
 		int edge = on ? Brand.ACCENT_EDGE : Brand.EDGE;
 		Draw.block(x, y, w, h, 2, face, edge);
 		int tw = UiText.width(textRenderer, label);
-		UiText.text(textRenderer, label, x + (w - tw) / 2, y + (h - 2 - 8) / 2 + 1, on ? Brand.ON_ACCENT : Ease.lerpColor(Brand.TEXT, Brand.ACCENT_STRONG, hv * 0.6f), false);
+		UiText.text(textRenderer, label, x + (w - tw) / 2, y + (h - 2 - 7) / 2, on ? Brand.ON_ACCENT : Ease.lerpColor(Brand.TEXT, Brand.ACCENT_STRONG, hv * 0.6f), false);
 		hits.add(new Hit(x, y, w, h, action));
 	}
 
@@ -601,14 +601,14 @@ public class MenuEditorScreen extends Screen {
 		boolean hov = mx >= x && mx < x + 12 && my >= y && my < y + 12;
 		int c = hov ? Brand.ACCENT_STRONG : Brand.TEXT_MUTED;
 		if (hov) {
-			Draw.rounded(x - 1, y - 1, 14, 14, 0xFF2E2E2E);
+			Draw.rounded(x - 1, y - 1, 14, 14, Brand.LIFT);
 		}
 		if ("shown".equals(icon) || "hidden".equals(icon)) {
 			// An eye; struck through when hidden.
 			Draw.rect(x + 2, y + 4, 8, 1, c);
 			Draw.rect(x + 1, y + 5, 10, 2, c);
 			Draw.rect(x + 2, y + 7, 8, 1, c);
-			Draw.rect(x + 5, y + 5, 2, 2, hov ? 0xFF2E2E2E : 0xFF141414);
+			Draw.rect(x + 5, y + 5, 2, 2, hov ? Brand.LIFT : Brand.SUNKEN);
 			if ("hidden".equals(icon)) {
 				for (int i = 0; i < 10; i++) {
 					Draw.rect(x + 1 + i, y + 1 + i, 1, 1, Brand.ACCENT);

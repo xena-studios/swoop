@@ -131,7 +131,7 @@ some of a platform's secrets always fails.
 | Name | Value |
 |---|---|
 | `RAPTR_REF` | The `xena-studios/raptr` commit to build `raptr` from: a full 40-character SHA (the release workflow refuses anything else, so a moved branch can't change a rebuild). Now `fa17ade670ac5e55098674571d987fdf15beb88d` (Raptr #167, which added guest engines); later, the commit of a Raptr release or merge Swoop should ship. CI's installer builds use it too. |
-| `SWOOP_MSA_CLIENT_ID` | Swoop's Azure app (client) ID for Microsoft sign-in, once Mojang approves it. |
+| `SWOOP_MSA_CLIENT_ID` | Swoop's Azure app (client) ID for Microsoft sign-in (set). |
 | `SWOOP_UPDATER_PUBKEY` | The updater public key (base64, from `tauri signer generate`). |
 | `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` | Azure Trusted Signing, for Windows. |
 
@@ -193,7 +193,7 @@ Raptr):
 | What | ID | Where it lives |
 |---|---|---|
 | Discord application "Swoop Client" (team Xena Studios) | `1583153624652193977` | `crates/swoop-desktop/src/discord.rs` (public, not a secret). Rich Presence art key: `swoop`. |
-| Microsoft / Azure app for sign-in | `20949e08-3335-4840-aa11-dae30d791404` ("Swoop Client", public, not a secret) | `SWOOP_MSA_CLIENT_ID`, to be set once Mojang approves the app (https://aka.ms/mce-reviewappid). |
+| Microsoft / Azure app for sign-in | `20949e08-3335-4840-aa11-dae30d791404` ("Swoop Client", public, not a secret) | `SWOOP_MSA_CLIENT_ID`. Mojang approved it in December 2026 (https://aka.ms/mce-reviewappid). |
 | Bundle identifier | `com.swoopclient.desktop` | `crates/swoop-desktop/tauri.conf.json` |
 | Deep-link scheme | `swoop://` | same file |
 

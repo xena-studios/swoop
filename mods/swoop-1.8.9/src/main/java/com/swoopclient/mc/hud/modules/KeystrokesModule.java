@@ -1,6 +1,5 @@
 package com.swoopclient.mc.hud.modules;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.swoopclient.common.Brand;
 import com.swoopclient.common.hud.TextSlot;
 import com.swoopclient.common.settings.BoolSetting;
@@ -134,7 +133,7 @@ public final class KeystrokesModule extends HudModule {
 		if (label == null) {
 			return;
 		}
-		int lw = client.textRenderer.getStringWidth(label);
+		int lw = HudPainter.width(client, s, label);
 		boolean sink = lit > 0.5f && (s.kind == StyleKind.PANEL || s.kind == StyleKind.BADGE);
 		int dy = sink ? 1 : 0;
 		if (sub == null) {
@@ -143,12 +142,7 @@ public final class KeystrokesModule extends HudModule {
 		}
 		HudPainter.text(client, s, label, x + (w - lw) / 2f, y + 3 + dy, text);
 		// The CPS line at half size, under the label.
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(x + w / 2f, y + 13 + dy, 0);
-		GlStateManager.scale(0.5F, 0.5F, 1);
-		int sw = client.textRenderer.getStringWidth(sub);
-		Draw.text(client.textRenderer, sub, -sw / 2f, 0, text, s.shadow);
-		GlStateManager.popMatrix();
+		HudPainter.small(client, s, sub, x + w / 2f, y + 13 + dy, text);
 	}
 
 	/** The key's name, at most 3 characters ("W", "SPA"). */
