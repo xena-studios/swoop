@@ -130,7 +130,7 @@ jobs:
           # No Gradle cache: a release resolves what it ships afresh.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       - run: python -m pip install "pillow==12.3.0"
       # The pack first: the 1.8.9 mod's jar includes it, and the build fails without it.
       - name: Resource pack
@@ -215,7 +215,7 @@ jobs:
           path: crates/swoop-core/src/compat
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
       # The keychain on Linux (secrets.rs).
       - name: Linux system packages
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev
@@ -362,7 +362,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: ${{ matrix.target }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
