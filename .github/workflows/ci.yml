@@ -51,7 +51,7 @@ jobs:
           cache: gradle
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
-          python-version: "3.13"
+          python-version: "3.15"
       # The wrapper jars are programs checked in as binaries: each must be the one Gradle
       # published for the version its properties file names.
       - name: The Gradle wrappers are Gradle's
@@ -157,7 +157,7 @@ jobs:
           path: crates/swoop-core/src/compat
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           components: clippy, rustfmt
       # What Tauri links against on Linux (WebKitGTK, GTK).
       - name: Linux system packages
@@ -342,7 +342,7 @@ jobs:
           path: crates/swoop-core/src/compat
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # The keychain on Linux (secrets.rs).
       - name: Linux system packages
@@ -394,7 +394,7 @@ jobs:
           path: crates/swoop-desktop/assets
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
-          toolchain: "1.100.0"
+          toolchain: "1.100.1"
           targets: ${{ matrix.target }}
       - name: Cargo.lock is current
         run: cargo fetch --locked
