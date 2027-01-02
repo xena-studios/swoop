@@ -15,19 +15,19 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
-    "@astrojs/starlight": "0.43.2",
+    "@astrojs/starlight": "0.43.3",
     "@swoop/tokens": "workspace:*",
     "@swoop/wings3d": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.14",
+    "astro": "7.5.2",
     "skinview3d": "3.4.2",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.2",
-    "starlight-links-validator": "0.27.1",
+    "@playwright/test": "1.66.1",
+    "starlight-links-validator": "0.27.2",
     "typescript": "6.0.3"
   }
 }
