@@ -99,7 +99,7 @@ minimumReleaseAgeExclude:
 overrides:
   # Starlight picked @astrojs/mdx 8.2.0, which wants Astro 7.5 (Swoop and Raptr are on 7.4.14)
   # and was under two weeks old. 8.1.6 is what Raptr resolves; drop this with the Astro 7.5 move.
-  "@astrojs/mdx": 8.1.6
+  "@astrojs/mdx": 8.2.0
   # svgo 4.1.0 (via Astro) still asks for css-what ^7; 8.1.0 fixes GHSA-9j36-46c5-8qff (CSS
   # injection, stack overflows). Same pin as Raptr.
   css-what: 8.1.0
